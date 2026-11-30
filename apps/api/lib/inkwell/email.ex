@@ -596,6 +596,192 @@ defmodule Inkwell.Email do
     end
   end
 
+  # ── Weekly reading email (Inkwell.ReadingDigest) ──
+
+  @doc """
+  The weekly email of what the people `reader` follows wrote. `entries` are
+  the ones shown (writer preloaded), `total` how many there were in all.
+  """
+  def send_reading_digest(reader, entries, total, %DateTime{} = until) do
+    frontend_url = Application.get_env(:inkwell, :frontend_url, "http://localhost:3000")
+    stop_url = "#{frontend_url}/unsubscribe/weekly?token=#{Inkwell.ReadingDigest.unsubscribe_token(reader.id)}"
+
+    one_click =
+      "#{frontend_url}/api/email-notifications/unsubscribe?list=weekly&token=" <>
+        Inkwell.ReadingDigest.unsubscribe_token(reader.id)
+
+    headers = %{
+      "List-Unsubscribe" => "<#{one_click}>",
+      "List-Unsubscribe-Post" => "List-Unsubscribe=One-Click"
+    }
+
+    do_send_email(
+      reader.email,
+      reading_digest_subject(entries),
+      reading_digest_html(entries, total, until, stop_url),
+      headers: headers
+    )
+  end
+
+  @doc "\"New from Andrew, Laura and 3 others\": the writers, newest first."
+  def reading_digest_subject(entries) do
+    names =
+      entries
+      |> Enum.map(& &1.user)
+      |> Enum.uniq_by(& &1.id)
+      |> Enum.map(&(&1.display_name || &1.username))
+
+    case names do
+      [one] -> "New from #{one} this week"
+      [a, b] -> "New from #{a} and #{b} this week"
+      [a, b, c] -> "New from #{a}, #{b} and #{c} this week"
+      [a, b | rest] -> "New from #{a}, #{b} and #{length(rest)} others this week"
+    end
+  end
+
+  @doc false
+  def reading_digest_html(entries, total, %DateTime{} = until, stop_url) do
+    frontend_url = Application.get_env(:inkwell, :frontend_url, "http://localhost:3000")
+    api_url = Application.get_env(:inkwell, :api_url, "http://localhost:4000")
+    week_start = until |> DateTime.add(-7, :day) |> DateTime.to_date()
+    week_end = until |> DateTime.add(-1, :day) |> DateTime.to_date()
+    range = "#{Calendar.strftime(week_start, "%B %-d")} – #{Calendar.strftime(week_end, "%B %-d")}"
+    more = total - length(entries)
+
+    preheader =
+      entries
+      |> Enum.map(fn e -> Inkwell.Journals.Entry.plain_text(e.title || "") end)
+      |> Enum.reject(&(&1 == ""))
+      |> Enum.join(" · ")
+
+    items =
+      entries
+      |> Enum.with_index()
+      |> Enum.map_join("\n", fn {entry, i} -> reading_item_html(entry, i, frontend_url, api_url) end)
+
+    more_html =
+      if more > 0 do
+        """
+        <div style="padding: 20px 0 4px; border-top: 1px solid #e5e5e5; text-align: center;">
+          <a href="#{frontend_url}/feed" style="color: #2d4a8a; font-weight: 600; font-size: 15px; text-decoration: none;">
+            And #{more} more in your Feed &rarr;
+          </a>
+        </div>
+        """
+      else
+        ""
+      end
+
+    """
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <body style="font-family: Georgia, 'Times New Roman', serif; background: #faf9f6; color: #333; margin: 0; padding: 0;">
+      <div style="display:none;max-height:0;overflow:hidden;">#{escape_html(preheader)}</div>
+      <div style="max-width: 600px; margin: 0 auto; padding: 32px 20px;">
+        <div style="text-align: center; margin-bottom: 8px;">
+          <span style="font-size: 13px; color: #2d4a8a; letter-spacing: 0.15em; text-transform: uppercase;
+                       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">Inkwell</span>
+        </div>
+        <h1 style="font-size: 24px; font-weight: normal; font-style: italic; text-align: center; color: #1a1a1a; margin: 0 0 4px;">
+          From the people you follow
+        </h1>
+        <p style="font-size: 14px; color: #888; text-align: center; margin: 0 0 12px;
+                  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">#{range}</p>
+
+        #{items}
+        #{more_html}
+
+        <div style="margin-top: 32px; padding-top: 20px; border-top: 1px solid #e5e5e5; font-size: 12px; color: #999;
+                    text-align: center; line-height: 1.7; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">
+          <p style="margin: 0 0 6px;">
+            Once a week, and only when someone you follow on
+            <a href="#{frontend_url}" style="color: #2d4a8a; text-decoration: none;">Inkwell</a> has written something.
+          </p>
+          <p style="margin: 0;">
+            <a href="#{stop_url}" style="color: #999; text-decoration: underline;">Stop these weekly emails</a>
+            &nbsp;&middot;&nbsp;
+            <a href="#{frontend_url}/settings/notifications" style="color: #999; text-decoration: underline;">Email settings</a>
+          </p>
+        </div>
+      </div>
+    </body>
+    </html>
+    """
+  end
+
+  defp reading_item_html(entry, index, frontend_url, api_url) do
+    writer = entry.user
+    writer_name = writer.display_name || writer.username
+    entry_url = "#{frontend_url}/#{writer.username}/#{entry.slug}?from=weekly"
+    profile_url = "#{frontend_url}/#{writer.username}"
+    date_str = Calendar.strftime(entry.published_at, "%A")
+    reading_time = max(1, round((entry.word_count || 0) / 230))
+    warned = entry.sensitive || entry.admin_sensitive
+    title = Inkwell.Journals.Entry.plain_text(entry.title || "")
+    divider = if index > 0, do: "border-top: 1px solid #e5e5e5;", else: ""
+
+    avatar_html =
+      if writer.avatar_url do
+        """
+        <td style="padding-right: 10px; vertical-align: middle;">
+          <img src="#{api_url}/api/avatars/#{writer.username}" width="32" height="32" alt="" style="border-radius: 50%; display: block;" />
+        </td>
+        """
+      else
+        ""
+      end
+
+    title_html =
+      if title != "" do
+        """
+        <h2 style="font-size: 21px; line-height: 1.3; margin: 0 0 10px; font-family: Georgia, 'Times New Roman', serif;">
+          <a href="#{entry_url}" style="color: #1a1a1a; text-decoration: none;">#{escape_html(title)}</a>
+        </h2>
+        """
+      else
+        ""
+      end
+
+    cover_html =
+      if entry.cover_image_id && !warned do
+        """
+        <a href="#{entry_url}"><img src="#{api_url}/api/images/#{entry.cover_image_id}" alt="#{escape_html(entry.cover_image_alt || "")}" style="width: 100%; max-height: 240px; object-fit: cover; border-radius: 8px; margin: 4px 0 12px; display: block;" /></a>
+        """
+      else
+        ""
+      end
+
+    opening_html =
+      if warned do
+        cw = if entry.content_warning in [nil, ""], do: "This entry is marked sensitive.", else: "Content warning: #{entry.content_warning}"
+        ~s(<p style="font-size: 15px; font-style: italic; color: #777; margin: 0 0 12px;">#{escape_html(cw)}</p>)
+      else
+        ~s(<p style="font-size: 16px; line-height: 1.7; color: #333; margin: 0 0 12px;">#{escape_html(digest_opening(entry))}</p>)
+      end
+
+    """
+    <div style="padding: 24px 0; #{divider}">
+      <table cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 10px;">
+        <tr>
+          #{avatar_html}
+          <td style="vertical-align: middle; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">
+            <a href="#{profile_url}" style="font-size: 14px; font-weight: 600; color: #1a1a1a; text-decoration: none;">#{escape_html(writer_name)}</a>
+            <span style="font-size: 13px; color: #888;"> &middot; #{date_str} &middot; #{reading_time} min read</span>
+          </td>
+        </tr>
+      </table>
+      #{title_html}
+      #{cover_html}
+      #{opening_html}
+      <a href="#{entry_url}" style="color: #2d4a8a; font-weight: 600; font-size: 15px; text-decoration: none;">Read it on Inkwell &rarr;</a>
+    </div>
+    """
+  end
+
   # inkwell.social sends support mail from hello@; anywhere else, from the
   # instance's own sender address (mail from someone else's domain fails SPF).
   defp support_from do

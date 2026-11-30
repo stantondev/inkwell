@@ -182,7 +182,7 @@ defmodule InkwellWeb.UserController do
         nil -> allowed
         new_settings when is_map(new_settings) ->
           merged = Map.merge(user.settings || %{}, new_settings)
-          merged = merged |> sanitize_redacted_words() |> sanitize_pinned_settings() |> sanitize_mood_theme() |> sanitize_site_look() |> sanitize_feed_seen_at() |> sanitize_listenbrainz_username() |> sanitize_listenbrainz_on_profile() |> sanitize_seasonal_decorations() |> sanitize_entry_page() |> sanitize_decline_bot_follows()
+          merged = merged |> sanitize_redacted_words() |> sanitize_pinned_settings() |> sanitize_mood_theme() |> sanitize_site_look() |> sanitize_feed_seen_at() |> sanitize_listenbrainz_username() |> sanitize_listenbrainz_on_profile() |> sanitize_seasonal_decorations() |> sanitize_entry_page() |> sanitize_decline_bot_follows() |> sanitize_reading_digest_disabled()
           Map.put(allowed, "settings", merged)
         _ -> allowed
       end
@@ -799,6 +799,10 @@ defmodule InkwellWeb.UserController do
   # Turn down follows from fediverse accounts marked as bots.
   defp sanitize_decline_bot_follows(%{"decline_bot_follows" => v} = settings) when is_boolean(v), do: settings
   defp sanitize_decline_bot_follows(settings), do: Map.delete(settings, "decline_bot_follows")
+
+  # The weekly reading email's off switch (Inkwell.ReadingDigest).
+  defp sanitize_reading_digest_disabled(%{"reading_digest_disabled" => v} = settings) when is_boolean(v), do: settings
+  defp sanitize_reading_digest_disabled(settings), do: Map.delete(settings, "reading_digest_disabled")
 
   # Reader's look & feel: "modern" (default) or "classic" (the 2004 view).
   defp sanitize_site_look(%{"site_look" => look} = settings) when look in ["modern", "classic"], do: settings

@@ -49,6 +49,7 @@ import { CurrentBlock } from "@/components/current-block";
 import { notFoundOrRethrow } from "@/lib/page-errors";
 import { fediverseHandle } from "@/lib/fediverse";
 import { getSite } from "@/lib/site";
+import { TrackFeature } from "@/components/track-feature";
 // Comment type imported from shared utils
 import type { Comment } from "@/lib/comment-utils";
 
@@ -409,6 +410,8 @@ export default async function EntryPage({ params, searchParams }: EntryParams) {
       />
 
       <ReadingProgress color={progressColor} />
+      {/* Opened from the weekly reading email (Inkwell.ReadingDigest). */}
+      {query.from === "weekly" && <TrackFeature feature="reading_digest" />}
 
       {/* ── Above the page: the way back, the writer's own tools, where it came from ── */}
       <div className={moodHue !== null ? "entry-ambient" : ""}>

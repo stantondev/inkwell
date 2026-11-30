@@ -16,6 +16,9 @@ end
 
 config :inkwell, :first_entry_nudge_enabled, System.get_env("FIRST_ENTRY_NUDGE_ENABLED") == "true"
 
+# Weekly reading email: "on" (everyone), "admins" (admins only), unset = off.
+config :inkwell, :reading_digest, System.get_env("READING_DIGEST")
+
 if config_env() == :prod do
   config :inkwell, :env, :prod
 

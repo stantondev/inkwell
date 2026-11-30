@@ -18,6 +18,16 @@ export interface WhatsNewItem {
 
 export const WHATS_NEW: WhatsNewItem[] = [
   {
+    id: "2026-11-30-weekly-email",
+    date: "2026-11-30",
+    title: "A Sunday email of what the people you follow wrote",
+    body: "If you don't open Inkwell every day, it was easy to miss what your pen pals wrote. Now, once a week on Sundays, you get an email with the new entries from writers you follow: titles and opening lines, with a link to read the rest. It only comes when someone you follow wrote something, and posts you already get through a writer's own newsletter aren't repeated.",
+    howTo: "On by default. Turn it off in Settings → Notifications.",
+    href: "/settings/notifications",
+    cta: "Email settings",
+    tag: "Reading",
+  },
+  {
     id: "2026-11-30-drag-paste-pictures",
     date: "2026-11-30",
     title: "Drag or paste pictures into entries and letters",

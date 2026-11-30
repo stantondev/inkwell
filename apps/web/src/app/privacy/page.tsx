@@ -335,8 +335,10 @@ export default async function PrivacyPage() {
             <li>
               <strong>Newsletter subscriptions:</strong> If you subscribe to a writer&apos;s newsletter, you can
               unsubscribe at any time via the one-click unsubscribe link included in every newsletter email. Inkwell
-              sends only service-critical transactional emails (such as magic link sign-in and account security alerts),
-              which cannot be opted out of.
+              also sends optional emails about activity on your account (footnotes, mentions, unread letters) and a
+              weekly email of new entries from writers you follow; each can be turned off in Settings → Notifications
+              or with the link in the email. Service-critical emails (such as magic link sign-in and account security
+              alerts) cannot be opted out of.
             </li>
           </ul>
 

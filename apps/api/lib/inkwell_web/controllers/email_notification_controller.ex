@@ -8,7 +8,21 @@ defmodule InkwellWeb.EmailNotificationController do
 
   @token_max_age 86_400 * 365  # 1 year
 
-  @doc "One-click unsubscribe from email notifications (RFC 8058)."
+  @doc """
+  One-click unsubscribe (RFC 8058). With `list=weekly` it turns off only the
+  weekly reading email (`Inkwell.ReadingDigest`); otherwise every
+  notification email.
+  """
+  def unsubscribe(conn, %{"token" => token, "list" => "weekly"}) do
+    with user_id when is_binary(user_id) <- Inkwell.ReadingDigest.verify_unsubscribe_token(token),
+         %User{} = user <- Repo.get(User, user_id) do
+      Inkwell.ReadingDigest.turn_off(user)
+      Logger.info("[ReadingDigest] User #{user_id} turned off the weekly email via link")
+    end
+
+    json(conn, %{ok: true, message: "You won't get the weekly email anymore."})
+  end
+
   def unsubscribe(conn, %{"token" => token}) do
     case Phoenix.Token.verify(InkwellWeb.Endpoint, "email_unsub", token, max_age: @token_max_age) do
       {:ok, user_id} ->

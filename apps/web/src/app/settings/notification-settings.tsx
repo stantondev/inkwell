@@ -16,6 +16,7 @@ export function NotificationSettings() {
   const [pushDisabled, setPushDisabled] = useState(false);
   const [emailDisabled, setEmailDisabled] = useState(false);
   const [letterEmailsDisabled, setLetterEmailsDisabled] = useState(false);
+  const [readingDigestDisabled, setReadingDigestDisabled] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
   // A failed load must not look like "everything is off": the toggles would
@@ -49,6 +50,7 @@ export function NotificationSettings() {
         setPushDisabled(!!data.settings?.push_notifications_disabled);
         setEmailDisabled(!!data.settings?.email_notifications_disabled);
         setLetterEmailsDisabled(!!data.settings?.letter_emails_disabled);
+        setReadingDigestDisabled(!!data.settings?.reading_digest_disabled);
       } catch {
         setLoadError(true);
       } finally {
@@ -177,6 +179,31 @@ export function NotificationSettings() {
               aria-label={letterEmailsDisabled ? "Turn on letter emails" : "Turn off letter emails"}
             >
               {saving ? "..." : letterEmailsDisabled ? "Turn on" : "Turn off"}
+            </button>
+          </div>
+        )}
+
+        {!emailDisabled && (
+          <div className="flex items-center justify-between mt-4 pt-4 border-t" style={{ borderColor: "var(--border)" }}>
+            <div>
+              <span className="text-sm font-medium">What the people you follow wrote</span>
+              <p className="text-xs mt-1" style={{ color: "var(--muted)" }}>
+                One email on Sundays with the week&apos;s new entries from writers you follow: titles and
+                opening lines, with a link to read the rest. Only sent when someone you follow wrote something.
+              </p>
+            </div>
+            <button
+              onClick={() => toggleSetting("reading_digest_disabled", !readingDigestDisabled, setReadingDigestDisabled)}
+              disabled={saving}
+              className="px-4 py-1.5 rounded-full text-sm font-medium transition-colors shrink-0 ml-4"
+              style={{
+                background: readingDigestDisabled ? "var(--accent)" : "var(--surface-hover, var(--border))",
+                color: readingDigestDisabled ? "white" : "var(--foreground)",
+                opacity: saving ? 0.6 : 1,
+              }}
+              aria-label={readingDigestDisabled ? "Turn on the weekly email" : "Turn off the weekly email"}
+            >
+              {saving ? "..." : readingDigestDisabled ? "Turn on" : "Turn off"}
             </button>
           </div>
         )}

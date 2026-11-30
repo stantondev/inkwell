@@ -174,6 +174,7 @@ defmodule Inkwell.Usage.Catalog do
     %{key: "first_entry_notices", label: "First-entry notices (welcomers)", group: "discovery", how: :state,
       sql: "SELECT id AS uid FROM users WHERE coalesce((settings->>'first_entry_notices')::boolean, false)"},
     %{key: "search", label: "Search", group: "discovery", how: :tracked},
+    %{key: "reading_digest", label: "Weekly reading email (opened an entry from it)", group: "discovery", how: :tracked},
     %{key: "fediverse_follows", label: "Following fediverse accounts", group: "discovery", how: :db,
       sql: "SELECT follower_id AS uid, inserted_at AS at FROM relationships WHERE remote_actor_id IS NOT NULL AND follower_id IS NOT NULL"},
 
@@ -253,7 +254,8 @@ defmodule Inkwell.Usage.Catalog do
     "entry_readers" => ~D[2026-11-11],
     "pen_pal_exchange" => ~D[2026-11-11],
     "fediverse_blocks" => ~D[2026-11-12],
-    "decline_bot_follows" => ~D[2026-11-12]
+    "decline_bot_follows" => ~D[2026-11-12],
+    "reading_digest" => ~D[2026-11-30]
   }
 
   # Tracked features start counting when tracking ships; until then they

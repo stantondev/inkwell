@@ -100,6 +100,9 @@ config :inkwell, Oban,
        # "Your first page" email to signups 3–10 days old who haven't written.
        # Does nothing unless FIRST_ENTRY_NUDGE_ENABLED=true.
        {"0 16 * * *", Inkwell.Workers.FirstEntryNudgeWorker},
+       # Weekly reading email (what the people you follow wrote) — Sundays
+       # 14:00 UTC. Does nothing unless READING_DIGEST is "on" or "admins".
+       {"0 14 * * 0", Inkwell.Workers.ReadingDigestWorker},
        # Checkouts started vs. subscriptions completed — Mondays 15:00 UTC.
        {"0 15 * * 1", Inkwell.Workers.BillingFunnelWorker},
        # Hourly: warn on Slack when the database machine's free memory is low

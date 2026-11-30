@@ -209,6 +209,13 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: "social",
   },
   {
+    id: "weekly-email",
+    question: "What is the Sunday email of what the people I follow wrote?",
+    answer:
+      'Once a week, on Sundays, Inkwell emails you the new entries from writers you follow: their titles and opening lines, with a link to read the rest. It only comes when someone you follow wrote something that week. Posts you already get through a writer\'s own newsletter are left out, so nothing arrives twice. Turn it off in <a href="/settings/notifications">Settings → Notifications</a> or with the link at the bottom of the email.',
+    category: "social",
+  },
+  {
     id: "stamps",
     question: "How do stamps work?",
     answer:
