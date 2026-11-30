@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { PROFILE_THEMES, PROFILE_FONTS } from "@/lib/profile-themes";
 import { resizeBackgroundImage } from "@/lib/image-utils";
@@ -127,10 +127,17 @@ function PlusGate({ feature }: { feature: string }) {
   );
 }
 
-function Section({ title, children, defaultOpen = true }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
+function Section({ title, children, defaultOpen = true, id }: { title: string; children: React.ReactNode; defaultOpen?: boolean; id?: string }) {
   const [open, setOpen] = useState(defaultOpen);
+  const boxRef = useRef<HTMLDivElement>(null);
+  // A link to /settings/customize#<id> (Arrange my page uses one) opens this section and brings it into view.
+  useEffect(() => {
+    if (!id || window.location.hash !== `#${id}`) return;
+    setOpen(true);
+    requestAnimationFrame(() => boxRef.current?.scrollIntoView({ block: "start" }));
+  }, [id]);
   return (
-    <div className="border rounded-xl overflow-hidden" style={{ borderColor: "var(--border)" }}>
+    <div ref={boxRef} id={id} className="border rounded-xl overflow-hidden scroll-mt-20" style={{ borderColor: "var(--border)" }}>
       <button
         type="button"
         onClick={() => setOpen(!open)}
@@ -882,7 +889,7 @@ export function ProfileCustomizeEditor({ user }: { user: ProfileUser }) {
       </Section>
 
       {/* Custom HTML & CSS */}
-      <Section title="Custom HTML & CSS" defaultOpen={false}>
+      <Section id="custom-html" title="Custom HTML & CSS" defaultOpen={false}>
         {isPlus ? (
           <HtmlEditor
             html={form.profile_html}

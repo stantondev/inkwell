@@ -4159,6 +4159,7 @@ export function EditorClient() {
                 onChange={(id) => update({ userpicId: id })}
                 avatarUrl={myAvatarUrl}
                 size={30}
+                label="Userpic"
               />
               <MoodInput
                 value={state.mood}

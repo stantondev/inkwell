@@ -68,7 +68,6 @@ const EMPTY_HINTS: Partial<Record<ProfileBlockType, string>> = {
   music: "Pick a song in Customize, or connect ListenBrainz in Settings → Listening.",
   support: "Add a link in Settings → Support link.",
   newsletter: "Turn on your newsletter in Settings → Newsletter.",
-  custom_html: "Write it in Settings → Customize.",
   note: "Empty note: edit it to write something.",
   photo: "No picture yet: edit it to add one.",
   quote: "Empty quote: edit it to add the words.",
@@ -958,6 +957,15 @@ function EditorBlock({
         {preview ? (
           <div className={s.blockBody} inert>
             {preview}
+          </div>
+        ) : block.type === "custom_html" ? (
+          // Written elsewhere, so the hint is a link. A new tab keeps any unsaved arranging here.
+          <div className={s.blockEmpty} style={{ cursor: "default" }}>
+            Nothing written yet.{" "}
+            <Link href="/settings/customize#custom-html" target="_blank" rel="noopener">
+              Write it in Settings → Customize → Custom HTML &amp; CSS
+            </Link>
+            , then reload this page to see it here.
           </div>
         ) : (
           <button type="button" className={s.blockEmpty} onClick={info.editable ? () => props.onBlockSettings(block.id) : undefined} disabled={!info.editable}>

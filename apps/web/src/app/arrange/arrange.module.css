@@ -486,6 +486,12 @@
 .blockEmpty:disabled {
   cursor: default;
 }
+.blockEmpty a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .chip {
   margin-left: 0.4rem;
   padding: 0.1rem 0.45rem;
