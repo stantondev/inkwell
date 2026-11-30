@@ -114,6 +114,7 @@ defmodule InkwellWeb.Router do
 
     # Stripe webhook (public, verified by signature)
     post "/billing/webhook", BillingController, :webhook
+    post "/billing/google-play/rtdn", BillingController, :google_play_rtdn
 
     # Inbound email webhook (Postmark, verified by query param token)
     post "/email/inbound", InboundEmailController, :inbound
@@ -436,6 +437,7 @@ defmodule InkwellWeb.Router do
     post "/billing/founding-checkout", BillingController, :founding_checkout
     post "/billing/start-trial", BillingController, :start_trial
     get "/billing/status", BillingController, :status
+    post "/billing/google-play", BillingController, :google_play_verify
 
     # Remote entry interactions (federated)
     post "/remote-entries/:id/stamp", RemoteEntryController, :stamp

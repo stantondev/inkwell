@@ -86,6 +86,8 @@ defmodule Inkwell.Accounts.User do
     # Square billing (bridge processor)
     field :square_customer_id, :string
     field :square_subscription_id, :string
+    field :google_play_purchase_token, :string
+    field :google_play_base_plan, :string
     field :square_donor_subscription_id, :string
 
     # Founding Members (one-time purchase, Plus for as long as Inkwell runs)
@@ -210,9 +212,11 @@ defmodule Inkwell.Accounts.User do
     |> cast(attrs, [
       :stripe_customer_id, :stripe_subscription_id,
       :square_customer_id, :square_subscription_id,
+      :google_play_purchase_token, :google_play_base_plan,
       :subscription_tier, :subscription_status, :subscription_expires_at,
       :plus_trial_started_at
     ])
+    |> unique_constraint(:google_play_purchase_token)
     |> keep_founding_member_plus()
     |> stamp_plus_member_since()
   end

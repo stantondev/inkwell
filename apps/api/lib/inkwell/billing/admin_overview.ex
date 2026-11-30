@@ -133,6 +133,18 @@ defmodule Inkwell.Billing.AdminOverview do
     %{kind: "founding", label: "Founding Member ##{n}", detail: "Paid once, Plus for good"}
   end
 
+  # Bought in the Android app: Google Play bills and renews it, and tells
+  # Inkwell when that changes (Inkwell.Billing.GooglePlay). Nothing to act on.
+  defp plus_state(%User{google_play_purchase_token: t} = u, _square, _invoice, _now) when is_binary(t) do
+    plan = u.google_play_base_plan |> to_string() |> String.replace("-", " ")
+
+    case u.subscription_status do
+      "active" -> %{kind: "google_play", label: "Paying · Google Play", detail: "#{plan}, renews through Google Play"}
+      "past_due" -> %{kind: "google_play", label: "Google Play · payment problem", detail: "Google is retrying the card; Plus continues until #{date(u.subscription_expires_at)}"}
+      _ -> %{kind: "google_play", label: "Canceled · Google Play", detail: "Plus until #{date(u.subscription_expires_at)}"}
+    end
+  end
+
   defp plus_state(%User{} = u, square, invoice, now) do
     cond do
       u.subscription_status == "past_due" and match?(%{state: :written_off}, invoice) ->

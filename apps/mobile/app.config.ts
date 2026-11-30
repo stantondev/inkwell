@@ -66,6 +66,8 @@ const config: ExpoConfig = {
     ],
     ["expo-build-properties", { android: { usesCleartextTraffic: testing } }],
     "./plugins/with-release-signing",
+    // Plus through Google Play Billing (src/billing.ts).
+    "expo-iap",
   ],
   extra: { siteUrl },
 };

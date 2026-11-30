@@ -28,11 +28,12 @@ module.exports = function withReleaseSigning(config) {
     if (!gradle.includes("INKWELL_UPLOAD_STORE_FILE")) {
       gradle = gradle.replace(/signingConfigs\s*\{\s*\n(\s*debug\s*\{[^}]*\})/, (m) => m + RELEASE_CONFIG);
       // The release build type points at the debug key by default.
+      // expo-iap rewrites these lines as assignments ("signingConfig = …").
       gradle = gradle.replace(
-        /(release\s*\{\s*\n(?:\s*\/\/[^\n]*\n)*\s*)signingConfig signingConfigs\.debug/,
-        "$1signingConfig signingConfigs.release",
+        /(release\s*\{\s*\n(?:\s*\/\/[^\n]*\n)*\s*)signingConfig(\s*=\s*|\s+)signingConfigs\.debug/,
+        "$1signingConfig$2signingConfigs.release",
       );
-      if (!gradle.includes("signingConfig signingConfigs.release")) {
+      if (!/signingConfig(\s*=\s*|\s+)signingConfigs\.release/.test(gradle)) {
         throw new Error("with-release-signing: couldn't find the release build type in app/build.gradle");
       }
     }

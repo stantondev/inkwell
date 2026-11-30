@@ -7,6 +7,7 @@ import * as Haptics from "expo-haptics";
 import { InkwellWebView, type InkwellWebViewHandle, type PageMessage } from "./InkwellWebView";
 import { SITE_URL, TAB_ROOTS, isInkwellUrl, isSignInPath, type TabId } from "./config";
 import { onNotificationTap, pushToken, tokenScript } from "./notifications";
+import * as billing from "./billing";
 import { SERIF, useTheme } from "./theme";
 import { AlertsIcon, CloseIcon, EntryIcon, ExploreIcon, FeedIcon, PenIcon, StickyIcon, YouIcon } from "./icons";
 
@@ -84,15 +85,34 @@ function Frame() {
     [],
   );
 
+  // Which page sent a message, so a reply goes back to the same one.
+  type ViewKey = "signin" | "editor" | TabId;
+  const viewFor = (key: ViewKey): InkwellWebViewHandle | null =>
+    key === "signin" ? signInView.current : key === "editor" ? editorView.current : tabViews.current[key];
+  const reply = (key: ViewKey, event: string, detail: unknown) =>
+    viewFor(key)?.run(`window.dispatchEvent(new CustomEvent(${JSON.stringify(event)}, { detail: ${JSON.stringify(detail)} }))`);
+
   const handleMessage = useCallback(
-    (where: "signin" | "tab") => (msg: PageMessage) => {
+    (where: "signin" | "tab", key: ViewKey) => (msg: PageMessage) => {
       if (msg.type === "session") onSessionFrom(where, msg);
       else if (msg.type === "counts") setCounts({ notifications: msg.notifications, letters: msg.letters });
       else if (msg.type === "haptic") {
         if (msg.style === "success") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
         else Haptics.impactAsync(msg.style === "medium" ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      } else if (msg.type === "play-plans") {
+        billing.plans().then((p) => reply(key, "inkwell-app-plans", p));
+      } else if (msg.type === "play-buy") {
+        billing.buy(msg.basePlan, msg.accountId).then((r) => {
+          if (r.status === "purchased") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+          reply(key, "inkwell-app-purchase", r);
+        });
+      } else if (msg.type === "play-confirmed") {
+        billing.confirm(msg.purchaseToken);
+      } else if (msg.type === "play-manage") {
+        billing.manage();
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [onSessionFrom],
   );
 
@@ -116,6 +136,20 @@ function Frame() {
     const sub = Linking.addEventListener("url", (e) => route(e.url));
     return () => sub.remove();
   }, [mode, tab]);
+
+  // A Play purchase the app didn't get to finish (closed mid-way, no
+  // connection): hand it to the pages so the server can check it and grant
+  // Plus. The server ignores it if it was already applied.
+  useEffect(() => {
+    if (mode !== "tabs") return;
+    const t = setTimeout(() => {
+      billing.unfinished().then((list) =>
+        list.forEach((r) => (["feed", "you"] as TabId[]).forEach((k) => reply(k, "inkwell-app-purchase", r))),
+      );
+    }, 4000);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode]);
 
   // Once signed in: ask for notifications (the system asks only once), then
   // hand the phone's token to the open pages.
@@ -232,7 +266,7 @@ function Frame() {
               key={`signin-${signInKey}`}
               ref={signInView}
               initialPath={signInPath}
-              onMessage={handleMessage("signin")}
+              onMessage={handleMessage("signin", "signin")}
             />
           </View>
         )}
@@ -247,7 +281,7 @@ function Frame() {
                       tabViews.current[id] = r;
                     }}
                     initialPath={TAB_ROOTS[id]}
-                    onMessage={handleMessage("tab")}
+                    onMessage={handleMessage("tab", id)}
                   />
                 </View>
               ) : null,
@@ -275,7 +309,7 @@ function Frame() {
       <Modal visible={editor !== null} animationType="slide" onRequestClose={() => setEditor(null)}>
         <SafeAreaView style={{ flex: 1, backgroundColor: theme.surface }} edges={["top", "bottom", "left", "right"]}>
           {editor && (
-            <InkwellWebView ref={editorView} initialPath={editor} onPathChange={onEditorPath} onMessage={handleMessage("tab")} />
+            <InkwellWebView ref={editorView} initialPath={editor} onPathChange={onEditorPath} onMessage={handleMessage("tab", "editor")} />
           )}
         </SafeAreaView>
       </Modal>

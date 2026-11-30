@@ -20,7 +20,7 @@ defmodule InkwellWeb.BillingController do
   # would open inkwell.social's checkout or start trials that email people in
   # inkwell.social's voice.
   plug :refuse_when_self_hosted
-       when action in [:checkout, :donor_checkout, :donate, :onboarding_checkout, :founding_checkout, :start_trial, :sync, :webhook]
+       when action in [:checkout, :donor_checkout, :donate, :onboarding_checkout, :founding_checkout, :start_trial, :sync, :webhook, :google_play_verify, :google_play_rtdn]
 
   defp refuse_when_self_hosted(conn, _opts) do
     if Inkwell.SelfHosted.enabled?() do
@@ -67,7 +67,7 @@ defmodule InkwellWeb.BillingController do
         |> put_status(:too_many_requests)
         |> json(%{error: "We just opened a checkout page for you. If it didn't appear, wait a few seconds and try again — nothing has been charged."})
 
-      {:error, reason} when reason in [:already_subscribed, :payment_failed, :cancel_scheduled] ->
+      {:error, reason} when reason in [:already_subscribed, :payment_failed, :cancel_scheduled, :google_play] ->
         plus_checkout_refused(conn, reason)
     end
   end
@@ -76,6 +76,14 @@ defmodule InkwellWeb.BillingController do
   def cancel(conn, _params) do
     user = conn.assigns.current_user
 
+    if Billing.google_play_plus?(user) do
+      plus_checkout_refused(conn, :google_play)
+    else
+      do_cancel(conn, user)
+    end
+  end
+
+  defp do_cancel(conn, user) do
     case Billing.cancel_subscription(user) do
       {:ok, _user} ->
         json(conn, %{ok: true})
@@ -235,7 +243,7 @@ defmodule InkwellWeb.BillingController do
         |> put_status(:too_many_requests)
         |> json(%{error: "We just opened a checkout page for you. If it didn't appear, wait a few seconds and try again — nothing has been charged."})
 
-      {:error, reason} when reason in [:already_subscribed, :payment_failed, :cancel_scheduled] ->
+      {:error, reason} when reason in [:already_subscribed, :payment_failed, :cancel_scheduled, :google_play] ->
         plus_checkout_refused(conn, reason)
     end
   end
@@ -257,6 +265,17 @@ defmodule InkwellWeb.BillingController do
 
   defp founding_checkout_response(conn, return_to) do
     user = conn.assigns.current_user
+
+    # Founding replaces a Square subscription by canceling it, but Inkwell
+    # can't cancel a Google Play one: that has to be done in Play first.
+    if Billing.google_play_plus?(user) and user.subscription_status in ["active", "past_due"] do
+      plus_checkout_refused(conn, :google_play)
+    else
+      do_founding_checkout(conn, user, return_to)
+    end
+  end
+
+  defp do_founding_checkout(conn, user, return_to) do
 
     with :ok <- check_billing_rate(user) do
       case Inkwell.Billing.Founding.create_checkout_session(user, return_to) do
@@ -367,8 +386,18 @@ defmodule InkwellWeb.BillingController do
             Inkwell.Square.plus_supporter_configured?(:year),
         plus_supporter_cents: Inkwell.Square.plus_supporter_cents(),
         plus_supporter_annual_cents: Inkwell.Square.plus_supporter_annual_cents(),
-        # "allowed" | "already_subscribed" | "payment_failed" | "cancel_scheduled"
+        # "allowed" | "already_subscribed" | "payment_failed" | "cancel_scheduled" | "google_play"
         plus_checkout: Atom.to_string(Billing.plus_checkout_state(user)),
+        # founding | google_play | square | trial | other | nil
+        plus_source: Billing.plus_source(user),
+        # The Android app buys Plus through Google Play (Inkwell.Billing.GooglePlay).
+        google_play: %{
+          available: Inkwell.Billing.GooglePlay.configured?(),
+          product_id: Inkwell.Billing.GooglePlay.product_id(),
+          account_id: user.id,
+          base_plan: user.google_play_base_plan,
+          manage_url: Inkwell.Billing.GooglePlay.manage_url()
+        },
         plus_resumable: Billing.plus_resumable?(user),
         # Only for a past_due member: Square's invoice page for the missed
         # renewal (or that it was written off) and when Plus stops (asks
@@ -573,6 +602,57 @@ defmodule InkwellWeb.BillingController do
     :ok
   end
 
+  @doc """
+  POST /api/billing/google-play {purchase_token} — the Android app bought
+  Plus through Google Play; the page inside the app sends the token here
+  with the session. Checked with Google before anything changes.
+  """
+  def google_play_verify(conn, %{"purchase_token" => token}) when is_binary(token) do
+    user = conn.assigns.current_user
+
+    case Inkwell.Billing.GooglePlay.verify(user, token) do
+      {:ok, updated} ->
+        json(conn, %{ok: true, subscription_tier: updated.subscription_tier, subscription_status: updated.subscription_status})
+
+      {:error, :pending} ->
+        conn |> put_status(202) |> json(%{ok: false, code: "pending", error: "Google Play is still processing the payment. Plus starts as soon as it goes through."})
+
+      {:error, :wrong_account} ->
+        conn |> put_status(403) |> json(%{code: "wrong_account", error: "That purchase belongs to another Inkwell account."})
+
+      {:error, :not_configured} ->
+        conn |> put_status(503) |> json(%{code: "not_configured", error: "Purchases through Google Play aren't switched on yet."})
+
+      {:error, :retry} ->
+        conn |> put_status(503) |> json(%{code: "retry", error: "Couldn't reach Google Play just now. Your purchase is safe; we'll finish it shortly."})
+
+      {:error, reason} when reason in [:not_found, :wrong_product] ->
+        conn |> put_status(422) |> json(%{code: Atom.to_string(reason), error: "Google Play doesn't recognise that purchase."})
+
+      {:error, _} ->
+        conn |> put_status(422) |> json(%{code: "invalid", error: "Couldn't apply that purchase."})
+    end
+  end
+
+  def google_play_verify(conn, _),
+    do: conn |> put_status(422) |> json(%{code: "invalid", error: "purchase_token is required"})
+
+  @doc """
+  POST /api/billing/google-play/rtdn?token=… — Google Play's Real-time
+  developer notifications, pushed by Pub/Sub. Always 204 once the token
+  matches (Pub/Sub retries anything else).
+  """
+  def google_play_rtdn(conn, params) do
+    expected = (Application.get_env(:inkwell, :google_play) || %{})[:rtdn_token]
+
+    if is_binary(expected) and is_binary(params["token"]) and Plug.Crypto.secure_compare(params["token"], expected) do
+      Inkwell.Workers.GooglePlayWorker.new(%{"notification" => Map.drop(params, ["token"])}) |> Oban.insert()
+      send_resp(conn, 204, "")
+    else
+      send_resp(conn, 403, "")
+    end
+  end
+
   # See Billing.plus_checkout_state/1 for the rules and why.
   defp check_no_active_plus(user) do
     case Billing.plus_checkout_state(user) do
@@ -589,6 +669,16 @@ defmodule InkwellWeb.BillingController do
         "Checkout is temporarily unavailable — this is our problem, not your card, " <>
           "and nothing has been charged. We've been alerted and will email you when it's fixed.",
       code: "checkout_unavailable"
+    })
+  end
+
+  defp plus_checkout_refused(conn, :google_play) do
+    conn
+    |> put_status(:conflict)
+    |> json(%{
+      error: "Your Plus is through Google Play. Change or cancel it in the Play Store's Subscriptions.",
+      code: "google_play",
+      manage_url: Inkwell.Billing.GooglePlay.manage_url()
     })
   end
 

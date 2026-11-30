@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import type { SessionUser } from "@/lib/session";
 import { postToApp } from "@/lib/native-app";
+import { verifyPlayPurchase, type PlayPurchase } from "@/lib/app-purchase";
 
 /**
  * Inside the Inkwell app only (AppShell renders it when the request came from
@@ -66,6 +67,21 @@ export function AppBridge({ user }: { user: SessionUser | null }) {
     window.addEventListener("inkwell-app-push", onPush);
     register((window as unknown as { __inkwellPush?: AppPushDetail }).__inkwellPush);
     return () => window.removeEventListener("inkwell-app-push", onPush);
+  }, [user]);
+
+  // A Play purchase the app didn't finish last time (it closed mid-way, or
+  // there was no connection): have the server check it and grant Plus.
+  useEffect(() => {
+    if (!user) return;
+    const seen = new Set<string>();
+    const onPurchase = (e: Event) => {
+      const d = (e as CustomEvent<PlayPurchase>).detail;
+      if (d?.status !== "restore" || seen.has(d.purchaseToken)) return;
+      seen.add(d.purchaseToken);
+      verifyPlayPurchase(d.purchaseToken);
+    };
+    window.addEventListener("inkwell-app-purchase", onPurchase);
+    return () => window.removeEventListener("inkwell-app-purchase", onPurchase);
   }, [user]);
 
   return null;

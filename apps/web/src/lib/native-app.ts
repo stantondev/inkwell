@@ -29,7 +29,12 @@ export type AppMessage =
   | { type: "session"; signedIn: boolean; username?: string | null; avatarUrl?: string | null; path: string }
   | { type: "counts"; notifications: number; letters: number; drafts: number }
   | { type: "share"; url: string; title?: string; text?: string }
-  | { type: "haptic"; style?: "light" | "medium" | "success" };
+  | { type: "haptic"; style?: "light" | "medium" | "success" }
+  // Plus through Google Play (lib/app-purchase.ts)
+  | { type: "play-plans" }
+  | { type: "play-buy"; basePlan: string; accountId: string }
+  | { type: "play-confirmed"; purchaseToken: string }
+  | { type: "play-manage" };
 
 type NativeBridge = { postMessage: (data: string) => void };
 
@@ -45,3 +50,4 @@ export function postToApp(message: AppMessage): boolean {
     return false;
   }
 }
+

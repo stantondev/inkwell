@@ -268,6 +268,23 @@ if config_env() == :prod do
       :ok
   end
 
+  # Plus bought in the Android app through Google Play Billing
+  # (Inkwell.Billing.GooglePlay). The service account must be invited in Play
+  # Console with "View financial data" and "Manage orders and subscriptions";
+  # FCM's service account works if it's the one invited.
+  play_account =
+    case Jason.decode(env.("GOOGLE_PLAY_SERVICE_ACCOUNT") || env.("FCM_SERVICE_ACCOUNT") || "") do
+      {:ok, %{"client_email" => email, "private_key" => key}} -> %{client_email: email, private_key: key}
+      _ -> nil
+    end
+
+  config :inkwell, :google_play, %{
+    package: env.("GOOGLE_PLAY_PACKAGE") || "social.inkwell.app",
+    product_id: env.("GOOGLE_PLAY_PRODUCT_ID") || "inkwell_plus",
+    service_account: play_account,
+    rtdn_token: env.("GOOGLE_PLAY_RTDN_TOKEN")
+  }
+
   # Gazette hashtag ingestion (optional, disabled by default).
   # Kill switch: flip GAZETTE_INGESTION_ENABLED to "true" to activate the
   # hourly cron that polls Mastodon public hashtag timelines for news-topic

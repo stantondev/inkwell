@@ -14,7 +14,9 @@ import {
   type PlusPrices,
 } from "@/lib/plus-pitch";
 import { MembershipPicker } from "@/components/membership-picker";
-import { useState, useEffect, useRef } from "react";
+import { AppPlusPanel, type AppPlusStatus } from "@/components/app-plus-panel";
+import { useInApp } from "@/lib/use-in-app";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { resizeImage } from "@/lib/image-utils";
 import { getSite } from "@/lib/site";
@@ -103,6 +105,8 @@ function StepDots({ current, total }: { current: number; total: number }) {
 export default function WelcomePage() {
   const router = useRouter();
   const [step, setStep] = useState(0);
+  // Inside the Android app Plus is bought through Google Play.
+  const appMode = useInApp();
 
   // Step 1: Username & Display Name
   const [username, setUsername] = useState("");
@@ -1023,6 +1027,22 @@ export default function WelcomePage() {
                 Writing on Inkwell is free. It has no ads and no investors: members pay the monthly bills.
               </p>
 
+              {/* Inside the app, Plus is bought through Google Play (store rules). */}
+              {appMode && (
+                <>
+                  <AppTierStep />
+                  <div className="flex items-center justify-between gap-4 pt-4 mt-1 border-t" style={{ borderColor: "var(--border)" }}>
+                    <button type="button" onClick={prevStep} className="text-sm transition-colors hover:underline" style={{ color: "var(--muted)" }}>
+                      Back
+                    </button>
+                    <button type="button" onClick={nextStep} className="rounded-full px-6 py-2.5 text-sm font-medium" style={{ background: "var(--accent)", color: "var(--background)" }}>
+                      Continue
+                    </button>
+                  </div>
+                </>
+              )}
+              {!appMode && (<>
+
               {activatingSubscription && (
                 <div className="flex items-center justify-center gap-2 py-6">
                   <svg className="animate-spin" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -1236,6 +1256,7 @@ export default function WelcomePage() {
                   </div>
                 </>
               )}
+              </>)}
             </div>
           )}
 
@@ -1444,4 +1465,17 @@ export default function WelcomePage() {
       </div>
     </div>
   );
+}
+
+/** Onboarding's Plus choice inside the app: Google Play's purchase panel. */
+function AppTierStep() {
+  const [status, setStatus] = useState<AppPlusStatus | null>(null);
+  const load = useCallback(() => {
+    fetch("/api/billing/status")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d?.data && setStatus(d.data))
+      .catch(() => {});
+  }, []);
+  useEffect(load, [load]);
+  return <AppPlusPanel status={status} onChanged={load} compact />;
 }

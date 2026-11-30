@@ -22454,3 +22454,43 @@ body:not([data-look="classic"]) .entry-letter[class*="page-text-"] .entry-letter
 body[data-app] { -webkit-tap-highlight-color: transparent; }
 body[data-app] button,
 body[data-app] [role="button"] { -webkit-user-select: none; user-select: none; }
+
+/* --- Plus inside the Android app (components/app-plus-panel.tsx) ---------- */
+.app-plus {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.app-plus-title { font-family: var(--font-lora, Georgia, serif); font-size: 18px; font-weight: 600; margin: 0; }
+.app-plus-text { font-size: 14px; line-height: 1.55; color: var(--foreground); margin: 0; }
+.app-plus-muted { color: var(--muted); }
+.app-plus-points { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.5; color: var(--muted); display: grid; gap: 4px; }
+.app-plus-points strong { color: var(--foreground); font-weight: 600; }
+.app-plus-per { font-size: 12px; font-weight: 400; color: var(--muted); }
+.app-plus-buy {
+  min-height: 48px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--background);
+  font-weight: 600;
+  font-size: 15px;
+}
+.app-plus-buy:disabled { opacity: 0.6; }
+.app-plus-secondary {
+  align-self: flex-start;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 500;
+}
+.app-plus-fine { font-size: 12px; line-height: 1.5; color: var(--muted); margin: 0; }
+.app-plus-message { font-size: 13.5px; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-hover); }
+.app-plus-message--ok { color: var(--accent); }
+.app-plus-message--error { color: var(--danger, #b91c1c); }

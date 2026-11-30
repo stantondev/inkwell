@@ -14,7 +14,9 @@ import {
   type PlusLevel,
 } from "@/lib/plus-pitch";
 import { MembershipPicker } from "@/components/membership-picker";
-import { useState, useEffect } from "react";
+import { AppPlusPanel } from "@/components/app-plus-panel";
+import { useInApp } from "@/lib/use-in-app";
+import { useState, useEffect, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 
 interface BillingStatus {
@@ -38,7 +40,10 @@ interface BillingStatus {
   plus_supporter_annual_cents?: number;
   storage?: StorageSummary;
   /** Whether a new Plus checkout is safe (see Billing.plus_checkout_state/1). */
-  plus_checkout?: "allowed" | "already_subscribed" | "payment_failed" | "cancel_scheduled";
+  plus_checkout?: "allowed" | "already_subscribed" | "payment_failed" | "cancel_scheduled" | "google_play";
+  /** Where Plus comes from: founding | google_play | square | trial | other. */
+  plus_source?: string | null;
+  google_play?: { available: boolean; product_id: string; account_id: string; base_plan?: string | null; manage_url: string };
   /** A canceled Plus subscription with paid days left that can be kept. */
   plus_resumable?: boolean;
   /** A past_due member's missed renewal (Billing.UnpaidRenewals). */
@@ -123,7 +128,35 @@ function formatBillingDay(iso: string) {
   return new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
 }
 
+/**
+ * Inside the Android app, Plus is bought through Google Play (store rules),
+ * so the app gets its own short page; the website keeps everything below.
+ */
 export default function BillingPage() {
+  const app = useInApp();
+  return app ? <AppBillingPage /> : <WebBillingPage />;
+}
+
+function AppBillingPage() {
+  const [status, setStatus] = useState<BillingStatus | null>(null);
+  const load = useCallback(() => {
+    fetch("/api/billing/status")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d?.data && setStatus(d.data))
+      .catch(() => {});
+  }, []);
+  useEffect(load, [load]);
+
+  if (!status) return <p className="text-sm" style={{ color: "var(--muted)" }}>Loading…</p>;
+  return (
+    <div className="space-y-6">
+      <AppPlusPanel status={status} onChanged={load} />
+      {status.storage && <StorageCard storage={status.storage} isPlus={status.subscription_tier === "plus"} />}
+    </div>
+  );
+}
+
+function WebBillingPage() {
   const searchParams = useSearchParams();
   const [status, setStatus] = useState<BillingStatus | null>(null);
   const [loading, setLoading] = useState(true);
@@ -476,6 +509,18 @@ export default function BillingPage() {
   return (
     <div>
       {/* Banners */}
+      {status?.plus_source === "google_play" && (
+        <div
+          className="rounded-lg p-4 mb-4 text-sm"
+          style={{ background: "color-mix(in srgb, var(--accent) 8%, transparent)", border: "1px solid var(--border)" }}
+        >
+          <strong>Your Plus is billed through Google Play</strong>, from the Inkwell app. To change or cancel it, use{" "}
+          <a href={status.google_play?.manage_url} target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)" }}>
+            Google Play&apos;s subscriptions
+          </a>
+          .
+        </div>
+      )}
       {syncing && (
         <div
           className="rounded-lg p-4 mb-4 text-sm"
@@ -832,7 +877,15 @@ export default function BillingPage() {
                 })}
               </p>
             )}
-            {isCanceled ? (
+            {status?.plus_source === "google_play" ? (
+              <p className="text-xs mt-2" style={{ color: "var(--muted)" }}>
+                Billed through Google Play. Change or cancel it in{" "}
+                <a href={status.google_play?.manage_url} target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)" }}>
+                  Google Play&apos;s subscriptions
+                </a>
+                .
+              </p>
+            ) : isCanceled ? (
               <p className="text-xs mt-2" style={{ color: "var(--muted)" }}>
                 Your subscription has been canceled. You&apos;ll retain Plus features until the end of your billing period.
               </p>

@@ -13,11 +13,11 @@ defmodule Inkwell.PushDevicesTest do
     key = :public_key.generate_key({:rsa, 2048, 65537})
     pem = :public_key.pem_encode([:public_key.pem_entry_encode(:RSAPrivateKey, key)])
     Application.put_env(:inkwell, :fcm, %{project_id: "inkwell-test", client_email: "push@inkwell-test.iam.gserviceaccount.com", private_key: pem})
-    :persistent_term.erase({Fcm, :access_token})
+    Inkwell.GoogleServiceAccount.forget(%{client_email: "push@inkwell-test.iam.gserviceaccount.com"}, "https://www.googleapis.com/auth/firebase.messaging")
 
     on_exit(fn ->
       Application.delete_env(:inkwell, :fcm)
-      :persistent_term.erase({Fcm, :access_token})
+      Inkwell.GoogleServiceAccount.forget(%{client_email: "push@inkwell-test.iam.gserviceaccount.com"}, "https://www.googleapis.com/auth/firebase.messaging")
     end)
 
     %{key: key}
