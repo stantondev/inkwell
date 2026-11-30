@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useEffect } from "react";
+import { useCallback, useRef, useEffect, useState } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
@@ -10,7 +10,14 @@ import CharacterCount from "@tiptap/extension-character-count";
 import Underline from "@tiptap/extension-underline";
 import Typography from "@tiptap/extension-typography";
 import type { Editor } from "@tiptap/react";
-import { resizeEntryImage } from "@/lib/image-utils";
+import { Selection } from "@tiptap/pm/state";
+import {
+  imageFilesFrom,
+  hasOnlyOtherFiles,
+  uploadImageFile,
+  addingLabel,
+  pictureInsertPoint,
+} from "@/lib/image-paste";
 
 interface LetterEditorProps {
   content: string;
@@ -47,6 +54,10 @@ export function LetterEditor({
   onSubmitRef.current = onSubmit;
   const enterToSendRef = useRef(enterToSend);
   enterToSendRef.current = enterToSend;
+  const [adding, setAdding] = useState(0);
+  const [pictureError, setPictureError] = useState("");
+  // Set below once the editor exists; the editor's handlers are made once.
+  const addFilesRef = useRef<(files: File[]) => void>(() => {});
 
   const editor = useEditor({
     extensions: [
@@ -72,6 +83,35 @@ export function LetterEditor({
     editorProps: {
       attributes: {
         class: "letter-editor-tiptap",
+      },
+      handleDrop: (view, event, _slice, moved) => {
+        if (moved) return false;
+        const files = imageFilesFrom(event.dataTransfer);
+        if (files.length === 0) {
+          if (hasOnlyOtherFiles(event.dataTransfer)) {
+            event.preventDefault();
+            setPictureError("Only pictures can be added to a letter.");
+            return true;
+          }
+          return false;
+        }
+        event.preventDefault();
+        // Put the pictures where they were dropped.
+        const at = view.posAtCoords({ left: event.clientX, top: event.clientY });
+        if (at) {
+          const { state } = view;
+          const pos = Math.min(at.pos, state.doc.content.size);
+          view.dispatch(state.tr.setSelection(Selection.near(state.doc.resolve(pos))));
+        }
+        addFilesRef.current(files);
+        return true;
+      },
+      handlePaste: (_view, event) => {
+        const files = imageFilesFrom(event.clipboardData);
+        if (files.length === 0) return false;
+        event.preventDefault();
+        addFilesRef.current(files);
+        return true;
       },
       handleKeyDown: (_view, event) => {
         if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
@@ -108,27 +148,40 @@ export function LetterEditor({
     fileInputRef.current?.click();
   }, []);
 
-  const handleFileChange = useCallback(
-    async (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
-      if (!file || !editor) return;
-      e.target.value = "";
-
-      try {
-        const dataUri = await resizeEntryImage(file);
-        const res = await fetch("/api/images", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ image: dataUri }),
-        });
-        if (!res.ok) throw new Error("Upload failed");
-        const { data } = await res.json();
-        editor.chain().focus().setImage({ src: `/api/images/${data.id}` }).run();
-      } catch {
-        // silently fail
+  // Upload pictures one by one, each going in where the cursor is.
+  const addFiles = useCallback(
+    async (files: File[]) => {
+      if (!editor || files.length === 0) return;
+      setPictureError("");
+      setAdding((n) => n + files.length);
+      for (const file of files) {
+        const result = await uploadImageFile(file);
+        setAdding((n) => Math.max(0, n - 1));
+        if (!result.ok) {
+          setPictureError(result.message);
+          if (result.storageFull) {
+            setAdding(0);
+            break;
+          }
+          continue;
+        }
+        const src = `/api/images/${result.id}`;
+        const at = pictureInsertPoint(editor.state);
+        if (at === null) editor.chain().focus().setImage({ src }).run();
+        else editor.chain().focus().insertContentAt(at, { type: "image", attrs: { src } }).run();
       }
     },
     [editor]
+  );
+  addFilesRef.current = addFiles;
+
+  const handleFileChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const files = Array.from(e.target.files ?? []).filter((f) => f.type.startsWith("image/"));
+      e.target.value = "";
+      addFiles(files);
+    },
+    [addFiles]
   );
 
   const addLink = useCallback(() => {
@@ -157,9 +210,28 @@ export function LetterEditor({
       <div className="letter-editor-content">
         <EditorContent editor={editor} />
       </div>
+      {(adding > 0 || pictureError) && (
+        <p
+          className="letter-editor-picture-status"
+          role={pictureError ? "alert" : "status"}
+          style={{ color: pictureError && adding === 0 ? "var(--danger)" : "var(--muted)" }}
+        >
+          {adding > 0 ? addingLabel(adding) : pictureError}
+          {pictureError && adding === 0 && pictureError.startsWith("Your picture storage") && (
+            <>
+              {" "}
+              <a href="/settings/billing#storage" target="_blank" rel="noopener">See your storage</a>
+            </>
+          )}
+          {pictureError && adding === 0 && (
+            <button type="button" onClick={() => setPictureError("")} aria-label="Dismiss">×</button>
+          )}
+        </p>
+      )}
       <input
         ref={fileInputRef}
         type="file"
+        multiple
         accept="image/*"
         onChange={handleFileChange}
         style={{ display: "none" }}

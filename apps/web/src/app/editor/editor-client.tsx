@@ -20,7 +20,7 @@ import { Table, TableRow, TableCell, TableHeader } from "@tiptap/extension-table
 import TaskList from "@tiptap/extension-task-list";
 import TaskItem from "@tiptap/extension-task-item";
 import type { Editor } from "@tiptap/react";
-import { NodeSelection } from "@tiptap/pm/state";
+import { NodeSelection, Selection } from "@tiptap/pm/state";
 import NextLink from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { draftsCreatedHere } from "./created-here";
@@ -28,6 +28,10 @@ import { ScheduleButton } from "./schedule-button";
 import { songFrom, mightBeFediverseMedia, parseMusicUrl, resolveMusicEmbed, type MusicMetadata } from "@/lib/music";
 import { ListeningCard } from "@/components/listening-card";
 import { resizeEntryImage } from "@/lib/image-utils";
+import { imageFilesFrom, uploadImageFile, uploadImageBatch, addingLabel, pictureInsertPoint } from "@/lib/image-paste";
+
+/** Dropping or pasting this many pictures at once makes a photo gallery. */
+const GALLERY_FROM = 3;
 import { CATEGORIES } from "@/lib/categories";
 import { Spacing } from "@/lib/tiptap-spacing";
 import { CircleEmbed, type CircleEmbedAttrs } from "@/lib/tiptap-circle-embed";
@@ -1681,6 +1685,8 @@ export function EditorClient() {
   const [newsletterMode, setNewsletterMode] = useState<"each" | "weekly" | "count">("each");
   const [digestCount, setDigestCount] = useState(3);
   const [isPlus, setIsPlus] = useState(false);
+  const isPlusRef = useRef(false);
+  isPlusRef.current = isPlus;
   const [hasWriterPlan, setHasWriterPlan] = useState(false);
   const [hasStripeConnect, setHasStripeConnect] = useState(false);
   const [scheduleSend, setScheduleSend] = useState(false);
@@ -1701,6 +1707,16 @@ export function EditorClient() {
   const gazetteStoryRef = useRef<string | null>(null);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [storageExceeded, setStorageExceeded] = useState(false);
+  // A short note about pictures being added (progress, a gallery made, a failure).
+  const [pictureNote, setPictureNoteState] = useState<{ text: string; error: boolean } | null>(null);
+  const pictureNoteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const setPictureNote = useCallback((text: string, error = false, sticky = false) => {
+    if (pictureNoteTimer.current) clearTimeout(pictureNoteTimer.current);
+    setPictureNoteState(text ? { text, error } : null);
+    if (text && !error && !sticky) {
+      pictureNoteTimer.current = setTimeout(() => setPictureNoteState(null), 7000);
+    }
+  }, []);
   // Free-plan draft limit, as the API reports it when it's reached.
   const [draftLimit, setDraftLimit] = useState(DEFAULT_DRAFT_LIMIT);
   // The signed-in writer, for links back to their journal.
@@ -1872,32 +1888,65 @@ export function EditorClient() {
   const uploadImage = useCallback(async (file: File, ed: Editor | null) => {
     if (!ed) return;
     setIsUploadingImage(true);
+    setPictureNote(addingLabel(1), false, true);
     try {
-      const dataUri = await resizeEntryImage(file);
-      const res = await fetch("/api/images", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ image: dataUri }),
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        const code = (err as { error?: string }).error;
-        if (code === "storage_limit_exceeded") {
+      const result = await uploadImageFile(file);
+      if (!result.ok) {
+        if (result.storageFull) {
           setStorageExceeded(true);
-          return;
+          setPictureNote(result.message, true);
+        } else {
+          setPictureNote(result.message, true);
         }
-        throw new Error(code ?? "Upload failed");
+        return;
       }
-      const { data } = await res.json();
+      setPictureNote("");
       // Insert using the API URL (served from Phoenix backend)
-      const imageUrl = `${window.location.origin}${data.url}`;
-      ed.chain().focus().insertPicture({ src: imageUrl }).run();
-    } catch (err) {
-      alert(`Image upload failed: ${err instanceof Error ? err.message : "Unknown error"}`);
+      const imageUrl = `${window.location.origin}${result.url}`;
+      const at = pictureInsertPoint(ed.state);
+      if (at === null) ed.chain().focus().insertPicture({ src: imageUrl }).run();
+      else ed.chain().focus().insertContentAt(at, { type: "image", attrs: { src: imageUrl, alt: null } }).run();
     } finally {
       setIsUploadingImage(false);
     }
-  }, []);
+  }, [setPictureNote]);
+
+  // Several pictures dropped or pasted at once: two go in one after the
+  // other; three or more become a photo gallery (up to the gallery limit).
+  const addDroppedPictures = useCallback(async (files: File[], ed: Editor | null) => {
+    if (!ed || files.length === 0) return;
+    if (files.length < GALLERY_FROM) {
+      for (const f of files) await uploadImage(f, ed);
+      return;
+    }
+    const limit = isPlusRef.current ? 20 : 6;
+    const toUpload = files.slice(0, limit);
+    setIsUploadingImage(true);
+    setPictureNote(addingLabel(toUpload.length), false, true);
+    try {
+      const result = await uploadImageBatch(toUpload);
+      if (!result.ok) {
+        if (result.storageFull) setStorageExceeded(true);
+        setPictureNote(result.message, true);
+        return;
+      }
+      const gallery = {
+        layout: "grid" as const,
+        columns: toUpload.length === 4 ? 2 : 3,
+        photos: result.ids.map((imageId, order) => ({ imageId, caption: "", alt: "", order })),
+      };
+      const at = pictureInsertPoint(ed.state);
+      if (at === null) ed.chain().focus().insertPhotoGallery(gallery).run();
+      else ed.chain().focus().insertContentAt(at, { type: "photoGallery", attrs: gallery }).run();
+      setPictureNote(
+        files.length > limit
+          ? `Made a gallery of the first ${limit} pictures (a gallery holds ${limit}${isPlusRef.current ? "" : ", or 20 with Plus"}). Click it to add captions.`
+          : "Made a photo gallery. Click it to add captions, descriptions or change the layout.",
+      );
+    } finally {
+      setIsUploadingImage(false);
+    }
+  }, [uploadImage, setPictureNote]);
 
   // Detect @mention in TipTap editor content
   const detectMentionInEditor = useCallback((e: Editor) => {
@@ -2034,29 +2083,30 @@ export function EditorClient() {
       scrollMargin: { top: 72, bottom: 72, left: 0, right: 0 },
       scrollThreshold: { top: 72, bottom: 72, left: 0, right: 0 },
       handleDrop: (view, event, _slice, moved) => {
-        if (moved || !event.dataTransfer?.files?.length) return false;
-        const file = event.dataTransfer.files[0];
-        if (!file.type.startsWith("image/")) return false;
+        if (moved) return false;
+        const files = imageFilesFrom(event.dataTransfer);
+        if (files.length === 0) return false;
         event.preventDefault();
-        const customEvent = new CustomEvent("inkwell-image-drop", { detail: { file } });
-        document.dispatchEvent(customEvent);
+        // Put the pictures where they were dropped, not where the cursor was.
+        const at = view.posAtCoords({ left: event.clientX, top: event.clientY });
+        if (at) {
+          const { state } = view;
+          const pos = Math.min(at.pos, state.doc.content.size);
+          view.dispatch(state.tr.setSelection(Selection.near(state.doc.resolve(pos))));
+        }
+        document.dispatchEvent(new CustomEvent("inkwell-image-drop", { detail: { files } }));
         return true;
       },
       handlePaste: (_view, event) => {
         const items = event.clipboardData?.items;
         if (!items) return false;
 
-        // 1. Check for image pastes first (existing behavior)
-        for (const item of items) {
-          if (item.type.startsWith("image/")) {
-            event.preventDefault();
-            const file = item.getAsFile();
-            if (file) {
-              const customEvent = new CustomEvent("inkwell-image-drop", { detail: { file } });
-              document.dispatchEvent(customEvent);
-            }
-            return true;
-          }
+        // 1. Pictures first (screenshots, copied images, copied files)
+        const pastedImages = imageFilesFrom(event.clipboardData);
+        if (pastedImages.length > 0) {
+          event.preventDefault();
+          document.dispatchEvent(new CustomEvent("inkwell-image-drop", { detail: { files: pastedImages } }));
+          return true;
         }
 
         // 2. Check for Markdown in plain text paste
@@ -2173,12 +2223,13 @@ export function EditorClient() {
   // Listen for custom image drop/paste events
   useEffect(() => {
     const handler = (e: Event) => {
-      const file = (e as CustomEvent).detail?.file;
-      if (file && editor) uploadImage(file, editor);
+      const detail = (e as CustomEvent).detail ?? {};
+      const files: File[] = detail.files ?? (detail.file ? [detail.file] : []);
+      if (files.length > 0 && editor) addDroppedPictures(files, editor);
     };
     document.addEventListener("inkwell-image-drop", handler);
     return () => document.removeEventListener("inkwell-image-drop", handler);
-  }, [editor, uploadImage]);
+  }, [editor, addDroppedPictures]);
 
   // Focus mode: add body class for CSS Nav hiding + Esc to exit
   useEffect(() => {
@@ -5036,6 +5087,19 @@ export function EditorClient() {
           }}
           onClose={() => setLinkEmbedOpen(false)}
         />
+      )}
+
+      {pictureNote && (
+        <div
+          className={`editor-picture-note${pictureNote.error ? " editor-picture-note-error" : ""}`}
+          role={pictureNote.error ? "alert" : "status"}
+        >
+          <span>{pictureNote.text}</span>
+          {pictureNote.error && storageExceeded && (
+            <a href="/settings/billing#storage" target="_blank" rel="noopener">See your storage</a>
+          )}
+          <button type="button" onClick={() => setPictureNote("")} aria-label="Dismiss">×</button>
+        </div>
       )}
 
       {/* Photo gallery editor modal */}

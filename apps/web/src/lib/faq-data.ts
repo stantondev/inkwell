@@ -77,7 +77,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: "write-entry",
     question: "How do I write and publish an entry?",
     answer:
-      'Click <strong>Write an entry</strong> in the sidebar (or the Write button on your phone) to open the editor. Type <strong>/</strong> on a new line for headings, lists, checklists and pictures, or use the toolbar. Choose who can read it in <strong>Settings</strong>, then click <strong>Publish</strong>: you\'ll see who it goes to before it goes out. Drafts save themselves as you write.',
+      'Click <strong>Write an entry</strong> in the sidebar (or the Write button on your phone) to open the editor. Type <strong>/</strong> on a new line for headings, lists, checklists and pictures, or use the toolbar. To add pictures, drag them onto the page or paste them: one or two go in where you drop them, and three or more become a photo gallery. Choose who can read it in <strong>Settings</strong>, then click <strong>Publish</strong>: you\'ll see who it goes to before it goes out. Drafts save themselves as you write.',
     category: "writing",
   },
   {
@@ -233,7 +233,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: "letters",
     question: "What are Letters?",
     answer:
-      'Letters are private messages between pen pals — and fediverse accounts you follow or that follow you. Open <a href="/letters">Letters</a> and press <strong>New letter</strong>. Use the &#8943; menu on a conversation to archive, mute, mark as unread or delete it for yourself, and the search box to find old letters. Under <strong>Who can write to you</strong> you can let people who aren&rsquo;t your pen pals send one letter request, which waits quietly in your Requests tab until you accept or decline.',
+      'Letters are private messages between pen pals — and fediverse accounts you follow or that follow you. Open <a href="/letters">Letters</a> and press <strong>New letter</strong>. To add a picture to a letter, drag it in or paste it. Use the &#8943; menu on a conversation to archive, mute, mark as unread or delete it for yourself, and the search box to find old letters. Under <strong>Who can write to you</strong> you can let people who aren&rsquo;t your pen pals send one letter request, which waits quietly in your Requests tab until you accept or decline.',
     category: "social",
   },
   {

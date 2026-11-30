@@ -22494,3 +22494,71 @@ body[data-app] [role="button"] { -webkit-user-select: none; user-select: none; }
 .app-plus-message { font-size: 13.5px; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-hover); }
 .app-plus-message--ok { color: var(--accent); }
 .app-plus-message--error { color: var(--danger, #b91c1c); }
+
+/* Pictures being added to a letter by drag, paste or the picture button. */
+.letter-editor-picture-status {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.35rem 0.75rem 0;
+  font-size: 0.8rem;
+  font-style: italic;
+  line-height: 1.4;
+}
+.letter-editor-picture-status a { color: var(--accent); text-decoration: underline; font-style: normal; }
+.letter-editor-picture-status button {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0.15rem 0.35rem;
+  cursor: pointer;
+}
+/* Pictures in a letter being written fit the page. */
+.letter-editor-tiptap img { max-width: 100%; height: auto; border-radius: 4px; }
+
+/* Pictures being added to an entry: progress, a gallery made, or what failed. */
+.editor-picture-note {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: min(34rem, calc(100vw - 2rem));
+  padding: 0.55rem 0.6rem 0.55rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 0.85rem;
+  line-height: 1.35;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+  animation: editor-picture-note-in 160ms ease-out;
+}
+.editor-picture-note-error { border-color: var(--danger); }
+.editor-picture-note-error span { color: var(--danger); }
+.editor-picture-note a { color: var(--accent); text-decoration: underline; white-space: nowrap; }
+.editor-picture-note button {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 0.2rem 0.4rem;
+  cursor: pointer;
+  border-radius: 999px;
+}
+/* Above the phone toolbar that sits on the keyboard. */
+@media (max-width: 767px) {
+  .editor-picture-note { bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)); border-radius: 14px; }
+}
+@keyframes editor-picture-note-in {
+  from { opacity: 0; transform: translate(-50%, 6px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .editor-picture-note { animation: none; } }

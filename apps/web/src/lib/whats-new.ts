@@ -18,6 +18,16 @@ export interface WhatsNewItem {
 
 export const WHATS_NEW: WhatsNewItem[] = [
   {
+    id: "2026-11-30-drag-paste-pictures",
+    date: "2026-11-30",
+    title: "Drag or paste pictures into entries and letters",
+    body: "You can now drag pictures from your computer onto an entry or a letter, or paste one you've copied (a screenshot works too), and it goes in where you dropped it. In an entry, drop three or more at once and they become a photo gallery you can click to add captions or change the layout. If a picture can't be added, a short note says why, like when it's too big or your storage is full.",
+    howTo: "Drag pictures onto the page, or paste with ⌘V (Ctrl+V).",
+    href: "/editor",
+    cta: "Write an entry",
+    tag: "Writing",
+  },
+  {
     id: "2026-11-20-membership",
     date: "2026-11-20",
     title: "Plus is now membership, and you can choose to pay a little more",
