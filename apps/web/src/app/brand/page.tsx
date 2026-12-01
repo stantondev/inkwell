@@ -354,7 +354,7 @@ export default function BrandPage() {
             <a href="mailto:hello@inkwell.social" className="underline underline-offset-2" style={{ color: "var(--accent)" }}>
               hello@inkwell.social
             </a><br />
-            Address: 1127 Pennington Ln, Westfield, IN 46074
+            Address: 7625 Station St, Indianapolis, IN 46240
           </p>
         </section>
 

@@ -30,14 +30,14 @@ export default async function PrivacyPage() {
         Privacy Policy
       </h1>
       <p className="text-sm mb-10" style={{ color: "var(--muted)" }}>
-        Last Updated: October 20, 2026
+        Last Updated: December 1, 2026
       </p>
 
       <div className="prose-legal flex flex-col gap-8 text-base leading-relaxed">
         <p>
-          This Privacy Policy describes how Inkwell (&ldquo;we,&rdquo; &ldquo;us,&rdquo; or &ldquo;our&rdquo;) collects,
-          uses, shares, and protects your personal information when you use the Inkwell platform at inkwell.social and all
-          related services (the &ldquo;Service&rdquo;).
+          This Privacy Policy describes how Inkwell Social LLC (&ldquo;Inkwell,&rdquo; &ldquo;we,&rdquo; &ldquo;us,&rdquo;
+          or &ldquo;our&rdquo;) collects, uses, shares, and protects your personal information when you use Inkwell at
+          inkwell.social, our mobile apps, and all related services (the &ldquo;Service&rdquo;).
         </p>
         <p>
           We are committed to transparency about our data practices. If you have questions about this policy, please
@@ -63,8 +63,9 @@ export default async function PrivacyPage() {
               and display name.
             </li>
             <li>
-              <strong>Journal content:</strong> The entries, comments, and other content you create on the Service,
-              including associated metadata such as mood tags, music metadata, and timestamps.
+              <strong>Journal content:</strong> The entries, footnotes, letters, and other content you create on the
+              Service, including associated details such as mood, music, location, and timestamps. Letters are private
+              between you and the people you write to, but they are stored on our servers like everything else.
             </li>
             <li>
               <strong>Stamps:</strong> When you send a stamp, we store which stamp, the day, and any note you write
@@ -76,10 +77,10 @@ export default async function PrivacyPage() {
               text, avatar images, and custom CSS/HTML profile themes.
             </li>
             <li>
-              <strong>Payment information:</strong> If you subscribe to Inkwell Plus, payment information is collected and
-              processed by our third-party payment processor, Stripe. We receive limited information such as the last four
-              digits of your card, billing address, and transaction history. We do not store full payment card numbers on
-              our servers.
+              <strong>Payment information:</strong> If you pay for Inkwell Plus, become a Founding Member, or give a
+              gift, your payment is handled by Square (on the website) or Google Play (in the Android app). We receive
+              limited information such as the name and email on the payment, the plan, payment dates and status, and
+              for card payments the card brand and last four digits. We never receive or store full card numbers.
             </li>
             <li>
               <strong>Communications:</strong> If you contact us for support, we collect the contents of your messages and
@@ -98,6 +99,11 @@ export default async function PrivacyPage() {
               account&apos;s public age and post and follower counts when you connect it, to help tell real people from
               spam accounts. Unlinking the account or deleting your Inkwell account deletes all of this, and for
               Bluesky we ask its server to end the sign-in too.
+            </li>
+            <li>
+              <strong>Push notifications:</strong> If you turn on notifications in your browser or the Android app, we
+              store the address your browser or phone gives us for delivering them (and, for the app, which sign-in it
+              belongs to). Turning notifications off or signing out removes it.
             </li>
             <li>
               <strong>Custom domain configuration:</strong> If you connect a custom domain to your profile (Plus
@@ -132,12 +138,10 @@ export default async function PrivacyPage() {
             <li>
               <strong>Which features get used:</strong> So we know which parts of Inkwell people use (and can retire the
               ones nobody does), we count uses of features that don&apos;t otherwise leave a record, like opening the
-              Gazette, the Feed, Explore&apos;s tabs, the stamp album or the game, translating a post, or arranging your
-              page. For each feature we save daily totals (members, signed-out visitors and uses), and for signed-in
-              members the first and last day they used it and on how many days; for the game, also how many letters you
-              started and delivered, how many writers you named and the furthest level you reached. We don&apos;t
-              record what you read,
-              search for or write, or the order you do things in. Signed-out visitors are counted once a day the same way
+              Gazette, the Feed, Explore&apos;s tabs, the stamp album, translating a post, or arranging your page. For
+              each feature we save daily totals (members, signed-out visitors and uses), and for signed-in members the
+              first and last day they used it and on how many days. We don&apos;t record what you read, search for or
+              write, or the order you do things in. Signed-out visitors are counted once a day the same way
               as reader counts: a one-way hash of the IP address and browser type with a daily random value, kept only
               in memory until the day ends; their IP address is never stored. Your browser remembers which features it
               has already reported today so it reports each only once. Only Inkwell&apos;s administrators see these
@@ -148,9 +152,9 @@ export default async function PrivacyPage() {
 
           <h3 className="font-semibold mt-4 mb-2">1.3 Information from Federation</h3>
           <p>
-            When users on other ActivityPub-compatible platforms interact with Inkwell (for example, by following an
-            Inkwell user or commenting on an entry), we may receive profile information and content from those external
-            servers, including usernames, profile pictures, avatars, and message content.
+            When people on other ActivityPub-compatible platforms or on Bluesky interact with Inkwell (for example, by
+            following an Inkwell writer, replying to an entry, or sending a letter), we receive profile information and
+            content from their servers, including usernames, display names, profile pictures, and message content.
           </p>
         </section>
 
@@ -176,7 +180,7 @@ export default async function PrivacyPage() {
                 <tbody>
                   {[
                     ["Provide the Service", "To operate, maintain, and deliver Inkwell\u2019s features, including hosting and displaying your journal entries, managing your account, and facilitating federation."],
-                    ["Process payments", "To process your Inkwell Plus subscription, writer subscription plans, and Postage payments through our payment processor."],
+                    ["Process payments", "To process Inkwell Plus subscriptions, Founding Memberships, and one-time gifts through our payment processors."],
                     ["Communicate with you", "To send service-related notifications (e.g., account verification, security alerts, billing confirmations) and respond to support inquiries."],
                     ["Improve the Service", "To analyze usage patterns, troubleshoot issues, and improve the performance and reliability of the platform."],
                     ["Enforce our Terms", "To detect and prevent abuse, spam, fraud, and violations of our Terms of Service and Acceptable Use Policy."],
@@ -217,17 +221,23 @@ export default async function PrivacyPage() {
               <strong>Federation (ActivityPub):</strong> When you publish content with public or federated visibility,
               your content, username, display name, and avatar are shared with other servers in the ActivityPub network.
               This is a core function of the Service and is necessary for federation to work. Content marked as
-              friends-only, private, or using custom filters is not federated.
+              friends-only, private, circle-only, or using custom filters is not federated. If you turn on sharing to
+              Bluesky, your public entries are also sent to Bluesky (through the Bridgy Fed bridge or your own Bluesky
+              account).
             </li>
             <li>
-              <strong>Payment processor:</strong> We share necessary billing information with our payment processor Stripe
-              to process subscription transactions, writer subscription plans, and Postage payments.
+              <strong>Payment processors:</strong> We share the billing information needed to take payments with Square
+              (website payments) and Google Play (purchases in the Android app).
             </li>
             <li>
               <strong>Hosting and infrastructure providers:</strong> Your data is stored on and processed by servers
               operated by Fly.io (application hosting, database, and TLS certificate provisioning for custom domains),
-              Cloudflare (DNS, content delivery, and email routing), and Resend (transactional email delivery). These
-              providers process data on our behalf in accordance with their respective data processing terms.
+              Tigris (storage for uploaded images), Cloudflare (DNS and email routing), Resend (sending email), Google
+              Firebase (delivering notifications to the Android app), DeepL (translating a post or comment when you ask
+              for a translation), and Postmark (receiving posts sent by email, if you use Post by Email). Our team also
+              receives internal alerts through Slack about events such as new payments and moderation reports, which
+              may include a username. These providers process data on our behalf under their own data processing
+              terms.
             </li>
             <li>
               <strong>Legal requirements:</strong> We will only disclose your information to law enforcement or government
@@ -271,8 +281,7 @@ export default async function PrivacyPage() {
             </li>
             <li>
               <strong>Sessions.</strong> Login sessions expire after 90 days of inactivity. If you use Inkwell regularly,
-              your session renews automatically. Magic link tokens used for sign-in expire after 15 minutes and can only
-              be used once.
+              your session renews automatically. Sign-in links expire after 30 minutes and can only be used once.
             </li>
             <li>
               <strong>Notifications.</strong> Read notifications are automatically deleted after 90 days. Unread
@@ -289,8 +298,9 @@ export default async function PrivacyPage() {
             <li>
               <strong>Account Deletion.</strong> You may delete your account at any time from your Settings page. When you
               delete your account, we immediately and permanently delete your profile, journal entries, images,
-              relationships, notifications, and all other personal data. Community contributions such as feedback posts
-              and comments are preserved in an anonymized form with no personally identifiable information attached.
+              relationships, notifications, and all other personal data, cancel any Plus subscription, and ask other
+              servers that received your public posts to delete them. Community contributions such as roadmap posts and
+              comments are preserved in an anonymized form with no personally identifiable information attached.
             </li>
             <li>
               <strong>API Keys.</strong> API keys remain active until you revoke them or they reach their optional expiration
@@ -330,13 +340,13 @@ export default async function PrivacyPage() {
             </li>
             <li>
               <strong>Privacy controls:</strong> You can control the visibility of each journal entry (public,
-              friends-only, private, or custom friend filters).
+              friends-only, private, circle members only, or custom friend filters).
             </li>
             <li>
               <strong>Newsletter subscriptions:</strong> If you subscribe to a writer&apos;s newsletter, you can
               unsubscribe at any time via the one-click unsubscribe link included in every newsletter email. Inkwell
-              also sends optional emails about activity on your account (footnotes, mentions, unread letters) and a
-              weekly email of new entries from writers you follow; each can be turned off in Settings → Notifications
+              also sends optional emails about activity on your account (footnotes, mentions, unread letters) and may
+              send a weekly email of new entries from writers you follow; each can be turned off in Settings → Notifications
               or with the link in the email. Service-critical emails (such as magic link sign-in and account security
               alerts) cannot be opted out of.
             </li>
@@ -554,7 +564,8 @@ export default async function PrivacyPage() {
             10. International Data Transfers
           </h2>
           <p>
-            Inkwell&apos;s servers are located in Chicago, IL, USA. If you access the Service from outside this
+            Inkwell&apos;s servers are located in Chicago, IL, USA, and uploaded images are stored with Tigris, which
+            may keep copies in more than one region. If you access the Service from outside this
             jurisdiction, your information may be transferred to, stored, and processed in a country that may not provide
             the same level of data protection as your jurisdiction.
           </p>
@@ -606,12 +617,12 @@ export default async function PrivacyPage() {
             contact us at:
           </p>
           <p className="mt-3">
-            <strong>Inkwell</strong><br />
+            <strong>Inkwell Social LLC</strong><br />
             Email:{" "}
             <a href="mailto:hello@inkwell.social" className="underline underline-offset-2" style={{ color: "var(--accent)" }}>
               hello@inkwell.social
             </a><br />
-            Address: 1127 Pennington Ln, Westfield, IN 46074
+            Address: 7625 Station St, Indianapolis, IN 46240
           </p>
         </section>
 

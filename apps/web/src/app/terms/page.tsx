@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { getSite } from "@/lib/site";
 import { OperatorPolicy } from "@/components/operator-policy";
 
@@ -14,701 +15,601 @@ export const metadata: Metadata = {
   alternates: { canonical: "/terms" },
 };
 
+const ADDRESS = "7625 Station St, Indianapolis, IN 46240";
+
+const linkStyle = { color: "var(--accent)" };
+
+function Mail() {
+  return (
+    <a href="mailto:hello@inkwell.social" className="underline underline-offset-2" style={linkStyle}>
+      hello@inkwell.social
+    </a>
+  );
+}
+
+function A({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className="underline underline-offset-2" style={linkStyle}>
+      {children}
+    </Link>
+  );
+}
+
+function H2({ children }: { children: ReactNode }) {
+  return (
+    <h2 className="text-xl font-semibold mb-3" style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}>
+      {children}
+    </h2>
+  );
+}
+
+function H3({ children }: { children: ReactNode }) {
+  return <h3 className="font-semibold mt-5 mb-2">{children}</h3>;
+}
+
 export default async function TermsPage() {
   // inkwell.social's own policy; a self-hosted server publishes its own.
   if (getSite().selfHosted) return <OperatorPolicy kind="terms" />;
 
   return (
-    <main
-      className="mx-auto max-w-3xl px-4 py-12"
-      style={{ color: "var(--foreground)" }}
-    >
-      <h1
-        className="text-3xl font-bold mb-2"
-        style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}
-      >
+    <main className="mx-auto max-w-3xl px-4 py-12" style={{ color: "var(--foreground)" }}>
+      <h1 className="text-3xl font-bold mb-2" style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}>
         Terms of Service
       </h1>
       <p className="text-sm mb-10" style={{ color: "var(--muted)" }}>
-        Last Updated: February 27, 2026
+        Last Updated: December 1, 2026
       </p>
 
       <div className="prose-legal flex flex-col gap-8 text-base leading-relaxed">
         <p>
           Welcome to Inkwell (&ldquo;Inkwell,&rdquo; &ldquo;we,&rdquo; &ldquo;us,&rdquo; or &ldquo;our&rdquo;).
-          Inkwell is a federated social journaling platform operated by Inkwell, a sole proprietorship based in Indiana.
-          These Terms of Service (&ldquo;Terms&rdquo;) govern your access to and use of the Inkwell platform, including
-          our website at inkwell.social, our applications, and all related services (collectively, the &ldquo;Service&rdquo;).
+          Inkwell is a federated social journaling platform operated by Inkwell Social LLC, an Indiana limited
+          liability company. These Terms of Service (&ldquo;Terms&rdquo;) govern your access to and use of Inkwell,
+          including our website at inkwell.social, our mobile apps, and all related services (together, the
+          &ldquo;Service&rdquo;).
         </p>
         <p>
-          By creating an account or using the Service, you agree to be bound by these Terms. If you do not agree to these
-          Terms, you may not use the Service.
+          By creating an account or using the Service, you agree to these Terms and to our{" "}
+          <A href="/privacy">Privacy Policy</A> and <A href="/guidelines">Community Guidelines</A>. If you do not
+          agree, please do not use the Service.
         </p>
 
         {/* 1. Eligibility */}
         <section>
-          <h2
-            className="text-xl font-semibold mb-3"
-            style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}
-          >
-            1. Eligibility
-          </h2>
+          <H2>1. Eligibility</H2>
           <p>
-            You must be at least 16 years of age to use the Service. If you are between 16 and 18 years of age (or the
-            age of majority in your jurisdiction), you represent that your parent or legal guardian has reviewed and agreed
-            to these Terms on your behalf.
+            You must be at least 16 years old to use the Service. If you are under 18 (or the age of majority where you
+            live), you confirm that a parent or legal guardian has reviewed and agreed to these Terms on your behalf.
           </p>
           <p className="mt-3">
-            By using the Service, you represent and warrant that you have the legal capacity to enter into a binding
-            agreement and that your use of the Service does not violate any applicable law or regulation.
+            By using the Service, you confirm that you are able to enter into a binding agreement and that your use of
+            the Service does not violate any law that applies to you.
           </p>
         </section>
 
         {/* 2. Your Account */}
         <section>
-          <h2
-            className="text-xl font-semibold mb-3"
-            style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}
-          >
-            2. Your Account
-          </h2>
+          <H2>2. Your Account</H2>
           <p>
-            To use certain features of the Service, you must create an account. You agree to provide accurate, current,
-            and complete information during registration and to update such information as necessary to keep it accurate.
+            You can create an account with your email address, or by signing in with a Mastodon (or other fediverse)
+            account or a Bluesky account. You agree to give accurate information and to keep it up to date.
           </p>
           <p className="mt-3">
-            You are solely responsible for maintaining the confidentiality of your account credentials and for all activity
-            that occurs under your account. You agree to notify us immediately at{" "}
-            <a href="mailto:hello@inkwell.social" className="underline underline-offset-2" style={{ color: "var(--accent)" }}>
-              hello@inkwell.social
-            </a>{" "}
-            if you become aware of any unauthorized use of your account.
+            Inkwell signs you in with links sent to your email address, so keeping your email account secure is part of
+            keeping your Inkwell account secure. You are responsible for all activity under your account. If you think
+            someone else has used your account, tell us right away at <Mail />.
           </p>
           <p className="mt-3">
-            Certain usernames are reserved by Inkwell and may not be registered. These include any username containing
-            or beginning with &quot;inkwell&quot; (such as &quot;inkwell&quot;, &quot;inkwell123&quot;, &quot;inkwellofficial&quot;,
-            or any other variation), names that impersonate platform roles (such as &quot;admin&quot; or &quot;moderator&quot;),
-            and names that conflict with system routes. The &quot;inkwell&quot; name and brand are exclusively reserved for
-            official use. We reserve the right to reclaim or reassign any username at any time, including usernames that were
-            registered before a reservation was put in place. Affected users will be notified and given the opportunity to
-            choose a new username.
+            Some usernames are reserved and can&apos;t be registered. These include any username beginning with
+            &ldquo;inkwell&rdquo; (such as &ldquo;inkwell123&rdquo; or &ldquo;inkwellofficial&rdquo;), names that
+            imitate platform roles (such as &ldquo;admin&rdquo; or &ldquo;moderator&rdquo;), and names that conflict
+            with pages on the site. The Inkwell name is reserved for official use. We may reclaim a username that
+            breaks these rules or was registered before a reservation was added; if we do, we&apos;ll tell you and let
+            you choose a new one.
           </p>
           <p className="mt-3">
-            We reserve the right to suspend or terminate your account if any information provided proves to be inaccurate,
-            not current, or incomplete, or if we have reasonable grounds to suspect a violation of these Terms.
+            We may suspend or close an account if the information on it is false, or if we have reasonable grounds to
+            believe these Terms have been broken.
           </p>
         </section>
 
         {/* 3. The Service */}
         <section>
-          <h2
-            className="text-xl font-semibold mb-3"
-            style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}
-          >
-            3. The Service
-          </h2>
+          <H2>3. The Service</H2>
           <p>
-            The Service is provided on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo; basis. Inkwell is an
-            evolving platform — features may change, be added, or be removed without advance notice. We do not guarantee
-            uninterrupted availability, though we will make reasonable efforts to maintain reliability and prevent data loss.
+            The Service is provided &ldquo;as is&rdquo; and &ldquo;as available.&rdquo; Inkwell is a growing platform:
+            features may be added, changed, or removed. We work to keep it running reliably and to protect your data,
+            but we can&apos;t promise it will always be available.
           </p>
           <p className="mt-3">
-            We will make reasonable efforts to notify you of material changes to the Service, but we are not obligated to
-            maintain any particular feature or functionality.
+            We will make reasonable efforts to tell you about significant changes, but we are not required to keep any
+            particular feature.
           </p>
         </section>
 
         {/* 4. Content Ownership and Licenses */}
         <section>
-          <h2
-            className="text-xl font-semibold mb-3"
-            style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}
-          >
-            4. Content Ownership and Licenses
-          </h2>
+          <H2>4. Content Ownership and Licenses</H2>
 
-          <h3 className="font-semibold mt-4 mb-2">4.1 Your Content</h3>
+          <H3>4.1 Your Content</H3>
           <p>
-            You retain full ownership of all content you create, upload, or post through the Service (&ldquo;Your
-            Content&rdquo;). Inkwell does not claim any ownership rights in Your Content.
+            You keep full ownership of everything you write, upload, or post on the Service (&ldquo;Your
+            Content&rdquo;). Inkwell does not claim ownership of Your Content.
           </p>
 
-          <h3 className="font-semibold mt-4 mb-2">4.2 License to Inkwell</h3>
+          <H3>4.2 License to Inkwell</H3>
           <p>
-            By posting content on the Service, you grant Inkwell a worldwide, non-exclusive, royalty-free license to host,
-            store, display, reproduce, and distribute Your Content solely as necessary to operate and provide the Service.
-            This includes distributing Your Content via the ActivityPub protocol to federated servers when you publish
-            content with public or federated visibility settings.
+            By posting on the Service, you give Inkwell a worldwide, non-exclusive, royalty-free license to host, store,
+            display, copy, and distribute Your Content only as needed to run the Service. This includes sending Your
+            Content to other servers over ActivityPub when you publish it publicly, emailing it to your newsletter
+            subscribers when you choose to, and sharing it to accounts or services you connect (see Section 5).
           </p>
           <p className="mt-3">
-            This license terminates when you delete Your Content from the Service, subject to the federation provisions in
-            Section 5 and reasonable backup retention periods.
+            This license ends when you delete Your Content from the Service, subject to Section 5 and reasonable backup
+            retention periods.
           </p>
 
-          <h3 className="font-semibold mt-4 mb-2">4.3 Responsibility for Your Content</h3>
+          <H3>4.3 Responsibility for Your Content</H3>
           <p>
-            You represent and warrant that you own or have the necessary rights to post Your Content and that Your Content
-            does not infringe or violate the intellectual property rights, privacy rights, or any other rights of any
-            third party.
+            You confirm that you own or have the rights to everything you post, and that it does not infringe anyone
+            else&apos;s intellectual property, privacy, or other rights.
           </p>
         </section>
 
         {/* 5. Federation and the Open Social Web */}
         <section>
-          <h2
-            className="text-xl font-semibold mb-3"
-            style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}
-          >
-            5. Federation and the Open Social Web
-          </h2>
+          <H2>5. Federation and the Open Social Web</H2>
           <p>
-            Inkwell uses the ActivityPub protocol to federate with other platforms on the open social web (such as
-            Mastodon, Ghost, and others). You acknowledge and agree to the following:
+            Inkwell uses the ActivityPub protocol to connect with other platforms on the open social web (such as
+            Mastodon and many others), and can connect to Bluesky. You understand and agree that:
           </p>
           <ul className="list-disc pl-6 mt-3 flex flex-col gap-3">
             <li>
-              <strong>Distribution of public content.</strong> When you publish content with public or federated
-              visibility, that content may be distributed to and cached by third-party servers that we do not own or
-              control.
+              <strong>Public content travels.</strong> When you publish something publicly, it may be sent to and
+              stored by servers we do not own or control.
             </li>
             <li>
-              <strong>Limited control over federated copies.</strong> While we will send deletion requests to federated
-              servers when you delete content, we cannot guarantee that all copies will be removed from all third-party
-              servers. Remote servers may retain cached copies in accordance with their own policies.
+              <strong>Deleted content may linger elsewhere.</strong> When you delete or hide content, we ask other
+              servers to delete their copies, but we can&apos;t guarantee they will. Other servers keep copies under
+              their own policies.
             </li>
             <li>
-              <strong>Incoming federated content.</strong> Content from users on other federated platforms may appear in
-              your feed or interactions. Such content is subject to the terms and moderation policies of its originating
-              server, and Inkwell is not responsible for the accuracy, legality, or appropriateness of federated content
-              from external sources.
+              <strong>Letters to fediverse accounts.</strong> A private letter you send to someone on another server is
+              delivered to that server, which keeps its own copy.
             </li>
             <li>
-              <strong>Privacy settings apply locally.</strong> Inkwell&apos;s per-entry privacy controls (friends-only,
-              private, custom filters) are enforced on Inkwell&apos;s servers. Content marked as &ldquo;public&rdquo; and
-              federated to external servers is subject to those servers&apos; privacy and display implementations.
+              <strong>Bluesky.</strong> If you turn on sharing to Bluesky (through the Bridgy Fed bridge, or by
+              connecting your own Bluesky account), your public entries are sent to Bluesky and are subject to Bluesky&apos;s
+              terms (and, for the bridge, Bridgy Fed&apos;s). Replies and likes may be brought back to Inkwell.
+            </li>
+            <li>
+              <strong>Content from other servers.</strong> Posts from people on other platforms may appear in your
+              Feed, in Explore, or as replies. That content is governed by the terms and moderation of the server it
+              came from, and Inkwell is not responsible for its accuracy, legality, or appropriateness.
+            </li>
+            <li>
+              <strong>Privacy settings apply on Inkwell.</strong> Friends-only, private, circle-only, and custom-list
+              entries are never sent to other servers. Public entries, once sent, are displayed according to each
+              receiving server&apos;s own rules.
             </li>
           </ul>
         </section>
 
         {/* 6. Acceptable Use */}
         <section>
-          <h2
-            className="text-xl font-semibold mb-3"
-            style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}
-          >
-            6. Acceptable Use
-          </h2>
+          <H2>6. Acceptable Use</H2>
           <p>You agree not to use the Service to:</p>
           <ol className="list-[lower-alpha] pl-6 mt-3 flex flex-col gap-2">
             <li>
-              Post, transmit, or distribute content that is unlawful, defamatory, obscene, abusive, threatening,
-              harassing, or that promotes violence, hatred, or discrimination against any individual or group;
+              Post or share content that is unlawful, defamatory, obscene, abusive, threatening, or harassing, or that
+              promotes violence, hatred, or discrimination against any person or group;
             </li>
             <li>
-              Post or distribute child sexual abuse material (CSAM) or any content that sexually exploits or endangers
+              Post or share child sexual abuse material (CSAM) or any content that sexually exploits or endangers
               minors;
             </li>
-            <li>
-              Impersonate any person or entity, or falsely state or misrepresent your affiliation with any person or
-              entity;
-            </li>
-            <li>
-              Engage in doxxing, stalking, or the non-consensual sharing of another person&apos;s private information;
-            </li>
+            <li>Impersonate any person or organization, or misrepresent your connection to one;</li>
+            <li>Dox, stalk, or share another person&apos;s private information without their consent;</li>
             <li>Distribute spam, malware, viruses, or other harmful code;</li>
             <li>
-              Create or use accounts to advertise a business, product, service or website, or to publish SEO
-              content or build backlinks. We may suspend such accounts and hide their content without prior notice;
+              Create or use accounts to advertise a business, product, service, or website, or to publish SEO content
+              or build backlinks;
             </li>
             <li>
-              Attempt to gain unauthorized access to other users&apos; accounts, the Service&apos;s infrastructure, or
-              any connected systems;
+              Try to gain unauthorized access to other people&apos;s accounts, to the Service&apos;s infrastructure, or
+              to any connected systems;
             </li>
+            <li>Interfere with, disrupt, or place an unreasonable burden on the Service;</li>
             <li>
-              Use the Service in any manner that could interfere with, disrupt, or impose an unreasonable burden on the
-              Service or its infrastructure;
+              Use bots, scrapers, or other automated tools to access the Service beyond reasonable use without our
+              written permission, including to train artificial intelligence or machine learning models;
             </li>
-            <li>
-              Use automated systems, bots, or scrapers to access the Service in a manner that exceeds reasonable use,
-              without our prior written consent, including for the purpose of training artificial intelligence or machine
-              learning models;
-            </li>
-            <li>Violate any applicable local, state, national, or international law or regulation.</li>
+            <li>Break any applicable local, state, national, or international law.</li>
           </ol>
           <p className="mt-3">
-            We reserve the right to remove content and suspend or terminate accounts that violate this Section, at our
-            sole discretion.
+            We may remove content and suspend or close accounts that break this Section, at our discretion. Spam and
+            promotional accounts may be suspended, and their content hidden, without prior notice. We report apparent
+            child sexual abuse material to the National Center for Missing &amp; Exploited Children (NCMEC). See
+            our <A href="/child-safety">Child Safety Standards</A> for more.
           </p>
         </section>
 
         {/* 7. Artificial Intelligence and Machine Learning */}
         <section>
-          <h2
-            className="text-xl font-semibold mb-3"
-            style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}
-          >
-            7. Artificial Intelligence and Machine Learning
-          </h2>
+          <H2>7. Artificial Intelligence and Machine Learning</H2>
 
-          <h3 className="font-semibold mt-4 mb-2">7.1 No AI Training on User Content</h3>
+          <H3>7.1 No AI Training on Your Content</H3>
           <p>
-            Inkwell does not use user-generated content to train artificial intelligence or machine learning models. We do
-            not sell, license, or provide user content to third parties for the purpose of AI model training.
+            Inkwell does not use your content to train artificial intelligence or machine learning models, and does not
+            sell, license, or give your content to anyone for that purpose.
           </p>
 
-          <h3 className="font-semibold mt-4 mb-2">7.2 Prohibited AI Scraping</h3>
+          <H3>7.2 No AI Scraping</H3>
           <p>
-            Automated access to Inkwell for the purpose of collecting data to train AI or machine learning models is
-            prohibited, regardless of the method used &mdash; including web crawling, scraping, API abuse, or any other
-            automated means. This prohibition applies even if the data is publicly accessible.
+            Collecting data from Inkwell to train AI or machine learning models is prohibited, by any automated means
+            &mdash; crawling, scraping, API use, or otherwise &mdash; even if the data is publicly visible.
           </p>
 
-          <h3 className="font-semibold mt-4 mb-2">7.3 AI-Generated Content Disclosure</h3>
+          <H3>7.3 AI-Generated Content</H3>
           <p>
-            Users who post content that is substantially generated by AI are encouraged to disclose this to the community.
-            Fully automated AI posting &mdash; accounts that publish AI-generated content without meaningful human
-            curation &mdash; may be removed at our discretion.
+            If you post content that was substantially generated by AI, we encourage you to say so. Accounts that
+            publish AI-generated content without meaningful human involvement may be removed at our discretion.
           </p>
 
-          <h3 className="font-semibold mt-4 mb-2">7.4 Inkwell&apos;s Use of AI</h3>
+          <H3>7.4 Inkwell&apos;s Use of AI</H3>
           <p>
-            Inkwell uses AI tools in the development and operation of the platform. Our full AI practices are
-            disclosed in our{" "}
-            <Link href="/ai" className="underline underline-offset-2" style={{ color: "var(--accent)" }}>AI Policy</Link>.
+            Inkwell uses AI tools in building and running the platform. Our practices are described in
+            our <A href="/ai">AI Policy</A>.
           </p>
         </section>
 
         {/* 8. Profile Customization */}
         <section>
-          <h2
-            className="text-xl font-semibold mb-3"
-            style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}
-          >
-            8. Profile Customization
-          </h2>
+          <H2>8. Profile Customization</H2>
           <p>
-            Inkwell allows users to customize their profiles using CSS and HTML. Custom CSS is scoped to your profile
-            section to prevent it from affecting other parts of the site, and custom HTML is sanitized server-side to
-            remove potentially harmful elements. You agree that your profile customizations will not attempt to inject
-            malicious scripts, impersonate Inkwell interface elements, or create deceptive or misleading experiences for
-            other users.
+            You can personalize your profile with themes, layouts, widgets, photos, and stickers, and Inkwell Plus
+            members can add custom CSS and HTML. Custom CSS is limited to your profile, and custom HTML is cleaned on
+            our servers to remove anything harmful. Everything on your profile, including stickers and pictures you
+            upload, must follow these Terms and our Community Guidelines. You agree not to use customization to run
+            malicious code, imitate Inkwell&apos;s interface, or mislead visitors.
           </p>
           <p className="mt-3">
-            We reserve the right to disable or revert profile customizations that we determine, in our sole discretion, to
-            be harmful, deceptive, or disruptive.
+            We may disable or reset customizations that we decide are harmful, deceptive, or disruptive.
           </p>
         </section>
 
-        {/* 9. Paid Subscriptions */}
+        {/* 9. Inkwell Plus and Payments */}
         <section>
-          <h2
-            className="text-xl font-semibold mb-3"
-            style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}
-          >
-            9. Paid Subscriptions (Inkwell Plus)
-          </h2>
+          <H2>9. Inkwell Plus and Payments</H2>
 
-          <h3 className="font-semibold mt-4 mb-2">9.1 Billing and Renewal</h3>
+          <H3>9.1 Plans</H3>
           <p>
-            Inkwell Plus is a subscription service billed at $5.00 USD per month (or such other price as may be in effect
-            at the time of your subscription). Your subscription will automatically renew each billing cycle unless you
-            cancel before the renewal date.
-          </p>
-
-          <h3 className="font-semibold mt-4 mb-2">9.2 Cancellation</h3>
-          <p>
-            You may cancel your Inkwell Plus subscription at any time through your account settings. Upon cancellation,
-            you will retain access to Plus features until the end of your current billing period. After that, your account
-            will revert to the free tier.
-          </p>
-
-          <h3 className="font-semibold mt-4 mb-2">9.3 Refunds</h3>
-          <p>
-            Subscription fees are generally non-refundable. However, we may offer refunds at our discretion on a
-            case-by-case basis. If you believe you are entitled to a refund, please contact us at{" "}
-            <a href="mailto:hello@inkwell.social" className="underline underline-offset-2" style={{ color: "var(--accent)" }}>
-              hello@inkwell.social
-            </a>.
-          </p>
-
-          <h3 className="font-semibold mt-4 mb-2">9.4 Price Changes</h3>
-          <p>
-            We may change the price of Inkwell Plus from time to time. Any price changes will be communicated to you at
-            least 30 days before they take effect. Your continued use of the subscription after the price change takes
-            effect constitutes your agreement to the new price.
-          </p>
-
-          <h3 className="font-semibold mt-4 mb-2">9.5 Payment Processing</h3>
-          <p>
-            Payments are processed by our third-party payment processor, Stripe. Your payment information is handled
-            directly by the payment processor and is subject to their terms and privacy policy. Inkwell does not store your
-            full payment card details.
-          </p>
-
-          <h3 className="font-semibold mt-4 mb-2">9.6 External Support Links</h3>
-          <p>
-            Writers may add links to third-party payment or support services (such as Ko-fi, Buy Me a Coffee, Patreon, or
-            similar platforms) on their profiles and entries. These services are operated by independent third parties, not
-            by Inkwell. Inkwell does not process, facilitate, endorse, or guarantee any payments made through external links.
-            All transactions conducted through external support links occur directly between you and the third-party service,
-            and are subject to that service&apos;s own terms, conditions, and privacy policies. Inkwell assumes no liability
-            for any disputes, losses, or issues arising from the use of third-party payment services.
-          </p>
-
-          <h3 className="font-semibold mt-4 mb-2">9.7 Postage (Plus Feature)</h3>
-          <p>
-            Inkwell Plus subscribers may enable &ldquo;Postage,&rdquo; a feature that allows readers to send monetary
-            support directly to writers through the Inkwell platform. Postage payments are processed via Stripe Connect.
-            By enabling Postage, writers agree to Stripe&apos;s Connected Account terms.
-          </p>
-          <p className="mt-3">
-            <strong>Fee structure:</strong> The reader pays the selected postage amount plus standard payment processing
-            fees. The writer receives the postage amount minus an 8% platform commission. Inkwell retains the 8%
-            commission to support platform operations.
-          </p>
-          <p className="mt-3">
-            <strong>No guarantees:</strong> Inkwell does not guarantee any minimum level of reader support. Postage is a
-            voluntary, non-refundable contribution from readers to writers. Inkwell is not responsible for disputes
-            between readers and writers regarding postage payments.
-          </p>
-          <p className="mt-3">
-            <strong>Disconnect:</strong> Writers may disconnect their Stripe Connect account at any time through their
-            account settings, which will disable Postage on their profile. Previously completed payments are not
-            affected by disconnecting.
-          </p>
-
-          <h3 className="font-semibold mt-4 mb-2">9.8 Newsletter Send Limits</h3>
-          <p>
-            Inkwell provides email newsletter functionality that allows writers to send published entries to their
-            subscribers. To ensure sustainable platform operations, newsletter sends are subject to monthly limits:
+            Inkwell Plus is an optional paid membership. The current plans are:
           </p>
           <ul className="list-disc pl-6 mt-3 flex flex-col gap-2">
             <li>
-              <strong>Free tier:</strong> Up to 2 newsletter sends per calendar month and up to 500 subscribers.
+              <strong>Member:</strong> $5.00 USD per month or $50.00 USD per year.
             </li>
             <li>
-              <strong>Inkwell Plus:</strong> Up to 8 newsletter sends per calendar month with unlimited subscribers.
+              <strong>Supporter:</strong> $10.00 USD per month or $100.00 USD per year. Supporters get the same Plus
+              features as Members; the higher price helps cover Inkwell&apos;s costs.
             </li>
           </ul>
           <p className="mt-3">
-            Send limits reset at the beginning of each calendar month (UTC). Cancelled or failed sends still count toward
-            the monthly limit. Inkwell reserves the right to adjust these limits with 30 days&apos; notice to affected users.
+            The price you pay is the one shown at checkout. Prices in the Android app are set through Google Play and
+            may be shown in your local currency.
           </p>
 
-          <h3 className="font-semibold mt-4 mb-2">9.9 API Access</h3>
+          <H3>9.2 Free Trial</H3>
           <p>
-            Inkwell provides a public API that allows users to programmatically access and manage their content using API keys.
-            API keys are created in your account settings and are shown only once at creation — you are responsible for storing
-            them securely.
+            Eligible accounts may try Plus free for 14 days, once per account, without entering a card. The trial ends
+            on its own and your account returns to the free tier unless you choose to subscribe.
+          </p>
+
+          <H3>9.3 Founding Members</H3>
+          <p>
+            For a limited time, a one-time payment makes you a numbered Founding Member, with Plus for as long as
+            Inkwell runs the Service. Founding Membership is limited to 50 people, does not renew, and is not a
+            subscription. If you had a monthly or yearly Plus subscription, it is cancelled when you become a Founding
+            Member.
+          </p>
+
+          <H3>9.4 Renewal and Missed Payments</H3>
+          <p>
+            Monthly and yearly plans renew automatically at the end of each billing period until you cancel. If a
+            renewal payment isn&apos;t made, Plus keeps working for 14 days. If the payment is still outstanding after
+            that, we cancel the subscription and your account returns to the free tier.
+          </p>
+
+          <H3>9.5 Cancellation</H3>
+          <p>
+            You can cancel at any time. Plans bought on the website are cancelled from Settings &rarr; Billing. Plans
+            bought in the Android app are managed and cancelled in Google Play. After you cancel, you keep Plus until
+            the end of the period you&apos;ve paid for, and then your account returns to the free tier. Your Plus
+            customizations are saved and come back if you subscribe again.
+          </p>
+
+          <H3>9.6 Refunds</H3>
+          <p>
+            Payments are generally non-refundable, but we may give refunds at our discretion. If you believe you should
+            receive one, contact us at <Mail />. Purchases made through Google Play are also covered by Google
+            Play&apos;s refund policies.
+          </p>
+
+          <H3>9.7 Price Changes</H3>
+          <p>
+            We may change Plus prices from time to time. We&apos;ll tell existing subscribers at least 30 days before a
+            new price applies to them. If you keep your subscription after the change takes effect, you agree to the
+            new price.
+          </p>
+
+          <H3>9.8 Payment Processing</H3>
+          <p>
+            Payments on the website are processed by Square. Purchases in the Android app are processed by Google Play.
+            Your payment details are handled directly by those companies under their own terms and privacy policies.
+            Inkwell never sees or stores your full card number.
+          </p>
+
+          <H3>9.9 One-Time Gifts</H3>
+          <p>
+            You may give a one-time gift to support Inkwell. Gifts do not unlock features and are not subscriptions.
+          </p>
+
+          <H3>9.10 External Support Links</H3>
+          <p>
+            Writers may link to outside support services (such as Ko-fi, Buy Me a Coffee, or Patreon) on their
+            profiles. These services are run by independent companies, not Inkwell. Inkwell does not process,
+            endorse, or guarantee payments made through them, and is not responsible for any dispute or loss that
+            arises from using them. Those payments are subject to the outside service&apos;s own terms.
+          </p>
+
+          <H3>9.11 Features Not Currently Offered</H3>
+          <p>
+            Postage (readers sending money to writers through Inkwell) and paid writer subscription plans are not
+            currently offered. If we offer them again, we will update these Terms first.
+          </p>
+        </section>
+
+        {/* 10. Feature Limits */}
+        <section>
+          <H2>10. Feature Limits</H2>
+
+          <H3>10.1 Newsletters</H3>
+          <p>
+            Writers can email their published entries to subscribers. To keep the Service sustainable, individual
+            newsletter sends are limited each calendar month (UTC):
           </p>
           <ul className="list-disc pl-6 mt-3 flex flex-col gap-2">
             <li>
-              <strong>Free tier:</strong> Read-only API access (100 requests per 15-minute window per key).
+              <strong>Free:</strong> up to 2 sends per month and up to 500 subscribers.
             </li>
             <li>
-              <strong>Inkwell Plus:</strong> Read and write API access (300 read requests and 60 write requests per 15-minute
-              window per key).
+              <strong>Inkwell Plus:</strong> up to 8 sends per month, with unlimited subscribers.
             </li>
           </ul>
           <p className="mt-3">
-            Each user may create up to 10 API keys. API keys are subject to the same content policies, terms, and
-            acceptable use standards as content created through the web interface. You must not share your API keys publicly
-            or embed them in client-side code. Inkwell reserves the right to revoke API keys that are used in violation of
-            these Terms or that pose a security risk to the platform.
-          </p>
-          <p className="mt-3">
-            Automated content creation via the API must comply with all applicable content policies. Rate limits are enforced
-            per key and may be adjusted with notice.
+            Weekly and every-few-posts digests don&apos;t count toward these limits, and neither do sends that are
+            cancelled or fail. Subscribers must confirm their address, and every email includes a one-click way to
+            unsubscribe. You may only add people who asked to receive your newsletter. We may change these limits with
+            30 days&apos; notice to the writers affected.
           </p>
 
-          <h3 className="font-semibold mt-4 mb-2">9.10 Writer Subscription Plans (Paid Content)</h3>
+          <H3>10.2 API Access</H3>
           <p>
-            Inkwell Plus subscribers with Stripe Connect enabled may create a paid subscription plan, allowing readers
-            to subscribe for a monthly fee to access exclusive entries marked as &ldquo;Paid subscribers only.&rdquo;
+            Inkwell has a public API for working with your own content using API keys. Keys are created in your
+            settings and shown only once, so store them securely.
           </p>
+          <ul className="list-disc pl-6 mt-3 flex flex-col gap-2">
+            <li>
+              <strong>Free:</strong> read-only access (100 requests per 15 minutes per key).
+            </li>
+            <li>
+              <strong>Inkwell Plus:</strong> read and write access (300 read requests and 60 write requests per 15
+              minutes per key).
+            </li>
+          </ul>
           <p className="mt-3">
-            <strong>Plan creation:</strong> Writers may create one active subscription plan at a time, priced between
-            $1.00 and $100.00 USD per month. To change the price of a plan, writers must archive the existing plan and
-            create a new one. Archiving a plan does not cancel existing subscribers&apos; access &mdash; they retain
-            access until they cancel or their billing period ends.
+            Each account may have up to 10 keys. Anything created through the API follows the same rules as content
+            created on the website. Don&apos;t share your keys publicly or put them in code that runs in a browser. We
+            may revoke keys used in breach of these Terms or that put the Service at risk, and may adjust rate limits
+            with notice.
           </p>
-          <p className="mt-3">
-            <strong>Fee structure:</strong> Inkwell retains an 8% platform commission on all writer subscription
-            payments. The writer receives 92% of each subscription payment. Standard payment processing fees
-            (Stripe) are deducted separately.
+
+          <H3>10.3 Custom Domains (Inkwell Plus)</H3>
+          <p>
+            Plus members can connect their own domain (for example, <code className="text-sm">alice-writes.com</code>)
+            to show their profile, entries, and subscribe page. A custom domain is an address for your pages; it does
+            not change your identity on Inkwell or the fediverse, which stays{" "}
+            <code className="text-sm">@username@inkwell.social</code>.
           </p>
-          <p className="mt-3">
-            <strong>Subscriber access:</strong> Subscribers retain access to paid entries for the duration of their
-            active subscription. If a subscriber cancels, they keep access until the end of their current billing
-            period. Writers may not retroactively remove access from subscribers with active billing periods.
-          </p>
-          <p className="mt-3">
-            <strong>Content standards:</strong> Paid entries are subject to the same content policies as free entries.
-            A paywall does not make prohibited content acceptable. Writers must honestly represent what subscribers
-            will receive and should not gate previously free content behind a paywall without notice.
-          </p>
-          <p className="mt-3">
-            <strong>Refunds:</strong> Subscription refund disputes are handled through Stripe. Inkwell is not
-            responsible for disputes between writers and their subscribers regarding the quality or frequency of
-            paid content.
-          </p>
+          <ul className="list-disc pl-6 mt-3 flex flex-col gap-2">
+            <li>
+              <strong>DNS:</strong> You set up the DNS records at your domain registrar. Inkwell gives instructions in
+              Settings &rarr; Custom Domain but does not manage your DNS.
+            </li>
+            <li>
+              <strong>HTTPS:</strong> Inkwell issues and renews the security certificate for your domain
+              automatically.
+            </li>
+            <li>
+              <strong>Signing in:</strong> You manage your account at inkwell.social. Visitors to your domain see your
+              pages as readers.
+            </li>
+            <li>
+              <strong>When Plus ends:</strong> Your custom domain stops working and its certificate is removed. The
+              setting is kept so subscribing again restores it. You can remove your domain at any time, and it is
+              removed when you delete your account.
+            </li>
+            <li>
+              <strong>Limits:</strong> One custom domain per account. We may disable a domain that breaks these Terms or
+              points to harmful content.
+            </li>
+          </ul>
         </section>
 
-        {/* 9.11. Custom Domains */}
+        {/* 11. Copyright and DMCA Policy */}
         <section>
-          <h3 className="font-semibold mt-4 mb-2">9.11 Custom Domains (Plus Feature)</h3>
+          <H2>11. Copyright and DMCA Policy</H2>
           <p>
-            Plus subscribers may configure a custom domain (e.g., <code className="text-sm">alice-writes.com</code>)
-            to serve as a vanity URL for their Inkwell profile, published entries, and subscriber page. Custom domains
-            are a cosmetic feature &mdash; they provide a branded URL but do not alter your identity on the platform
-            or the fediverse.
-          </p>
-          <p className="mt-3">
-            <strong>DNS configuration:</strong> You are responsible for configuring DNS records at your domain registrar
-            to point to Inkwell&apos;s servers (via CNAME or A/AAAA records). Inkwell provides instructions in
-            Settings &rarr; Custom Domain but does not manage your DNS.
-          </p>
-          <p className="mt-3">
-            <strong>TLS certificates:</strong> Inkwell automatically provisions TLS (HTTPS) certificates for active
-            custom domains via Fly.io. Certificates are issued, renewed, and revoked by Inkwell without action on your
-            part.
-          </p>
-          <p className="mt-3">
-            <strong>ActivityPub identity:</strong> Your federated identity remains{" "}
-            <code className="text-sm">@username@inkwell.social</code> regardless of any custom domain. Federation
-            endpoints, WebFinger, and all ActivityPub addressing are unaffected.
-          </p>
-          <p className="mt-3">
-            <strong>Authentication:</strong> Authentication cookies are scoped to{" "}
-            <code className="text-sm">inkwell.social</code>. Visitors to your custom domain view your profile as
-            unauthenticated readers. You manage your account and content at{" "}
-            <code className="text-sm">inkwell.social</code>.
-          </p>
-          <p className="mt-3">
-            <strong>Downgrade and removal:</strong> If your Plus subscription is cancelled or expires, your custom
-            domain is deactivated and its TLS certificate is removed. The domain record is retained so that
-            re-subscribing to Plus restores it without reconfiguration. You may also remove your custom domain at any
-            time from Settings.
-          </p>
-          <p className="mt-3">
-            <strong>Account deletion:</strong> When you delete your account, any associated custom domain record and
-            TLS certificate are permanently removed.
-          </p>
-          <p className="mt-3">
-            <strong>Limits and enforcement:</strong> Each account may have one custom domain. Inkwell reserves the
-            right to disable a custom domain that violates these Terms or points to harmful content.
-          </p>
-        </section>
-
-        {/* 10. Copyright and DMCA Policy */}
-        <section>
-          <h2
-            className="text-xl font-semibold mb-3"
-            style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}
-          >
-            10. Copyright and DMCA Policy
-          </h2>
-          <p>
-            Inkwell respects the intellectual property rights of others and expects its users to do the same. If you
-            believe that your copyrighted work has been copied in a way that constitutes copyright infringement, please
-            provide our designated DMCA agent with the following information:
+            Inkwell respects the intellectual property rights of others and expects its members to do the same. If you
+            believe your copyrighted work has been copied in a way that is infringement, send our designated DMCA agent
+            the following:
           </p>
           <ol className="list-[lower-alpha] pl-6 mt-3 flex flex-col gap-2">
-            <li>A physical or electronic signature of the copyright owner or a person authorized to act on their behalf;</li>
-            <li>Identification of the copyrighted work claimed to have been infringed;</li>
-            <li>
-              Identification of the material claimed to be infringing and information sufficient to locate it on the
-              Service;
-            </li>
+            <li>A physical or electronic signature of the copyright owner or someone authorized to act for them;</li>
+            <li>Identification of the copyrighted work you say has been infringed;</li>
+            <li>Identification of the infringing material and enough information for us to find it on the Service;</li>
             <li>Your contact information, including address, telephone number, and email address;</li>
             <li>
-              A statement that you have a good faith belief that the use of the material is not authorized by the
-              copyright owner, its agent, or the law;
+              A statement that you believe in good faith that the use is not authorized by the copyright owner, its
+              agent, or the law;
             </li>
             <li>
-              A statement, made under penalty of perjury, that the information in your notice is accurate and that you are
-              the copyright owner or authorized to act on the copyright owner&apos;s behalf.
+              A statement, made under penalty of perjury, that the information in your notice is accurate and that you
+              are the copyright owner or authorized to act for the copyright owner.
             </li>
           </ol>
           <p className="mt-3">
-            <strong>DMCA Agent:</strong> Stanton Melvin,{" "}
-            <a href="mailto:hello@inkwell.social" className="underline underline-offset-2" style={{ color: "var(--accent)" }}>
-              hello@inkwell.social
-            </a>, 1127 Pennington Ln, Westfield, IN 46074
+            <strong>DMCA Agent:</strong> Stanton Melvin, Inkwell Social LLC, {ADDRESS}, <Mail />
           </p>
           <p className="mt-3">
-            Upon receipt of a valid takedown notice, we will remove or disable access to the allegedly infringing material
-            and notify the user who posted it. Users may submit a counter-notification if they believe the takedown was
-            made in error.
+            When we receive a valid notice, we will remove or disable the material and tell the member who posted it.
+            Members may send a counter-notice if they believe the material was removed by mistake. We may close the
+            accounts of repeat infringers.
           </p>
         </section>
 
-        {/* 11. Termination */}
+        {/* 12. Termination */}
         <section>
-          <h2
-            className="text-xl font-semibold mb-3"
-            style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}
-          >
-            11. Termination
-          </h2>
+          <H2>12. Termination</H2>
 
-          <h3 className="font-semibold mt-4 mb-2">11.1 By You</h3>
+          <H3>12.1 By You</H3>
           <p>
-            You may delete your account at any time through your account settings. Upon deletion, we will remove your
-            profile and content from public display. Federated copies of previously public content on third-party servers
-            are subject to the limitations described in Section 5.
+            You can delete your account at any time in Settings &rarr; Account (see{" "}
+            <A href="/delete-account">Deleting your account</A>). Deleting your account removes your profile and
+            content from Inkwell and cancels any Plus subscription, including one bought through Google Play. A few
+            things you contributed to shared spaces, such as roadmap posts and comments, may remain without your name,
+            as described in our <A href="/privacy">Privacy Policy</A>. Copies of public content on other servers are
+            covered by Section 5.
           </p>
 
-          <h3 className="font-semibold mt-4 mb-2">11.2 By Inkwell</h3>
+          <H3>12.2 By Inkwell</H3>
           <p>
-            We may suspend or terminate your account at any time for any reason, including but not limited to a violation
-            of these Terms. Where practicable, we will provide notice and an opportunity to export your data before
-            termination, unless the violation is severe (such as posting CSAM or engaging in conduct that poses an
-            imminent threat to others).
+            We may suspend or close your account, including for a breach of these Terms. Where practical, we will give
+            notice and a chance to export your data first, unless the breach is serious (such as posting CSAM or
+            threatening others) or the account exists to send spam.
           </p>
 
-          <h3 className="font-semibold mt-4 mb-2">11.3 Effect of Termination</h3>
+          <H3>12.3 Effect of Termination</H3>
           <p>
-            Upon termination, your right to use the Service immediately ceases. Sections 4, 5, 13, 14, 15, and 16
-            survive termination.
+            When your account ends, your right to use the Service ends. Sections 4, 5, 13, 14, 15, and 16 continue to
+            apply.
           </p>
         </section>
 
-        {/* 12. Disclaimers */}
+        {/* 13. Disclaimers */}
         <section>
-          <h2
-            className="text-xl font-semibold mb-3"
-            style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}
-          >
-            12. Disclaimers
-          </h2>
+          <H2>13. Disclaimers</H2>
           <p className="uppercase text-sm">
             The Service is provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo; without warranties of any kind,
-            either express or implied, including but not limited to implied warranties of merchantability, fitness for a
-            particular purpose, and non-infringement. Inkwell does not warrant that the Service will be uninterrupted,
-            error-free, or secure, or that any defects will be corrected.
+            express or implied, including implied warranties of merchantability, fitness for a particular purpose, and
+            non-infringement. Inkwell does not warrant that the Service will be uninterrupted, error-free, or secure, or
+            that any defects will be corrected.
           </p>
           <p className="uppercase text-sm mt-3">
-            Inkwell does not endorse, warrant, or assume responsibility for any content posted by users or any third-party
-            content received via federation.
+            Inkwell does not endorse or take responsibility for content posted by members or received from other
+            servers.
           </p>
         </section>
 
-        {/* 13. Limitation of Liability */}
+        {/* 14. Limitation of Liability */}
         <section>
-          <h2
-            className="text-xl font-semibold mb-3"
-            style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}
-          >
-            13. Limitation of Liability
-          </h2>
+          <H2>14. Limitation of Liability</H2>
           <p className="uppercase text-sm">
-            To the maximum extent permitted by applicable law, Inkwell and its officers, directors, employees, and agents
-            shall not be liable for any indirect, incidental, special, consequential, or punitive damages, or any loss of
-            profits, data, use, or goodwill, arising out of or related to your use of or inability to use the Service,
-            regardless of the theory of liability.
+            To the fullest extent permitted by law, Inkwell Social LLC and its members, managers, employees, and agents
+            will not be liable for any indirect, incidental, special, consequential, or punitive damages, or for any
+            loss of profits, data, use, or goodwill, arising out of or related to your use of or inability to use the
+            Service, under any theory of liability.
           </p>
           <p className="uppercase text-sm mt-3">
-            In no event shall Inkwell&apos;s total liability to you for all claims arising out of or related to these
-            Terms or the Service exceed the greater of (a) the amount you have paid to Inkwell in the twelve (12) months
-            preceding the claim, or (b) fifty dollars ($50.00 USD).
-          </p>
-        </section>
-
-        {/* 14. Dispute Resolution */}
-        <section>
-          <h2
-            className="text-xl font-semibold mb-3"
-            style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}
-          >
-            14. Dispute Resolution
-          </h2>
-          <p>
-            These Terms shall be governed by and construed in accordance with the laws of the State of Indiana, without
-            regard to its conflict of law provisions. Any disputes arising under or in connection with these Terms shall be
-            subject to the exclusive jurisdiction of the state and federal courts located in Hamilton County, Indiana.
+            In no event will Inkwell&apos;s total liability to you for all claims arising out of or related to these
+            Terms or the Service exceed the greater of (a) the amount you paid Inkwell in the twelve (12) months before
+            the claim, or (b) fifty U.S. dollars ($50.00).
           </p>
         </section>
 
         {/* 15. Indemnification */}
         <section>
-          <h2
-            className="text-xl font-semibold mb-3"
-            style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}
-          >
-            15. Indemnification
-          </h2>
+          <H2>15. Indemnification</H2>
           <p>
-            You agree to indemnify, defend, and hold harmless Inkwell and its officers, directors, employees, and agents
-            from and against any claims, liabilities, damages, losses, and expenses (including reasonable attorneys&apos;
-            fees) arising out of or in any way connected with: (a) your use of the Service; (b) Your Content; (c) your
-            violation of these Terms; or (d) your violation of any third-party rights.
+            You agree to indemnify, defend, and hold harmless Inkwell Social LLC and its members, managers, employees,
+            and agents from any claims, liabilities, damages, losses, and expenses (including reasonable attorneys&apos;
+            fees) arising out of or connected with: (a) your use of the Service; (b) Your Content; (c) your breach of
+            these Terms; or (d) your violation of anyone else&apos;s rights.
           </p>
         </section>
 
-        {/* 16. Changes to These Terms */}
+        {/* 16. Governing Law and Disputes */}
         <section>
-          <h2
-            className="text-xl font-semibold mb-3"
-            style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}
-          >
-            16. Changes to These Terms
-          </h2>
+          <H2>16. Governing Law and Disputes</H2>
           <p>
-            We may update these Terms from time to time. If we make material changes, we will notify you by posting a
-            notice on the Service and, where possible, by email. Your continued use of the Service after the updated Terms
-            take effect constitutes your acceptance of the revised Terms.
-          </p>
-          <p className="mt-3">We encourage you to review these Terms periodically.</p>
-        </section>
-
-        {/* 17. Data Portability */}
-        <section>
-          <h2
-            className="text-xl font-semibold mb-3"
-            style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}
-          >
-            17. Data Portability
-          </h2>
-          <p>
-            We believe your data is yours. Inkwell provides tools to export your journal entries, comments, profile data,
-            and account information in a standard, machine-readable format. For information on data export and portability,
-            please see our <Link href="/privacy" className="underline underline-offset-2" style={{ color: "var(--accent)" }}>Privacy Policy</Link>.
+            These Terms are governed by the laws of the State of Indiana, without regard to its conflict of law rules.
+            Any dispute arising under or in connection with these Terms will be heard only in the state and federal
+            courts located in Marion County, Indiana, and you agree to the jurisdiction of those courts.
           </p>
         </section>
 
-        {/* 18. Open Source Software */}
+        {/* 17. Changes to These Terms */}
         <section>
-          <h2
-            className="text-xl font-semibold mb-3"
-            style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}
-          >
-            18. Open Source Software
-          </h2>
+          <H2>17. Changes to These Terms</H2>
           <p>
-            Portions of the Inkwell platform are released as open source software under the AGPL-3.0 license and are
-            available at our GitHub repository. These Terms govern your use of the hosted Inkwell service at
-            inkwell.social, which is separate from and in addition to the terms of any open source license that may apply
-            to the underlying code.
+            We may update these Terms from time to time, and the date at the top of this page shows when they last
+            changed. If we make significant changes, we will post a notice on the Service and, where possible, email
+            you. If you keep using the Service after the updated Terms take effect, you accept them.
           </p>
         </section>
 
-        {/* 19. Contact Information */}
+        {/* 18. Your Data */}
         <section>
-          <h2
-            className="text-xl font-semibold mb-3"
-            style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}
-          >
-            19. Contact Information
-          </h2>
-          <p>If you have questions about these Terms, please contact us at:</p>
+          <H2>18. Your Data</H2>
+          <p>
+            Your writing is yours. You can export your entries, comments, profile, and account information at any time
+            from Settings &rarr; Data export, and can also download your public page as a website you can host
+            anywhere. See our <A href="/privacy">Privacy Policy</A> for details.
+          </p>
+        </section>
+
+        {/* 19. Open Source Software */}
+        <section>
+          <H2>19. Open Source Software</H2>
+          <p>
+            The Inkwell software is open source under the GNU Affero General Public License v3.0 (AGPL-3.0) and is
+            available on{" "}
+            <a
+              href="https://github.com/stantondev/inkwell"
+              className="underline underline-offset-2"
+              style={linkStyle}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub
+            </a>
+            . These Terms cover the Inkwell service at inkwell.social, which is separate from the open source license
+            for the code. Other people may run their own servers with the software; those servers are not operated by
+            Inkwell and have their own terms.
+          </p>
+        </section>
+
+        {/* 20. Contact Information */}
+        <section>
+          <H2>20. Contact Information</H2>
+          <p>If you have questions about these Terms, please contact us:</p>
           <p className="mt-3">
-            <strong>Inkwell</strong><br />
-            Email:{" "}
-            <a href="mailto:hello@inkwell.social" className="underline underline-offset-2" style={{ color: "var(--accent)" }}>
-              hello@inkwell.social
-            </a><br />
-            Address: 1127 Pennington Ln, Westfield, IN 46074
+            <strong>Inkwell Social LLC</strong>
+            <br />
+            Email: <Mail />
+            <br />
+            Address: {ADDRESS}
           </p>
         </section>
       </div>
