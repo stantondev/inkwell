@@ -4,13 +4,18 @@ import { useSearchParams } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { signedInDestination, takeReturnTo } from "@/lib/return-to";
+import { inApp } from "@/lib/native-app";
 
-type Status = "ready" | "verifying" | "success" | "handoff" | "already" | "error";
+type Status = "ready" | "open-app" | "verifying" | "success" | "handoff" | "already" | "error";
 
 export default function VerifyPage() {
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
   const lsid = searchParams.get("lsid");
+  // The Inkwell app asked for this link (the API adds app=1). Email apps on
+  // Android often open it in Chrome instead of the app; signing Chrome in
+  // then left the app on its sign-in screen with the code box tucked away.
+  const fromApp = searchParams.get("app") === "1";
   const [status, setStatus] = useState<Status>("ready");
   const [error, setError] = useState<string | null>(null);
   // A 503 means Inkwell is briefly down and the link is still good; a 401
@@ -20,7 +25,7 @@ export default function VerifyPage() {
   const [retryable, setRetryable] = useState(false);
   const [destination, setDestination] = useState("/feed");
   const [code, setCode] = useState("");
-  const [showCodeEntry, setShowCodeEntry] = useState(false);
+  const [showCodeEntry, setShowCodeEntry] = useState(fromApp);
   const [handoffState, setHandoffState] = useState<"idle" | "sending" | "done">("idle");
   const [handoffError, setHandoffError] = useState<string | null>(null);
 
@@ -36,6 +41,13 @@ export default function VerifyPage() {
   useEffect(() => {
     if (token && !verifyStartedRef.current) {
       verifyStartedRef.current = true;
+      // On an Android phone, outside the app: offer to finish in the app
+      // before spending the link here. (noapp=1 is the way back if the app
+      // isn't installed.)
+      if (fromApp && !inApp() && !searchParams.get("noapp") && /Android/i.test(navigator.userAgent)) {
+        setStatus("open-app");
+        return;
+      }
       verify();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -175,6 +187,36 @@ export default function VerifyPage() {
         </div>
       )}
 
+      {status === "open-app" && (
+        <div className="flex flex-col gap-4 text-center">
+          <EnvelopeIcon />
+          <h1
+            className="text-xl font-semibold"
+            style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}
+          >
+            Finish signing in on the app
+          </h1>
+          <p className="text-sm leading-relaxed" style={{ color: "var(--muted)" }}>
+            You asked for this link in the Inkwell app. Open the app and it signs you in.
+          </p>
+          <a
+            href={appIntentUrl()}
+            className="rounded-xl py-3 text-base font-medium"
+            style={{ background: "var(--accent)", color: "#fff" }}
+          >
+            Open the Inkwell app
+          </a>
+          <button
+            type="button"
+            onClick={verify}
+            className="text-sm underline underline-offset-2"
+            style={{ color: "var(--muted)" }}
+          >
+            Sign in here in the browser instead
+          </button>
+        </div>
+      )}
+
       {status === "verifying" && (
         <div className="flex flex-col gap-4 text-center py-4">
           <div
@@ -265,7 +307,9 @@ export default function VerifyPage() {
               ) : (
                 <div className="flex flex-col gap-3 pt-1">
                   <p className="text-sm leading-relaxed" style={{ color: "var(--muted)" }}>
-                    Enter the 4-digit code shown on the screen where you asked for the link.
+                    {fromApp
+                      ? "Signing in on the Inkwell app? Enter the 4-digit code the app is showing."
+                      : "Enter the 4-digit code shown on the screen where you asked for the link."}
                   </p>
                   <form onSubmit={completeHandoff} className="flex flex-col gap-3">
                     <input
@@ -338,6 +382,25 @@ export default function VerifyPage() {
 
       {status === "error" && <ExpiredLink message={error} retryable={retryable} onRetry={verify} />}
     </Shell>
+  );
+}
+
+/**
+ * This same link, handed to the Inkwell app (Android intent). The app opens
+ * it on its sign-in screen, which asked for it, so it signs straight in with
+ * no code. If the app isn't installed, Chrome comes back here with noapp=1.
+ */
+function appIntentUrl(): string {
+  if (typeof window === "undefined") return "#";
+  const link = new URL(window.location.href);
+  link.searchParams.delete("app");
+  const fallback = new URL(window.location.href);
+  fallback.searchParams.set("noapp", "1");
+  const scheme = link.protocol.replace(":", "");
+  return (
+    `intent://${link.host}${link.pathname}${link.search}` +
+    `#Intent;scheme=${scheme};package=social.inkwell.app;` +
+    `S.browser_fallback_url=${encodeURIComponent(fallback.toString())};end`
   );
 }
 

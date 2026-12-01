@@ -89,7 +89,13 @@ defmodule InkwellWeb.AuthController do
 
             # Magic link goes to Next.js /auth/verify, which calls Phoenix back server-side.
             # Include lsid so the verify step can complete the handoff for PWA polling.
-            magic_link = "#{frontend_url()}/auth/verify?token=#{token}&lsid=#{login_session_id}"
+            # `app=1` when the Inkwell app asked for it (the web proxy sets
+            # from_app from the app's user agent): if the email then opens in
+            # a phone browser, the verify page offers to hand the link to the
+            # app instead of signing the browser in.
+            magic_link =
+              "#{frontend_url()}/auth/verify?token=#{token}&lsid=#{login_session_id}" <>
+                if(params["from_app"] == true, do: "&app=1", else: "")
 
             # Send the email (or fall back to dev mode if no API key)
             case Inkwell.Email.send_magic_link(email, magic_link) do

@@ -64,6 +64,23 @@ defmodule InkwellWeb.LoginHandoffTest do
     |> post("/api/auth/complete-handoff", %{lsid: lsid, code: code})
   end
 
+  test "a link the app asked for says so, so a phone browser can hand it to the app", %{victim: victim} do
+    link = fn params ->
+      build_conn()
+      |> post("/api/auth/magic-link", Map.merge(%{email: victim.email, terms_accepted: true}, params))
+      |> json_response(200)
+      |> Map.fetch!("dev_magic_link")
+      |> URI.parse()
+      |> Map.fetch!(:query)
+      |> URI.decode_query()
+    end
+
+    assert link.(%{from_app: true})["app"] == "1"
+    refute Map.has_key?(link.(%{}), "app")
+    # Only a real boolean (set by the web proxy) counts.
+    refute Map.has_key?(link.(%{from_app: "yes"}), "app")
+  end
+
   test "magic-link response includes a 4-digit handoff code", %{victim: victim} do
     {lsid, code, _token} = request_link(victim.email)
     assert is_binary(lsid)

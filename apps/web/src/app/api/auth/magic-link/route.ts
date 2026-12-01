@@ -8,6 +8,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { SERVER_API } from "@/lib/api";
 import { HANDOFF_COOKIE } from "@/lib/session";
 import { ATTRIBUTION_COOKIE, readAttribution } from "@/lib/attribution";
+import { appPlatformFromUserAgent } from "@/lib/native-app";
 
 export async function POST(request: NextRequest) {
   try {
@@ -35,7 +36,13 @@ export async function POST(request: NextRequest) {
           request.headers.get("x-real-ip") ??
           "",
       },
-      body: JSON.stringify({ ...body, attribution }),
+      // from_app comes from the user agent, never the request body: it only
+      // changes how the emailed link offers to open (see /auth/verify).
+      body: JSON.stringify({
+        ...body,
+        attribution,
+        from_app: !!appPlatformFromUserAgent(request.headers.get("user-agent")),
+      }),
       cache: "no-store",
     });
 
