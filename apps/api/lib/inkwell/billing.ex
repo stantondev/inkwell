@@ -1128,8 +1128,28 @@ defmodule Inkwell.Billing do
     cancel_legacy_stripe(user.stripe_subscription_id)
     cancel_legacy_stripe(user.ink_donor_stripe_subscription_id)
 
+    cancel_google_play(user)
+
     :ok
   end
+
+  defp cancel_google_play(%User{google_play_purchase_token: token} = user) when is_binary(token) do
+    case Inkwell.Billing.GooglePlay.cancel(user) do
+      :ok ->
+        :ok
+
+      _ ->
+        Inkwell.Slack.notify_cancel_failed(user.username, "Google Play Plus", "Play purchase token")
+        :ok
+    end
+  rescue
+    e ->
+      Logger.error("[Billing] Exception canceling Google Play Plus: " <> Exception.message(e))
+      Inkwell.Slack.notify_cancel_failed(user.username, "Google Play Plus", "Play purchase token")
+      :ok
+  end
+
+  defp cancel_google_play(_), do: :ok
 
   defp cancel_square_subscription(_user, nil, _label), do: :ok
 

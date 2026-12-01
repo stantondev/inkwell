@@ -60,6 +60,10 @@ defmodule Inkwell.GooglePlayTest do
         conn.request_path == "/token" ->
           Req.Test.json(conn, %{"access_token" => "ya29.play", "expires_in" => 3600})
 
+        String.ends_with?(conn.request_path, ":cancel") ->
+          send(test_pid, {:canceled, conn.request_path})
+          Req.Test.json(conn, %{})
+
         String.ends_with?(conn.request_path, ":acknowledge") ->
           send(test_pid, {:acknowledged, conn.request_path})
           Req.Test.json(conn, %{})
@@ -209,6 +213,17 @@ defmodule Inkwell.GooglePlayTest do
     user = Repo.get!(User, user.id)
     assert {user.subscription_tier, user.subscription_status} == {"plus", "active"}
     assert is_nil(user.google_play_purchase_token)
+  end
+
+  test "deleting the account stops the Google Play subscription", %{conn: conn} do
+    user = create_user()
+    stub_play(%{"tok-delete-account-1" => sub(user.id, "SUBSCRIPTION_STATE_ACTIVE")})
+    conn |> log_in_user(user) |> post("/api/billing/google-play", %{purchase_token: "tok-delete-account-1"}) |> json_response(200)
+
+    user = Repo.get!(User, user.id)
+    assert :ok = Inkwell.Billing.cancel_all_subscriptions(user)
+    assert_received {:canceled, path}
+    assert path =~ "/purchases/subscriptions/inkwell_plus/tokens/tok-delete-account-1:cancel"
   end
 
   test "notifications need the shared token", %{conn: conn} do

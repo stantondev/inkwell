@@ -69,6 +69,11 @@ function Frame() {
       }
       if (where === "signin") {
         if (msg.signedIn && !isSignInPath(msg.path)) {
+          // A link opened before the tabs were up (an inkwell.social link
+          // while signed out, or the app opened cold from a link) loaded on
+          // this screen: carry it into the tabs instead of landing on Feed.
+          const path = msg.path ?? "";
+          if (path && !Object.values(TAB_ROOTS).includes(path.split("?")[0])) pendingPath.current = path;
           setMode("tabs");
         } else {
           setMode("signin");
@@ -172,7 +177,7 @@ function Frame() {
   const openFromNotification = useRef<(path: string) => void>(() => {});
   openFromNotification.current = (path: string) => {
     if (mode !== "tabs") {
-      pendingNotification.current = path;
+      pendingPath.current = path;
       return;
     }
     const target: TabId = path.startsWith("/notifications") ? "alerts" : tab;
@@ -183,12 +188,12 @@ function Frame() {
     if (path === TAB_ROOTS[target] && !tabViews.current[target]) return; // mounts at its root
     setTimeout(() => tabViews.current[target]?.open(path), 0);
   };
-  const pendingNotification = useRef<string | null>(null);
+  const pendingPath = useRef<string | null>(null);
   useEffect(() => onNotificationTap((path) => openFromNotification.current(path)), []);
   useEffect(() => {
-    if (mode === "tabs" && pendingNotification.current) {
-      const p = pendingNotification.current;
-      pendingNotification.current = null;
+    if (mode === "tabs" && pendingPath.current) {
+      const p = pendingPath.current;
+      pendingPath.current = null;
       setTimeout(() => openFromNotification.current(p), 400);
     }
   }, [mode]);

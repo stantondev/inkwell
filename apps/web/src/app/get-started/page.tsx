@@ -124,6 +124,12 @@ export default function GetStartedPage() {
         return;
       }
 
+      // The app store review account signs in with a code on /login.
+      if (data.code_login) {
+        window.location.href = "/login";
+        return;
+      }
+
       setDevLink(data.dev_magic_link);
       setLoginSessionId(data.login_session_id);
       setHandoffCode(data.handoff_code);

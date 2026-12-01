@@ -16,46 +16,64 @@ defmodule InkwellWeb.AuthController do
     if params["website"] && params["website"] != "" do
       json(conn, %{ok: true})
     else
-      email = String.downcase(String.trim(email))
-      terms_accepted = params["terms_accepted"] == true
-      existing_user = Accounts.get_user_by_email(email)
+      if Inkwell.Auth.ReviewLogin.review_email?(email) do
+        # The app store review account signs in with a code, not an email
+        # (Inkwell.Auth.ReviewLogin). Nothing is sent.
+        json(conn, %{ok: true, code_login: true})
+      else
+        send_magic_link_email(conn, email, params)
+      end
+    end
+  end
 
-      cond do
-        # Block disposable email signups (but allow existing users to log in)
-        is_nil(existing_user) && FraudDetection.disposable_email?(email) ->
-          # Said plainly: the list has ~9,000 domains and now and then a real
-          # person uses one (a writer on mailna.co, 2026-10). Failing silently
-          # left them waiting for an email that never came.
-          conn
-          |> put_status(:unprocessable_entity)
-          |> json(%{
-            error:
-              "That looks like a temporary email address. Please sign up with an address you'll keep, so you can always sign back in.",
-            code: "temporary_email"
-          })
+  def send_magic_link(conn, _params) do
+    conn |> put_status(:unprocessable_entity) |> json(%{error: "email is required"})
+  end
 
-        # New user must accept terms
-        is_nil(existing_user) && !terms_accepted ->
-          conn
-          |> put_status(:unprocessable_entity)
-          |> json(%{error: "You must accept the Terms of Service and Privacy Policy to create an account"})
+  defp send_magic_link_email(conn, email, params) do
+    email = String.downcase(String.trim(email))
+    terms_accepted = params["terms_accepted"] == true
+    existing_user = Accounts.get_user_by_email(email)
 
-        true ->
+    cond do
+      # Block disposable email signups (but allow existing users to log in)
+      is_nil(existing_user) && FraudDetection.disposable_email?(email) ->
+        # Said plainly: the list has ~9,000 domains and now and then a real
+        # person uses one (a writer on mailna.co, 2026-10). Failing silently
+        # left them waiting for an email that never came.
+        conn
+        |> put_status(:unprocessable_entity)
+        |> json(%{
+          error:
+            "That looks like a temporary email address. Please sign up with an address you'll keep, so you can always sign back in.",
+          code: "temporary_email"
+        })
+
+      # New user must accept terms
+      is_nil(existing_user) && !terms_accepted ->
+        conn
+        |> put_status(:unprocessable_entity)
+        |> json(%{
+          error: "You must accept the Terms of Service and Privacy Policy to create an account"
+        })
+
+      true ->
         result =
           case existing_user do
             nil ->
               username = derive_username(email)
 
               case Accounts.create_user(%{
-                email: email,
-                username: unique_username(username),
-                display_name: username
-              }) do
+                     email: email,
+                     username: unique_username(username),
+                     display_name: username
+                   }) do
                 {:ok, new_user} ->
                   # Track invite attribution
                   maybe_accept_invite(new_user, params)
                   # Where they first arrived from (see Inkwell.Growth)
-                  {:ok, new_user} = Inkwell.Growth.record_signup_attribution(new_user, params["attribution"])
+                  {:ok, new_user} =
+                    Inkwell.Growth.record_signup_attribution(new_user, params["attribution"])
 
                   case Accounts.set_terms_accepted(new_user) do
                     {:ok, accepted_user} -> {:ok, accepted_user}
@@ -137,12 +155,30 @@ defmodule InkwellWeb.AuthController do
             |> put_status(:unprocessable_entity)
             |> json(%{error: format_changeset_errors(changeset)})
         end
-      end
     end
   end
 
-  def send_magic_link(conn, _params) do
-    conn |> put_status(:unprocessable_entity) |> json(%{error: "email is required"})
+  # POST /api/auth/review-login  { "email": "...", "code": "..." }
+  # App store reviewers only (Inkwell.Auth.ReviewLogin). Rate-limited like
+  # the magic-link endpoint.
+  def review_login(conn, %{"email" => email, "code" => code}) do
+    case Inkwell.Auth.ReviewLogin.sign_in(email, code) do
+      {:ok, user} ->
+        Accounts.touch_last_active(user.id)
+
+        json(conn, %{
+          ok: true,
+          token: Auth.create_api_session_token(user.id),
+          user: render_user(user)
+        })
+
+      :error ->
+        conn |> put_status(:unauthorized) |> json(%{error: "That code isn't right."})
+    end
+  end
+
+  def review_login(conn, _params) do
+    conn |> put_status(:bad_request) |> json(%{error: "email and code are required"})
   end
 
   # GET /api/auth/verify?token=TOKEN[&awaiting=LOGIN_SESSION_ID]
@@ -189,7 +225,9 @@ defmodule InkwellWeb.AuthController do
   def verify_email_change(conn, %{"token" => token}) do
     case Auth.verify_email_change_token(token) do
       :error ->
-        conn |> put_status(:unauthorized) |> json(%{error: "Invalid or expired verification link"})
+        conn
+        |> put_status(:unauthorized)
+        |> json(%{error: "Invalid or expired verification link"})
 
       {:ok, user_id, new_email} ->
         case Accounts.get_user_admin(user_id) do
@@ -205,11 +243,15 @@ defmodule InkwellWeb.AuthController do
                     json(conn, %{ok: true, email: new_email})
 
                   {:error, _changeset} ->
-                    conn |> put_status(:unprocessable_entity) |> json(%{error: "Failed to update email"})
+                    conn
+                    |> put_status(:unprocessable_entity)
+                    |> json(%{error: "Failed to update email"})
                 end
 
               _existing ->
-                conn |> put_status(:conflict) |> json(%{error: "This email is already in use by another account"})
+                conn
+                |> put_status(:conflict)
+                |> json(%{error: "This email is already in use by another account"})
             end
         end
     end
@@ -235,8 +277,7 @@ defmodule InkwellWeb.AuthController do
           newsletter_enabled: true,
           subscriber_count: Inkwell.Newsletter.count_subscribers(user.id),
           sends_this_month: Inkwell.Newsletter.count_sends_this_month(user.id),
-          send_limit:
-            Inkwell.Newsletter.send_limit(Inkwell.SelfHosted.effective_tier(user))
+          send_limit: Inkwell.Newsletter.send_limit(Inkwell.SelfHosted.effective_tier(user))
         }
       else
         %{
@@ -263,7 +304,9 @@ defmodule InkwellWeb.AuthController do
     case get_req_header(conn, "authorization") do
       ["Bearer " <> token | _] ->
         Auth.revoke_api_session_token(String.trim(token))
-      _ -> :ok
+
+      _ ->
+        :ok
     end
 
     conn |> clear_session() |> json(%{ok: true})
@@ -391,11 +434,11 @@ defmodule InkwellWeb.AuthController do
     else
       had_stripe =
         not is_nil(user.stripe_subscription_id) or
-        not is_nil(user.ink_donor_stripe_subscription_id)
+          not is_nil(user.ink_donor_stripe_subscription_id)
 
       has_square =
         not is_nil(user.square_subscription_id) or
-        not is_nil(user.square_donor_subscription_id)
+          not is_nil(user.square_donor_subscription_id)
 
       had_stripe and not has_square
     end

@@ -45,6 +45,34 @@ function EnterEmailStep({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [noAccount, setNoAccount] = useState(false);
+  // The app store review account signs in with a code instead of an email
+  // (the API answers code_login for that one address).
+  const [codeLogin, setCodeLogin] = useState(false);
+  const [code, setCode] = useState("");
+
+  const handleCodeSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!code.trim() || loading) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/auth/review-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), code: code.trim() }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        window.location.href = data.destination ?? "/feed";
+        return;
+      }
+      setError(data.error ?? "That code isn't right.");
+    } catch {
+      setError("Could not reach the server. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,6 +115,11 @@ function EnterEmailStep({
         return;
       }
 
+      if (data.code_login) {
+        setCodeLogin(true);
+        return;
+      }
+
       onSubmit(email.trim(), data.dev_magic_link, data.login_session_id, data.handoff_code);
     } catch {
       setError("Could not reach the server. Is the API running?");
@@ -94,6 +127,54 @@ function EnterEmailStep({
       setLoading(false);
     }
   };
+
+  if (codeLogin) {
+    return (
+      <form onSubmit={handleCodeSubmit} className="flex flex-col gap-4" noValidate>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="review-code" className="text-sm font-medium" style={{ color: "var(--foreground)" }}>
+            Access code for {email.trim()}
+          </label>
+          <input
+            id="review-code"
+            type="password"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            required
+            autoFocus
+            autoComplete="one-time-code"
+            className="rounded-xl border px-4 py-3 text-base focus:outline-none focus:ring-2 transition-colors"
+            style={{ borderColor: "var(--border)", background: "var(--surface)", color: "var(--foreground)" }}
+          />
+        </div>
+        {error && (
+          <p className="text-sm rounded-lg px-3 py-2" style={{ background: "var(--danger-light, #fef2f2)", color: "var(--danger, #dc2626)" }}>
+            {error}
+          </p>
+        )}
+        <button
+          type="submit"
+          disabled={loading || !code.trim()}
+          className="rounded-xl py-3 text-base font-medium transition-opacity disabled:opacity-60"
+          style={{ background: "var(--accent)", color: "#fff" }}
+        >
+          {loading ? "Signing in..." : "Sign in"}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setCodeLogin(false);
+            setCode("");
+            setError(null);
+          }}
+          className="text-sm underline underline-offset-2"
+          style={{ color: "var(--muted)" }}
+        >
+          Use a different email
+        </button>
+      </form>
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>

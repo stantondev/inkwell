@@ -350,3 +350,18 @@ if config_env() == :prod do
   config :inkwell, :atproto_client_key, env.("ATPROTO_CLIENT_KEY")
   config :inkwell, :bluesky_signin, env.("BLUESKY_SIGNIN") || "off"
 end
+
+# App store review sign-in (Inkwell.Auth.ReviewLogin): one address that signs
+# in with a code instead of an emailed link. Off unless both are set (blank
+# counts as unset). Outside the prod block so it can be tried locally.
+review_env = fn name ->
+  case System.get_env(name) do
+    v when is_binary(v) and v != "" -> String.trim(v)
+    _ -> nil
+  end
+end
+
+config :inkwell, :review_login, %{
+  email: review_env.("APP_REVIEW_EMAIL"),
+  code: review_env.("APP_REVIEW_CODE")
+}

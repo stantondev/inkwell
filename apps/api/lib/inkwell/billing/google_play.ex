@@ -187,6 +187,27 @@ defmodule Inkwell.Billing.GooglePlay do
 
   defp maybe_acknowledge(_, _), do: :ok
 
+  @doc """
+  Stops a Google Play subscription renewing (account deletion). The member
+  keeps nothing on Inkwell afterwards, so this is a cancel, not a refund.
+  """
+  def cancel(%User{google_play_purchase_token: token, username: username}, product \\ nil)
+      when is_binary(token) do
+    product = URI.encode_www_form(product || product_id())
+
+    case request(:post, "#{@api}/#{package()}/purchases/subscriptions/#{product}/tokens/#{URI.encode_www_form(token)}:cancel", json: %{}) do
+      {:ok, %{status: s}} when s in 200..299 ->
+        Logger.info("GooglePlay: canceled the subscription of @#{username}")
+        :ok
+
+      other ->
+        Logger.error("GooglePlay: FAILED to cancel the subscription of @#{username}: #{inspect(other)}")
+        {:error, :cancel_failed}
+    end
+  end
+
+  def cancel(_, _), do: :ok
+
   defp line_item(sub) do
     items = sub["lineItems"] || []
     Enum.find(items, List.first(items) || %{}, &(&1["productId"] == product_id()))

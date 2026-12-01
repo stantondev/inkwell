@@ -52,6 +52,7 @@ defmodule InkwellWeb.Router do
     pipe_through [:api, :rate_limited]
 
     post "/auth/magic-link", AuthController, :send_magic_link
+    post "/auth/review-login", AuthController, :review_login
     post "/auth/fediverse/initiate", FediverseAuthController, :initiate
     post "/auth/bluesky/initiate", BlueskyAuthController, :initiate
   end
