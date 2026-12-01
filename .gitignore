@@ -73,3 +73,4 @@ vibefed-feedback-*.md
 
 # Sticker subject-finder model (fetched by apps/web/scripts/fetch-cutout-model.mjs)
 apps/web/public/cutout/
+apps/mobile/store/screenshots/raw/
