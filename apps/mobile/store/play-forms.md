@@ -75,3 +75,10 @@ Not collected: location, contacts, calendar, health, financial account/card numb
 ## Store settings
 - App category: **Social**
 - Contact email: `hello@inkwell.social`, website `https://inkwell.social`
+
+## Also asked (2026-12-01, first submission)
+- **Terms of Service:** `https://inkwell.social/terms`
+- **App-level trader status:** Yes (Inkwell Social LLC, account-level trader details)
+- **Child safety standards** (required for social apps): URL `https://inkwell.social/child-safety`; contact hello@inkwell.social; both terms ticked (in-app reporting via Report → "CSAM / Illegal content"; reports to NCMEC CyberTipline as US law requires). To do: register Inkwell as an electronic service provider with NCMEC (report.cybertip.org).
+- **Advertising ID:** No (the app has no AD_ID permission).
+- **Countries:** all. First production release: version 2 (0.1.1), sent for review 2026-12-01.
