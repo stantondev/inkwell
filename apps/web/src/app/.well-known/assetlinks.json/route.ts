@@ -7,8 +7,8 @@
  *
  * Only list keys Inkwell controls. Never React Native's debug key: it's
  * public, and anyone could sign an app with it and receive sign-in links.
- * When the app is on Google Play, add the "App signing key certificate"
- * SHA-256 from Play Console → Setup → App signing.
+ * Play's app signing keys are from Play Console → the app → Protected with
+ * Play → App signing (…/app/<id>/keymanagement).
  *
  * Only on inkwell.social: a self-hosted server's links aren't this app's.
  */
@@ -18,6 +18,10 @@ import { getSite } from "@/lib/site";
 const FINGERPRINTS = [
   // Upload key, created 2026-11-25 (~/.inkwell-android/inkwell-upload.jks on Stanton's Mac).
   "15:CE:91:E3:BE:73:0F:BE:2C:A2:5D:61:4D:4D:86:CD:ED:CF:39:89:C4:B9:9C:E5:F2:27:57:80:1D:45:4F:BE",
+  // Google Play app signing key (classical), what installs from Play are signed with.
+  "15:50:B6:16:98:B9:42:C9:83:47:72:A0:9C:E6:CF:68:1C:E9:67:8D:7E:59:80:7E:A4:85:B9:B4:5A:5D:CD:D8",
+  // Google Play app signing key (post-quantum, beta), in case Play signs with it.
+  "D5:C1:87:0A:BF:AD:97:5C:9C:55:45:AB:D4:20:DF:AE:C3:03:36:CE:E2:09:3A:E1:CD:9A:48:53:D8:B4:F3:93",
 ];
 
 export const dynamic = "force-dynamic";
