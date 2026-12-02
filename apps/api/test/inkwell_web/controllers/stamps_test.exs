@@ -109,15 +109,14 @@ defmodule InkwellWeb.StampsTest do
     res = build_conn() |> log_in_user(r) |> stamp(e, %{stamp_type: "first_class"})
     assert json_response(res, 200)["data"]["stamp_type"] == "first_class"
 
-    res = build_conn() |> log_in_user(r) |> stamp(e, %{stamp_type: "autumn_2026"})
-    assert json_response(res, 200)["data"]["stamp_type"] == "autumn_2026"
+    # Seasonal issues are free for everyone, but only in their season.
+    for issue <- ~w(winter_2026 autumn_2026 halloween_2026) do
+      res = build_conn() |> log_in_user(r) |> stamp(e, %{stamp_type: issue})
 
-    # Free for everyone, like every issue, but only in its season.
-    res = build_conn() |> log_in_user(r) |> stamp(e, %{stamp_type: "halloween_2026"})
-
-    if "halloween_2026" in Inkwell.Stamps.Stamp.pickable(),
-      do: assert(json_response(res, 200)["data"]["stamp_type"] == "halloween_2026"),
-      else: assert(json_response(res, 400)["code"] == "out_of_season")
+      if issue in Inkwell.Stamps.Stamp.pickable(),
+        do: assert(json_response(res, 200)["data"]["stamp_type"] == issue),
+        else: assert(json_response(res, 400)["code"] == "out_of_season")
+    end
   end
 
   test "the Hallowe'en issue is on sale only around Hallowe'en, every year" do
@@ -131,9 +130,27 @@ defmodule InkwellWeb.StampsTest do
     refute on?.("2026-12-25T00:00:00Z")
     assert on?.("2027-10-31T20:00:00Z")
     assert "halloween_2026" in Stamp.out_of_season(elem(DateTime.from_iso8601("2027-03-01T00:00:00Z"), 1))
-    # Other issues and everyday designs are always on sale.
-    assert "autumn_2026" in Stamp.pickable(elem(DateTime.from_iso8601("2027-03-01T00:00:00Z"), 1))
+    # Everyday designs are always on sale.
     assert "felt" in Stamp.pickable(elem(DateTime.from_iso8601("2027-03-01T00:00:00Z"), 1))
+  end
+
+  test "autumn and winter issues swap on December 1, and winter runs across New Year" do
+    alias Inkwell.Stamps.Stamp
+    at = fn iso -> Stamp.pickable(elem(DateTime.from_iso8601(iso), 1)) end
+
+    assert "autumn_2026" in at.("2026-11-30T23:59:59Z")
+    refute "winter_2026" in at.("2026-11-30T23:59:59Z")
+    assert "winter_2026" in at.("2026-12-01T00:00:00Z")
+    refute "autumn_2026" in at.("2026-12-01T00:00:00Z")
+    assert "winter_2026" in at.("2027-01-15T00:00:00Z")
+    assert "winter_2026" in at.("2027-02-28T23:59:59Z")
+    refute "winter_2026" in at.("2027-03-01T00:00:00Z")
+    refute "autumn_2026" in at.("2027-06-01T00:00:00Z")
+    assert "autumn_2026" in at.("2027-09-01T00:00:00Z")
+    assert "winter_2026" in at.("2027-12-25T00:00:00Z")
+    # Out of season it still counts as printed, so stamps already sent keep showing.
+    assert "autumn_2026" in Stamp.printed()
+    assert "autumn_2026" in Stamp.out_of_season(elem(DateTime.from_iso8601("2027-01-15T00:00:00Z"), 1))
   end
 
   test "Keepsakes are for Plus members", %{entry: e} do

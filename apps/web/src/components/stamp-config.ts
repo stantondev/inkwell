@@ -5,15 +5,15 @@
  *
  * Sheets:
  *  - everyday: free for everyone, always in the picker
- *  - issue: dated commemorative issues; free, and never withdrawn. A seasonal
- *    one (`season`) is on sale only during that season each year, matching
- *    `@seasons` in the API; stamps already sent keep showing all year
+ *  - issue: seasonal issues; free. Each is on sale only during its season
+ *    each year, by its own dates (`onSale`) or a site season (`season`),
+ *    matching `@seasons` in the API; stamps already sent keep showing all year
  *  - keepsake: Plus members' sheet
  *  - retired: no longer offered, but stamps already given still show
  *  - abroad: a reaction from a fediverse account (its own emoji in our frame)
  */
 
-import { seasonAt, type SeasonId } from "@/lib/seasons";
+import { seasonAt, yearlyWindowOpen, type SeasonId, type YearlyWindow } from "@/lib/seasons";
 
 export type StampSheet = "everyday" | "issue" | "keepsake" | "retired" | "abroad";
 
@@ -25,8 +25,10 @@ export interface StampInfo {
   /** Commemorative issues: when it was issued, shown on the stamp's card. */
   issued?: string;
   plusOnly?: boolean;
-  /** Seasonal issues: offered only while this season is running. */
+  /** Seasonal issues: offered only while this site season is running. */
   season?: SeasonId;
+  /** Seasonal issues with dates of their own (UTC, start inclusive, end exclusive), every year. */
+  onSale?: YearlyWindow;
 }
 
 export const STAMP_CONFIG: Record<string, StampInfo> = {
@@ -38,6 +40,13 @@ export const STAMP_CONFIG: Record<string, StampInfo> = {
   made_me_laugh: { label: "Made Me Laugh", description: "This made me laugh", sheet: "everyday" },
   first_class: { label: "First Class", description: "First-class writing", sheet: "everyday" },
 
+  winter_2026: {
+    label: "First Snow",
+    description: "A letter through the snow",
+    sheet: "issue",
+    issued: "Winter 2026",
+    onSale: { from: { month: 12, day: 1 }, to: { month: 3, day: 1 } },
+  },
   halloween_2026: {
     label: "Hallowe'en",
     description: "A treat from the dark",
@@ -50,6 +59,7 @@ export const STAMP_CONFIG: Record<string, StampInfo> = {
     description: "A leaf from this autumn",
     sheet: "issue",
     issued: "Autumn 2026",
+    onSale: { from: { month: 9, day: 1 }, to: { month: 12, day: 1 } },
   },
 
   wax_seal: { label: "Sealed With Care", description: "Sealed with care", sheet: "keepsake", plusOnly: true },
@@ -72,14 +82,15 @@ export const STAMP_TYPES = Object.keys(STAMP_CONFIG).filter((k) => {
 export function offeredStampTypes(date: Date = new Date()): string[] {
   const season = seasonAt(date);
   return STAMP_TYPES.filter((k) => {
-    const s = STAMP_CONFIG[k].season;
-    return !s || s === season;
+    const info = STAMP_CONFIG[k];
+    if (info.onSale && !yearlyWindowOpen(date, info.onSale)) return false;
+    return !info.season || info.season === season;
   });
 }
 
 export const STAMP_SHEETS: { sheet: StampSheet; title: string; blurb: string }[] = [
   { sheet: "everyday", title: "Everyday stamps", blurb: "For any page that moved you" },
-  { sheet: "issue", title: "Seasonal issues", blurb: "Issued for a season, kept forever" },
+  { sheet: "issue", title: "Seasonal issues", blurb: "On sale for a season, kept forever" },
   { sheet: "keepsake", title: "Keepsakes", blurb: "A sheet for Plus members" },
 ];
 

@@ -17,13 +17,19 @@ defmodule Inkwell.Stamps.Stamp do
 
   # Free for everyone, always offered.
   @everyday [:felt, :rooting, :beautifully_said, :holding_space, :thank_you, :made_me_laugh, :first_class]
-  # Dated commemorative issues: free, never withdrawn.
-  @issues [:autumn_2026, :halloween_2026]
+  # Seasonal issues: free for everyone.
+  @issues [:winter_2026, :autumn_2026, :halloween_2026]
   # Seasonal issues are on sale only during their season, every year (UTC
   # {month, day, hour}, start inclusive, end exclusive; the same windows as
-  # the site's decorations in apps/web/src/lib/seasons.ts). Out of season they
-  # can't be picked, but stamps already sent keep showing.
-  @seasons %{halloween_2026: {{10, 24, 0}, {11, 1, 12}}}
+  # `onSale` in apps/web/src/components/stamp-config.ts, or for a holiday the
+  # site's decorations in apps/web/src/lib/seasons.ts). Out of season they
+  # can't be picked, but stamps already sent keep showing. An issue with no
+  # window here is always on sale.
+  @seasons %{
+    winter_2026: {{12, 1, 0}, {3, 1, 0}},
+    autumn_2026: {{9, 1, 0}, {12, 1, 0}},
+    halloween_2026: {{10, 24, 0}, {11, 1, 12}}
+  }
   # The Plus members' sheet.
   @keepsakes [:wax_seal, :gilded, :pressed_flower]
   # No longer offered; stamps already given still show.

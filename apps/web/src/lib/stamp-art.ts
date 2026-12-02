@@ -21,7 +21,7 @@
  */
 
 /** Bump when a drawing changes: pages load stamps from `/api/stamps/<type>.svg?v=…`. */
-export const STAMP_ART_VERSION = 1;
+export const STAMP_ART_VERSION = 2;
 
 export const STAMP_VIEWBOX = { w: 80, h: 96 };
 
@@ -202,6 +202,17 @@ function blossom(cx: number, cy: number, r: number, petal: string, centre: strin
 /** A small four-point sparkle. */
 function sparkle(cx: number, cy: number, s: number, fill: string, opacity = 1): string {
   return `<path d="M${n(cx)} ${n(cy - s)}Q${n(cx + s * 0.18)} ${n(cy - s * 0.18)} ${n(cx + s)} ${n(cy)}Q${n(cx + s * 0.18)} ${n(cy + s * 0.18)} ${n(cx)} ${n(cy + s)}Q${n(cx - s * 0.18)} ${n(cy + s * 0.18)} ${n(cx - s)} ${n(cy)}Q${n(cx - s * 0.18)} ${n(cy - s * 0.18)} ${n(cx)} ${n(cy - s)}Z" fill="${fill}" opacity="${opacity}"/>`;
+}
+
+/** A six-armed snowflake with a small fork near the tip of each arm. */
+function flake(cx: number, cy: number, r: number, color: string, width: number, opacity = 1): string {
+  let d = "";
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3 - Math.PI / 2;
+    const p = (t: number, off = 0): string => `${n(cx + Math.cos(a + off) * r * t)} ${n(cy + Math.sin(a + off) * r * t)}`;
+    d += `M${n(cx)} ${n(cy)}L${p(1)}M${p(0.86, 0.36)}L${p(0.58)}L${p(0.86, -0.36)}`;
+  }
+  return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" opacity="${opacity}"/>`;
 }
 
 /** The stamp's name in small capitals, fitted to the band. */
@@ -566,6 +577,62 @@ const DESIGNS: Record<string, Design> = {
       `<path d="${leafD(20, 22, 5, 0.6)}" transform="rotate(-35 20 22)" fill="#c97b2a"/>` +
       `<path d="M20 17V27" stroke="#8a4a14" stroke-width="0.4" transform="rotate(-35 20 22)"/>` +
       `<text x="12" y="70.5" font-family="${FONT}" font-weight="bold" font-size="8.4" letter-spacing="0.4" fill="#7a2a13">2026</text>`,
+  },
+
+  // Winter 2026 seasonal: a snow-capped letterbox with its flag up and a
+  // letter in the door, beside a pine, in falling snow at blue dusk.
+  winter_2026: {
+    bg: "#1f4275",
+    band: "#16305c",
+    bandInk: "#eaf4fb",
+    frame: "#dcebf7",
+    top: "#eaf4fb",
+    badge: "#eaf4fb",
+    badgeInk: "#16305c",
+    name: "First snow",
+    art: () =>
+      bands([
+        [7, "#16305c"],
+        [22, "#1f4275"],
+        [36, "#2c5689"],
+        [48, "#3f6fa0"],
+      ]) +
+      hatch(ART, 1.8, "#ffffff", 0.05) +
+      flake(61, 30, 5.2, "#eaf4fb", 0.7, 0.95) +
+      flake(34, 21, 3.4, "#eaf4fb", 0.55, 0.8) +
+      flake(12.5, 40, 2.4, "#eaf4fb", 0.45, 0.7) +
+      (
+        [
+          [25, 14, 0.8], [44, 27, 0.7], [52, 21, 0.9], [68, 43, 0.8], [29, 31, 0.6], [40, 13, 0.6],
+          [66, 22, 0.6], [11, 27, 0.8], [35, 44, 0.7], [64, 52, 0.7], [31, 52, 0.6], [69, 34, 0.5], [47, 31.5, 0.5],
+        ] as [number, number, number][]
+      )
+        .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffffff" opacity="0.85"/>`)
+        .join("") +
+      `<path d="M7 57Q22 49 40 55Q58 61 73 51V74H7Z" fill="#b9d2e8"/>` +
+      `<path d="M7 65Q26 58 44 63Q60 67 73 62V74H7Z" fill="#f4f9fd"/>` +
+      hatch({ x: 7, y: 67, w: 66, h: 7 }, 1.5, "#7fa3c6", 0.3) +
+      // The pine, three tiers, snow on each.
+      `<rect x="18.8" y="58" width="2.4" height="5.4" fill="#4a3324"/>` +
+      `<path d="M20 43L31 59H9Z" fill="#17463a"/>` +
+      `<path d="M20 43L25.6 51.2Q23.6 50 22 51.4Q20 49.8 18 51.4Q16.4 50 14.4 51.2Z" fill="#f4f9fd"/>` +
+      `<path d="M20 35L28.6 49H11.4Z" fill="#1d5546"/>` +
+      `<path d="M20 35L24.8 42.8Q23 41.8 21.6 43Q20 41.6 18.4 43Q17 41.8 15.2 42.8Z" fill="#f4f9fd"/>` +
+      `<path d="M20 28L26.4 40H13.6Z" fill="#236352"/>` +
+      `<path d="M20 28L23.8 35Q22.4 34.2 21.2 35.2Q20 34 18.8 35.2Q17.6 34.2 16.2 35Z" fill="#ffffff"/>` +
+      // The letterbox.
+      `<rect x="46.5" y="50" width="3" height="15.5" fill="#5b3d28"/>` +
+      `<ellipse cx="48" cy="65.6" rx="7" ry="2" fill="#ffffff"/>` +
+      `<path d="M37 51V44Q37 37.6 43.4 37.6H54.6Q59.4 37.6 59.4 43.4V51Z" fill="#c8323a"/>` +
+      `<path d="M37 51V44Q37 37.6 43 37.6Q49 37.6 49 44V51Z" fill="#9c2029"/>` +
+      `<path d="M37 51H59.4" stroke="#7a1820" stroke-width="0.6"/>` +
+      `<path d="M39.2 49V44.4Q39.2 39.8 43 39.8Q46.8 39.8 46.8 44.4V49Z" fill="#6e141c"/>` +
+      `<g transform="rotate(-9 40 46)"><rect x="33.6" y="43.6" width="9.4" height="5.6" fill="#fbf6ea"/><path d="M33.6 43.6L38.3 46.8L43 43.6" fill="none" stroke="#b8976a" stroke-width="0.4"/><circle cx="38.3" cy="47" r="0.9" fill="#c8323a"/></g>` +
+      `<path d="M35.6 43.4Q36 35 43.4 35H54.8Q60.6 35 60.8 41.6Q58.8 39.8 56.6 41Q54 39 51.4 40.8Q48.6 38.8 45.8 40.6Q43 38.8 40.4 40.6Q38 40 35.6 43.4Z" fill="#ffffff"/>` +
+      `<path d="M38.6 37.6Q41 36 44 36" fill="none" stroke="#c9dcee" stroke-width="0.5" stroke-linecap="round"/>` +
+      `<path d="M54.6 47.4V31.6H61V36H56.4V47.4Z" fill="#f0c14b"/>` +
+      `<path d="M54.6 31.6H61" stroke="#ffffff" stroke-width="0.9" stroke-linecap="round"/>` +
+      `<text x="66.5" y="71.6" text-anchor="end" font-family="${FONT}" font-weight="bold" font-size="6.6" letter-spacing="0.3" fill="#1f4275">2026</text>`,
   },
 
   // Hallowe'en 2026 commemorative: a jack-o'-lantern under a full moon, its

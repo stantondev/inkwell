@@ -18,6 +18,14 @@ export interface WhatsNewItem {
 
 export const WHATS_NEW: WhatsNewItem[] = [
   {
+    id: "2026-12-01-winter-stamp",
+    date: "2026-12-01",
+    title: "A winter stamp: First Snow",
+    body: "The season's stamp has changed. First Snow shows a snow-capped letterbox with its flag up and a letter in the door, beside a pine in falling snow. It's free for everyone, on posts and on letters, until the end of February. Autumn Leaves is off sale until next September; the ones already sent stay where they are.",
+    howTo: "Send a stamp on any post, or choose one for a letter's envelope. First Snow is under Seasonal issues.",
+    tag: "Reading",
+  },
+  {
     id: "2026-11-30-weekly-email",
     date: "2026-11-30",
     title: "A Sunday email of what the people you follow wrote",

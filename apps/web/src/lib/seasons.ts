@@ -38,20 +38,29 @@ function at(year: number, p: { month: number; day: number; hour?: number }): num
   return Date.UTC(year, p.month - 1, p.day, p.hour ?? 0);
 }
 
-/** The season running at this moment, if any (by date alone). */
-export function seasonAt(date: Date = new Date()): SeasonId | null {
+/** A stretch of the year, the same every year: UTC month/day/hour, start inclusive, end exclusive. */
+export interface YearlyWindow {
+  from: { month: number; day: number; hour?: number };
+  to: { month: number; day: number; hour?: number };
+}
+
+/** Whether a yearly window is open at this moment. It may cross New Year. */
+export function yearlyWindowOpen(date: Date, w: YearlyWindow): boolean {
   const t = date.getTime();
   const y = date.getUTCFullYear();
-  for (const s of SEASONS) {
-    // A season may cross New Year: try this year's and last year's window.
-    for (const year of [y, y - 1]) {
-      const from = at(year, s.from);
-      let to = at(year, s.to);
-      if (to <= from) to = at(year + 1, s.to);
-      if (t >= from && t < to) return s.id;
-    }
+  // Try the window as starting this year and last year.
+  for (const year of [y, y - 1]) {
+    const from = at(year, w.from);
+    let to = at(year, w.to);
+    if (to <= from) to = at(year + 1, w.to);
+    if (t >= from && t < to) return true;
   }
-  return null;
+  return false;
+}
+
+/** The season running at this moment, if any (by date alone). */
+export function seasonAt(date: Date = new Date()): SeasonId | null {
+  return SEASONS.find((s) => yearlyWindowOpen(date, s))?.id ?? null;
 }
 
 function forced(): SeasonId | null | undefined {

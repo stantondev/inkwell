@@ -59,8 +59,15 @@ defmodule InkwellWeb.LetterStampsTest do
   end
 
   test "seasonal issues are free", %{conn: conn, alice: alice, conv: conv} do
-    assert json_response(send(conn, alice, conv, %{stamp_type: "autumn_2026"}), 201)["data"]["stamp_type"] ==
-             "autumn_2026"
+    issue = Enum.find(~w(winter_2026 autumn_2026), &(&1 in Inkwell.Stamps.Stamp.pickable()))
+
+    if issue,
+      do: assert(json_response(send(conn, alice, conv, %{stamp_type: issue}), 201)["data"]["stamp_type"] == issue)
+
+    off = Enum.find(~w(winter_2026 autumn_2026), &(&1 not in Inkwell.Stamps.Stamp.pickable()))
+
+    if off,
+      do: assert(json_response(send(build_conn(), alice, conv, %{stamp_type: off}), 400)["code"] == "out_of_season")
   end
 
   test "Keepsakes need Plus", %{conn: conn, alice: alice, conv: conv} do
