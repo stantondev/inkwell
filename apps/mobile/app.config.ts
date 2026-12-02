@@ -14,14 +14,14 @@ const config: ExpoConfig = {
   name: "Inkwell",
   slug: "inkwell",
   scheme: "inkwell",
-  version: "0.1.1",
+  version: "0.1.2",
   orientation: "portrait",
   icon: "./assets/icon.png",
   userInterfaceStyle: "automatic",
   backgroundColor: "#ffffff",
   android: {
     package: "social.inkwell.app",
-    versionCode: 2,
+    versionCode: 3,
     adaptiveIcon: {
       backgroundColor: "#ffffff",
       foregroundImage: "./assets/android-icon-foreground.png",
