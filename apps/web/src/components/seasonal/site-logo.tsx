@@ -22,6 +22,12 @@ export function SiteLogo({ className, style }: { className?: string; style?: Rea
           <HalloweenLogo />
         </>
       )}
+      {season === "christmas" && (
+        <>
+          <span className="site-logo-ink" aria-hidden="true" />
+          <HolidayLogo />
+        </>
+      )}
     </span>
   );
 }
@@ -56,6 +62,52 @@ function HalloweenLogo() {
 
       {/* A jack-o'-lantern for the full stop (it covers the dot at 1390–1418, 465–493). */}
       <Pumpkin x={1322} y={362} size={150} className="hl-pumpkin" />
+    </svg>
+  );
+}
+
+/** A six-armed snowflake, r = 1, for the logo's overlay. */
+const FLAKE_D = Array.from({ length: 6 }, (_, i) => {
+  const a = (i * Math.PI) / 3 - Math.PI / 2;
+  const p = (t: number, off = 0) => `${(Math.cos(a + off) * t).toFixed(3)} ${(Math.sin(a + off) * t).toFixed(3)}`;
+  return `M0 0L${p(1)}M${p(0.86, 0.36)}L${p(0.58)}L${p(0.86, -0.36)}`;
+}).join("");
+
+function HolidayLogo() {
+  return (
+    <svg className="site-logo-overlay" viewBox="0 45 1860 470" aria-hidden="true" focusable="false">
+      {/* The nib's breather hole lit like a candle in a window. */}
+      <circle className="hl-glow" cx="1648.6" cy="259.3" r="23" />
+      <circle className="hl-flame" cx="1648.6" cy="259.3" r="13" />
+
+      {/* A knitted bobble hat on the nib's end cap (placed like the witch's hat). */}
+      <g transform="translate(1797 106) rotate(31) scale(1.4)">
+        <g className="hl-hat">
+          <path className="xm-hat-knit" d="M-42 -6C-44 -52-24 -84 0 -84C24 -84 44 -52 42 -6Z" />
+          <path className="xm-hat-rib" d="M-22 -72C-28 -52-30 -34-30 -18M0 -84V-18M22 -72C28 -52 30 -34 30 -18" />
+          <rect className="xm-hat-band" x="-50" y="-22" width="100" height="26" rx="12" />
+          <circle className="xm-hat-pom" cx="0" cy="-94" r="19" />
+        </g>
+      </g>
+
+      {/* A bauble hung where the full stop is (the dot is at 1390–1418, 465–493). */}
+      <g className="xm-bauble">
+        <rect className="xm-bauble-cap" x="1393" y="418" width="22" height="16" rx="3" />
+        <circle className="xm-bauble-ball" cx="1404" cy="470" r="40" />
+        <path className="xm-bauble-shine" d="M1380 452A30 30 0 0 1 1400 438" />
+      </g>
+
+      {/* Snowflakes over the wordmark. */}
+      {[
+        [330, 96, 34, 0],
+        [900, 74, 44, 1.3],
+        [1240, 150, 28, 2.4],
+        [620, 470, 26, 0.7],
+      ].map(([x, y, r, d], i) => (
+        <g key={i} transform={`translate(${x} ${y}) scale(${r})`}>
+          <path className="xm-flake" d={FLAKE_D} style={{ animationDelay: `${d}s` }} />
+        </g>
+      ))}
     </svg>
   );
 }

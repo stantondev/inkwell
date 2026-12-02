@@ -37,6 +37,7 @@ export const FEATURES = [
   "help",
   "whats_new",
   "trick_or_treat",
+  "advent_calendar",
   "reading_digest",
 ] as const;
 

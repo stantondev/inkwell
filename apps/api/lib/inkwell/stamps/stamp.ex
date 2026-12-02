@@ -18,7 +18,7 @@ defmodule Inkwell.Stamps.Stamp do
   # Free for everyone, always offered.
   @everyday [:felt, :rooting, :beautifully_said, :holding_space, :thank_you, :made_me_laugh, :first_class]
   # Seasonal issues: free for everyone.
-  @issues [:winter_2026, :autumn_2026, :halloween_2026]
+  @issues [:christmas_2026, :winter_2026, :autumn_2026, :halloween_2026]
   # Seasonal issues are on sale only during their season, every year (UTC
   # {month, day, hour}, start inclusive, end exclusive; the same windows as
   # `onSale` in apps/web/src/components/stamp-config.ts, or for a holiday the
@@ -26,6 +26,7 @@ defmodule Inkwell.Stamps.Stamp do
   # can't be picked, but stamps already sent keep showing. An issue with no
   # window here is always on sale.
   @seasons %{
+    christmas_2026: {{12, 1, 0}, {12, 27, 0}},
     winter_2026: {{12, 1, 0}, {3, 1, 0}},
     autumn_2026: {{9, 1, 0}, {12, 1, 0}},
     halloween_2026: {{10, 24, 0}, {11, 1, 12}}

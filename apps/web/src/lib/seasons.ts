@@ -16,7 +16,7 @@
  * trying a season out of its dates.
  */
 
-export type SeasonId = "halloween";
+export type SeasonId = "halloween" | "christmas";
 
 export interface Season {
   id: SeasonId;
@@ -30,6 +30,9 @@ export const SEASONS: Season[] = [
   // A week of build-up, through the evening of the 31st everywhere (Hawaii's
   // Halloween night ends around 10:00 UTC on November 1).
   { id: "halloween", name: "Hallowe'en", from: { month: 10, day: 24 }, to: { month: 11, day: 1, hour: 12 } },
+  // December 1 (the advent calendar's first door) through Boxing Day. The id
+  // is "christmas"; everything readers see says "the holidays".
+  { id: "christmas", name: "The holidays", from: { month: 12, day: 1 }, to: { month: 12, day: 27 } },
 ];
 
 export const SEASON_COOKIE = "inkwell-seasonal";

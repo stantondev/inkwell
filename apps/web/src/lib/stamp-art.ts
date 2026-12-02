@@ -21,7 +21,7 @@
  */
 
 /** Bump when a drawing changes: pages load stamps from `/api/stamps/<type>.svg?v=…`. */
-export const STAMP_ART_VERSION = 2;
+export const STAMP_ART_VERSION = 3;
 
 export const STAMP_VIEWBOX = { w: 80, h: 96 };
 
@@ -577,6 +577,72 @@ const DESIGNS: Record<string, Design> = {
       `<path d="${leafD(20, 22, 5, 0.6)}" transform="rotate(-35 20 22)" fill="#c97b2a"/>` +
       `<path d="M20 17V27" stroke="#8a4a14" stroke-width="0.4" transform="rotate(-35 20 22)"/>` +
       `<text x="12" y="70.5" font-family="${FONT}" font-weight="bold" font-size="8.4" letter-spacing="0.4" fill="#7a2a13">2026</text>`,
+  },
+
+  // Holidays 2026 seasonal: a candle in an evergreen wreath, berries and a
+  // gold bow. Denomination 25. Drawn for anyone's December.
+  christmas_2026: {
+    bg: "#7d1a24",
+    band: "#123527",
+    bandInk: "#f2d590",
+    frame: "#e8c877",
+    top: "#f2d590",
+    denom: "25",
+    badge: "#f2d590",
+    badgeInk: "#123527",
+    name: "Season's greetings",
+    art: () =>
+      bands([
+        [7, "#6e1620"],
+        [26, "#7d1a24"],
+        [50, "#8a1f29"],
+      ]) +
+      hatch(ART, 1.8, "#ffffff", 0.05) +
+      sparkle(63, 27, 2.2, "#f2d590", 0.8) +
+      sparkle(13.5, 31, 1.6, "#f2d590", 0.65) +
+      sparkle(66, 58, 1.5, "#f2d590", 0.6) +
+      sparkle(14, 62, 1.3, "#f2d590", 0.55) +
+      `<circle cx="40" cy="44" r="15" fill="#ffd98a" opacity="0.14"/>` +
+      `<circle cx="40" cy="40" r="9" fill="#ffd98a" opacity="0.2"/>` +
+      // The candle.
+      `<rect x="36.6" y="42" width="6.8" height="16" rx="1" fill="#fbf6ea"/>` +
+      `<rect x="36.6" y="42" width="2.2" height="16" fill="#e2d6bb"/>` +
+      `<path d="M36.6 44Q38.4 46.4 39.6 44.4Q41 46 43.4 43.6V42H36.6Z" fill="#ffffff"/>` +
+      `<path d="M40 41.6V39.6" stroke="#3a2a1c" stroke-width="0.6" stroke-linecap="round"/>` +
+      `<path d="M40 30.6C43.4 34.8 43 39.6 40 39.8C37 39.6 36.6 34.8 40 30.6Z" fill="#f6a52c"/>` +
+      `<path d="M40 34.4C41.6 36.6 41.4 38.9 40 39C38.6 38.9 38.4 36.6 40 34.4Z" fill="#fff0b3"/>` +
+      // The wreath: two rings of leaves.
+      (() => {
+        let s = "";
+        const N = 22;
+        for (let i = 0; i < N; i++) {
+          const a = (i / N) * Math.PI * 2;
+          const deg = (a * 180) / Math.PI;
+          const x = 40 + 19.5 * Math.cos(a);
+          const y = 44 + 19.5 * Math.sin(a);
+          s += `<path d="${leafD(x, y, 4.6, 0.62)}" transform="rotate(${n(deg + 150)} ${n(x)} ${n(y)})" fill="${i % 2 ? "#1d5a41" : "#17463a"}"/>`;
+        }
+        for (let i = 0; i < N; i++) {
+          const a = ((i + 0.5) / N) * Math.PI * 2;
+          const deg = (a * 180) / Math.PI;
+          const x = 40 + 16.6 * Math.cos(a);
+          const y = 44 + 16.6 * Math.sin(a);
+          s += `<path d="${leafD(x, y, 3.8, 0.6)}" transform="rotate(${n(deg + 30)} ${n(x)} ${n(y)})" fill="${i % 2 ? "#2b8459" : "#236b4c"}"/>`;
+        }
+        return s;
+      })() +
+      (
+        [
+          [22.4, 38], [24.6, 53.4], [31, 28], [49.6, 27.6], [57.6, 37.4], [56.6, 52], [29.4, 59.6],
+        ] as [number, number][]
+      )
+        .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.7" fill="#e0424b"/><circle cx="${n(x - 0.5)}" cy="${n(y - 0.5)}" r="0.5" fill="#ffb9b9"/>`)
+        .join("") +
+      // The bow.
+      `<path d="M40 63.4C35 58.6 30.6 59.6 31.4 63.6C32 66.8 36.6 66 40 63.4ZM40 63.4C45 58.6 49.4 59.6 48.6 63.6C48 66.8 43.4 66 40 63.4Z" fill="#f2c14b"/>` +
+      `<path d="M39 63.6L35.4 71.4L37.6 70.4L38.6 72.6L40.6 64.4ZM41 63.6L44.6 71.4L42.4 70.4L41.4 72.6L39.4 64.4Z" fill="#d79f2a"/>` +
+      `<circle cx="40" cy="63.6" r="1.9" fill="#d79f2a"/>` +
+      `<text x="67" y="71.4" text-anchor="end" font-family="${FONT}" font-weight="bold" font-size="5.6" letter-spacing="0.3" fill="#f2d590">2026</text>`,
   },
 
   // Winter 2026 seasonal: a snow-capped letterbox with its flag up and a

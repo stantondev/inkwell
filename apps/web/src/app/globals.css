@@ -21029,6 +21029,246 @@ body[data-season="halloween"] .journal-book-spread::after { right: 0; transform:
   body[data-season="halloween"] .journal-book-spread::after { opacity: 0.3; filter: invert(1); }
 }
 
+/* ── The holidays (season id "christmas"): evergreen by day, candlelight on
+   a midnight-blue night. December 1 to Boxing Day. ── */
+body[data-season="christmas"]:not([data-look="classic"]) {
+  --background: #fbf8f3;
+  --surface: #fffdfa;
+  --surface-hover: #f2f3ea;
+  --border: #e6e3d6;
+  --border-strong: #cdd3c2;
+  --accent: #1f6b4a;
+  --accent-light: #e2f1e7;
+  --accent-dark: #0f3d2a;
+  --highlight-bg: #fbd9a5;
+}
+body[data-season="christmas"] {
+  --season-glow: #ffc94d;
+  --season-flame: #fff0b3;
+  --season-snow: #9fbbd4;
+  --season-wire: rgba(40, 70, 55, 0.55);
+  background-image:
+    radial-gradient(ellipse 60% 45% at 100% 0%, rgba(31, 107, 74, 0.06), transparent 70%),
+    radial-gradient(ellipse 55% 50% at 0% 100%, rgba(190, 40, 50, 0.045), transparent 70%);
+  background-attachment: fixed;
+}
+@media (prefers-color-scheme: dark) {
+  body[data-season="christmas"]:not([data-look="classic"]) {
+    --background: #0b1218;
+    --foreground: #e8eef0;
+    --surface: #131c24;
+    --surface-hover: #1b2731;
+    --border: #22313c;
+    --border-strong: #37495a;
+    --muted: #9fb0ba;
+    --accent: #f2c66d;
+    --accent-light: #2e2713;
+    --accent-dark: #ffe3a8;
+    --highlight-bg: #7c5a12;
+    background-image:
+      radial-gradient(ellipse 60% 45% at 100% 0%, rgba(255, 200, 90, 0.07), transparent 70%),
+      radial-gradient(ellipse 55% 50% at 0% 100%, rgba(60, 120, 200, 0.09), transparent 70%);
+  }
+  body[data-season="christmas"] {
+    --season-snow: #ffffff;
+    --season-wire: rgba(200, 220, 210, 0.4);
+  }
+}
+body[data-season="christmas"] ::selection {
+  background: rgba(242, 198, 109, 0.4);
+}
+
+/* The logo: evergreen ink by day, frosted at night, in a bobble hat. */
+.site-logo-christmas img { opacity: 0; }
+.site-logo-christmas .site-logo-ink {
+  background: linear-gradient(180deg, #2b8459 0%, #1f6b4a 50%, #0f3d2a 100%);
+  filter: none;
+  animation: none;
+}
+@media (prefers-color-scheme: dark) {
+  .site-logo-christmas .site-logo-ink {
+    background: linear-gradient(180deg, #ffffff 0%, #e4f2ff 45%, #a9d2f3 100%);
+    filter: drop-shadow(0 0 3px rgba(170, 215, 255, 0.45));
+    animation: none;
+  }
+}
+.xm-hat-knit { fill: #c8323a; }
+.xm-hat-rib { fill: none; stroke: #9c2029; stroke-width: 5; stroke-linecap: round; }
+.xm-hat-band { fill: #fbf6ea; stroke: #d8cfbb; stroke-width: 3; }
+.xm-hat-pom { fill: #fbf6ea; stroke: #d8cfbb; stroke-width: 3; }
+.xm-bauble { transform-box: fill-box; transform-origin: 50% 0; animation: xm-swing 5s ease-in-out infinite; }
+.xm-bauble-ball { fill: #c8323a; }
+.xm-bauble-cap { fill: #e0b04a; }
+.xm-bauble-shine { fill: none; stroke: #ffb9b9; stroke-width: 7; stroke-linecap: round; opacity: 0.85; }
+.xm-flake {
+  fill: none;
+  stroke: var(--season-snow, #9fbbd4);
+  stroke-width: 0.16;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-origin: center;
+  animation: xm-twinkle 4.5s ease-in-out infinite;
+}
+@keyframes xm-swing { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes xm-twinkle { 0%, 100% { opacity: 0.35; transform: rotate(0deg) scale(0.9); } 50% { opacity: 1; transform: rotate(30deg) scale(1.08); } }
+
+/* The advent calendar's parcel and its doors. */
+.advent-button:hover,
+.advent-button[aria-expanded="true"] {
+  background: radial-gradient(circle, rgba(242, 198, 109, 0.35), transparent 70%);
+}
+.advent-parcel { display: block; overflow: visible; }
+.advent-parcel-box { fill: #c8323a; }
+.advent-parcel-lid { fill: #dd4a50; }
+.advent-parcel-ribbon { fill: #f2c14b; }
+.advent-parcel-knot { fill: #d79f2a; }
+.advent-popup { width: min(340px, calc(100vw - 24px)); }
+.advent-popup,
+.advent-hint { box-shadow: 0 18px 50px -12px rgba(15, 45, 35, 0.35), 0 0 0 1px rgba(31, 107, 74, 0.08); }
+@media (prefers-color-scheme: dark) {
+  .advent-popup { box-shadow: 0 18px 50px -12px rgba(0, 0, 0, 0.7), 0 0 40px -10px rgba(242, 198, 109, 0.25); }
+}
+.advent-hint { background: #123527; color: #f4f7f2; }
+.advent-hint .tot-hint-inner strong { color: #f2c66d; }
+.advent-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+  margin-top: 14px;
+}
+.advent-door {
+  position: relative;
+  aspect-ratio: 1;
+  min-height: 44px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: #1f6b4a;
+  color: #fbf6ea;
+  font-family: var(--font-lora, Georgia, serif);
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.advent-door:nth-child(3n + 1) { background: #b62b34; }
+.advent-door:nth-child(4n + 3) { background: #17553f; }
+.advent-door:nth-child(7n + 5) { background: #c99a2e; color: #2b2109; }
+.advent-door:not(:disabled):hover { transform: translateY(-2px) rotate(-2deg); box-shadow: 0 8px 16px -8px rgba(0, 0, 0, 0.45); }
+.advent-door:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Doors still shut keep their colours, dimmed, like the real thing. */
+.advent-door:disabled {
+  cursor: default;
+  opacity: 0.38;
+}
+/* A door already opened stands ajar: paper showing behind it. */
+.advent-door-opened:not(:disabled) {
+  background: var(--accent-light);
+  color: var(--accent-dark);
+  border-color: var(--border-strong);
+  box-shadow: inset 5px 0 0 -1px rgba(0, 0, 0, 0.18);
+}
+.advent-door-today:not(:disabled) {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px #f2c14b;
+  animation: advent-today 2.4s ease-in-out infinite;
+}
+@keyframes advent-today { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.advent-card {
+  margin-top: 10px;
+  padding: 14px 14px 12px;
+  border-radius: 8px;
+  background: var(--accent-light);
+  border: 1px dashed var(--border-strong);
+  animation: tot-unwrap 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.advent-flurry {
+  display: block;
+  margin: 12px auto 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: none;
+  color: var(--foreground);
+  font-size: 13px;
+  cursor: pointer;
+}
+.advent-flurry:hover { background: var(--surface-hover); }
+
+/* Snow, and a string of lights along the top of the reading area. */
+.season-snow { position: absolute; inset: 0; }
+.season-snowflake {
+  position: absolute;
+  top: 0;
+  border-radius: 50%;
+  background: var(--season-snow, #9fbbd4);
+  animation: season-snow-fall linear infinite;
+  will-change: transform;
+}
+.season-snow-flurry .season-snowflake { animation-iteration-count: 2; animation-fill-mode: both; }
+@media (max-width: 1023px) {
+  .season-snowflake-wide { display: none; }
+}
+@keyframes season-snow-fall {
+  0% { transform: translate(0, -6vh); }
+  33% { transform: translate(calc(var(--drift, 0px) * 0.7), 32vh); }
+  66% { transform: translate(calc(var(--drift, 0px) * -0.2), 70vh); }
+  100% { transform: translate(calc(var(--drift, 0px) * 0.5), 108vh); }
+}
+.season-lights {
+  position: absolute;
+  top: 0;
+  left: var(--sidebar-width, 260px);
+  right: 0;
+  height: 27px;
+  display: none;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: left 0.25s ease;
+}
+@media (min-width: 1024px) {
+  .season-lights { display: flex; }
+  body[data-sidebar-hidden] .season-lights { left: 0; }
+  body[data-focus-mode] .season-lights { display: none; }
+}
+.season-lights-swag { flex: 0 0 96px; width: 96px; height: 27px; overflow: visible; }
+.season-lights-wire { fill: none; stroke: var(--season-wire); stroke-width: 1; }
+.season-bulb { animation: season-bulb 4s ease-in-out infinite; }
+.season-bulb-cap { fill: var(--season-wire); }
+.season-bulb-red ellipse { fill: #e0424b; }
+.season-bulb-gold ellipse { fill: #f2c14b; }
+.season-bulb-green ellipse { fill: #3fa56d; }
+.season-bulb-blue ellipse { fill: #5b9be0; }
+@media (prefers-color-scheme: dark) {
+  .season-bulb ellipse { filter: drop-shadow(0 0 4px currentColor); }
+  .season-bulb-red { color: #ff5c66; }
+  .season-bulb-gold { color: #ffd66b; }
+  .season-bulb-green { color: #55d08e; }
+  .season-bulb-blue { color: #74b4ff; }
+}
+@keyframes season-bulb { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+body[data-season="christmas"] .season-caption {
+  background: #123527;
+  color: #fbf6ea;
+  box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.5), 0 0 30px -6px rgba(242, 198, 109, 0.45);
+}
+
+/* Snow lying along the top of the Feed and Explore book. */
+body[data-season="christmas"] .journal-book-spread { position: relative; }
+body[data-season="christmas"] .journal-book-spread::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 12px;
+  pointer-events: none;
+  z-index: 2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12'%3E%3Cpath d='M0 0H120V4Q112 9 104 5Q96 2 88 6Q78 12 68 6Q60 2 52 5Q42 10 34 5Q26 1 18 5Q8 10 0 4Z' fill='%23ffffff'/%3E%3C/svg%3E") repeat-x left top / 120px 12px;
+  filter: drop-shadow(0 1px 1px rgba(60, 90, 120, 0.3));
+}
+@media (prefers-color-scheme: dark) {
+  body[data-season="christmas"] .journal-book-spread::before { opacity: 0.85; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .site-logo-overlay *,
   .site-logo-ink,
@@ -21037,6 +21277,8 @@ body[data-season="halloween"] .journal-book-spread::after { right: 0; transform:
   .tot-wrapper,
   .tot-hint,
   .season-layer *,
+  .advent-door-today,
+  .advent-card,
   .season-spider-inner { animation: none !important; }
   .season-ghost { bottom: 40vh; }
 }

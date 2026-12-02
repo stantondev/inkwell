@@ -18,6 +18,16 @@ export interface WhatsNewItem {
 
 export const WHATS_NEW: WhatsNewItem[] = [
   {
+    id: "2026-12-01-holidays",
+    date: "2026-12-01",
+    title: "Inkwell is dressed for the holidays",
+    body: "Through December 26, Inkwell wears evergreen by day and candlelight by night: a bobble hat on the logo, a little snow, a string of lights, and an advent calendar beside the logo. Open a door each day until the 25th and you'll find something to write about. Doors stay open once their day has come, so there's no keeping up to do. There's also a holiday stamp, Season's Greetings, free for everyone.",
+    howTo: "Click the parcel beside the Inkwell logo. Not for you? Turn decorations off there, or in Settings → Look & feel.",
+    href: "/settings/look",
+    cta: "Look & feel",
+    tag: "Writing",
+  },
+  {
     id: "2026-12-01-winter-stamp",
     date: "2026-12-01",
     title: "A winter stamp: First Snow",

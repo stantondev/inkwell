@@ -139,8 +139,9 @@ export default function LookPage() {
         <div>
           <p className="font-semibold">Holiday decorations</p>
           <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>
-            Inkwell dresses up for the holidays for a few days around them: colours, a decorated logo,
-            and a few surprises (for Hallowe&rsquo;en, bats and a trick-or-treat pumpkin). Turn this
+            Inkwell dresses up for the holidays while they last: colours, a decorated logo,
+            and a few surprises (bats and a trick-or-treat pumpkin for Hallowe&rsquo;en; snow, lights and
+            an advent calendar of writing prompts in December). Turn this
             off to keep Inkwell as it always looks.
           </p>
         </div>

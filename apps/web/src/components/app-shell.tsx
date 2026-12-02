@@ -11,6 +11,7 @@ import { NotificationToaster } from "./notification-toaster";
 import { MobileViewport } from "./mobile-viewport";
 import { SeasonProvider } from "./seasonal/season-context";
 import { HalloweenAtmosphere } from "./seasonal/halloween-atmosphere";
+import { HolidayAtmosphere } from "./seasonal/holiday-atmosphere";
 import type { SeasonId } from "@/lib/seasons";
 import type { AppPlatform } from "@/lib/native-app";
 import { AppBridge } from "./app-bridge";
@@ -121,6 +122,7 @@ export async function AppShell({
 
       {/* Holiday decorations: bats, a spider, the pumpkin's tricks */}
       <HalloweenAtmosphere />
+      <HolidayAtmosphere sidebar={!!user} />
     </SeasonProvider>
   );
 }

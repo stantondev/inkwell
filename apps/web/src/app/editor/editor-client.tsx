@@ -55,6 +55,7 @@ import { normalizeMoodTheme, type MoodTheme } from "@/lib/moods";
 import { readingMinutes } from "@/lib/reading-time";
 import { DeleteDialog } from "@/app/editor/delete-dialog";
 import { halloweenPrompt } from "@/lib/halloween-prompts";
+import { holidayPrompt } from "@/lib/holiday-prompts";
 import { FIRST_ENTRY_PROMPTS, firstEntryPrompt } from "@/lib/first-entry-prompts";
 
 type Privacy = "public" | "friends_only" | "private" | "custom" | "paid" | "circle";
@@ -2642,12 +2643,14 @@ export function EditorClient() {
   const promptApplied = useRef(false);
   useEffect(() => {
     if (editId || !editor || promptApplied.current) return;
-    if (promptParam === "halloween") {
-      // A treat from the trick-or-treat pumpkin (components/seasonal).
-      const treat = halloweenPrompt(Number(searchParams.get("n")));
+    if (promptParam === "halloween" || promptParam === "holidays") {
+      // A treat from the trick-or-treat pumpkin, or a door of December's
+      // advent calendar (components/seasonal).
+      const n = Number(searchParams.get("n"));
+      const treat = promptParam === "halloween" ? halloweenPrompt(n) : holidayPrompt(n);
       if (!treat) return;
       promptApplied.current = true;
-      setState((s) => ({ ...s, title: treat.title, tags: s.tags || "halloween" }));
+      setState((s) => ({ ...s, title: treat.title, tags: s.tags || promptParam }));
       editor.commands.setContent(`<p data-spacing="tight"><em>${treat.body}</em></p><p data-spacing="tight"></p>`, { emitUpdate: false });
       editor.commands.focus("end");
       setHasContent(!!editor.getText().trim());

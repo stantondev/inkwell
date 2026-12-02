@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { SiteLogo } from "./seasonal/site-logo";
 import { TrickOrTreat } from "./seasonal/trick-or-treat";
+import { AdventCalendar } from "./seasonal/advent-calendar";
 import { useLiveNavCounts } from "./live-nav-counts";
 import { AvatarWithFrame } from "./avatar-with-frame";
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -256,6 +257,7 @@ export function SidebarNav({
           <SiteLogo style={{ height: 34, width: "auto" }} />
         </Link>
         <TrickOrTreat signedIn className="sidebar-tot" />
+        <AdventCalendar signedIn className="sidebar-tot" />
         <div className="sidebar-top-actions">
         <QuickSearchButton className="sidebar-icon-btn sidebar-search-btn" size={19} />
         <button

@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { SiteLogo } from "./seasonal/site-logo";
 import { TrickOrTreat } from "./seasonal/trick-or-treat";
+import { AdventCalendar } from "./seasonal/advent-calendar";
 import { useLiveNavCounts } from "./live-nav-counts";
 import { QuickSearchButton } from "./quick-search";
 
@@ -99,6 +100,7 @@ export function MobileTopBar({
             </button>
           )}
           {!isDeepPage && <TrickOrTreat signedIn className="mobile-top-bar-btn" />}
+          {!isDeepPage && <AdventCalendar signedIn className="mobile-top-bar-btn" />}
         </div>
 
         <div className="mobile-top-bar-center">

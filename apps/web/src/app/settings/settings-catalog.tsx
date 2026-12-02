@@ -120,7 +120,7 @@ export const SETTINGS_CATALOG: SettingsEntry[] = [
     blurb: "Modern, or Classic (2004): Feed and Explore as one long column of entries, with the early-web look everywhere else. Holiday decorations live here too.",
     icon: I.look,
     group: "account",
-    keywords: ["classic", "2004", "retro", "old", "theme", "view", "layout", "nostalgia", "early web", "halloween", "holiday", "seasonal", "decorations", "bats", "pumpkin"],
+    keywords: ["classic", "2004", "retro", "old", "theme", "view", "layout", "nostalgia", "early web", "halloween", "holiday", "seasonal", "decorations", "bats", "pumpkin", "christmas", "snow", "lights", "advent"],
   },
   {
     id: "notifications",

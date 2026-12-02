@@ -40,6 +40,13 @@ export const STAMP_CONFIG: Record<string, StampInfo> = {
   made_me_laugh: { label: "Made Me Laugh", description: "This made me laugh", sheet: "everyday" },
   first_class: { label: "First Class", description: "First-class writing", sheet: "everyday" },
 
+  christmas_2026: {
+    label: "Season's Greetings",
+    description: "Warm wishes for the holidays",
+    sheet: "issue",
+    issued: "Holidays 2026",
+    season: "christmas",
+  },
   winter_2026: {
     label: "First Snow",
     description: "A letter through the snow",

@@ -4,6 +4,7 @@ import { BackButton } from "./back-button";
 import { PublicNavLinks } from "./public-nav-links";
 import { SiteLogo } from "./seasonal/site-logo";
 import { TrickOrTreat } from "./seasonal/trick-or-treat";
+import { AdventCalendar } from "./seasonal/advent-calendar";
 import { QuickSearchButton } from "./quick-search";
 
 // ---------------------------------------------------------------------------
@@ -34,6 +35,7 @@ export function Nav({ user, hideAuthLinks = false }: { user: SessionUser | null;
           {user && <BackButton />}
           <InkwellLogo />
           <TrickOrTreat signedIn={!!user} className="nav-tot" />
+          <AdventCalendar signedIn={!!user} className="nav-tot" />
         </div>
 
         {/* Right: where to look + Sign in / Get started (signed-out only;

@@ -110,7 +110,7 @@ defmodule InkwellWeb.StampsTest do
     assert json_response(res, 200)["data"]["stamp_type"] == "first_class"
 
     # Seasonal issues are free for everyone, but only in their season.
-    for issue <- ~w(winter_2026 autumn_2026 halloween_2026) do
+    for issue <- ~w(christmas_2026 winter_2026 autumn_2026 halloween_2026) do
       res = build_conn() |> log_in_user(r) |> stamp(e, %{stamp_type: issue})
 
       if issue in Inkwell.Stamps.Stamp.pickable(),
