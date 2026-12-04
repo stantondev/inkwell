@@ -22,6 +22,17 @@ const nextConfig: NextConfig = {
           { key: "Content-Type", value: "application/javascript; charset=utf-8" },
         ],
       },
+      // HSTS: browsers use HTTPS only for inkwell.social and its subdomains for
+      // a year (same value as the API's Hsts plug). Only for that host: writers'
+      // custom domains and self-hosted servers (often localhost) must never get it.
+      // Every web subdomain of inkwell.social is served over HTTPS; keep it so.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "inkwell.social" }],
+        headers: [
+          { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+        ],
+      },
     ];
   },
 };
