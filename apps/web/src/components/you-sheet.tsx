@@ -12,7 +12,7 @@ import { inApp } from "@/lib/native-app";
 import {
   DraftsIcon, PostsIcon, SavedIcon, ReadersIcon, PenPalsIcon, LettersIcon, StampAlbumIcon,
   GazetteIcon, CirclesIcon, PollsIcon, RoadmapIcon,
-  SettingsIcon, InviteIcon, HelpIcon, AdminIcon, SignOutIcon,
+  SettingsIcon, InviteIcon, HelpIcon, AdminIcon, SignOutIcon, WelcomeLetterIcon,
 } from "./nav-icons";
 
 /**
@@ -215,6 +215,9 @@ export function YouMenuBody({
       <LookSwitch variant="sheet" />
       <Row href="/settings/invite" label="Invite friends" icon={<InviteIcon size={20} />} />
       <Row href="/help" label="Help" icon={<HelpIcon size={20} />} />
+      {!selfHosted && (
+        <Row href="/letter" label="The welcome letter" icon={<WelcomeLetterIcon size={20} />} />
+      )}
       {isAdmin && <Row href="/admin" label="Admin" icon={<AdminIcon size={20} />} />}
       <form action="/auth/signout" method="POST">
         <button type="submit" className="you-sheet-row you-sheet-row--quiet">

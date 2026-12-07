@@ -19,7 +19,7 @@ import { useWhatsNewUnread } from "./whats-new-state";
 import {
   FeedIcon, ExploreIcon, GazetteIcon, CirclesIcon, NotificationsIcon, LettersIcon,
   PenPalsIcon, DraftsIcon, PostsIcon, SavedIcon, ReadersIcon, StampAlbumIcon, PollsIcon, RoadmapIcon,
-  ProfileIcon, SettingsIcon, HelpIcon, InviteIcon, AdminIcon, SignOutIcon,
+  ProfileIcon, SettingsIcon, HelpIcon, InviteIcon, AdminIcon, SignOutIcon, WelcomeLetterIcon,
 } from "./nav-icons";
 
 /**
@@ -377,6 +377,9 @@ export function SidebarNav({
           <div className="account-menu-sep" />
           <MenuLink href="/whats-new" icon={<StarIcon />} label="What’s new" dot={whatsNewUnread} />
           <MenuLink href="/help" icon={<HelpIcon />} label="Help" />
+          {!selfHosted && (
+            <MenuLink href="/letter" icon={<WelcomeLetterIcon />} label="The welcome letter" sub="Inkwell’s front door" />
+          )}
           <MenuLink href="/settings/invite" icon={<InviteIcon />} label="Invite friends" />
           {!supporter && (
             <MenuLink href="/transparency" icon={<DropIcon />} label="How Inkwell is paid for" sub="The open books" />

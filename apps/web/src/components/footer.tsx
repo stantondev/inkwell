@@ -3,13 +3,14 @@ import { getSite } from "@/lib/site";
 
 // Pages about inkwell.social itself (its costs, marketing, trademark), which a
 // self-hosted server doesn't have.
-const INKWELL_SOCIAL_ONLY = new Set(["/transparency", "/for-writers", "/switch", "/brand"]);
+const INKWELL_SOCIAL_ONLY = new Set(["/transparency", "/for-writers", "/switch", "/brand", "/letter"]);
 
 const SECTIONS: { title: string; links: { href: string; label: string }[] }[] = [
   {
     title: "Inkwell",
     links: [
       { href: "/about", label: "About" },
+      { href: "/letter", label: "Welcome Letter" },
       { href: "/transparency", label: "Transparency" },
       { href: "/roadmap", label: "Roadmap" },
       { href: "/roadmap/new", label: "Submit Feedback" },

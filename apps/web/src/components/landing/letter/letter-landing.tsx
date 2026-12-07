@@ -11,7 +11,9 @@
  * Any page that renders it must be `force-dynamic`: it reads the API at
  * render time and builds have no API_URL.
  */
+import { headers } from "next/headers";
 import { apiFetch } from "@/lib/api";
+import { appPlatformFromUserAgent } from "@/lib/native-app";
 import { getSite } from "@/lib/site";
 import { getSessionSafe } from "@/lib/session";
 import { decodeEntities } from "@/lib/decode-entities";
@@ -80,6 +82,9 @@ function yearsOfMembership(priceCents: number): string | null {
 
 async function getPricing(): Promise<LetterPricing | null> {
   if (getSite().selfHosted) return null;
+  // Inside the Inkwell app Plus is sold through the app store only, so the
+  // letter leaves its website prices and Founding offer out there.
+  if (appPlatformFromUserAgent((await headers()).get("user-agent"))) return null;
   let t: TransparencySummary | null = null;
   try {
     t = (await apiFetch<{ data: TransparencySummary }>("/api/transparency")).data;
