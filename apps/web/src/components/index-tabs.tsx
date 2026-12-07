@@ -291,7 +291,7 @@ export function IndexTabs({
           ),
         })}
         {Tab({
-          id: "community", href: "/roadmap", label: "Commons", icon: <PeopleIcon />, title: "IV. Community",
+          id: "community", href: "/roadmap", label: "Forum", icon: <PeopleIcon />, title: "IV. Community",
           badge: pollWaiting ? <span className="index-tab-pip" aria-label="A poll is open" /> : null,
           children: (
             <>
