@@ -37,6 +37,8 @@ interface MobileTopBarProps {
   unreadLetterCount?: number;
   unreadNotificationCount?: number;
   draftCount?: number;
+  /** The quiet bar tried with the index tabs: nib for the wordmark, slides away as you scroll down. */
+  quiet?: boolean;
 }
 
 /**
@@ -52,6 +54,7 @@ export function MobileTopBar({
   unreadLetterCount: initialLetterCount = 0,
   unreadNotificationCount: initialNotificationCount = 0,
   draftCount: initialDraftCount = 0,
+  quiet = false,
 }: MobileTopBarProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -81,6 +84,41 @@ export function MobileTopBar({
     };
   }, []);
 
+  // Quiet bar: out of the way while reading down the page, back on the first
+  // scroll up. The attribute goes on the sticky shell (app-shell.tsx), which
+  // keeps its place in the layout, so nothing below it jumps.
+  const headerRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!quiet) return;
+    const shell = headerRef.current?.closest<HTMLElement>(".mobile-top-bar-shell");
+    if (!shell) return;
+    let last = window.scrollY;
+    let away = false;
+    const set = (next: boolean) => {
+      if (next === away) return;
+      away = next;
+      if (next) shell.setAttribute("data-away", "");
+      else shell.removeAttribute("data-away");
+    };
+    const onScroll = () => {
+      const y = Math.max(0, window.scrollY);
+      const d = y - last;
+      if (y < 64) set(false);
+      else if (d > 6) set(true);
+      else if (d < -6) set(false);
+      if (Math.abs(d) > 6 || y < 64) last = y;
+    };
+    // Anything typed into, or a sheet opening, wants the bar where people expect it.
+    const show = () => set(false);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("focusin", show);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("focusin", show);
+      shell.removeAttribute("data-away");
+    };
+  }, [quiet, pathname]);
+
   const isDeepPage = !TOP_LEVEL_PATHS.has(pathname) && pathname !== `/${username}`;
 
   const handleBack = () => {
@@ -90,7 +128,7 @@ export function MobileTopBar({
 
   return (
     <>
-      <header className="mobile-top-bar">
+      <header className="mobile-top-bar" ref={headerRef}>
         <div className="mobile-top-bar-left">
           {isDeepPage && (
             <button className="mobile-top-bar-btn" onClick={handleBack} aria-label="Go back" type="button">
@@ -104,9 +142,15 @@ export function MobileTopBar({
         </div>
 
         <div className="mobile-top-bar-center">
-          <Link href="/feed" aria-label="Inkwell home">
-            <SiteLogo className="mobile-top-bar-logo" />
-          </Link>
+          {quiet ? (
+            <Link href="/feed" aria-label="Inkwell home" className="mobile-top-bar-home">
+              <span className="mobile-top-bar-nib" aria-hidden="true" />
+            </Link>
+          ) : (
+            <Link href="/feed" aria-label="Inkwell home">
+              <SiteLogo className="mobile-top-bar-logo" />
+            </Link>
+          )}
         </div>
 
         <div className="mobile-top-bar-right">

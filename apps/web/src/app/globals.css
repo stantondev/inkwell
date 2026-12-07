@@ -4528,7 +4528,7 @@ body.eye-comfort .editor-paper::before {
 /* Full-viewport letter page — subtract nav (~57px) and bottom tab bar on mobile */
 .letter-page-wrapper {
   /* Mobile: subtract nav bar + bottom tab bar */
-  height: calc(100dvh - 57px - 56px - env(safe-area-inset-bottom));
+  height: calc(100dvh - var(--top-bar-h, 57px) - 56px - env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -12736,7 +12736,7 @@ body[data-focus-mode] .mobile-top-bar-shell {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 57px;
+  height: var(--top-bar-h, 57px);
   padding: 0 max(4px, env(safe-area-inset-right)) 0 max(4px, env(safe-area-inset-left));
   background: var(--surface);
   border-bottom: 1px solid var(--border);
@@ -12919,7 +12919,7 @@ button.bottom-tab-item { font: inherit; }
 
 /* The mobile top bar now really sticks; keep the editor toolbar below it. */
 @media (max-width: 1023px) {
-  body:not([data-focus-mode]) .editor-toolbar-container { top: 57px; }
+  body:not([data-focus-mode]) .editor-toolbar-container { top: var(--top-bar-h, 57px); }
 }
 
 /* --- Offline notice ------------------------------------------------------ */
@@ -13210,8 +13210,8 @@ button.bottom-tab-item { font: inherit; }
      only thing that scrolls up and down (journal-feed.tsx). Until
      2026-09-25 each entry scrolled inside a fixed-height page, and phones
      kept giving sideways swipes to that inner scroll. */
-  --reader-page-min: calc(100dvh - 57px - 56px - env(safe-area-inset-bottom));
-  scroll-margin-top: 57px;
+  --reader-page-min: calc(100dvh - var(--top-bar-h, 57px) - 56px - env(safe-area-inset-bottom));
+  scroll-margin-top: var(--top-bar-h, 57px);
 }
 
 .mobile-book-scroll {
@@ -18534,7 +18534,7 @@ body[data-look="classic"] .entry-current-label {
    bottom-pinned things follow the visible area instead. */
 @media (max-width: 1023px) {
   html[data-keyboard] .letter-page-wrapper {
-    height: calc(var(--vvh, 100dvh) - 57px);
+    height: calc(var(--vvh, 100dvh) - var(--top-bar-h, 57px));
   }
   html[data-keyboard] .comment-sheet {
     bottom: var(--kb, 0px);
@@ -18588,7 +18588,7 @@ body[data-look="classic"] .entry-current-label {
 /* 6. Pull-to-refresh on pages other than Feed/Explore (mobile-viewport.tsx). */
 .global-ptr {
   position: fixed;
-  top: 57px;
+  top: var(--top-bar-h, 57px);
   left: 0;
   right: 0;
   z-index: 40;
@@ -22679,10 +22679,10 @@ body:not([data-look="classic"]) .entry-letter[class*="page-text-"] .entry-letter
     display: none !important;
   }
   body:has(.letter-page-wrapper) .letter-page-wrapper {
-    height: calc(100dvh - 57px - env(safe-area-inset-bottom));
+    height: calc(100dvh - var(--top-bar-h, 57px) - env(safe-area-inset-bottom));
   }
   html[data-keyboard] body:has(.letter-page-wrapper) .letter-page-wrapper {
-    height: calc(var(--vvh, 100dvh) - 57px);
+    height: calc(var(--vvh, 100dvh) - var(--top-bar-h, 57px));
   }
 }
 
@@ -23099,3 +23099,40 @@ body[data-focus-mode] .index-rail { display: none; }
 .index-account:hover,
 .index-account--open { background: var(--surface-hover); }
 .index-account-dot { position: absolute; top: 2px; right: 2px; }
+
+/* ─── Quiet top bar on phones (with the index tabs preview, lib/nav-style.ts) ───
+   The wordmark becomes the nib, the bar is 48px instead of 57, and it slides
+   away while you scroll down and comes back as soon as you scroll up
+   (components/mobile-top-bar.tsx). Everything that sits under the bar reads
+   --top-bar-h. */
+@media (max-width: 1023px) {
+  body[data-nav="tabs"] { --top-bar-h: 48px; }
+  body[data-nav="tabs"] .mobile-top-bar-shell {
+    transition: transform 220ms ease;
+    will-change: transform;
+  }
+  body[data-nav="tabs"] .mobile-top-bar-shell[data-away] {
+    transform: translateY(-101%);
+    pointer-events: none;
+  }
+  body[data-nav="tabs"] .mobile-top-bar-btn { height: 46px; }
+}
+.mobile-top-bar-nib {
+  display: block;
+  width: 26px;
+  height: 26px;
+  background: var(--accent);
+  -webkit-mask: url("/favicon.svg") center / contain no-repeat;
+  mask: url("/favicon.svg") center / contain no-repeat;
+}
+.mobile-top-bar-home {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-nav="tabs"] .mobile-top-bar-shell { transition: none; }
+}

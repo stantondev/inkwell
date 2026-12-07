@@ -72,6 +72,7 @@ export async function AppShell({
             unreadLetterCount={user.unread_letter_count ?? 0}
             unreadNotificationCount={user.unread_notification_count ?? 0}
             draftCount={user.draft_count ?? 0}
+            quiet={navStyle === "tabs"}
           />
         </div>
       )}
