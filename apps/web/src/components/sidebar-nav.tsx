@@ -16,6 +16,7 @@ import { openJot } from "@/lib/stickies";
 import { isSupporter } from "@/lib/supporter";
 import { QuickSearchButton } from "./quick-search";
 import { useWhatsNewUnread } from "./whats-new-state";
+import { IndexTabs } from "./index-tabs";
 import {
   FeedIcon, ExploreIcon, GazetteIcon, CirclesIcon, NotificationsIcon, LettersIcon,
   PenPalsIcon, DraftsIcon, PostsIcon, SavedIcon, ReadersIcon, StampAlbumIcon, PollsIcon, RoadmapIcon,
@@ -35,6 +36,8 @@ import {
  */
 
 interface SidebarNavProps {
+  /** "tabs" draws the index tabs rail (components/index-tabs.tsx) instead of the contents page. */
+  variant?: "contents" | "tabs";
   username: string;
   displayName: string;
   avatarUrl: string | null;
@@ -115,6 +118,7 @@ function Section({ id, numeral, title, open, onToggle, hint, children }: {
 }
 
 export function SidebarNav({
+  variant = "contents",
   username, displayName, avatarUrl, avatarFrame, avatarAnimation, subscriptionTier, inkDonorStatus,
   foundingMemberNumber, selfHosted, isAdmin, initialNotificationCount, initialLetterCount,
   initialDraftCount, activePoll, serverSidebarHidden, serverWhatsNewSeen,
@@ -141,11 +145,16 @@ export function SidebarNav({
     const isHidden = serverSidebarHidden !== undefined
       ? serverSidebarHidden
       : localStorage.getItem("inkwell-sidebar-hidden") === "true";
+    if (variant === "tabs") {
+      // The rail is always there: nothing to hide.
+      document.body.removeAttribute("data-sidebar-hidden");
+      return;
+    }
     if (isHidden) {
       setHidden(true);
       document.body.setAttribute("data-sidebar-hidden", "");
     }
-  }, [serverSidebarHidden]);
+  }, [serverSidebarHidden, variant]);
 
   const toggleHidden = useCallback(() => {
     setHidden((prev) => {
@@ -181,14 +190,14 @@ export function SidebarNav({
   // ── Keyboard shortcuts ──
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "\\") {
+      if (variant !== "tabs" && (e.metaKey || e.ctrlKey) && e.key === "\\") {
         e.preventDefault();
         toggleHidden();
       }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [toggleHidden]);
+  }, [toggleHidden, variant]);
 
   const isActive = (href: string) => {
     if (["/feed", "/explore", "/roadmap"].includes(href)) return pathname === href;
@@ -208,7 +217,8 @@ export function SidebarNav({
 
   const openMenu = () => {
     const r = accountRef.current?.getBoundingClientRect();
-    if (r) setMenuPos({ left: r.left, bottom: window.innerHeight - r.top + 8, width: Math.max(r.width, 236) });
+    if (r && variant === "tabs") setMenuPos({ left: r.right + 12, bottom: window.innerHeight - r.bottom, width: 248 });
+    else if (r) setMenuPos({ left: r.left, bottom: window.innerHeight - r.top + 8, width: Math.max(r.width, 236) });
     setMenuOpen(true);
   };
   const closeMenu = useCallback((refocus = false) => {
@@ -249,8 +259,30 @@ export function SidebarNav({
   const showPlus = subscriptionTier !== "plus" && !selfHosted;
   const pollWaiting = !!activePoll && !activePoll.my_vote;
 
+  const tabs = variant === "tabs";
+
   return (
     <>
+      {tabs && (
+        <IndexTabs
+          username={username}
+          displayName={displayName}
+          avatarUrl={avatarUrl}
+          avatarFrame={avatarFrame}
+          avatarAnimation={avatarAnimation}
+          subscriptionTier={subscriptionTier}
+          draftCount={draftCount}
+          unreadNotificationCount={unreadNotificationCount}
+          unreadLetterCount={unreadLetterCount}
+          activePoll={activePoll}
+          whatsNewUnread={whatsNewUnread}
+          accountRef={accountRef}
+          menuOpen={menuOpen}
+          onAccount={() => (menuOpen ? closeMenu() : openMenu())}
+        />
+      )}
+
+      {!tabs && (<>
       {/* ─── Top: logo + hide ─── */}
       <div className="sidebar-top">
         <Link href="/feed" aria-label="Inkwell — your feed" className="sidebar-logo">
@@ -360,6 +392,7 @@ export function SidebarNav({
           <span className="sidebar-account-more"><MoreIcon /></span>
         </button>
       </div>
+      </>)}
 
       {/* ─── Account menu (portal: escapes the sidebar's overflow) ─── */}
       {mounted && menuOpen && menuPos && createPortal(
@@ -385,12 +418,17 @@ export function SidebarNav({
             <MenuLink href="/transparency" icon={<DropIcon />} label="How Inkwell is paid for" sub="The open books" />
           )}
           {isAdmin && <MenuLink href="/admin" icon={<AdminIcon />} label="Admin" />}
+          {tabs && showPlus && (
+            <MenuLink href="/settings/billing" icon={<StarIcon />} label="Become a member" sub={PLUS_SHORT} />
+          )}
           <div className="account-menu-sep" />
+          {!tabs && (
           <button type="button" role="menuitem" className="account-menu-item" onClick={() => { closeMenu(); toggleHidden(); }}>
             <span className="account-menu-icon"><SidebarIcon /></span>
             <span className="account-menu-label">Hide sidebar</span>
             <kbd className="account-menu-kbd">{shortcutHint}</kbd>
           </button>
+          )}
           <form action="/auth/signout" method="POST">
             <button type="submit" role="menuitem" className="account-menu-item account-menu-item--quiet">
               <span className="account-menu-icon"><SignOutIcon /></span>
@@ -405,7 +443,7 @@ export function SidebarNav({
           Was a 14px half-transparent tab at the left edge, vertically centred,
           and people who hid the sidebar couldn't find the way back. Now a
           labelled button where the logo was, with the unread count. */}
-      {mounted && createPortal(
+      {mounted && !tabs && createPortal(
         <button
           className="sidebar-reveal-tab hidden lg:flex"
           onClick={toggleHidden}

@@ -3,6 +3,7 @@ import { getToken } from "@/lib/session";
 import { apiFetch } from "@/lib/api";
 import { SidebarNav } from "./sidebar-nav";
 import type { PollData } from "./poll-widget";
+import type { NavStyle } from "@/lib/nav-style";
 
 /**
  * Sidebar — "The Contents Page"
@@ -11,7 +12,7 @@ import type { PollData } from "./poll-widget";
  * with Roman numeral sections, dot leaders, Lora serif typography, and
  * paper texture. Hidden below 1024px where the top nav + hamburger is used.
  */
-export async function Sidebar({ user }: { user: SessionUser }) {
+export async function Sidebar({ user, navStyle = "contents" }: { user: SessionUser; navStyle?: NavStyle }) {
   // Fetch active platform poll for the sidebar widget
   let activePoll: PollData | null = null;
   try {
@@ -22,10 +23,11 @@ export async function Sidebar({ user }: { user: SessionUser }) {
 
   return (
     <aside
-      className="sidebar-nav hidden lg:flex flex-col"
+      className={navStyle === "tabs" ? "index-rail hidden lg:flex flex-col" : "sidebar-nav hidden lg:flex flex-col"}
       aria-label="Main navigation"
     >
       <SidebarNav
+        variant={navStyle}
         username={user.username}
         displayName={user.display_name}
         avatarUrl={user.avatar_url}

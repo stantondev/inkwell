@@ -15,6 +15,7 @@ import { HolidayAtmosphere } from "./seasonal/holiday-atmosphere";
 import type { SeasonId } from "@/lib/seasons";
 import type { AppPlatform } from "@/lib/native-app";
 import { AppBridge } from "./app-bridge";
+import type { NavStyle } from "@/lib/nav-style";
 
 /**
  * AppShell — layout wrapper that handles sidebar vs top nav routing.
@@ -29,6 +30,7 @@ export async function AppShell({
   sessionUnavailable = false,
   season = null,
   app = null,
+  navStyle = "contents",
   children,
 }: {
   user: SessionUser | null;
@@ -38,6 +40,8 @@ export async function AppShell({
   season?: SeasonId | null;
   /** Inside the Inkwell app: it draws the tab bar, so the page leaves out its own and the footer. */
   app?: AppPlatform | null;
+  /** Desktop navigation: the sidebar, or the index tabs being tried (lib/nav-style.ts). */
+  navStyle?: NavStyle;
   children: React.ReactNode;
 }) {
   const headersList = await headers();
@@ -76,7 +80,7 @@ export async function AppShell({
       {!user && <Nav user={null} hideAuthLinks={sessionUnavailable} />}
 
       {/* Sidebar — desktop only, logged-in only */}
-      {user && <Sidebar user={user} />}
+      {user && <Sidebar user={user} navStyle={navStyle} />}
 
       {/* Quick search: the magnifying glass in the sidebar / top bars, ⌘K and "/" */}
       <QuickSearch signedIn={!!user} username={user?.username ?? null} />
