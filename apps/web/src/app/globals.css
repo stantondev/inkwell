@@ -21292,6 +21292,20 @@ body[data-season="christmas"] ::selection {
 
 /* Snow, and a string of lights along the top of the reading area. */
 .season-snow { position: absolute; inset: 0; }
+/* The sky the snow falls through: the window itself, or on a phone that
+   reports its tilt, a square wide enough to cover the screen at any angle,
+   turned by snow-tilt.ts so its "down" is the real one. */
+.season-sky { position: absolute; inset: 0; }
+.season-globe {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150vmax;
+  height: 150vmax;
+  margin: -75vmax 0 0 -75vmax;
+  --fall: 150vmax;
+  will-change: rotate;
+}
 .season-snowflake {
   position: absolute;
   top: 0;
@@ -21305,10 +21319,10 @@ body[data-season="christmas"] ::selection {
   .season-snowflake-wide { display: none; }
 }
 @keyframes season-snow-fall {
-  0% { transform: translate(0, -6vh); }
-  33% { transform: translate(calc(var(--drift, 0px) * 0.7), 32vh); }
-  66% { transform: translate(calc(var(--drift, 0px) * -0.2), 70vh); }
-  100% { transform: translate(calc(var(--drift, 0px) * 0.5), 108vh); }
+  0% { transform: translate(0, calc(var(--fall, 100vh) * -0.06)); }
+  33% { transform: translate(calc(var(--drift, 0px) * 0.7), calc(var(--fall, 100vh) * 0.32)); }
+  66% { transform: translate(calc(var(--drift, 0px) * -0.2), calc(var(--fall, 100vh) * 0.7)); }
+  100% { transform: translate(calc(var(--drift, 0px) * 0.5), calc(var(--fall, 100vh) * 1.08)); }
 }
 .season-lights {
   position: absolute;

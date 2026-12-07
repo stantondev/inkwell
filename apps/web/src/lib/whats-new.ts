@@ -18,6 +18,14 @@ export interface WhatsNewItem {
 
 export const WHATS_NEW: WhatsNewItem[] = [
   {
+    id: "2026-12-07-snow-globe",
+    date: "2026-12-07",
+    title: "The snow is a snow globe on your phone",
+    body: "On a phone, December\u2019s snow now falls toward whichever way is down. Tip the phone sideways and it drifts across the page; hold it upside down and it falls up. Give the phone a good shake and a flurry comes down. On Android it just works. An iPhone has to ask you first, and asks again on each visit.",
+    howTo: "On an iPhone, tap the advent calendar beside the logo, then \u201cShake the snow globe\u201d, and allow motion when your phone asks. If you turned holiday decorations or motion effects off, nothing changes.",
+    tag: "Mobile",
+  },
+  {
     id: "2026-12-07-emoji-moods",
     date: "2026-12-07",
     title: "Emoji mood faces, and Classic view after dark",

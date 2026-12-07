@@ -7,6 +7,7 @@ import { HOLIDAY_PROMPTS } from "@/lib/holiday-prompts";
 import { trackFeature } from "@/lib/usage";
 import { useSeason } from "./season-context";
 import { playFlurry } from "./holiday-atmosphere";
+import { askForTilt } from "./snow-tilt";
 import { turnOffDecorations } from "./turn-off";
 
 const HINT_KEY = "inkwell-season-hint:christmas-2026";
@@ -102,8 +103,11 @@ function AdventButton({ signedIn, className }: { signedIn: boolean; className: s
 
   const flurry = () => {
     setOpen(false);
+    // On a phone the snow follows the way it's held. An iPhone has to be
+    // asked, and only a tap may ask, so this is where it happens.
+    const tilt = askForTilt();
     // Let the popup close before the snow comes down.
-    setTimeout(() => playFlurry("Let it snow!"), 120);
+    setTimeout(async () => playFlurry((await tilt) ? "Let it snow! Now tilt your phone." : "Let it snow!"), 120);
   };
 
   return (

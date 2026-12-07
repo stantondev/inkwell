@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useSeason } from "./season-context";
+import { useSnowTilt } from "./snow-tilt";
 
 /** Fired by the advent calendar's snow globe. */
 export const FLURRY_EVENT = "inkwell-holiday-flurry";
@@ -50,7 +51,9 @@ const BULBS = ["red", "gold", "green", "blue"] as const;
  * December in the margins: snow falls slowly behind the page's edges, a
  * string of lights hangs along the top of the reading area (signed-in
  * desktop, where the top is clear), and the advent calendar's snow globe
- * brings a flurry. Nothing here takes a click; with reduced motion there is
+ * brings a flurry. On a phone the snow is a snow globe: it falls toward
+ * whichever way is down, and shaking the phone brings the flurry too (see
+ * snow-tilt.ts). Nothing here takes a click; with reduced motion there is
  * no snow and the lights don't blink.
  */
 export function HolidayAtmosphere({ sidebar }: { sidebar: boolean }) {
@@ -69,6 +72,13 @@ function Atmosphere({ sidebar }: { sidebar: boolean }) {
   useEffect(() => {
     setStill(reducedMotion());
   }, []);
+
+  // The snow globe. The sky is a square bigger than the screen that turns
+  // about the middle, so the snow keeps falling toward the ground however the
+  // phone is held, and no corner is ever left without any.
+  const globe = useRef<HTMLDivElement>(null);
+  const onShake = useCallback(() => playFlurry("Let it snow!"), []);
+  const tilting = useSnowTilt(globe, !still && !quiet, onShake);
 
   useEffect(() => {
     const onFlurry = (e: Event) => {
@@ -108,25 +118,31 @@ function Atmosphere({ sidebar }: { sidebar: boolean }) {
         </div>
       )}
 
-      {!quiet && !still && (
-        <div className="season-snow">
-          {snowfall(22).map((f, i) => (
-            <span key={i} className={`season-snowflake${i >= 12 ? " season-snowflake-wide" : ""}`} style={flakeStyle(f)} />
-          ))}
-        </div>
-      )}
+      <div ref={globe} className={tilting ? "season-globe" : "season-sky"}>
+        {!quiet && !still && (
+          <div className="season-snow">
+            {snowfall(tilting ? 60 : 22).map((f, i) => (
+              <span
+                key={i}
+                className={`season-snowflake${!tilting && i >= 12 ? " season-snowflake-wide" : ""}`}
+                style={flakeStyle(tilting ? { ...f, duration: f.duration * 1.4, delay: f.delay * 1.4 } : f)}
+              />
+            ))}
+          </div>
+        )}
 
-      {flurry && (
-        <div key={flurry} className="season-snow season-snow-flurry">
-          {snowfall(70).map((f, i) => (
-            <span
-              key={i}
-              className="season-snowflake"
-              style={flakeStyle({ ...f, duration: 3 + (i % 5) * 0.8, delay: (i % 14) * 0.3, size: f.size + 2, opacity: 0.9 })}
-            />
-          ))}
-        </div>
-      )}
+        {flurry && (
+          <div key={flurry} className="season-snow season-snow-flurry">
+            {snowfall(tilting ? 180 : 70).map((f, i) => (
+              <span
+                key={i}
+                className="season-snowflake"
+                style={flakeStyle({ ...f, duration: 3 + (i % 5) * 0.8, delay: (i % 14) * 0.3, size: f.size + 2, opacity: 0.9 })}
+              />
+            ))}
+          </div>
+        )}
+      </div>
 
       {caption && (
         <div key={caption.id} className="season-caption" role="status">
@@ -139,7 +155,7 @@ function Atmosphere({ sidebar }: { sidebar: boolean }) {
 
 function flakeStyle(f: Flake): React.CSSProperties {
   return {
-    left: `${f.left}vw`,
+    left: `${f.left}%`,
     width: f.size,
     height: f.size,
     opacity: f.opacity,
