@@ -40,7 +40,16 @@ export interface LetterPricing {
   plusPoints: { title: string; detail: string }[];
   plusExtras: string;
   /** null once every founding seat is taken. */
-  founding: { price: string; seats: string; note: string | null } | null;
+  founding: {
+    price: string;
+    seats: string;
+    note: string | null;
+    /** Seats taken so far; null when the count couldn't be read (no chart then). */
+    sold: number | null;
+    cap: number;
+    /** "three" when the price is about three years of membership, else null. */
+    years: string | null;
+  } | null;
 }
 
 interface Props {
@@ -578,6 +587,15 @@ export function LetterHome({ entries, stamps, pricing, dateLong, postmark, signe
                       <li key={item}>{item}</li>
                     ))}
                   </ul>
+                  {pricing.founding.years && (
+                    <p className={styles.inkExtras}>
+                      That&rsquo;s about {pricing.founding.years} years of membership, paid once. Every year after that
+                      is free.
+                    </p>
+                  )}
+                  {pricing.founding.sold !== null && (
+                    <FoundingSeats sold={pricing.founding.sold} cap={pricing.founding.cap} />
+                  )}
                   <Link href="/get-started?plan=founding" className={styles.inkCtaOutline}>
                     Become a Founding Member
                   </Link>
@@ -694,6 +712,40 @@ function InkHeading({ children }: { children: React.ReactNode }) {
           <path d="M2 8 C 40 2, 80 11, 130 6 S 230 3, 298 7" pathLength={1} />
         </svg>
       </h2>
+    </div>
+  );
+}
+
+/**
+ * The Founding seats as a sheet of wax seals: pressed for the ones taken,
+ * outlined for the ones open, and the next number written in.
+ */
+function FoundingSeats({ sold, cap }: { sold: number; cap: number }) {
+  const taken = Math.max(0, Math.min(sold, cap));
+  const next = taken + 1;
+  return (
+    <div className={styles.seats}>
+      <p className={styles.seatsTitle}>{cap === 50 ? "The fifty seats" : `The ${cap} seats`}</p>
+      <div
+        className={styles.seatGrid}
+        role="img"
+        aria-label={`${taken} of ${cap} Founding seats are taken. The next is number ${next}.`}
+      >
+        {Array.from({ length: cap }, (_, i) => {
+          const n = i + 1;
+          const kind = n <= taken ? "taken" : n === next ? "next" : "open";
+          return (
+            <span key={n} className={styles.seat} data-kind={kind} style={{ "--i": i } as React.CSSProperties}>
+              {kind === "next" ? n : null}
+            </span>
+          );
+        })}
+      </div>
+      <p className={styles.seatsKey}>
+        <span className={styles.seat} data-kind="taken" /> {taken} taken
+        <span className={styles.seat} data-kind="open" /> {cap - taken} open
+      </p>
+      <p className={styles.seatsNext}>The next seal pressed is No. {next}.</p>
     </div>
   );
 }

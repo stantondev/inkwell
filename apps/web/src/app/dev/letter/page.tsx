@@ -73,6 +73,17 @@ async function getRecentEntries(): Promise<LetterEntry[]> {
   }
 }
 
+/** What a year of membership costs (the Member card's "$50/year"). */
+const YEARLY_MEMBER_CENTS = 5000;
+const YEAR_WORDS = ["", "one", "two", "three", "four", "five", "six"];
+
+/** "three" when the one-time price is about three years of membership; null when it isn't a round number. */
+function yearsOfMembership(priceCents: number): string | null {
+  const years = priceCents / YEARLY_MEMBER_CENTS;
+  const whole = Math.round(years);
+  return whole >= 2 && whole <= 6 && Math.abs(years - whole) <= 0.15 ? YEAR_WORDS[whole] : null;
+}
+
 async function getPricing(): Promise<LetterPricing | null> {
   if (getSite().selfHosted) return null;
   let t: TransparencySummary | null = null;
@@ -93,6 +104,10 @@ async function getPricing(): Promise<LetterPricing | null> {
           price: dollars(founding?.price_cents ?? 14900),
           seats: founding ? `${founding.remaining} of ${founding.cap} left` : "Limited to 50",
           note: foundingPriceNote(founding) ?? null,
+          // The seat chart needs the real count; without it the card shows none.
+          sold: founding ? founding.sold : null,
+          cap: founding?.cap ?? 50,
+          years: yearsOfMembership(founding?.price_cents ?? 14900),
         },
   };
 }
