@@ -5,7 +5,7 @@
  * is untouched; this reads the same data so the two can be compared side by
  * side. The copy is the home page's own wherever a line already existed.
  *
- * Visit at: http://localhost:3000/dev/letter
+ * Visit at: /dev/letter
  */
 import type { Metadata } from "next";
 import { apiFetch } from "@/lib/api";
@@ -17,6 +17,10 @@ import { STAMP_CONFIG } from "@/components/stamp-config";
 import { stampImageUrl } from "@/components/stamp-art";
 import { hand } from "@/app/stamp-album/fonts";
 import { LetterHome, type LetterEntry, type LetterPricing, type LetterStamp } from "./letter-home";
+
+// Rendered per request: at build time there is no API_URL, so a prerendered
+// copy would bake in an empty letter (see CLAUDE.md, robots/sitemap).
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "A letter for you",
