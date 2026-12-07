@@ -217,7 +217,8 @@ export function LetterHome({ entries, stamps, pricing, dateLong, postmark, signe
       set("--heroShift", `${(-28 * hero).toFixed(1)}px`);
       // A 3D-folded element can't be faded (opacity would flatten it), so the
       // letter is simply not drawn until the flap starts to lift.
-      stage.dataset.sheet = flap > 0 ? "on" : "off";
+      // Fully open, the three panels hand over to one unsliced copy ("flat").
+      stage.dataset.sheet = flap > 0 ? (unfold >= 1 ? "flat" : "on") : "off";
       stage.dataset.hero = hero >= 1 ? "gone" : "here";
     };
 

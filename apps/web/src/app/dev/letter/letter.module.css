@@ -511,6 +511,19 @@
   height: 300%;
 }
 
+/* Fully open, the three panels give way to one unsliced copy of the letter.
+   Each panel is its own layer, and where a line of handwriting sat on a fold
+   some phones drew a hairline through the bottoms of its letters. */
+.stage[data-sheet="flat"] .face1 {
+  overflow: visible;
+}
+.stage[data-sheet="flat"] .face1 .slice {
+  background: var(--paper);
+}
+.stage[data-sheet="flat"] .fold2 {
+  visibility: hidden;
+}
+
 /* The opening lines (on the sheet, and again as text in the article) */
 .opening {
   display: flex;
