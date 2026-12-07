@@ -1,0 +1,124 @@
+/**
+ * Preview: the home page as a letter you open.
+ *
+ * Not linked from anywhere and not indexed. The live home page (app/page.tsx)
+ * is untouched; this reads the same data so the two can be compared side by
+ * side. The copy is the home page's own wherever a line already existed.
+ *
+ * Visit at: http://localhost:3000/dev/letter
+ */
+import type { Metadata } from "next";
+import { apiFetch } from "@/lib/api";
+import { getSite } from "@/lib/site";
+import { getSessionSafe } from "@/lib/session";
+import { decodeEntities } from "@/lib/decode-entities";
+import { PLUS_POINTS, PLUS_EXTRAS, billsLine, dollars, foundingPriceNote, type FoundingStatus } from "@/lib/plus-pitch";
+import { STAMP_CONFIG } from "@/components/stamp-config";
+import { stampImageUrl } from "@/components/stamp-art";
+import { hand } from "@/app/stamp-album/fonts";
+import { LetterHome, type LetterEntry, type LetterPricing, type LetterStamp } from "./letter-home";
+
+export const metadata: Metadata = {
+  title: "A letter for you",
+  robots: { index: false, follow: false },
+};
+
+interface ExploreEntry {
+  id: string;
+  title: string | null;
+  excerpt: string | null;
+  body_html: string;
+  slug: string | null;
+  author: { username: string; display_name: string; avatar_url: string | null };
+}
+
+interface TransparencySummary {
+  founding: FoundingStatus | null;
+  monthly_cost_cents?: number;
+  monthly_revenue_cents?: number;
+}
+
+function excerptOf(entry: ExploreEntry): string {
+  if (entry.excerpt) return decodeEntities(entry.excerpt);
+  const text = decodeEntities(entry.body_html.replace(/<[^>]*>/g, "")).trim();
+  return text.length <= 120 ? text : text.slice(0, 120).trimEnd() + "…";
+}
+
+/** Same pick as the home page: one titled entry per writer, showcase only. */
+async function getRecentEntries(): Promise<LetterEntry[]> {
+  try {
+    const data = await apiFetch<{ data: ExploreEntry[] }>("/api/explore?per_page=40&source=inkwell&showcase=1");
+    const seen = new Set<string>();
+    return data.data
+      .filter((e) => {
+        if (!e.title || seen.has(e.author.username)) return false;
+        seen.add(e.author.username);
+        return true;
+      })
+      .slice(0, 6)
+      .map((e) => ({
+        id: e.id,
+        title: decodeEntities(e.title ?? ""),
+        excerpt: excerptOf(e),
+        url: `/${e.author.username}/${e.slug ?? e.id}`,
+        name: e.author.display_name || e.author.username,
+        username: e.author.username,
+      }));
+  } catch {
+    return [];
+  }
+}
+
+async function getPricing(): Promise<LetterPricing | null> {
+  if (getSite().selfHosted) return null;
+  let t: TransparencySummary | null = null;
+  try {
+    t = (await apiFetch<{ data: TransparencySummary }>("/api/transparency")).data;
+  } catch {
+    t = null;
+  }
+  const soldOut = t?.founding?.remaining === 0;
+  const founding = t?.founding && t.founding.remaining > 0 ? t.founding : null;
+  return {
+    billsSentence: billsLine(t?.monthly_cost_cents, t?.monthly_revenue_cents) ?? null,
+    plusPoints: PLUS_POINTS.map((p) => ({ title: p.title, detail: p.detail })),
+    plusExtras: PLUS_EXTRAS,
+    founding: soldOut
+      ? null
+      : {
+          price: dollars(founding?.price_cents ?? 14900),
+          seats: founding ? `${founding.remaining} of ${founding.cap} left` : "Limited to 50",
+          note: foundingPriceNote(founding) ?? null,
+        },
+  };
+}
+
+const STRIP = ["felt", "rooting", "beautifully_said", "holding_space", "thank_you", "made_me_laugh", "first_class"];
+
+export default async function LetterPreviewPage() {
+  const [entries, pricing, { session }] = await Promise.all([getRecentEntries(), getPricing(), getSessionSafe()]);
+
+  const stamps: LetterStamp[] = STRIP.map((type) => ({
+    type,
+    url: stampImageUrl(type),
+    label: STAMP_CONFIG[type]?.label ?? type,
+    description: STAMP_CONFIG[type]?.description ?? "",
+  }));
+
+  // The postmark carries the day the letter is opened, and nothing about where.
+  const now = new Date();
+  const dateLong = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" }).format(now);
+  const dayMonth = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(now).toUpperCase();
+
+  return (
+    <LetterHome
+      entries={entries}
+      stamps={stamps}
+      pricing={pricing}
+      dateLong={dateLong}
+      postmark={[dayMonth, String(now.getFullYear())]}
+      signedIn={!!session}
+      handClass={hand.variable}
+    />
+  );
+}
