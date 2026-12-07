@@ -1,5 +1,6 @@
 "use client";
 
+import { localDevLink } from "@/lib/dev-link";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import FediverseLogin from "@/components/fediverse-login";
@@ -130,7 +131,7 @@ export default function GetStartedPage() {
         return;
       }
 
-      setDevLink(data.dev_magic_link);
+      setDevLink(localDevLink(data.dev_magic_link));
       setLoginSessionId(data.login_session_id);
       setHandoffCode(data.handoff_code);
       setStep("check_email");

@@ -1,5 +1,6 @@
 "use client";
 
+import { localDevLink } from "@/lib/dev-link";
 import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -120,7 +121,7 @@ function EnterEmailStep({
         return;
       }
 
-      onSubmit(email.trim(), data.dev_magic_link, data.login_session_id, data.handoff_code);
+      onSubmit(email.trim(), localDevLink(data.dev_magic_link), data.login_session_id, data.handoff_code);
     } catch {
       setError("Could not reach the server. Is the API running?");
     } finally {
