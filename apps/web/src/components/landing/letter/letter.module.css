@@ -689,6 +689,8 @@
 }
 
 .section {
+  /* a link to /#pricing lands below the site bar, not under it */
+  scroll-margin-top: 84px;
   padding-top: clamp(84px, 13cqw, 140px);
 }
 .sectionFirst {

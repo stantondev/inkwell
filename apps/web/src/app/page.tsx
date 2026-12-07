@@ -47,6 +47,7 @@ export function generateMetadata(): Metadata {
     alternates: { canonical: "/" },
   };
 }
+import { LetterLanding } from "@/components/landing/letter/letter-landing";
 import { HeroSection } from "@/components/landing/hero-section";
 import { FeaturesSection } from "@/components/landing/features-section";
 import { CommunityEntries } from "@/components/landing/community-entries";
@@ -111,7 +112,16 @@ async function getTransparency(): Promise<TransparencySummary | null> {
   }
 }
 
+// Rendered per request: the page reads the API, and builds have no API_URL
+// (see CLAUDE.md, robots/sitemap).
+export const dynamic = "force-dynamic";
+
 export default async function LandingPage() {
+  // inkwell.social's home page is the letter (since 2026-12-07). Everything
+  // below is the earlier landing page: a self-hosted server still uses it
+  // (no pricing, its own name), and removing this line brings it back here.
+  if (!getSite().selfHosted) return <LetterLanding />;
+
   const [recentEntries, transparency] = await Promise.all([getRecentEntries(), getTransparency()]);
   const founding = transparency?.founding && transparency.founding.remaining > 0 ? transparency.founding : null;
   const foundingSoldOut = transparency?.founding?.remaining === 0;
