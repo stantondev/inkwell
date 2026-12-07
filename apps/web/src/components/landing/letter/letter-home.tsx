@@ -156,6 +156,19 @@ export function LetterHome({ entries, stamps, pricing, dateLong, postmark, signe
 
   const firstClass = stamps.find((s) => s.type === "first_class") ?? stamps[0];
   const start = signedIn ? { href: "/editor", label: "Write an entry" } : { href: "/get-started", label: "Start writing" };
+  // A member reading the letter at /letter is already in: the plan buttons
+  // go to the editor and to billing, never back to the sign-up form.
+  const plans = signedIn
+    ? {
+        free: { href: "/editor", label: "Write an entry" },
+        member: { href: "/settings/billing", label: "Become a member" },
+        founding: { href: "/settings/billing", label: "Become a Founding Member" },
+      }
+    : {
+        free: { href: "/get-started?plan=free", label: "Start for free" },
+        member: { href: "/get-started?plan=plus", label: "Become a member" },
+        founding: { href: "/get-started?plan=founding", label: "Become a Founding Member" },
+      };
 
   // ── The opening: scroll position → CSS variables on the stage ──────────
   useEffect(() => {
@@ -540,8 +553,8 @@ export function LetterHome({ entries, stamps, pricing, dateLong, postmark, signe
                     <li key={item}>{item}</li>
                   ))}
                 </ul>
-                <Link href="/get-started?plan=free" className={styles.inkCtaOutline}>
-                  Start for free
+                <Link href={plans.free.href} className={styles.inkCtaOutline}>
+                  {plans.free.label}
                 </Link>
               </div>
 
@@ -567,8 +580,8 @@ export function LetterHome({ entries, stamps, pricing, dateLong, postmark, signe
                   ))}
                 </ul>
                 <p className={styles.inkExtras}>Members also get Plus: {pricing.plusExtras}</p>
-                <Link href="/get-started?plan=plus" className={styles.inkCta}>
-                  Become a member
+                <Link href={plans.member.href} className={styles.inkCta}>
+                  {plans.member.label}
                 </Link>
               </div>
 
@@ -596,9 +609,9 @@ export function LetterHome({ entries, stamps, pricing, dateLong, postmark, signe
                   {pricing.founding.sold !== null && (
                     <FoundingSeats sold={pricing.founding.sold} cap={pricing.founding.cap} />
                   )}
-                  <Link href="/get-started?plan=founding" className={styles.inkCtaOutline}>
-                    Become a Founding Member
-                  </Link>
+                  <Link href={plans.founding.href} className={styles.inkCtaOutline}>
+                  {plans.founding.label}
+                </Link>
                 </div>
               )}
             </div>
