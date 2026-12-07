@@ -80,8 +80,10 @@ function HolidayLogo() {
       <circle className="hl-glow" cx="1648.6" cy="259.3" r="23" />
       <circle className="hl-flame" cx="1648.6" cy="259.3" r="13" />
 
-      {/* A knitted bobble hat on the nib's end cap (placed like the witch's hat). */}
-      <g transform="translate(1797 106) rotate(31) scale(1.4)">
+      {/* A knitted bobble hat pulled down over the nib's end cap. The cap runs
+          from (1736, 78) to (1830, 133): its middle is (1783, 106) and it leans
+          30°. `site-logo-place` makes the transform mean what it says (see CSS). */}
+      <g className="site-logo-place" transform="translate(1783 106) rotate(30) scale(1.4)">
         <g className="hl-hat">
           <path className="xm-hat-knit" d="M-42 -6C-44 -52-24 -84 0 -84C24 -84 44 -52 42 -6Z" />
           <path className="xm-hat-rib" d="M-22 -72C-28 -52-30 -34-30 -18M0 -84V-18M22 -72C28 -52 30 -34 30 -18" />
@@ -97,14 +99,14 @@ function HolidayLogo() {
         <path className="xm-bauble-shine" d="M1380 452A30 30 0 0 1 1400 438" />
       </g>
 
-      {/* Snowflakes over the wordmark. */}
+      {/* Snowflakes in the gaps of the wordmark, clear of every letter:
+          over the "n", over the "we", and between the last "l" and the nib. */}
       {[
-        [330, 96, 34, 0],
-        [900, 74, 44, 1.3],
-        [1240, 150, 28, 2.4],
-        [620, 470, 26, 0.7],
+        [440, 150, 30, 0],
+        [905, 100, 42, 1.3],
+        [1425, 120, 26, 2.4],
       ].map(([x, y, r, d], i) => (
-        <g key={i} transform={`translate(${x} ${y}) scale(${r})`}>
+        <g key={i} className="site-logo-place" transform={`translate(${x} ${y}) scale(${r})`}>
           <path className="xm-flake" d={FLAKE_D} style={{ animationDelay: `${d}s` }} />
         </g>
       ))}

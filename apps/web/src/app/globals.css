@@ -20587,6 +20587,14 @@ body[data-season="halloween"] ::selection {
 .site-logo-overlay * {
   transform-box: fill-box;
 }
+/* A group that only places a decoration with its `transform` attribute.
+   Under fill-box the attribute's rotate and scale turn about the drawing's own
+   corner, which moved it from where the numbers say: the holiday snowflakes
+   drifted onto the letters and the hat slid down the nib. */
+.site-logo-overlay .site-logo-place {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
 /* Halloween repaints the logo itself: the image keeps the layout and the
    alt text, and the same drawing, used as a mask, is filled with candlelight. */
 .site-logo-halloween img { opacity: 0; }
