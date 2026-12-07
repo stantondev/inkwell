@@ -6,6 +6,7 @@ import { decodeEntities } from "@/lib/decode-entities";
 import { apiFetch, ApiError } from "@/lib/api";
 import { getEntry } from "@/lib/queries";
 import { getSession, getToken } from "@/lib/session";
+import { siteLookOf } from "@/lib/site-look";
 import { songFrom, songLabel, resolveMusicEmbed } from "@/lib/music";
 import { readingMinutes, readingTimeLabel } from "@/lib/reading-time";
 import { AvatarWithFrame } from "@/components/avatar-with-frame";
@@ -599,7 +600,8 @@ export default async function EntryPage({ params, searchParams }: EntryParams) {
                 className="entry-current--letter"
                 mood={entry.mood}
                 moodKey={entry.mood_key}
-                moodTheme={entry.mood_theme}
+                // Readers in Classic view get the emoji faces everywhere, as in their Feed.
+                moodTheme={siteLookOf(session?.user.settings) === "classic" ? "emoji" : entry.mood_theme}
                 music={entry.music ? (listened ? songLabel(listened) : musicEmbed ? musicEmbed.title || musicEmbed.label : entry.music) : null}
                 location={entry.location}
                 song={listened}

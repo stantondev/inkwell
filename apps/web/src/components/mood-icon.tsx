@@ -1,5 +1,7 @@
-// Mood icons: one little face per mood family, in two themes.
+// Mood icons: one little face per mood family, in three themes.
 //
+// Emoji (theme id "emoji") are glossy full-colour faces, drawn in
+// mood-emoji.tsx from the same descriptions as the drops.
 // Ink drops (the default, theme id "ink") are little drops of Inkwell ink
 // whose shape and props carry the mood; they're drawn in mood-drop.tsx.
 // Classic is pixel art on a 20×20 grid — drawn from ASCII sprites below and
@@ -11,6 +13,7 @@
 import type { CSSProperties, ReactElement } from "react";
 import { resolveMood, normalizeMoodTheme, getMood, type MoodFamily } from "@/lib/moods";
 import { dropParts } from "./mood-drop";
+import { emojiParts } from "./mood-emoji";
 
 export type Eyes = "dot" | "happy" | "closed" | "wide" | "star" | "heart" | "sad" | "angry" | "half" | "odd" | "wink" | "glasses";
 export type Mouth = "smile" | "grin" | "small" | "flat" | "frown" | "open" | "wavy" | "grit" | "tongue" | "drool";
@@ -396,7 +399,7 @@ export function MoodIcon({
     );
   }
 
-  const p = dropParts(spec);
+  const p = t === "emoji" ? emojiParts(spec) : dropParts(spec);
   return (
     <svg className={cls} style={style} width={size} height={size} viewBox="0 0 48 48" {...a11y}>
       {title && <title>{title}</title>}

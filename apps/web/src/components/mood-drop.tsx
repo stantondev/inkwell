@@ -14,7 +14,7 @@ import type { Acc, Eyes, FaceSpec, Mouth, Pose, Tint } from "./mood-icon";
 
 // ── Colours ─────────────────────────────────────────────────────────────────
 
-interface Ink { rim: string; body: string; glow: string; feat: string; inner: string; light: boolean }
+export interface Ink { rim: string; body: string; glow: string; feat: string; inner: string; light: boolean; /** Star eyes, when gold would vanish into the face. */ star?: string }
 
 const PAPER = "#fdf8ee";
 const DEEP = "#121b33";
@@ -46,7 +46,7 @@ const GLYPH = "var(--mood-ink)";
 
 // ── Bodies ──────────────────────────────────────────────────────────────────
 
-interface Body {
+export interface Body {
   d: string;
   /** The shine on the upper left. */
   shine: string;
@@ -54,6 +54,12 @@ interface Body {
   face: [number, number];
   /** Where a hat goes, and how it tilts. */
   tip: [number, number, number];
+  /** How much larger than drawn the face is (the emoji faces are bigger). */
+  faceScale?: number;
+  /** Hats are drawn for a drop's narrow tip; a round head wears them bigger. */
+  hatScale?: number;
+  /** Where things held beside the face sit, when that isn't where the face is. */
+  near?: [number, number];
 }
 
 const BODIES: Record<Pose, Body> = {
@@ -82,10 +88,11 @@ const BODIES: Record<Pose, Body> = {
 const EL = 18.4, ER = 29.6, EY = 31.2, MY = 37.4;
 /** Faces are drawn a little larger than life so they read at 16px. */
 const FACE_SCALE = 1.14;
-function faceTransform(fx: number, fy: number) {
-  return `translate(${fx} ${fy}) translate(24 34) scale(${FACE_SCALE}) translate(-24 -34)`;
+function faceTransform(body: Body) {
+  const [fx, fy] = body.face;
+  return `translate(${fx} ${fy}) translate(24 34) scale(${body.faceScale ?? FACE_SCALE}) translate(-24 -34)`;
 }
-const HATS: ReadonlySet<Acc> = new Set<Acc>(["nightcap", "beret", "partyhat"]);
+export const HATS: ReadonlySet<Acc> = new Set<Acc>(["nightcap", "beret", "partyhat"]);
 
 // ── Small shapes ────────────────────────────────────────────────────────────
 
@@ -118,7 +125,7 @@ const S = (d: string, stroke: string, w: number, key?: string, extra: Record<str
 
 // ── Eyes ────────────────────────────────────────────────────────────────────
 
-function eyes(kind: Eyes, ink: Ink): ReactElement {
+export function eyes(kind: Eyes, ink: Ink): ReactElement {
   const f = ink.feat;
   const W = 2.5;
   const dot = (x: number, y = EY, rx = 1.55, ry = 2) => <ellipse key={`d${x}`} cx={x} cy={y} rx={rx} ry={ry} fill={f} />;
@@ -139,7 +146,7 @@ function eyes(kind: Eyes, ink: Ink): ReactElement {
         </>
       );
     case "star":
-      return <>{R(sparkle(EL, EY - .2, 3.5), GOLD)}{R(sparkle(ER, EY - .2, 3.5), GOLD)}</>;
+      return <>{R(sparkle(EL, EY - .2, 3.5), ink.star ?? GOLD)}{R(sparkle(ER, EY - .2, 3.5), ink.star ?? GOLD)}</>;
     case "heart":
       return <>{R(heart(EL, EY - .2, 2.7), RED)}{R(heart(ER, EY - .2, 2.7), RED)}</>;
     case "sad":
@@ -188,7 +195,7 @@ function eyes(kind: Eyes, ink: Ink): ReactElement {
 
 // ── Mouths ──────────────────────────────────────────────────────────────────
 
-function mouth(kind: Mouth, ink: Ink): ReactElement {
+export function mouth(kind: Mouth, ink: Ink): ReactElement {
   const f = ink.feat;
   const W = 2.5;
   switch (kind) {
@@ -237,12 +244,12 @@ function mouth(kind: Mouth, ink: Ink): ReactElement {
 
 // ── Things worn or held (move with the drop) ────────────────────────────────
 
-function worn(acc: Acc, body: Body, ink: Ink): ReactElement | null {
+export function worn(acc: Acc, body: Body, ink: Ink): ReactElement | null {
   const [tx, ty, rot] = body.tip;
-  const [fx, fy] = body.face;
-  const at = (children: ReactElement) => <g transform={`translate(${tx} ${ty}) rotate(${rot})`}>{children}</g>;
+  const [fx, fy] = body.near ?? body.face;
+  const at = (children: ReactElement) => <g transform={`translate(${tx} ${ty}) rotate(${rot}) scale(${body.hatScale ?? 1})`}>{children}</g>;
   const nearFace = (children: ReactElement) => <g transform={`translate(${fx} ${fy})`}>{children}</g>;
-  const onFace = (children: ReactElement) => <g transform={faceTransform(fx, fy)}>{children}</g>;
+  const onFace = (children: ReactElement) => <g transform={faceTransform(body)}>{children}</g>;
   switch (acc) {
     case "nightcap":
       return at(
@@ -322,8 +329,7 @@ function worn(acc: Acc, body: Body, ink: Ink): ReactElement | null {
 
 // ── Things floating nearby (drift on their own) ─────────────────────────────
 
-function floating(acc: Acc, body: Body): ReactElement | null {
-  const [fx, fy] = body.face;
+export function floating(acc: Acc, body: Body): ReactElement | null {
   switch (acc) {
     case "sparkles":
       return <>{R(sparkle(39.6, 7.6, 5), GOLD)}{R(sparkle(45, 16, 2.6), GOLD)}{R(sparkle(33.6, 3, 1.8), GOLD)}</>;
@@ -339,7 +345,7 @@ function floating(acc: Acc, body: Body): ReactElement | null {
         </>
       );
     case "tear":
-      return <g transform={faceTransform(fx, fy)}>{R(droplet(EL - 1.6, EY + 5.4, 2.6), WATER)}</g>;
+      return <g transform={faceTransform(body)}>{R(droplet(EL - 1.6, EY + 5.4, 2.6), WATER)}</g>;
     case "sweat":
       return <>{R(droplet(37.4, 18.2, 3.6), WATER)}{R("M36.4 18.6c0-1 .4-1.8 1-2.4", "none", { stroke: "#ffffff", strokeOpacity: .8, strokeWidth: .9, strokeLinecap: "round" })}</>;
     case "steam":
@@ -414,13 +420,13 @@ function floating(acc: Acc, body: Body): ReactElement | null {
   }
 }
 
-const WORN: ReadonlySet<Acc> = new Set<Acc>(["nightcap", "beret", "partyhat", "scarf", "mug", "glass", "rosette", "thermo"]);
+export const WORN: ReadonlySet<Acc> = new Set<Acc>(["nightcap", "beret", "partyhat", "scarf", "mug", "glass", "rosette", "thermo"]);
 
 /** The drawing, split so the CSS can move the body, blink the eyes and float the props. */
 export function dropParts(spec: FaceSpec) {
   const body = BODIES[spec.pose ?? "drop"];
   const ink = INKS[spec.tint ?? "ink"];
-  const [fx, fy] = body.face;
+  const [, fy] = body.face;
   const isWorn = WORN.has(spec.acc);
   // A hat on a standing drop would poke off the top, so that drop stands a little smaller.
   const fit = HATS.has(spec.acc) && (spec.pose ?? "drop") === "drop"
@@ -439,7 +445,7 @@ export function dropParts(spec: FaceSpec) {
       </>
     ),
     face: (
-      <g transform={faceTransform(fx, fy)}>
+      <g transform={faceTransform(body)}>
         {spec.blush && (
           <>
             <ellipse cx={14.6} cy={MY - 1} rx={2.3} ry={1.5} fill={PINK} opacity={ink.light ? .9 : .7} />
@@ -449,7 +455,7 @@ export function dropParts(spec: FaceSpec) {
         {mouth(spec.mouth, ink)}
       </g>
     ),
-    eyes: <g transform={faceTransform(fx, fy)}>{eyes(spec.eyes, ink)}</g>,
+    eyes: <g transform={faceTransform(body)}>{eyes(spec.eyes, ink)}</g>,
     worn: isWorn ? worn(spec.acc, body, ink) : null,
     acc: isWorn ? null : floating(spec.acc, body),
   };

@@ -200,16 +200,17 @@ export function resolveMood(
 
 // ── Themes ──────────────────────────────────────────────────────────────────
 
-export type MoodTheme = "classic" | "ink";
+export type MoodTheme = "classic" | "ink" | "emoji";
 
 // "ink" is the ink drops (it was thin hand-drawn faces until November 2026;
 // the id stays so writers' saved choice carries over). Writers who never
 // picked a style get the drops; only an explicit "classic" gets the pixels.
 export const MOOD_THEMES: { id: MoodTheme; label: string; description: string }[] = [
   { id: "ink", label: "Ink drops", description: "Little drops of Inkwell ink with feelings" },
+  { id: "emoji", label: "Emoji", description: "Glossy colour faces, the kind a 2006 journal had" },
   { id: "classic", label: "Pixel", description: "Pixel smileys, straight out of 2004" },
 ];
 
 export function normalizeMoodTheme(v: unknown): MoodTheme {
-  return v === "classic" ? "classic" : "ink";
+  return v === "classic" || v === "emoji" ? v : "ink";
 }

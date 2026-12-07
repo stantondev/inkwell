@@ -968,6 +968,9 @@ a.mention:hover,
 }
 .mood-icon-classic { image-rendering: pixelated; }
 .mood-icon g { transform-box: fill-box; transform-origin: 50% 50%; }
+/* The emoji faces are placed with plain SVG transforms (scaled about points on
+   the canvas), so only their animated groups pivot on their own box. */
+.mood-icon-emoji g:not(.mood-body):not(.mood-eyes):not(.mood-acc) { transform-box: view-box; transform-origin: 0 0; }
 .mood-icon .mood-eyes { transform-origin: 50% 60%; animation: mood-blink 4.6s infinite; }
 .mood-anim-bounce .mood-body { animation: mood-bounce 1.6s ease-in-out infinite; }
 .mood-anim-hop .mood-body { animation: mood-hop 0.9s ease-in-out infinite; }
@@ -18302,37 +18305,86 @@ body[data-look="classic"] {
 }
 @media (prefers-color-scheme: dark) {
   body[data-look="classic"] {
-    --background: #0f1728;
-    --surface: #182238;
-    --surface-hover: #212d47;
-    --border: #3b4b6e;
-    --border-strong: #52648c;
-    --muted: #9aa6c0;
-    --foreground: #e3e7f0;
-    --ink: #e3e7f0;
-    --accent: #8fb0ff;
-    --accent-light: #22325a;
-    --accent-dark: #c2d3ff;
-    --classic-bar: #26365a;
-    --classic-bar-2: #1d2a47;
-    --classic-link: #9ab8ff;
-    --classic-visited: #c3a6f0;
+    /* Night: the starry, neon homepage of 2006. */
+    --background: #150b29;
+    --surface: #1d1038;
+    --surface-hover: #2a1850;
+    --border: #4a2f7d;
+    --border-strong: #6b45ad;
+    --muted: #b6a3d8;
+    --foreground: #f1e9ff;
+    --ink: #f1e9ff;
+    --accent: #ff7ad9;
+    --accent-light: #3b1a55;
+    --accent-dark: #ffc2ee;
+    --classic-bar: #3a7bea;
+    --classic-bar-2: #1c44a8;
+    --classic-bar-fg: #ffffff;
+    --classic-link: #8ec5ff;
+    --classic-visited: #d3a8ff;
+    --classic-frame: #ff5fd2;
+    --classic-glow: 0 0 0 1px #2a0d3f, 0 0 18px rgba(255, 95, 210, 0.2);
+    --classic-label: #ff7ad9;
+    --classic-value: #ffe45c;
+    --classic-subject: #ffffff;
+    --classic-eq: #6ee04a;
+    --classic-pic: #c9a227;
+    --classic-stars:
+      radial-gradient(rgba(255, 255, 255, 0.34) 1px, transparent 1.6px),
+      radial-gradient(rgba(255, 150, 235, 0.22) 1px, transparent 1.6px);
   }
 }
 [data-theme="dark"] body[data-look="classic"] {
-  --background: #0f1728;
-  --surface: #182238;
-  --surface-hover: #212d47;
-  --border: #3b4b6e;
-  --muted: #9aa6c0;
-  --foreground: #e3e7f0;
-  --ink: #e3e7f0;
-  --accent: #8fb0ff;
-  --accent-light: #22325a;
-  --classic-bar: #26365a;
-  --classic-bar-2: #1d2a47;
-  --classic-link: #9ab8ff;
-  --classic-visited: #c3a6f0;
+  --background: #150b29;
+  --surface: #1d1038;
+  --surface-hover: #2a1850;
+  --border: #4a2f7d;
+  --border-strong: #6b45ad;
+  --muted: #b6a3d8;
+  --foreground: #f1e9ff;
+  --ink: #f1e9ff;
+  --accent: #ff7ad9;
+  --accent-light: #3b1a55;
+  --accent-dark: #ffc2ee;
+  --classic-bar: #3a7bea;
+  --classic-bar-2: #1c44a8;
+  --classic-bar-fg: #ffffff;
+  --classic-link: #8ec5ff;
+  --classic-visited: #d3a8ff;
+  --classic-frame: #ff5fd2;
+  --classic-glow: 0 0 0 1px #2a0d3f, 0 0 18px rgba(255, 95, 210, 0.2);
+  --classic-label: #ff7ad9;
+  --classic-value: #ffe45c;
+  --classic-subject: #ffffff;
+  --classic-eq: #6ee04a;
+  --classic-pic: #c9a227;
+  --classic-stars:
+    radial-gradient(rgba(255, 255, 255, 0.34) 1px, transparent 1.6px),
+    radial-gradient(rgba(255, 150, 235, 0.22) 1px, transparent 1.6px);
+}
+
+/* Night only: a starry page, lowercase labels, and subjects set like a
+   homepage headline. (html body… so a holiday's page glow doesn't win.) */
+@media (prefers-color-scheme: dark) {
+  html body[data-look="classic"] { background-attachment: fixed; }
+  /* Pages paint their own background on a full-height wrapper (inline), so
+     the stars go on that as well as on the body. */
+  html body[data-look="classic"],
+  body[data-look="classic"] .app-content .min-h-screen {
+    background-image: var(--classic-stars) !important;
+    background-size: 26px 26px !important;
+    background-position: 0 0, 13px 13px !important;
+  }
+  body[data-look="classic"] .entry-current-label,
+  .classic-subject-label { text-transform: lowercase; }
+  .classic-subject a {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 16px;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  .classic-entry-bar { text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
 }
 
 /* 2004 had square-ish corners. */
@@ -18370,7 +18422,38 @@ body[data-look="classic"] .entry-current-label {
   font-family: inherit;
   font-style: normal;
   font-weight: bold;
-  color: var(--foreground);
+  color: var(--classic-label, var(--foreground));
+}
+body[data-look="classic"] .entry-current-value { color: var(--classic-value, var(--foreground)); }
+body[data-look="classic"] .entry-current-value a { color: inherit; }
+
+/* The little equalizer beside "Current music". */
+.entry-current-eq { display: none; }
+body[data-look="classic"] .entry-current-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+  margin-left: 2px;
+  flex-shrink: 0;
+}
+.entry-current-eq i {
+  width: 3px;
+  height: 100%;
+  background: var(--classic-eq, #2f9e44);
+  transform-origin: 50% 100%;
+  animation: classic-eq 0.85s ease-in-out infinite alternate;
+}
+.entry-current-eq i:nth-child(2) { animation-duration: 0.6s; animation-delay: -0.3s; }
+.entry-current-eq i:nth-child(3) { animation-duration: 1.05s; animation-delay: -0.5s; }
+.entry-current-eq i:nth-child(4) { animation-duration: 0.7s; animation-delay: -0.15s; }
+@keyframes classic-eq { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .entry-current-eq i { animation: none; }
+  .entry-current-eq i:nth-child(1) { transform: scaleY(0.55); }
+  .entry-current-eq i:nth-child(2) { transform: scaleY(0.9); }
+  .entry-current-eq i:nth-child(3) { transform: scaleY(0.4); }
+  .entry-current-eq i:nth-child(4) { transform: scaleY(0.7); }
 }
 
 /* ── The friends page ── */
@@ -18386,7 +18469,8 @@ body[data-look="classic"] .entry-current-label {
 }
 .classic-entry {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--classic-frame, var(--border));
+  box-shadow: var(--classic-glow, none);
 }
 .classic-entry a { color: var(--classic-link); }
 .classic-entry-bar {
@@ -18399,13 +18483,16 @@ body[data-look="classic"] .entry-current-label {
   background: linear-gradient(var(--classic-bar), var(--classic-bar-2));
   border-bottom: 1px solid var(--border);
   font-size: 12px;
+  color: var(--classic-bar-fg, inherit);
 }
+.classic-entry-bar a { color: var(--classic-bar-fg, var(--classic-link)); }
+.classic-entry-bar .classic-reprint { color: var(--classic-bar-fg, var(--muted)); }
 .classic-entry-who { display: inline-flex; align-items: center; gap: 4px; min-width: 0; flex-wrap: wrap; }
 .classic-userhead { flex-shrink: 0; color: var(--accent); }
 .classic-username { font-weight: bold; text-decoration: none; overflow-wrap: anywhere; }
 .classic-username:hover { text-decoration: underline; }
 .classic-reprint { font-size: 11px; color: var(--muted); }
-.classic-entry-date { font-size: 11px; color: var(--foreground) !important; text-decoration: none; white-space: nowrap; }
+.classic-entry-date { font-size: 11px; color: var(--classic-bar-fg, var(--foreground)) !important; text-decoration: none; white-space: nowrap; }
 .classic-entry-date:hover { text-decoration: underline; }
 .classic-entry-main {
   display: grid;
@@ -18420,6 +18507,8 @@ body[data-look="classic"] .entry-current-label {
   height: 100px;
   object-fit: cover;
   border: 1px solid var(--border);
+  outline: 2px solid var(--classic-pic, transparent);
+  outline-offset: -2px;
 }
 .classic-userpic-blank {
   align-items: center;
@@ -18431,8 +18520,8 @@ body[data-look="classic"] .entry-current-label {
 }
 .classic-subject { margin-bottom: 4px; }
 .classic-stamps { float: right; margin: 0 0 6px 10px; }
-.classic-subject-label { font-weight: bold; }
-.classic-subject a { font-weight: bold; }
+.classic-subject-label { font-weight: bold; color: var(--classic-label, inherit); }
+.classic-subject a { font-weight: bold; color: var(--classic-subject, var(--classic-link)); text-decoration-color: var(--classic-frame, currentColor); }
 .classic-current { margin: 2px 0 10px; font-size: 12px; }
 .classic-feed .classic-body,
 .classic-feed .classic-body.prose-entry {

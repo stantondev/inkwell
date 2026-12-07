@@ -1305,7 +1305,7 @@ defmodule InkwellWeb.EntryController do
   # The writer's mood icon theme, when their user row came along with the entry
   # (feed, explore and profile listings preload it). nil means the default.
   defp mood_theme(%{user: %Inkwell.Accounts.User{settings: %{"mood_theme" => theme}}})
-       when theme in ["classic", "ink"],
+       when theme in ["classic", "ink", "emoji"],
        do: theme
 
   defp mood_theme(_entry), do: nil

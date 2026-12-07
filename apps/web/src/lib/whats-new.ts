@@ -18,6 +18,16 @@ export interface WhatsNewItem {
 
 export const WHATS_NEW: WhatsNewItem[] = [
   {
+    id: "2026-12-07-emoji-moods",
+    date: "2026-12-07",
+    title: "Emoji mood faces, and Classic view after dark",
+    body: "Moods have a third face style: glossy, full-colour emoji, one for every mood (angry ones flush red, sick ones go green). Classic view now always shows them, with a little equalizer bouncing beside “Current music”. And when your device is in dark mode, Classic view turns into a starry night page with neon pink frames, the way a homepage looked in 2006.",
+    howTo: "In the editor, click your mood, then choose Emoji beside “Icon style” at the bottom of the list. For the night page, set Look to Classic in your account menu (the You tab on phones) and switch your device to dark mode.",
+    href: "/settings/look",
+    cta: "Look & feel",
+    tag: "Writing",
+  },
+  {
     id: "2026-12-07-letter-home",
     date: "2026-12-07",
     title: "The front door is now a letter",

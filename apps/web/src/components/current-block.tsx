@@ -49,6 +49,8 @@ export function CurrentBlock({
                 <span>{music}</span>
               </>
             )}
+            {/* An equalizer, shown in Classic view only (see .entry-current-eq). */}
+            <span className="entry-current-eq" aria-hidden="true"><i /><i /><i /><i /></span>
           </dd>
         </>
       )}

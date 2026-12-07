@@ -770,7 +770,7 @@ defmodule InkwellWeb.UserController do
 
   # Mood icon theme (Classic pixel faces or Ink). Anything else falls back to
   # the default by being dropped.
-  defp sanitize_mood_theme(%{"mood_theme" => theme} = settings) when theme in ["classic", "ink"], do: settings
+  defp sanitize_mood_theme(%{"mood_theme" => theme} = settings) when theme in ["classic", "ink", "emoji"], do: settings
   defp sanitize_mood_theme(settings), do: Map.delete(settings, "mood_theme")
 
   # How the writer's entry pages look (first letter, ink, paper, ending).

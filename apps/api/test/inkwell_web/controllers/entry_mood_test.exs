@@ -56,6 +56,20 @@ defmodule InkwellWeb.EntryMoodTest do
     assert [%{"mood_theme" => "ink", "mood_key" => "happy"}] = listing["data"]
   end
 
+  test "the emoji icon theme is kept and shown to readers" do
+    user = create_user()
+
+    build_conn()
+    |> log_in_user(user)
+    |> patch("/api/me", %{settings: %{mood_theme: "emoji"}})
+    |> json_response(200)
+
+    assert Repo.reload!(user).settings["mood_theme"] == "emoji"
+
+    data = create_entry(user, %{mood: "nostalgic", mood_key: "nostalgic"}) |> json_response(201) |> Map.fetch!("data")
+    assert data["mood_theme"] == "emoji"
+  end
+
   test "only known icon themes are kept" do
     user = create_user()
 
