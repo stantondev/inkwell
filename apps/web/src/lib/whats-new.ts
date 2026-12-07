@@ -18,6 +18,15 @@ export interface WhatsNewItem {
 
 export const WHATS_NEW: WhatsNewItem[] = [
   {
+    id: "2026-12-07-letter-home",
+    date: "2026-12-07",
+    title: "The front door is now a letter",
+    body: "People arriving at inkwell.social are now handed a sealed envelope. Scroll, and it turns over, the wax seal breaks and the letter unfolds into the page: what Inkwell is, a few recent entries as postcards, the stamps, and how Inkwell is paid for. Members are sent straight to the Feed from the front door, so the letter has its own address where you can read it too.",
+    howTo: "Open it and scroll. The Motion switch in the corner turns the animation off. To show a friend, send them inkwell.social.",
+    href: "/letter",
+    cta: "Open the letter",
+  },
+  {
     id: "2026-12-01-holidays",
     date: "2026-12-01",
     title: "Inkwell is dressed for the holidays",

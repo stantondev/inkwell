@@ -6,8 +6,8 @@
  * component that draws and animates it. The copy is the old landing page's
  * own wherever a line already existed.
  *
- * Used by app/page.tsx (the home page) and app/dev/letter (the same letter at
- * an address signed-in members can reach, since "/" sends them to their Feed).
+ * Used by app/page.tsx (the home page) and app/letter (the same letter at an
+ * address signed-in members can reach, since "/" sends them to their Feed).
  * Any page that renders it must be `force-dynamic`: it reads the API at
  * render time and builds have no API_URL.
  */
