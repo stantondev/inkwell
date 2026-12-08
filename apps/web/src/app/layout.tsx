@@ -36,8 +36,9 @@ export async function generateMetadata(): Promise<Metadata> {
   // The season's own favicon (by date), but not on a writer's own domain or
   // for someone who turned decorations off (the cookie is set either way).
   const h = await headers();
-  const off = (await cookies()).get(SEASON_COOKIE)?.value === "off";
-  const season = off || h.get("x-custom-domain") || h.get("x-inkwell-export") === "1" ? null : siteSeason();
+  const current = siteSeason();
+  const off = decorationsOff(null, (await cookies()).get(SEASON_COOKIE)?.value, current);
+  const season = off || h.get("x-custom-domain") || h.get("x-inkwell-export") === "1" ? null : current;
 
   return {
     title: { default: site.name, template: `%s · ${site.name}` },
@@ -171,5 +172,5 @@ async function currentSeason(settings: Record<string, unknown> | undefined): Pro
   const h = await headers();
   if (h.get("x-custom-domain") || h.get("x-inkwell-export") === "1") return null;
   const c = await cookies();
-  return decorationsOff(settings, c.get(SEASON_COOKIE)?.value) ? null : season;
+  return decorationsOff(settings, c.get(SEASON_COOKIE)?.value, season) ? null : season;
 }

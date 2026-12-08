@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { FloatingPopup } from "@/components/floating-popup";
 import { HALLOWEEN_PROMPTS } from "@/lib/halloween-prompts";
-import { SEASON_COOKIE } from "@/lib/seasons";
 import { trackFeature } from "@/lib/usage";
 import { useSeason } from "./season-context";
 import { playTrick, type TrickKind } from "./halloween-atmosphere";
 import { Pumpkin } from "./pumpkin";
+import { TurnOffDecorations } from "./turn-off";
 
 const HINT_KEY = "inkwell-season-hint:halloween-2026";
 
@@ -98,22 +98,6 @@ function TrickOrTreatButton({ signedIn, className }: { signedIn: boolean; classN
     setOpen((o) => !o);
   };
 
-  const turnOff = async () => {
-    document.cookie = `${SEASON_COOKIE}=off; path=/; max-age=${60 * 60 * 24 * 60}; samesite=lax`;
-    if (signedIn) {
-      try {
-        await fetch("/api/me", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ settings: { seasonal_decorations: false } }),
-        });
-      } catch {
-        /* the cookie still turns them off in this browser */
-      }
-    }
-    window.location.reload();
-  };
-
   return (
     <>
       <button
@@ -167,9 +151,7 @@ function TrickOrTreatButton({ signedIn, className }: { signedIn: boolean; classN
               onGo={() => setOpen(false)}
             />
           )}
-          <button type="button" className="tot-off" onClick={turnOff}>
-            Turn off seasonal decorations
-          </button>
+          <TurnOffDecorations signedIn={signedIn} season="halloween" loses="The trick-or-treat pumpkin" />
         </div>
       </FloatingPopup>
     </>

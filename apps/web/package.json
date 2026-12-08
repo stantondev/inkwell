@@ -11,7 +11,8 @@
     "test:arrange": "tsx --test src/lib/home-edit.test.ts src/lib/sticker-cutout.test.ts src/lib/site-export/build.test.ts src/lib/illuminated-initial.test.ts src/lib/plus-pitch.test.ts",
     "prebuild": "node scripts/fetch-cutout-model.mjs",
     "test:images": "tsx --test src/lib/stored-image.test.ts",
-    "test:stamps": "tsx --test src/lib/stamp-book.test.ts"
+    "test:stamps": "tsx --test src/lib/stamp-book.test.ts",
+    "test:seasons": "tsx --test src/lib/seasons.test.ts"
   },
   "dependencies": {
     "@apache-annotator/dom": "^0.2.0",

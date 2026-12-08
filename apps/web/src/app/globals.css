@@ -20846,6 +20846,22 @@ body[data-season="halloween"] ::selection {
   cursor: pointer;
 }
 .tot-off:hover { text-decoration: underline; color: var(--foreground); }
+.tot-off-ask { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 12.5px; line-height: 1.45; text-align: center; color: var(--muted); }
+.tot-off-title { margin-bottom: 2px; font-weight: 600; color: var(--foreground); }
+.tot-off-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
+.tot-off-choices button {
+  min-height: 36px;
+  padding: 6px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: none;
+  font-size: 12.5px;
+  color: var(--foreground);
+  cursor: pointer;
+}
+.tot-off-choices button:hover { border-color: var(--accent); }
+.tot-off-choices button:disabled { opacity: 0.5; cursor: default; }
+.tot-off-error { margin-top: 8px; color: var(--danger); }
 
 .tot-treat-label {
   font-size: 11px;

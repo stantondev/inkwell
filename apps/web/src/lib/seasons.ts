@@ -9,10 +9,11 @@
  *    decorations, the drifting bats, the trick-or-treat pumpkin)
  *  - the favicon swaps to the season's own (public/favicon-<id>.svg)
  *
- * Off for a reader who turned decorations off (`settings.seasonal_decorations
- * === false`, or the `inkwell-seasonal=off` cookie for signed-out visitors),
- * and never on a writer's custom domain or a downloaded site (their page is
- * theirs). `INKWELL_SEASON=halloween|off` on the web server forces it, for
+ * Off for a reader who turned decorations off: every holiday
+ * (`settings.seasonal_decorations === false`) or just this one
+ * (`settings.seasonal_hidden === "christmas-2026"`), with the
+ * `inkwell-seasonal` cookie ("off" or that key) for signed-out visitors.
+ * Never on a writer's custom domain or a downloaded site (their page is theirs). `INKWELL_SEASON=halloween|off` on the web server forces it, for
  * trying a season out of its dates.
  */
 
@@ -79,10 +80,31 @@ export function siteSeason(date: Date = new Date()): SeasonId | null {
   return f === undefined ? seasonAt(date) : f;
 }
 
-/** Whether this reader turned seasonal decorations off. */
-export function decorationsOff(settings: Record<string, unknown> | null | undefined, cookie: string | undefined): boolean {
-  if (settings && settings.seasonal_decorations === false) return true;
-  return cookie === "off";
+/** One year's run of a season, e.g. "christmas-2026": the year it starts in. */
+export function seasonKey(id: SeasonId, date: Date = new Date()): string {
+  const s = SEASONS.find((x) => x.id === id);
+  const y = date.getUTCFullYear();
+  // Past New Year in a window that began in December, it's still last year's.
+  const crosses = s && at(y, s.to) <= at(y, s.from);
+  return `${id}-${crosses && date.getTime() < at(y, s.to) ? y - 1 : y}`;
+}
+
+/**
+ * Whether this reader turned decorations off, for `season` or for good. The
+ * account's answer comes first: someone who turned them back on in Settings
+ * gets them everywhere, whatever an old cookie in another browser says.
+ */
+export function decorationsOff(
+  settings: Record<string, unknown> | null | undefined,
+  cookie: string | undefined,
+  season: SeasonId | null,
+  date: Date = new Date(),
+): boolean {
+  const key = season ? seasonKey(season, date) : null;
+  if (settings?.seasonal_decorations === false) return true;
+  if (key && settings?.seasonal_hidden === key) return true;
+  if (settings?.seasonal_decorations === true) return false;
+  return cookie === "off" || (key !== null && cookie === key);
 }
 
 export function seasonName(id: SeasonId | null): string | null {

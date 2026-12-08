@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { saveSiteLook, siteLookOf, type SiteLook } from "@/lib/site-look";
-import { SEASON_COOKIE } from "@/lib/seasons";
+import { setSeasonCookie } from "@/components/seasonal/turn-off";
+import { decorationsOff, SEASON_COOKIE, siteSeason } from "@/lib/seasons";
 
 const OPTIONS: { id: SiteLook; title: string; blurb: string }[] = [
   {
@@ -56,7 +57,10 @@ export default function LookPage() {
         if (!res.ok) throw new Error();
         const { data } = await res.json();
         setCurrent(siteLookOf(data?.settings));
-        setSeasonal(data?.settings?.seasonal_decorations !== false);
+        // Same rule as the page itself, cookie included, so the switch never
+        // says On while this browser shows them off.
+        const cookie = document.cookie.split("; ").find((c) => c.startsWith(`${SEASON_COOKIE}=`))?.split("=")[1];
+        setSeasonal(!decorationsOff(data?.settings, cookie, siteSeason()));
       } catch {
         setError("Couldn't load your setting. Refresh to try again.");
       }
@@ -81,13 +85,11 @@ export default function LookPage() {
       const res = await fetch("/api/me", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ settings: { seasonal_decorations: on } }),
+        body: JSON.stringify({ settings: { seasonal_decorations: on, seasonal_hidden: null } }),
       });
       if (!res.ok) throw new Error();
       // The cookie covers this browser when signed out; keep it in step.
-      document.cookie = on
-        ? `${SEASON_COOKIE}=; path=/; max-age=0; samesite=lax`
-        : `${SEASON_COOKIE}=off; path=/; max-age=${60 * 60 * 24 * 60}; samesite=lax`;
+      setSeasonCookie(on ? null : "off");
       // The server draws the decorations, so reload to show the change.
       window.location.reload();
     } catch {
@@ -141,8 +143,9 @@ export default function LookPage() {
           <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>
             Inkwell dresses up for the holidays while they last: colours, a decorated logo,
             and a few surprises (bats and a trick-or-treat pumpkin for Hallowe&rsquo;en; snow, lights and
-            an advent calendar of writing prompts in December). Turn this
-            off to keep Inkwell as it always looks.
+            an advent calendar of writing prompts in December). This covers every holiday, everywhere
+            you&rsquo;re signed in. Turn it off to keep Inkwell as it always looks; the pumpkin and the
+            calendar go too.
           </p>
         </div>
         <label className="flex items-center gap-2 shrink-0 cursor-pointer">

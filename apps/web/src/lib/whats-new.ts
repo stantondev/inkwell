@@ -49,7 +49,7 @@ export const WHATS_NEW: WhatsNewItem[] = [
     date: "2026-12-01",
     title: "Inkwell is dressed for the holidays",
     body: "Through December 26, Inkwell wears evergreen by day and candlelight by night: a bobble hat on the logo, a little snow, a string of lights, and an advent calendar beside the logo. Open a door each day until the 25th and you'll find something to write about. Doors stay open once their day has come, so there's no keeping up to do. There's also a holiday stamp, Season's Greetings, free for everyone.",
-    howTo: "Click the parcel beside the Inkwell logo. Not for you? Turn decorations off there, or in Settings → Look & feel.",
+    howTo: "Click the parcel beside the Inkwell logo. No parcel? Holiday decorations are off for your account (perhaps since Hallowe’en): turn them on in Settings → Look & feel. Not for you? Turn them off there, or under the calendar.",
     href: "/settings/look",
     cta: "Look & feel",
     tag: "Writing",

@@ -8,7 +8,7 @@ import { trackFeature } from "@/lib/usage";
 import { useSeason } from "./season-context";
 import { playFlurry } from "./holiday-atmosphere";
 import { askForTilt } from "./snow-tilt";
-import { turnOffDecorations } from "./turn-off";
+import { TurnOffDecorations } from "./turn-off";
 
 const HINT_KEY = "inkwell-season-hint:christmas-2026";
 const OPENED_KEY = "inkwell-advent-opened:2026";
@@ -170,9 +170,7 @@ function AdventButton({ signedIn, className }: { signedIn: boolean; className: s
           ) : (
             <DoorCard n={door} signedIn={signedIn} onBack={() => setDoor(null)} onGo={() => setOpen(false)} />
           )}
-          <button type="button" className="tot-off" onClick={() => turnOffDecorations(signedIn)}>
-            Turn off seasonal decorations
-          </button>
+          <TurnOffDecorations signedIn={signedIn} season="christmas" loses="The advent calendar" />
         </div>
       </FloatingPopup>
     </>
