@@ -37,7 +37,7 @@ defmodule InkwellWeb.BookmarkController do
 
     json(conn, %{
       data: Enum.map(bookmarks, fn {entry, author, saved_at} ->
-        EntryController.render_entry(entry)
+        EntryController.render_entry(entry, user)
         |> Map.merge(%{
           author: %{
             id: author.id,

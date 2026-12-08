@@ -7,6 +7,7 @@
 // Rendered by JournalFeed when the reader has Classic view on; it reuses the
 // feed's own loading, translations and action bar.
 
+import { QuoteUnavailable } from "@/components/quote-unavailable";
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 import type { JournalEntry } from "./journal-entry-card";
@@ -164,6 +165,7 @@ function ClassicEntry({
               {entry.quoted_entry.title && <>: <em>{decodeEntities(entry.quoted_entry.title)}</em></>}
             </blockquote>
           )}
+          {!entry.quoted_entry && entry.quoted_entry_id && <QuoteUnavailable />}
 
           <p className="classic-links">
             ( <Link href={`${href}#comments`}>{comments === 1 ? "1 comment" : `${comments} comments`}</Link>

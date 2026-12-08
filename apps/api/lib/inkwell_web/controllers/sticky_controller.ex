@@ -45,7 +45,7 @@ defmodule InkwellWeb.StickyController do
 
       conn
       |> put_status(:created)
-      |> json(%{data: EntryController.render_entry_full(entry, user)})
+      |> json(%{data: EntryController.render_own_entry(entry, user)})
     else
       error -> render_error(conn, error)
     end
@@ -82,7 +82,7 @@ defmodule InkwellWeb.StickyController do
         updated = EntryPublishing.process_mentions(updated, user.id)
         EntryController.federate_edit(entry, updated, user.id)
         EntryController.enqueue_search_index(updated.id)
-        json(conn, %{data: EntryController.render_entry_full(updated, user)})
+        json(conn, %{data: EntryController.render_own_entry(updated, user)})
       else
         error -> render_error(conn, error)
       end

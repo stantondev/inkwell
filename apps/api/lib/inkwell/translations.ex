@@ -14,6 +14,27 @@ defmodule Inkwell.Translations do
   def allowed_types, do: @allowed_types
 
   @doc """
+  `translate/3` for a reader: an entry they can't read isn't found, and the
+  title of a quote whose original they can't read is left out
+  (`Journals.mask_quote/2`). Translations are shared between readers, so this
+  is checked on every request, cached or not.
+  """
+  def translate_for(viewer, "entry", id, target_lang) do
+    with %Inkwell.Journals.Entry{} = entry <- Inkwell.Journals.get_entry(id),
+         true <- Inkwell.Journals.viewable_by?(entry, viewer),
+         {:ok, result} <- translate("entry", id, target_lang) do
+      if Inkwell.Journals.mask_quote(entry, viewer).title,
+        do: {:ok, result},
+        else: {:ok, %{result | translated_title: nil}}
+    else
+      {:error, _} = error -> error
+      _ -> {:error, :not_found}
+    end
+  end
+
+  def translate_for(_viewer, type, id, target_lang), do: translate(type, id, target_lang)
+
+  @doc """
   Translate content by type and ID to the given target language.
   Returns cached translation if available, otherwise calls DeepL API.
   """

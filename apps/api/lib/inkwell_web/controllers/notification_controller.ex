@@ -32,7 +32,7 @@ defmodule InkwellWeb.NotificationController do
     entries_map =
       entry_ids
       |> Journals.get_entries_by_ids()
-      |> Map.new(fn entry -> {entry.id, entry} end)
+      |> Map.new(fn entry -> {entry.id, Journals.mask_quote(entry, user)} end)
 
     # Batch check if user is already following back fediverse followers
     follow_back_set = build_follow_back_set(user.id, notifications)

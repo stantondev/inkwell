@@ -54,7 +54,7 @@ defmodule InkwellWeb.GazetteController do
             latest: is_nil(next)
           },
           stories: stories,
-          responses: Gazette.recent_responses(ids, exclude_user_ids: exclude) |> Enum.map(&render_response/1),
+          responses: Gazette.recent_responses(ids, exclude_user_ids: exclude) |> Enum.map(&render_response(&1, conn.assigns[:current_user])),
           sections: section_list(),
           my_sections: my_sections(viewer),
           method: method()
@@ -100,7 +100,7 @@ defmodule InkwellWeb.GazetteController do
 
           json(conn, %{
             data: render_story(story),
-            responses: story |> Gazette.responses_for(exclude_user_ids: exclude) |> Enum.map(&render_response/1),
+            responses: story |> Gazette.responses_for(exclude_user_ids: exclude) |> Enum.map(&render_response(&1, conn.assigns[:current_user])),
             sections: section_list()
           })
         end
@@ -155,7 +155,8 @@ defmodule InkwellWeb.GazetteController do
     }
   end
 
-  defp render_response(entry) do
+  defp render_response(entry, viewer) do
+    entry = Inkwell.Journals.mask_quote(entry, viewer)
     user = entry.user
 
     %{

@@ -1836,6 +1836,16 @@ a.listening-card:hover { border-color: var(--accent); }
 }
 
 /* Full quoted post — renders the original post inline below the reprinter's commentary */
+.reprint-quoted-missing {
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px dashed var(--border);
+  border-radius: 0.75rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-style: italic;
+}
+
 .reprint-quoted-post {
   border: 1px solid var(--border);
   border-radius: 0.75rem;

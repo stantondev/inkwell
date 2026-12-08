@@ -581,7 +581,7 @@ defmodule InkwellWeb.AdminController do
 
     json(conn, %{
       data: Enum.map(entries, fn entry ->
-        EntryController.render_entry(entry)
+        EntryController.render_entry(entry, conn.assigns.current_user)
         |> Map.put(:author, %{
           username: entry.user.username,
           display_name: entry.user.display_name,
@@ -596,7 +596,7 @@ defmodule InkwellWeb.AdminController do
   def mark_sensitive(conn, %{"id" => id}) do
     case Journals.mark_entry_sensitive(id) do
       {:ok, entry} ->
-        json(conn, %{data: EntryController.render_entry(entry)})
+        json(conn, %{data: EntryController.render_entry(entry, conn.assigns.current_user)})
 
       {:error, _} ->
         conn |> put_status(:not_found) |> json(%{error: "Entry not found"})
@@ -610,7 +610,7 @@ defmodule InkwellWeb.AdminController do
   def unmark_sensitive(conn, %{"id" => id}) do
     case Journals.unmark_entry_sensitive(id) do
       {:ok, entry} ->
-        json(conn, %{data: EntryController.render_entry(entry)})
+        json(conn, %{data: EntryController.render_entry(entry, conn.assigns.current_user)})
 
       {:error, _} ->
         conn |> put_status(:not_found) |> json(%{error: "Entry not found"})

@@ -81,7 +81,7 @@ defmodule InkwellWeb.CircleController do
                 nil
 
               entry ->
-                [rendered] = put_answer_previews([render_circle_entry(entry, circle)], circle, viewer, 3)
+                [rendered] = put_answer_previews([render_circle_entry(entry, circle, viewer)], circle, viewer, 3)
                 rendered
             end
 
@@ -602,7 +602,7 @@ defmodule InkwellWeb.CircleController do
       data =
         Enum.map(entries, fn entry ->
           entry
-          |> render_circle_entry(circle)
+          |> render_circle_entry(circle, viewer)
           |> Map.put(:circle_prompt, entry.circle_prompt_id && %{id: entry.circle_prompt_id, title: Map.get(prompt_titles, entry.circle_prompt_id)})
           |> Map.put(:comment_count, Map.get(comment_counts, entry.id, 0))
           |> Map.put(:my_ink, MapSet.member?(my_inks, entry.id))
@@ -650,14 +650,14 @@ defmodule InkwellWeb.CircleController do
           },
           prompt:
             prompt
-            |> render_circle_entry(circle)
+            |> render_circle_entry(circle, viewer)
             |> Map.put(:body_html, prompt.body_html)
             |> Map.put(:is_current, circle.prompt_entry_id == prompt.id)
             |> Map.put(:comment_count, Map.get(Inkwell.Journals.count_comments_for_entries([prompt.id]), prompt.id, 0)),
           answers:
             Enum.map(answers, fn a ->
               a
-              |> render_circle_entry(circle)
+              |> render_circle_entry(circle, viewer)
               |> Map.put(:body_html, a.body_html)
               |> Map.put(:comment_count, Map.get(comment_counts, a.id, 0))
             end),
@@ -761,7 +761,7 @@ defmodule InkwellWeb.CircleController do
 
       r
       |> Map.put(:answer_count, count)
-      |> Map.put(:answers, Enum.map(answers, &render_circle_entry(&1, circle)))
+      |> Map.put(:answers, Enum.map(answers, &render_circle_entry(&1, circle, viewer)))
     end)
   end
 
@@ -775,11 +775,11 @@ defmodule InkwellWeb.CircleController do
     end)
   end
 
-  defp render_circle_entry(entry, circle) do
+  defp render_circle_entry(entry, circle, viewer) do
     user = entry.user
 
     entry
-    |> EntryController.render_entry()
+    |> EntryController.render_entry(viewer)
     |> Map.drop([:body_raw, :scheduled_at, :custom_filter_id, :newsletter_sent_at])
     |> Map.put(:is_prompt, circle.prompt_entry_id == entry.id)
     |> Map.put(:author, render_person(user))

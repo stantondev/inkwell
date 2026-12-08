@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { SERVER_API } from "@/lib/api";
 import { IMAGE_SECURITY_HEADERS } from "@/lib/image-headers";
 import { toJpeg } from "@/lib/image-convert";
+import { fetchStoredImage } from "@/lib/stored-image";
 
 // Browsers that can show AVIF say so in their Accept header. Everything else
 // (older browsers, email clients, fediverse servers, link previewers) gets
@@ -17,12 +17,13 @@ export async function GET(
 ) {
   const { id } = await params;
 
-  const res = await fetch(`${SERVER_API}/api/images/${id}`, {
-    cache: "force-cache",
-  });
+  const res = await fetchStoredImage(id);
 
   if (!res.ok) {
-    return NextResponse.json({ error: "Image not found" }, { status: res.status });
+    return NextResponse.json(
+      { error: res.status === 404 ? "Image not found" : "Image temporarily unavailable" },
+      { status: res.status, headers: { "Cache-Control": "no-store" } }
+    );
   }
 
   const contentType = res.headers.get("content-type") || "image/jpeg";

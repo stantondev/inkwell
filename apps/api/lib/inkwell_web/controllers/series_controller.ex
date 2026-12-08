@@ -26,8 +26,7 @@ defmodule InkwellWeb.SeriesController do
     with user when not is_nil(user) <- Accounts.get_user_by_username(username),
          series when not is_nil(series) <- Journals.get_series_by_slug(user.id, slug) do
 
-      viewer_id = if viewer, do: viewer.id, else: nil
-      entries = Journals.list_series_entries(series.id, viewer_id)
+      entries = Journals.list_series_entries(series.id, viewer)
 
       json(conn, %{
         data: %{
@@ -40,7 +39,7 @@ defmodule InkwellWeb.SeriesController do
           entry_count: length(entries),
           author: InkwellWeb.UserController.render_user(user),
           entries: Enum.map(entries, fn entry ->
-            InkwellWeb.EntryController.render_entry(entry)
+            InkwellWeb.EntryController.render_entry(entry, viewer)
           end),
           created_at: series.inserted_at,
           updated_at: series.updated_at

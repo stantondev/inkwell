@@ -159,7 +159,7 @@ defmodule InkwellWeb.FeedController do
         author = entry.user || Accounts.get_user!(entry.user_id)
 
         entry
-        |> EntryController.render_entry()
+        |> EntryController.render_entry(user)
         |> Map.merge(%{
           source: "local",
           author: %{
@@ -195,7 +195,7 @@ defmodule InkwellWeb.FeedController do
         author = entry.user
 
         entry
-        |> EntryController.render_entry()
+        |> EntryController.render_entry(user)
         |> Map.merge(%{
           source: "reprint",
           reprinter: r.reprinter,
@@ -299,6 +299,7 @@ defmodule InkwellWeb.FeedController do
     items =
       entries
       |> Enum.map(fn entry ->
+        entry = Journals.mask_quote(entry, nil)
         author = entry.user
         title = entry.title || "Entry by #{author.display_name}"
         pub_date = format_rfc822(entry.published_at)
@@ -361,6 +362,7 @@ defmodule InkwellWeb.FeedController do
     items =
       entries
       |> Enum.map(fn entry ->
+        entry = Journals.mask_quote(entry, nil)
         author = entry.user
         title = entry.title || "Entry on ##{tag}"
         pub_date = format_rfc822(entry.published_at)
@@ -402,7 +404,7 @@ defmodule InkwellWeb.FeedController do
     items =
       entries
       |> Enum.map(fn entry ->
-        title = entry.title || "Entry by #{user.display_name}"
+        title = Journals.mask_quote(entry, nil).title || "Entry by #{user.display_name}"
         pub_date = entry.published_at |> format_rfc822()
         link = "#{base_url()}/#{user.username}/#{entry.slug}"
         description = entry.excerpt || entry.body_html || ""

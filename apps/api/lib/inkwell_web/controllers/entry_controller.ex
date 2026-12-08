@@ -63,7 +63,7 @@ defmodule InkwellWeb.EntryController do
       json(conn, %{
         data:
           Enum.map(entries, fn entry ->
-            render_entry(entry)
+            render_entry(entry, viewer)
             |> Map.put(:mood_theme, mood_theme(%{user: user}))
             |> Map.merge(Stamps.fields(stamp_summaries, entry.id))
             |> Map.put(:comment_count, Map.get(comment_counts, entry.id, 0))
@@ -116,7 +116,7 @@ defmodule InkwellWeb.EntryController do
           |> Enum.map(&MarginNoteController.render_note/1)
 
         entry_with_user = %{entry | user: user}
-        series_nav = Journals.get_series_navigation(entry_with_user)
+        series_nav = Journals.get_series_navigation(entry_with_user, viewer)
 
         # Load entry poll if one exists
         poll_data =
@@ -134,7 +134,7 @@ defmodule InkwellWeb.EntryController do
         end
 
         result =
-          render_entry_full(entry, user)
+          render_entry_full(entry, user, viewer)
           |> Map.merge(stamp_fields)
           |> Map.merge(InkwellWeb.StampController.my_fields(my_stamp))
           |> Map.put(:bookmarked, bookmarked)
@@ -207,7 +207,7 @@ defmodule InkwellWeb.EntryController do
             plan = WriterSubscriptions.get_active_plan_for_writer(user.id)
 
             teaser =
-              render_entry(entry)
+              render_entry(entry, viewer)
               |> Map.put(:body_html, nil)
               |> Map.put(:is_paywalled, true)
               |> Map.put(:writer_plan, if(plan, do: %{
@@ -256,7 +256,7 @@ defmodule InkwellWeb.EntryController do
           end
 
         result =
-          render_entry_full(entry, user)
+          render_own_entry(entry, user)
           |> Map.put(:poll, poll_data)
           |> put_is_circle_prompt(entry)
           |> put_owner_facts(entry, user)
@@ -328,7 +328,7 @@ defmodule InkwellWeb.EntryController do
             note_scheduled(nil, entry, user)
             conn
             |> put_status(:created)
-            |> json(%{data: render_entry_full(entry, user)})
+            |> json(%{data: render_own_entry(entry, user)})
 
           {:error, changeset} ->
             conn
@@ -369,7 +369,7 @@ defmodule InkwellWeb.EntryController do
 
             conn
             |> put_status(:created)
-            |> json(%{data: render_entry_full(entry, user)})
+            |> json(%{data: render_own_entry(entry, user)})
 
           {:error, changeset} ->
             conn
@@ -447,7 +447,7 @@ defmodule InkwellWeb.EntryController do
             updated = if newsletter, do: with_newsletter_fields(updated), else: updated
 
             json(conn, %{
-              data: render_entry_full(updated, user) |> put_is_circle_prompt(updated),
+              data: render_own_entry(updated, user) |> put_is_circle_prompt(updated),
               newsletter: newsletter
             })
 
@@ -611,7 +611,7 @@ defmodule InkwellWeb.EntryController do
           with pid when is_binary(pid) <- entry.circle_prompt_id,
                %Inkwell.Journals.Entry{} = p <- Repo.get(Inkwell.Journals.Entry, pid) |> Repo.preload(:user),
                true <- Journals.viewable_by?(p, viewer) do
-            %{id: p.id, title: p.title, slug: p.slug, username: p.user.username}
+            %{id: p.id, title: Journals.mask_quote(p, viewer).title, slug: p.slug, username: p.user.username}
           else
             _ -> nil
           end
@@ -688,7 +688,7 @@ defmodule InkwellWeb.EntryController do
             {:ok, published} ->
               published = EntryPublishing.after_publish(published, user, params)
 
-              json(conn, %{data: render_entry_full(published, user)})
+              json(conn, %{data: render_own_entry(published, user)})
 
             {:error, changeset} ->
               conn
@@ -724,7 +724,7 @@ defmodule InkwellWeb.EntryController do
     total = Journals.count_drafts_matching(user.id, opts)
 
     json(conn, %{
-      data: Enum.map(drafts, &render_draft/1),
+      data: Enum.map(drafts, &render_draft(&1, user)),
       pagination: %{page: page, per_page: per_page, total: total, total_pages: max(1, ceil(total / per_page))},
       meta: %{
         draft_limit: draft_limit(user),
@@ -734,9 +734,9 @@ defmodule InkwellWeb.EntryController do
     })
   end
 
-  defp render_draft(entry) do
+  defp render_draft(entry, user) do
     entry
-    |> render_entry()
+    |> render_entry(user)
     |> Map.put(:preview_text, preview_text(entry.body_html))
   end
 
@@ -972,7 +972,7 @@ defmodule InkwellWeb.EntryController do
 
   defp handle_bulk_privacy(conn, user, entry_ids, privacy) when privacy in ~w(public friends_only private) do
     case Journals.bulk_update_privacy(user.id, entry_ids, privacy) do
-      {:ok, count, before} ->
+      {:ok, count, before, skipped_circle_ids} ->
         now_public = privacy == "public"
         cutoff = DateTime.add(DateTime.utc_now(), -@quiet_publish_after_days, :day)
 
@@ -999,7 +999,7 @@ defmodule InkwellWeb.EntryController do
           enqueue_search_index(e.id)
         end)
 
-        json(conn, %{ok: true, count: count})
+        json(conn, %{ok: true, count: count, skipped_circle_ids: skipped_circle_ids})
 
       {:error, :unauthorized} ->
         conn |> put_status(:forbidden) |> json(%{error: "One or more entries not found or not yours"})
@@ -1237,7 +1237,14 @@ defmodule InkwellWeb.EntryController do
     end
   end
 
-  def render_entry(entry) do
+  @doc """
+  An entry for `viewer` (a user, or nil for a signed-out reader). The viewer
+  decides what is shown of a post it quotes (`Journals.mask_quote/2`); whether
+  they may see the entry itself is the caller's check.
+  """
+  def render_entry(entry, viewer) do
+    entry = Journals.mask_quote(entry, viewer)
+
     %{
       id: entry.id,
       user_id: entry.user_id,
@@ -1357,8 +1364,7 @@ defmodule InkwellWeb.EntryController do
 
   defp render_quoted_entry(%{quoted_entry_id: nil, quoted_remote_entry_id: nil}), do: nil
   defp render_quoted_entry(%{quoted_entry_id: qid} = entry) when not is_nil(qid) do
-    # Preload the quoted entry if not already loaded
-    entry = Repo.preload(entry, [quoted_entry: :user])
+    # Already loaded, or nil for a viewer who can't read it (Journals.mask_quote/2).
     case entry.quoted_entry do
       nil -> nil
       qe ->
@@ -1431,10 +1437,15 @@ defmodule InkwellWeb.EntryController do
     end
   end
 
-  def render_entry_full(entry, author) do
+  @doc "The writer's own entry, for their editor: their stored title, whatever it quotes."
+  def render_own_entry(entry, author),
+    do: entry |> render_entry_full(author, author) |> Map.put(:title, entry.title)
+
+  @doc "An entry's page for `viewer` (a user or nil), with its author."
+  def render_entry_full(entry, author, viewer) do
     entry
     |> Inkwell.Repo.preload(:user_icon)
-    |> render_entry()
+    |> render_entry(viewer)
     |> Map.put(:author, UserController.render_user(author))
     |> Map.put(:mood_theme, mood_theme(%{user: author}))
     |> Map.put(:entry_page, Inkwell.EntryPage.for_author(author))

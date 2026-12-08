@@ -572,7 +572,15 @@ defmodule Inkwell.Journals do
     end
   end
 
-  @doc "Bulk update privacy on entries with ownership verification."
+  @doc """
+  Bulk update privacy on entries with ownership verification.
+
+  A post in a circle is public or for circle members
+  (`Entry.validate_circle_privacy/1`), so "pen pals" and "private" leave circle
+  posts exactly as they were. Returns `{:ok, count, before, skipped_ids}`:
+  `before` is what each changed entry was, `skipped_ids` the circle posts left
+  alone.
+  """
   def bulk_update_privacy(user_id, entry_ids, privacy) when is_list(entry_ids) do
     owned_count =
       Entry
@@ -587,15 +595,18 @@ defmodule Inkwell.Journals do
       before =
         Entry
         |> where([e], e.id in ^entry_ids and e.user_id == ^user_id)
-        |> select([e], %{id: e.id, user_id: e.user_id, ap_id: e.ap_id, privacy: e.privacy, status: e.status, published_at: e.published_at})
+        |> select([e], %{id: e.id, user_id: e.user_id, ap_id: e.ap_id, privacy: e.privacy, status: e.status, published_at: e.published_at, circle_id: e.circle_id})
         |> Repo.all()
+
+      {changing, skipped} = Enum.split_with(before, &(privacy == "public" or is_nil(&1.circle_id)))
+      changing_ids = Enum.map(changing, & &1.id)
 
       {count, _} =
         Entry
-        |> where([e], e.id in ^entry_ids and e.user_id == ^user_id)
+        |> where([e], e.id in ^changing_ids and e.user_id == ^user_id)
         |> Repo.update_all(set: [privacy: String.to_existing_atom(privacy), custom_filter_id: nil])
 
-      {:ok, count, before}
+      {:ok, count, changing, Enum.map(skipped, & &1.id)}
     end
   end
 
@@ -794,8 +805,8 @@ defmodule Inkwell.Journals do
     |> Repo.aggregate(:count)
   end
 
-  @doc "List published entries in a series, ordered by series_order. Applies privacy filtering for the viewer."
-  def list_series_entries(series_id, viewer_id \\ nil) do
+  @doc "The published entries in a series that `viewer` (a user or nil) may read, in series order."
+  def list_series_entries(series_id, viewer \\ nil) do
     query =
       Entry
       |> where(series_id: ^series_id, status: :published)
@@ -803,25 +814,7 @@ defmodule Inkwell.Journals do
       |> order_by(:series_order)
       |> preload([:user, :user_icon])
 
-    entries = Repo.all(query)
-
-    # Apply privacy filtering
-    Enum.filter(entries, fn entry ->
-      cond do
-        entry.privacy == :public -> true
-        viewer_id == nil -> false
-        entry.user_id == viewer_id -> true
-        entry.privacy == :friends_only ->
-          Inkwell.Social.is_friend?(entry.user_id, viewer_id)
-        entry.privacy == :custom && entry.custom_filter_id != nil ->
-          filter = Repo.get(Inkwell.Social.FriendFilter, entry.custom_filter_id)
-          filter != nil && viewer_id in (filter.member_ids || [])
-        entry.privacy == :circle ->
-          entry.circle_id != nil and Inkwell.Circles.is_member?(entry.circle_id, viewer_id)
-        entry.privacy == :private -> false
-        true -> false
-      end
-    end)
+    query |> Repo.all() |> Enum.filter(&viewable_by?(&1, viewer))
   end
 
   @doc "Reorder entries within a series. entry_ids is the desired order."
@@ -870,6 +863,27 @@ defmodule Inkwell.Journals do
     end
   end
 
+  @doc """
+  `entry` as `viewer` (a user or nil) may see it, given the post it quotes. If
+  they can't read the quoted post (its writer hid it, moderation did, or there
+  is a block), `quoted_entry` is nil and so is the title: a quote reprint's
+  title is "RE: " and the original's title. Use it wherever readers are given
+  an entry's title or its quote; pass nil for things everyone gets (RSS, the
+  fediverse). Not for the writer's own editor, where saving would then wipe
+  the title.
+  """
+  def mask_quote(%Entry{quoted_entry_id: id} = entry, viewer) when not is_nil(id) do
+    entry = Repo.preload(entry, quoted_entry: :user)
+
+    if entry.quoted_entry && viewable_by?(entry.quoted_entry, viewer) do
+      entry
+    else
+      %{entry | quoted_entry: nil, title: if(String.starts_with?(entry.title || "", "RE: "), do: nil, else: entry.title)}
+    end
+  end
+
+  def mask_quote(entry, _viewer), do: entry
+
   defp in_custom_filter?(%Entry{custom_filter_id: nil}, _viewer_id), do: false
 
   defp in_custom_filter?(%Entry{custom_filter_id: filter_id}, viewer_id) do
@@ -890,21 +904,26 @@ defmodule Inkwell.Journals do
       |> where(user_id: ^entry.user_id)
       |> where([e], e.status == :published and e.kind == "entry" and e.id != ^entry.id and not is_nil(e.slug))
       |> visible_to(entry.user_id, viewer)
-      |> select([e], %{title: e.title, slug: e.slug, published_at: e.published_at})
+      |> select([e], struct(e, [:id, :title, :slug, :published_at, :quoted_entry_id]))
       |> limit(1)
 
+    link = fn query ->
+      with %Entry{} = e <- Repo.one(query), do: e |> mask_quote(viewer) |> Map.take([:title, :slug, :published_at])
+    end
+
     %{
-      older: base |> where([e], e.published_at < ^at) |> order_by(desc: :published_at) |> Repo.one(),
-      newer: base |> where([e], e.published_at > ^at) |> order_by(asc: :published_at) |> Repo.one()
+      older: base |> where([e], e.published_at < ^at) |> order_by(desc: :published_at) |> link.(),
+      newer: base |> where([e], e.published_at > ^at) |> order_by(asc: :published_at) |> link.()
     }
   end
 
   def adjacent_entries(_entry, _viewer), do: %{older: nil, newer: nil}
 
   @doc "Get series navigation data (prev/next) for an entry in a series."
-  def get_series_navigation(%Entry{series_id: nil}), do: nil
+  def get_series_navigation(entry, viewer \\ nil)
+  def get_series_navigation(%Entry{series_id: nil}, _viewer), do: nil
 
-  def get_series_navigation(%Entry{series_id: series_id, series_order: order} = entry) do
+  def get_series_navigation(%Entry{series_id: series_id, series_order: order} = entry, viewer) do
     series = Repo.get(Series, series_id)
     if series == nil, do: throw(:no_series)
 
@@ -943,12 +962,12 @@ defmodule Inkwell.Journals do
       username: entry.user |> Map.get(:username, nil),
       prev_entry:
         if(prev_entry,
-          do: %{slug: prev_entry.slug, title: prev_entry.title},
+          do: %{slug: prev_entry.slug, title: mask_quote(prev_entry, viewer).title},
           else: nil
         ),
       next_entry:
         if(next_entry,
-          do: %{slug: next_entry.slug, title: next_entry.title},
+          do: %{slug: next_entry.slug, title: mask_quote(next_entry, viewer).title},
           else: nil
         )
     }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { QuoteUnavailable } from "@/components/quote-unavailable";
 import Link from "next/link";
 import { LocalDate, FULL_DATE, SHORT_DATE } from "@/components/local-date";
 import { decodeEntities } from "@/lib/decode-entities";
@@ -668,6 +669,7 @@ export default async function EntryPage({ params, searchParams }: EntryParams) {
                 {entry.quoted_entry && (
                   <QuotedPostEmbed quoted={entry.quoted_entry} />
                 )}
+                {!entry.quoted_entry && entry.quoted_entry_id && <QuoteUnavailable />}
               </>
             )}
 

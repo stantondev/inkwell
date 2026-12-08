@@ -68,7 +68,7 @@ defmodule InkwellWeb.EntryVersionController do
       # Use normal update_entry which will create a version of the current state first
       case Journals.update_entry(entry, attrs, subscription_tier: user.subscription_tier || "free") do
         {:ok, restored} ->
-          json(conn, %{data: InkwellWeb.EntryController.render_entry_full(restored, user)})
+          json(conn, %{data: InkwellWeb.EntryController.render_own_entry(restored, user)})
 
         {:error, changeset} ->
           conn

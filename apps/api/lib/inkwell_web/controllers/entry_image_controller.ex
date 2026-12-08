@@ -123,13 +123,25 @@ defmodule InkwellWeb.EntryImageController do
         conn |> put_status(:not_found) |> json(%{error: "Image not found"})
 
       image ->
-        # Old SVG icons (from an early import) come back too; serve/3's
-        # sandboxing CSP keeps any script in them from running.
-        case Images.fetch(image) do
-          {:ok, content_type, binary} -> serve(conn, content_type, binary)
-          {:error, :corrupt} -> corrupt(conn)
-          {:error, _} -> conn |> put_status(:service_unavailable) |> json(%{error: "Image temporarily unavailable"})
-        end
+        # A picture never changes under its id, so the id is its ETag. The web
+        # app keeps its own copy and asks before each use whether the picture
+        # is still here; that answer must not cost a trip to object storage.
+        etag = ~s("#{image.id}")
+        conn = put_resp_header(conn, "etag", etag)
+
+        if etag in get_req_header(conn, "if-none-match"),
+          do: send_resp(conn, :not_modified, ""),
+          else: show_image(conn, image)
+    end
+  end
+
+  defp show_image(conn, image) do
+    # Old SVG icons (from an early import) come back too; serve/3's
+    # sandboxing CSP keeps any script in them from running.
+    case Images.fetch(image) do
+      {:ok, content_type, binary} -> serve(conn, content_type, binary)
+      {:error, :corrupt} -> corrupt(conn)
+      {:error, _} -> conn |> put_status(:service_unavailable) |> json(%{error: "Image temporarily unavailable"})
     end
   end
 

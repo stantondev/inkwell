@@ -88,6 +88,9 @@ defmodule Inkwell.Federation.ActivityBuilder do
   def build_article(entry, author), do: build_entry_article(entry, author) |> put_imported_from(entry)
 
   defp build_entry_article(entry, author) do
+    # Other servers show this to everyone, so a quoted post that isn't public
+    # any more is neither linked nor named.
+    entry = Inkwell.Journals.mask_quote(entry, nil)
     actor_url = actor_url(author)
     entry_url = entry_ap_url(entry)
     frontend_host = federation_config(:frontend_host)
@@ -1473,9 +1476,10 @@ defmodule Inkwell.Federation.ActivityBuilder do
     cond do
       # Local quoted entry — the id we publish it under
       Map.get(entry, :quoted_entry_id) != nil ->
-        case Inkwell.Repo.get(Inkwell.Journals.Entry, entry.quoted_entry_id) do
-          nil -> nil
-          quoted -> entry_ap_url(quoted)
+        # nil when the public can't read it (Journals.mask_quote/2)
+        case Map.get(entry, :quoted_entry) do
+          %Inkwell.Journals.Entry{} = quoted -> entry_ap_url(quoted)
+          _ -> nil
         end
 
       # Remote quoted entry — AP ID is the remote entry's ap_id field

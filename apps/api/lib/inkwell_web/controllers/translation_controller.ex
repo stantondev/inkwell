@@ -31,7 +31,7 @@ defmodule InkwellWeb.TranslationController do
     if conn.halted do
       conn
     else
-      case Translations.translate(type, id, target_lang) do
+      case Translations.translate_for(conn.assigns.current_user, type, id, target_lang) do
         {:ok, result} ->
           Inkwell.Usage.record_member("translate", conn.assigns.current_user)
           json(conn, %{data: result})

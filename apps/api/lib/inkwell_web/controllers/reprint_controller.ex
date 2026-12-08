@@ -249,12 +249,11 @@ defmodule InkwellWeb.ReprintController do
 
   # GET /api/entries/:entry_id/quote-preview — get entry data for the reprint modal preview
   def quote_preview(conn, %{"entry_id" => entry_id}) do
-    case get_entry(entry_id) do
-      {:ok, entry} ->
-        entry = Repo.preload(entry, :user)
-        json(conn, %{data: render_quoted_entry(entry)})
-
-      {:error, :not_found} ->
+    with {:ok, entry} <- get_entry(entry_id),
+         true <- Journals.viewable_by?(entry, conn.assigns.current_user) do
+      json(conn, %{data: entry |> Journals.mask_quote(conn.assigns.current_user) |> render_quoted_entry()})
+    else
+      _ ->
         conn |> put_status(:not_found) |> json(%{error: "Entry not found"})
     end
   end
@@ -335,8 +334,9 @@ defmodule InkwellWeb.ReprintController do
     if entry.user_id == user.id, do: {:error, :own_entry}, else: :ok
   end
 
+  # Published too: a draft's privacy is usually already "public".
   defp validate_public(entry) do
-    if entry.privacy == :public, do: :ok, else: {:error, :not_public}
+    if entry.privacy == :public and entry.status == :published, do: :ok, else: {:error, :not_public}
   end
 
   defp validate_not_blocked(entry, user) do

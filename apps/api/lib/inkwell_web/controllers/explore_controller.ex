@@ -184,7 +184,7 @@ defmodule InkwellWeb.ExploreController do
 
         rendered =
           entry
-          |> EntryController.render_entry()
+          |> EntryController.render_entry(viewer)
           |> Map.merge(%{
             source: "local",
             author: %{
@@ -348,7 +348,7 @@ defmodule InkwellWeb.ExploreController do
       author = entry.user || Accounts.get_user!(entry.user_id)
 
       entry
-      |> EntryController.render_entry()
+      |> EntryController.render_entry(viewer)
       |> Map.merge(%{
         source: "local",
         author: %{

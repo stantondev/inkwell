@@ -104,6 +104,8 @@ export interface EntryData {
   archive_mark?: boolean;
   archive_note?: string | null;
   is_paywalled?: boolean;
+  /** Set with no `quoted_entry` when this reader can't see the quoted post */
+  quoted_entry_id?: string | null;
   quoted_entry?: {
     id: string;
     type: "local" | "remote";

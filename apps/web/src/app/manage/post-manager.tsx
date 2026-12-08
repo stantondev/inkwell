@@ -164,6 +164,8 @@ export function PostManager({ initialEntries, initialTotal, series, username, in
   const [bulkLoading, setBulkLoading] = useState(false);
   const [bulkProgress, setBulkProgress] = useState<{ done: number; total: number } | null>(null);
   const [bulkError, setBulkError] = useState("");
+  // Circle posts a privacy change left alone (they stay selected).
+  const [circleSkips, setCircleSkips] = useState<{ count: number; audience: string } | null>(null);
   const [showBulkPrivacy, setShowBulkPrivacy] = useState(false);
   const [showBulkSeries, setShowBulkSeries] = useState(false);
   const [showBulkCategory, setShowBulkCategory] = useState(false);
@@ -275,8 +277,10 @@ export function PostManager({ initialEntries, initialTotal, series, username, in
   const runBulk = async (action: string, ids: string[], params?: Record<string, unknown>) => {
     setBulkLoading(true);
     setBulkError("");
+    setCircleSkips(null);
     setBulkProgress(ids.length > BULK_BATCH ? { done: 0, total: ids.length } : null);
     let done = 0;
+    const skipped = new Set<string>();
     try {
       for (let i = 0; i < ids.length; i += BULK_BATCH) {
         const batch = ids.slice(i, i + BULK_BATCH);
@@ -289,16 +293,18 @@ export function PostManager({ initialEntries, initialTotal, series, username, in
         if (!res.ok || !json.ok) {
           throw new Error(json.error || "Something went wrong");
         }
+        for (const id of json.skipped_circle_ids ?? []) skipped.add(id);
         done += batch.length;
         if (ids.length > BULK_BATCH) setBulkProgress({ done, total: ids.length });
       }
-      setSelected(new Map());
+      setSelected((prev) => new Map([...prev].filter(([id]) => skipped.has(id))));
       setConfirmAction(null);
     } catch (err) {
       const reason = err instanceof Error ? err.message : "Something went wrong";
       setBulkError(done > 0 ? `${reason}. ${done} of ${ids.length} were done before it stopped.` : reason);
       setConfirmAction(null);
     } finally {
+      if (skipped.size > 0) setCircleSkips({ count: skipped.size, audience: PRIVACY_LABELS[String(params?.privacy)] });
       setBulkLoading(false);
       setBulkProgress(null);
       fetchEntries(page, filters);
@@ -322,7 +328,7 @@ export function PostManager({ initialEntries, initialTotal, series, username, in
     setConfirmAction({
       action: "update_privacy",
       label: `Change privacy to ${PRIVACY_LABELS[privacy] || privacy}`,
-      description: `${countLabel(selectedIds.length)} will be set to ${PRIVACY_LABELS[privacy] || privacy}.`,
+      description: `${countLabel(selectedIds.length)} will be set to ${PRIVACY_LABELS[privacy] || privacy}.${privacy === "public" ? "" : " Posts in a circle are left as they are."}`,
       ids: selectedIds,
       params: { privacy },
     });
@@ -610,6 +616,19 @@ export function PostManager({ initialEntries, initialTotal, series, username, in
           style={{ background: "color-mix(in srgb, var(--danger) 10%, transparent)", color: "var(--danger)" }}>
           <span className="flex-1">{bulkError}</span>
           <button onClick={() => setBulkError("")} className="text-xs underline">Dismiss</button>
+        </div>
+      )}
+
+      {circleSkips && (
+        <div role="alert" className="text-sm rounded-lg border px-4 py-2 mb-3 flex items-center gap-3"
+          style={{ borderColor: "var(--border)", background: "var(--surface)" }}>
+          <span className="flex-1">
+            <strong>{countLabel(circleSkips.count, "post wasn’t", "posts weren’t")} set to {circleSkips.audience}</strong>
+            {circleSkips.count === 1
+              ? " because it’s in a circle, where a post is either public or for circle members. The same people can still read it. To change that, open it in the editor and take it out of the circle first."
+              : " because they’re in a circle, where a post is either public or for circle members. The same people can still read them. To change that, open each one in the editor and take it out of the circle first."}
+          </span>
+          <button onClick={() => setCircleSkips(null)} className="text-xs underline">Dismiss</button>
         </div>
       )}
 

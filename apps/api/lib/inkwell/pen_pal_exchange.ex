@@ -360,7 +360,7 @@ defmodule Inkwell.PenPalExchange do
 
     if entry do
       %{
-        title: entry.title,
+        title: Inkwell.Journals.mask_quote(entry, nil).title,
         excerpt: entry.excerpt,
         path: "/#{user.username}/#{entry.slug}",
         published_at: entry.published_at

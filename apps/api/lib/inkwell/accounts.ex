@@ -611,7 +611,8 @@ defmodule Inkwell.Accounts do
                 u -> u.username
               end
 
-            {entry.title || "an entry", "#{frontend_url}/#{username}/#{entry.slug}"}
+            title = Inkwell.Journals.mask_quote(entry, %{id: notification.user_id}).title
+            {title || "an entry", "#{frontend_url}/#{username}/#{entry.slug}"}
         end
     end
   end

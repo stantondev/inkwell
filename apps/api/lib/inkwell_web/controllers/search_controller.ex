@@ -57,7 +57,7 @@ defmodule InkwellWeb.SearchController do
     results =
       case search_meilisearch(q, type, page) do
         {:ok, hits} -> hits
-        {:error, _} -> fallback_search(q, type, page)
+        {:error, _} -> fallback_search(q, type, page, conn.assigns[:current_user])
       end
 
     json(conn, %{data: results, query: q, type: type, page: page})
@@ -354,7 +354,7 @@ defmodule InkwellWeb.SearchController do
 
   # ── Postgres fallback ────────────────────────────────────────────────────
 
-  defp fallback_search(q, "users", _page) do
+  defp fallback_search(q, "users", _page, _viewer) do
     import Ecto.Query
 
     pattern = "%#{q}%"
@@ -376,7 +376,7 @@ defmodule InkwellWeb.SearchController do
 
   # Also matches tags, and a leading "#" is ignored, so searching
   # "#series-short-poems" finds the entries tagged with it.
-  defp fallback_search(q, _type, _page) do
+  defp fallback_search(q, _type, _page, viewer) do
     import Ecto.Query
 
     term = q |> String.trim() |> String.trim_leading("#") |> String.replace(~r/([\\%_])/, "\\\\\\1")
@@ -398,7 +398,7 @@ defmodule InkwellWeb.SearchController do
     |> Enum.map(fn e ->
       %{
         id: e.id,
-        title: e.title,
+        title: Inkwell.Journals.mask_quote(e, viewer).title,
         slug: e.slug,
         user_id: e.user_id,
         published_at: e.published_at,

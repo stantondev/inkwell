@@ -185,7 +185,7 @@ defmodule Inkwell.Search do
 
     %{
       id: entry.id,
-      title: entry.title,
+      title: Inkwell.Journals.mask_quote(entry, nil).title,
       slug: entry.slug,
       body_text: strip_html(entry.body_html || ""),
       excerpt: entry.excerpt,

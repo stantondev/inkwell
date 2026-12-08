@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { QuoteUnavailable } from "@/components/quote-unavailable";
 import { LocalDate, FULL_DATE } from "@/components/local-date";
 import { Avatar, AvatarWithFrame } from "@/components/avatar";
 import { ContentWarning } from "@/components/content-warning";
@@ -59,6 +60,8 @@ export interface JournalEntry {
   my_ink?: boolean;
   my_reprint?: boolean;
   /** Quoted/reprinted entry data — full post content for inline rendering */
+  /** Set with no `quoted_entry` when this reader can't see the quoted post */
+  quoted_entry_id?: string | null;
   quoted_entry?: {
     id: string;
     type: "local" | "remote";
@@ -528,6 +531,7 @@ export function JournalEntryCard({ entry, actions, translatedBody, translatedTit
           {entry.quoted_entry && (
             <QuotedEntryCard quoted={entry.quoted_entry} />
           )}
+          {!entry.quoted_entry && entry.quoted_entry_id && <QuoteUnavailable />}
 
           {/* Music embed */}
           <MusicPlayer music={entry.music} metadata={entry.music_metadata} />

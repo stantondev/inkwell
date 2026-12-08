@@ -50,21 +50,21 @@ defmodule InkwellWeb.StampJSON do
   def profile_url(%RemoteActorSchema{raw_data: %{"url" => url}}) when is_binary(url), do: url
   def profile_url(%RemoteActorSchema{ap_id: ap_id}), do: ap_id
 
-  @doc "One stamp in the album."
-  def album_item(%Stamp{} = s) do
+  @doc "One stamp in `viewer`'s album."
+  def album_item(%Stamp{} = s, viewer) do
     s
     |> letter()
     |> Map.merge(%{
-      entry: album_entry(s.entry),
+      entry: album_entry(s.entry, viewer),
       remote_entry: album_remote_entry(s.remote_entry),
       recipient: recipient(s)
     })
   end
 
-  defp album_entry(%Inkwell.Journals.Entry{} = e) do
+  defp album_entry(%Inkwell.Journals.Entry{} = e, viewer) do
     %{
       id: e.id,
-      title: e.title,
+      title: Inkwell.Journals.mask_quote(e, viewer).title,
       slug: e.slug,
       username: e.user && e.user.username,
       kind: e.kind,
@@ -72,7 +72,7 @@ defmodule InkwellWeb.StampJSON do
     }
   end
 
-  defp album_entry(_), do: nil
+  defp album_entry(_, _viewer), do: nil
 
   defp album_remote_entry(%Inkwell.Federation.RemoteEntry{} = re) do
     actor = re.remote_actor

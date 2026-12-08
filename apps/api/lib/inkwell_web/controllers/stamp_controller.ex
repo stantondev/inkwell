@@ -106,7 +106,7 @@ defmodule InkwellWeb.StampController do
       )
 
     json(conn, %{
-      data: Enum.map(stamps, &StampJSON.album_item/1),
+      data: Enum.map(stamps, &StampJSON.album_item(&1, user)),
       meta: %{
         box: Atom.to_string(box),
         page: page,
@@ -126,7 +126,7 @@ defmodule InkwellWeb.StampController do
 
     json(conn, %{
       data: %{
-        stamps: Enum.map(stamps, &StampJSON.album_item/1),
+        stamps: Enum.map(stamps, &StampJSON.album_item(&1, user)),
         album: Stamps.Album.for_user(user, Enum.map(stamps, & &1.id))
       }
     })
