@@ -132,6 +132,9 @@ export function blockVisible(block: ProfileBlock, ctx: ProfileContext): boolean 
   }
 }
 
+/** How far the latest-entries shelf may grow to meet a taller column beside it. */
+const FILL_MAX = 30;
+
 function EntriesBlock({ ctx }: { ctx: ProfileContext }) {
   const { entries: e, styles, username, profile } = ctx;
   const hasFilterMeta = e.years.length > 0 || e.tags.length > 0 || e.categories.length > 0;
@@ -151,6 +154,7 @@ function EntriesBlock({ ctx }: { ctx: ProfileContext }) {
           totalCount={Math.min(e.total, e.limit)}
           styles={styles}
           perPage={e.limit}
+          fillBeside={Math.min(e.total, FILL_MAX)}
         />
         {e.total > e.limit && (
           <p className="mt-4 text-right">

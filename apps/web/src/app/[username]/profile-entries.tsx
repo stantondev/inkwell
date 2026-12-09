@@ -88,6 +88,11 @@ interface ProfileEntriesProps {
   onTotalChange?: (total: number) => void;
   /** The page + filters the server already rendered `initialEntries` for. */
   initialKey?: string;
+  /**
+   * A shelf beside other columns: keep adding entries (up to this many) while
+   * the column beside it runs further down the page than the shelf does.
+   */
+  fillBeside?: number;
 }
 
 const PER_PAGE: Record<string, number> = {
@@ -829,6 +834,88 @@ export function profileEntriesKey(filters: ProfileFilters | undefined, page: num
   return JSON.stringify([f.q || "", f.category, f.tag, f.year, f.year ? f.month : null, f.sort, page]);
 }
 
+/**
+ * Grows a shelf of entries until it reaches as far down the page as the
+ * columns beside it. Only while those columns sit side by side (a stacked
+ * phone layout has nothing to fill), a few entries at a time, never past
+ * `max`. Measured after every layout change, so a guestbook that opens or a
+ * picture that loads late is caught too.
+ */
+function useFillBeside(
+  rootRef: React.RefObject<HTMLDivElement | null>,
+  max: number | undefined,
+  shown: number,
+  displayMode: string,
+  username: string,
+  onLoaded: (entries: ProfileEntry[]) => void,
+) {
+  const shownRef = useRef(shown);
+  shownRef.current = shown;
+  const onLoadedRef = useRef(onLoaded);
+  onLoadedRef.current = onLoaded;
+  const busy = useRef(false);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!max || !root || typeof ResizeObserver === "undefined") return;
+    const grid = root.closest<HTMLElement>("[data-section]");
+    if (!grid) return;
+    const step = displayMode === "full" ? 1 : displayMode === "preview" ? 4 : 3;
+    let raf = 0;
+    let stopped = false;
+
+    const bottomOf = (el: Element) => {
+      const kids = Array.from(el.children);
+      if (kids.length === 0) return el.getBoundingClientRect().bottom;
+      return Math.max(...kids.map((k) => k.getBoundingClientRect().bottom));
+    };
+
+    const check = async () => {
+      if (stopped || busy.current || shownRef.current >= max) return;
+      const style = getComputedStyle(grid);
+      if (style.display !== "grid" || style.gridTemplateColumns.trim().split(/\s+/).length < 2) return;
+      const own = Array.from(grid.children).find((c) => c.contains(root));
+      const others = Array.from(grid.children).filter((c) => c !== own);
+      if (!own || others.length === 0) return;
+      const ownBottom = (root.closest("section") ?? root).getBoundingClientRect().bottom;
+      const beside = Math.max(...others.map(bottomOf));
+      // Leave it once the gap is smaller than about one more row of entries.
+      if (beside - ownBottom < 220) return;
+
+      busy.current = true;
+      try {
+        const want = Math.min(max, shownRef.current + step);
+        const res = await fetch(`/api/users/${encodeURIComponent(username)}/entries?page=1&per_page=${want}`);
+        if (!res.ok || stopped) return;
+        const data = await res.json();
+        const list: ProfileEntry[] = data.data ?? [];
+        // Nothing new came back: stop rather than ask again.
+        if (list.length <= shownRef.current) { stopped = true; return; }
+        onLoadedRef.current(list);
+      } catch {
+        stopped = true;
+      } finally {
+        busy.current = false;
+      }
+    };
+
+    const schedule = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => { void check(); });
+    };
+    const ro = new ResizeObserver(schedule);
+    ro.observe(grid);
+    for (const c of Array.from(grid.children)) ro.observe(c);
+    ro.observe(root);
+    schedule();
+    return () => {
+      stopped = true;
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
+  }, [rootRef, max, displayMode, username]);
+}
+
 export function ProfileEntries({
   username,
   displayMode,
@@ -841,8 +928,9 @@ export function ProfileEntries({
   onPageChange,
   onTotalChange,
   initialKey,
+  fillBeside,
 }: ProfileEntriesProps) {
-  const perPage = perPageProp ?? PER_PAGE[displayMode] ?? 9;
+  const basePerPage = perPageProp ?? PER_PAGE[displayMode] ?? 9;
 
   const [ownPage, setOwnPage] = useState(1);
   const page = controlledPage ?? ownPage;
@@ -854,7 +942,15 @@ export function ProfileEntries({
   // filter/page must not overwrite a newer one).
   const requestSeq = useRef(0);
 
+  // A shelf that grows to fill the space beside a taller column is still
+  // one page, however many entries it ends up showing.
+  const perPage = fillBeside ? Math.max(basePerPage, entries.length) : basePerPage;
   const totalPages = Math.max(1, Math.ceil(filteredTotal / perPage));
+  const rootRef = useRef<HTMLDivElement>(null);
+  useFillBeside(rootRef, fillBeside, entries.length, displayMode, username, (more) => {
+    setEntries(more);
+    setFilteredTotal(more.length);
+  });
 
   // Build query string from filters
   const buildQuery = useCallback((p: number) => {
@@ -930,7 +1026,7 @@ export function ProfileEntries({
   }
 
   return (
-    <div id="profile-entries-section" className={"@container " + (loading ? "opacity-60 transition-opacity" : "transition-opacity")}>
+    <div ref={rootRef} id="profile-entries-section" className={"@container " + (loading ? "opacity-60 transition-opacity" : "transition-opacity")}>
       {/* Full post mode */}
       {displayMode === "full" && (
         <div className="flex flex-col gap-6">
