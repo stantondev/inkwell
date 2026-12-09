@@ -296,8 +296,8 @@ export default async function TermsPage() {
             </li>
           </ul>
           <p className="mt-3">
-            The price you pay is the one shown at checkout. Prices in the Android app are set through Google Play and
-            may be shown in your local currency.
+            The price you pay is the one shown at checkout. Prices in the Android and iPhone apps are set through
+            Google Play and the App Store and may be shown in your local currency.
           </p>
 
           <H3>9.2 Free Trial</H3>
@@ -324,7 +324,8 @@ export default async function TermsPage() {
           <H3>9.5 Cancellation</H3>
           <p>
             You can cancel at any time. Plans bought on the website are cancelled from Settings &rarr; Billing. Plans
-            bought in the Android app are managed and cancelled in Google Play. After you cancel, you keep Plus until
+            bought in the Android app are managed and cancelled in Google Play, and plans bought in the iPhone app in
+            your iPhone&apos;s Settings &rarr; your name &rarr; Subscriptions. After you cancel, you keep Plus until
             the end of the period you&apos;ve paid for, and then your account returns to the free tier. Your Plus
             customizations are saved and come back if you subscribe again.
           </p>
@@ -332,8 +333,9 @@ export default async function TermsPage() {
           <H3>9.6 Refunds</H3>
           <p>
             Payments are generally non-refundable, but we may give refunds at our discretion. If you believe you should
-            receive one, contact us at <Mail />. Purchases made through Google Play are also covered by Google
-            Play&apos;s refund policies.
+            receive one, contact us at <Mail />. Purchases made through Google Play or the App Store are also covered
+            by Google Play&apos;s and Apple&apos;s refund policies (Apple handles refunds of App Store purchases
+            itself, at reportaproblem.apple.com).
           </p>
 
           <H3>9.7 Price Changes</H3>

@@ -121,21 +121,23 @@ defmodule Inkwell.Push do
 
   @doc "One Oban job per phone, like deliver/2 for browsers."
   def deliver_to_devices(user_id, payload) when is_map(payload) do
-    if Fcm.configured?() do
-      user_id
-      |> list_devices()
-      |> Enum.each(fn device ->
-        %{device_id: device.id, payload: payload}
-        |> Inkwell.Workers.FcmPushWorker.new()
-        |> Oban.insert()
-      end)
-    end
+    user_id
+    |> list_devices()
+    |> Enum.filter(&sender_configured?/1)
+    |> Enum.each(fn device ->
+      %{device_id: device.id, payload: payload}
+      |> Inkwell.Workers.FcmPushWorker.new()
+      |> Oban.insert()
+    end)
 
     :ok
   end
 
   @doc "True when either kind of push (browsers or the app) can be sent."
-  def any_configured?, do: configured?() or Fcm.configured?()
+  def any_configured?, do: configured?() or Fcm.configured?() or Inkwell.Push.Apns.configured?()
+
+  defp sender_configured?(%Device{platform: "ios"}), do: Inkwell.Push.Apns.configured?()
+  defp sender_configured?(_), do: Fcm.configured?()
 
   @doc """
   The FCM message for a push payload (build_payload/2, JSON-decoded keys

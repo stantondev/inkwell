@@ -18,10 +18,11 @@ export type PageMessage =
   | { type: "counts"; notifications: number; letters: number; drafts: number }
   | { type: "share"; url: string; title?: string; text?: string }
   | { type: "haptic"; style?: "light" | "medium" | "success" }
-  // Plus through Google Play (src/billing.ts)
+  // Plus through Google Play or the App Store (src/billing.ts)
   | { type: "play-plans" }
   | { type: "play-buy"; basePlan: string; accountId: string }
   | { type: "play-confirmed"; purchaseToken: string }
+  | { type: "play-restore" }
   | { type: "play-manage" };
 
 export type InkwellWebViewHandle = {
@@ -154,6 +155,10 @@ export const InkwellWebView = forwardRef<InkwellWebViewHandle, Props>(function I
         javaScriptEnabled
         allowsFullscreenVideo
         allowsBackForwardNavigationGestures
+        allowsInlineMediaPlayback
+        contentInsetAdjustmentBehavior="never"
+        // iOS ends a page's process under memory pressure: reload it.
+        onContentProcessDidTerminate={() => web.current?.reload()}
         mediaPlaybackRequiresUserAction
         setSupportMultipleWindows={false}
         overScrollMode="never"

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BackHandler, Image, Keyboard, Linking, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { BackHandler, Image, Keyboard, Linking, Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
+import * as Notifications from "expo-notifications";
 import * as Haptics from "expo-haptics";
 import { InkwellWebView, type InkwellWebViewHandle, type PageMessage } from "./InkwellWebView";
 import { SITE_URL, TAB_ROOTS, isInkwellUrl, isSignInPath, type TabId } from "./config";
@@ -19,9 +20,15 @@ type Session = { username: string | null; avatarUrl: string | null };
 /** An inkwell.social link the app was opened with (email sign-in links, shared posts). */
 function pathFromLink(url: string | null | undefined): string | null {
   if (!url) return null;
+  // inkwell:///auth/verify?… (the iPhone sign-in page's "Open the Inkwell
+  // app" button): everything after the scheme is the page.
+  if (/^inkwell:/i.test(url)) {
+    const rest = url.replace(/^inkwell:\/*/i, "");
+    return "/" + rest;
+  }
   try {
     const u = new URL(url);
-    if (!isInkwellUrl(u) && u.protocol !== "inkwell:") return null;
+    if (!isInkwellUrl(u)) return null;
     return (u.pathname || "/") + u.search;
   } catch {
     return null;
@@ -100,7 +107,11 @@ function Frame() {
   const handleMessage = useCallback(
     (where: "signin" | "tab", key: ViewKey) => (msg: PageMessage) => {
       if (msg.type === "session") onSessionFrom(where, msg);
-      else if (msg.type === "counts") setCounts({ notifications: msg.notifications, letters: msg.letters });
+      else if (msg.type === "counts") {
+        setCounts({ notifications: msg.notifications, letters: msg.letters });
+        // The unread number on the app's icon (iPhone home screen).
+        if (Platform.OS === "ios") Notifications.setBadgeCountAsync(msg.notifications + msg.letters).catch(() => {});
+      }
       else if (msg.type === "haptic") {
         if (msg.style === "success") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
         else Haptics.impactAsync(msg.style === "medium" ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -113,6 +124,11 @@ function Frame() {
         });
       } else if (msg.type === "play-confirmed") {
         billing.confirm(msg.purchaseToken);
+      } else if (msg.type === "play-restore") {
+        billing.restore().then((list) => {
+          list.forEach((r) => reply(key, "inkwell-app-purchase", r));
+          reply(key, "inkwell-app-restored", { count: list.length });
+        });
       } else if (msg.type === "play-manage") {
         billing.manage();
       }

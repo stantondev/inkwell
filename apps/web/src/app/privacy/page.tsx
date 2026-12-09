@@ -78,7 +78,8 @@ export default async function PrivacyPage() {
             </li>
             <li>
               <strong>Payment information:</strong> If you pay for Inkwell Plus, become a Founding Member, or give a
-              gift, your payment is handled by Square (on the website) or Google Play (in the Android app). We receive
+              gift, your payment is handled by Square (on the website), Google Play (in the Android app) or Apple's App
+              Store (in the iPhone app). We receive
               limited information such as the name and email on the payment, the plan, payment dates and status, and
               for card payments the card brand and last four digits. We never receive or store full card numbers.
             </li>
@@ -227,7 +228,7 @@ export default async function PrivacyPage() {
             </li>
             <li>
               <strong>Payment processors:</strong> We share the billing information needed to take payments with Square
-              (website payments) and Google Play (purchases in the Android app).
+              (website payments), Google Play (purchases in the Android app) and Apple (purchases in the iPhone app).
             </li>
             <li>
               <strong>Hosting and infrastructure providers:</strong> Your data is stored on and processed by servers

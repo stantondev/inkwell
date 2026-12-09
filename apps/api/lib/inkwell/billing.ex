@@ -916,6 +916,8 @@ defmodule Inkwell.Billing do
       # Plus bought in the Android app: managed (and canceled) in Google Play,
       # and still paid up while it runs, so no second subscription here.
       google_play_plus?(user, now) -> :google_play
+      # Plus bought in the iPhone app: managed in the App Store.
+      app_store_plus?(user, now) -> :app_store
       is_nil(user.square_subscription_id) -> :allowed
       user.subscription_status == "active" -> :already_subscribed
       user.subscription_status == "past_due" -> :payment_failed
@@ -930,12 +932,19 @@ defmodule Inkwell.Billing do
       (user.subscription_status in ["active", "past_due"] or paid_period_running?(user, now))
   end
 
-  @doc "Where this member's Plus comes from: founding | google_play | square | trial | other | nil."
+  @doc "Plus that is currently paid through the App Store (the iPhone app)."
+  def app_store_plus?(%User{} = user, now \\ DateTime.utc_now()) do
+    is_binary(user.app_store_original_transaction_id) and user.subscription_tier == "plus" and
+      (user.subscription_status in ["active", "past_due"] or paid_period_running?(user, now))
+  end
+
+  @doc "Where this member's Plus comes from: founding | google_play | app_store | square | trial | other | nil."
   def plus_source(%User{} = user) do
     cond do
       User.founding_member?(user) -> "founding"
       user.subscription_tier != "plus" -> nil
       google_play_plus?(user) -> "google_play"
+      app_store_plus?(user) -> "app_store"
       is_binary(user.square_subscription_id) -> "square"
       user.subscription_status == "trialing" -> "trial"
       true -> "other"

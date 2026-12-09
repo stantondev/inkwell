@@ -41,10 +41,10 @@ export default function VerifyPage() {
   useEffect(() => {
     if (token && !verifyStartedRef.current) {
       verifyStartedRef.current = true;
-      // On an Android phone, outside the app: offer to finish in the app
+      // On a phone, outside the app: offer to finish in the app
       // before spending the link here. (noapp=1 is the way back if the app
       // isn't installed.)
-      if (fromApp && !inApp() && !searchParams.get("noapp") && /Android/i.test(navigator.userAgent)) {
+      if (fromApp && !inApp() && !searchParams.get("noapp") && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
         setStatus("open-app");
         return;
       }
@@ -200,7 +200,7 @@ export default function VerifyPage() {
             You asked for this link in the Inkwell app. Open the app and it signs you in.
           </p>
           <a
-            href={appIntentUrl()}
+            href={/iPhone|iPad/i.test(typeof navigator === "undefined" ? "" : navigator.userAgent) ? appSchemeUrl() : appIntentUrl()}
             className="rounded-xl py-3 text-base font-medium"
             style={{ background: "var(--accent)", color: "#fff" }}
           >
@@ -383,6 +383,17 @@ export default function VerifyPage() {
       {status === "error" && <ExpiredLink message={error} retryable={retryable} onRetry={verify} />}
     </Shell>
   );
+}
+
+/**
+ * This same link for the iPhone app, through its inkwell:// scheme (an email
+ * app's own browser or Safari, where Universal Links didn't open the app).
+ */
+function appSchemeUrl(): string {
+  if (typeof window === "undefined") return "#";
+  const link = new URL(window.location.href);
+  link.searchParams.delete("app");
+  return `inkwell://${link.pathname}${link.search}`;
 }
 
 /**

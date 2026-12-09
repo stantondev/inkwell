@@ -99,6 +99,11 @@ export function DangerZone({ username }: { username: string }) {
               This is permanent and cannot be undone. All your entries, comments,
               stamps, relationships, and data will be deleted.
             </p>
+            <p className="text-sm mb-4" style={{ color: "var(--muted)" }}>
+              Plus paid on the website or through Google Play is canceled for you. Apple doesn&rsquo;t let us cancel
+              Plus bought in the iPhone app: turn that off first in your iPhone&rsquo;s Settings → your name →
+              Subscriptions.
+            </p>
 
             <p className="text-sm mb-2" style={{ color: "var(--foreground)" }}>
               Type{" "}

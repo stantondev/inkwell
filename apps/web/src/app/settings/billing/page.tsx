@@ -40,10 +40,11 @@ interface BillingStatus {
   plus_supporter_annual_cents?: number;
   storage?: StorageSummary;
   /** Whether a new Plus checkout is safe (see Billing.plus_checkout_state/1). */
-  plus_checkout?: "allowed" | "already_subscribed" | "payment_failed" | "cancel_scheduled" | "google_play";
+  plus_checkout?: "allowed" | "already_subscribed" | "payment_failed" | "cancel_scheduled" | "google_play" | "app_store";
   /** Where Plus comes from: founding | google_play | square | trial | other. */
   plus_source?: string | null;
   google_play?: { available: boolean; product_id: string; account_id: string; base_plan?: string | null; manage_url: string };
+  app_store?: { account_id: string; product_id?: string | null; plan?: string | null; manage_url: string };
   /** A canceled Plus subscription with paid days left that can be kept. */
   plus_resumable?: boolean;
   /** A past_due member's missed renewal (Billing.UnpaidRenewals). */
@@ -129,7 +130,7 @@ function formatBillingDay(iso: string) {
 }
 
 /**
- * Inside the Android app, Plus is bought through Google Play (store rules),
+ * Inside the app, Plus is bought through Google Play or the App Store (store rules),
  * so the app gets its own short page; the website keeps everything below.
  */
 export default function BillingPage() {
@@ -509,6 +510,15 @@ function WebBillingPage() {
   return (
     <div>
       {/* Banners */}
+      {status?.plus_source === "app_store" && (
+        <div
+          className="rounded-lg p-4 mb-4 text-sm"
+          style={{ background: "color-mix(in srgb, var(--accent) 8%, transparent)", border: "1px solid var(--border)" }}
+        >
+          <strong>Your Plus is billed through the App Store</strong>, from the Inkwell app on your iPhone. To change or
+          cancel it, open your iPhone&apos;s Settings → your name → Subscriptions.
+        </div>
+      )}
       {status?.plus_source === "google_play" && (
         <div
           className="rounded-lg p-4 mb-4 text-sm"
@@ -877,7 +887,11 @@ function WebBillingPage() {
                 })}
               </p>
             )}
-            {status?.plus_source === "google_play" ? (
+            {status?.plus_source === "app_store" ? (
+              <p className="text-xs mt-2" style={{ color: "var(--muted)" }}>
+                Billed through the App Store. Change or cancel it in your iPhone&apos;s Settings → your name → Subscriptions.
+              </p>
+            ) : status?.plus_source === "google_play" ? (
               <p className="text-xs mt-2" style={{ color: "var(--muted)" }}>
                 Billed through Google Play. Change or cancel it in{" "}
                 <a href={status.google_play?.manage_url} target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)" }}>

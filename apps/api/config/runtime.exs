@@ -271,6 +271,37 @@ if config_env() == :prod do
       :ok
   end
 
+  # Inkwell app notifications on iPhones, sent straight to Apple's push
+  # service (Inkwell.Push.Apns). An APNs key from the Apple Developer account:
+  # its id, the team id, and the .p8 file's contents.
+  with key_id when is_binary(key_id) <- env.("APNS_KEY_ID"),
+       team_id when is_binary(team_id) <- env.("APNS_TEAM_ID"),
+       key when is_binary(key) <- env.("APNS_PRIVATE_KEY") do
+    config :inkwell, :apns, %{
+      key_id: key_id,
+      team_id: team_id,
+      private_key: String.replace(key, "\\n", "\n"),
+      topic: env.("APNS_TOPIC") || "social.inkwell.app"
+    }
+  end
+
+  # Plus bought in the iPhone app (Inkwell.Billing.AppStore). Purchases and
+  # Apple's notifications are checked against Apple's own certificate, so
+  # nothing is needed for those; the App Store Server API key (App Store
+  # Connect → Users and Access → Integrations → In-App Purchase) only adds a
+  # daily re-check.
+  config :inkwell, :app_store, %{
+    bundle_id: env.("APP_STORE_BUNDLE_ID") || "social.inkwell.app",
+    api:
+      (with i when is_binary(i) <- env.("APP_STORE_ISSUER_ID"),
+            k when is_binary(k) <- env.("APP_STORE_KEY_ID"),
+            p when is_binary(p) <- env.("APP_STORE_PRIVATE_KEY") do
+         %{issuer_id: i, key_id: k, private_key: String.replace(p, "\\n", "\n")}
+       else
+         _ -> nil
+       end)
+  }
+
   # Plus bought in the Android app through Google Play Billing
   # (Inkwell.Billing.GooglePlay). The service account must be invited in Play
   # Console with "View financial data" and "Manage orders and subscriptions";

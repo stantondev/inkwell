@@ -20,7 +20,7 @@ defmodule InkwellWeb.BillingController do
   # would open inkwell.social's checkout or start trials that email people in
   # inkwell.social's voice.
   plug :refuse_when_self_hosted
-       when action in [:checkout, :donor_checkout, :donate, :onboarding_checkout, :founding_checkout, :start_trial, :sync, :webhook, :google_play_verify, :google_play_rtdn]
+       when action in [:checkout, :donor_checkout, :donate, :onboarding_checkout, :founding_checkout, :start_trial, :sync, :webhook, :google_play_verify, :google_play_rtdn, :app_store_verify, :app_store_notifications]
 
   defp refuse_when_self_hosted(conn, _opts) do
     if Inkwell.SelfHosted.enabled?() do
@@ -67,7 +67,7 @@ defmodule InkwellWeb.BillingController do
         |> put_status(:too_many_requests)
         |> json(%{error: "We just opened a checkout page for you. If it didn't appear, wait a few seconds and try again — nothing has been charged."})
 
-      {:error, reason} when reason in [:already_subscribed, :payment_failed, :cancel_scheduled, :google_play] ->
+      {:error, reason} when reason in [:already_subscribed, :payment_failed, :cancel_scheduled, :google_play, :app_store] ->
         plus_checkout_refused(conn, reason)
     end
   end
@@ -76,10 +76,10 @@ defmodule InkwellWeb.BillingController do
   def cancel(conn, _params) do
     user = conn.assigns.current_user
 
-    if Billing.google_play_plus?(user) do
-      plus_checkout_refused(conn, :google_play)
-    else
-      do_cancel(conn, user)
+    cond do
+      Billing.google_play_plus?(user) -> plus_checkout_refused(conn, :google_play)
+      Billing.app_store_plus?(user) -> plus_checkout_refused(conn, :app_store)
+      true -> do_cancel(conn, user)
     end
   end
 
@@ -243,7 +243,7 @@ defmodule InkwellWeb.BillingController do
         |> put_status(:too_many_requests)
         |> json(%{error: "We just opened a checkout page for you. If it didn't appear, wait a few seconds and try again — nothing has been charged."})
 
-      {:error, reason} when reason in [:already_subscribed, :payment_failed, :cancel_scheduled, :google_play] ->
+      {:error, reason} when reason in [:already_subscribed, :payment_failed, :cancel_scheduled, :google_play, :app_store] ->
         plus_checkout_refused(conn, reason)
     end
   end
@@ -268,10 +268,15 @@ defmodule InkwellWeb.BillingController do
 
     # Founding replaces a Square subscription by canceling it, but Inkwell
     # can't cancel a Google Play one: that has to be done in Play first.
-    if Billing.google_play_plus?(user) and user.subscription_status in ["active", "past_due"] do
-      plus_checkout_refused(conn, :google_play)
-    else
-      do_founding_checkout(conn, user, return_to)
+    cond do
+      Billing.google_play_plus?(user) and user.subscription_status in ["active", "past_due"] ->
+        plus_checkout_refused(conn, :google_play)
+
+      Billing.app_store_plus?(user) and user.subscription_status in ["active", "past_due"] ->
+        plus_checkout_refused(conn, :app_store)
+
+      true ->
+        do_founding_checkout(conn, user, return_to)
     end
   end
 
@@ -397,6 +402,13 @@ defmodule InkwellWeb.BillingController do
           account_id: user.id,
           base_plan: user.google_play_base_plan,
           manage_url: Inkwell.Billing.GooglePlay.manage_url()
+        },
+        # The iPhone app buys Plus through the App Store (Inkwell.Billing.AppStore).
+        app_store: %{
+          account_id: user.id,
+          product_id: user.app_store_product_id,
+          plan: Inkwell.Billing.AppStore.plan_for(user.app_store_product_id),
+          manage_url: Inkwell.Billing.AppStore.manage_url()
         },
         plus_resumable: Billing.plus_resumable?(user),
         # Only for a past_due member: Square's invoice page for the missed
@@ -653,6 +665,47 @@ defmodule InkwellWeb.BillingController do
     end
   end
 
+  @doc """
+  POST /api/billing/app-store {signed_transaction} — the iPhone app bought
+  Plus through the App Store; the page inside the app sends StoreKit's signed
+  transaction here with the session. Apple's signature is checked before
+  anything changes.
+  """
+  def app_store_verify(conn, %{"signed_transaction" => signed}) when is_binary(signed) do
+    user = conn.assigns.current_user
+
+    case Inkwell.Billing.AppStore.verify(user, signed) do
+      {:ok, updated} ->
+        json(conn, %{ok: true, subscription_tier: updated.subscription_tier, subscription_status: updated.subscription_status})
+
+      {:error, :wrong_account} ->
+        conn |> put_status(403) |> json(%{code: "wrong_account", error: "That purchase belongs to another Inkwell account."})
+
+      {:error, reason} when reason in [:invalid, :wrong_app, :wrong_product] ->
+        conn |> put_status(422) |> json(%{code: Atom.to_string(reason), error: "The App Store didn't sign that purchase for Inkwell."})
+
+      {:error, _} ->
+        conn |> put_status(422) |> json(%{code: "invalid", error: "Couldn't apply that purchase."})
+    end
+  end
+
+  def app_store_verify(conn, _),
+    do: conn |> put_status(422) |> json(%{code: "invalid", error: "signed_transaction is required"})
+
+  @doc """
+  POST /api/billing/app-store/notifications — App Store Server Notifications
+  V2. Each is signed by Apple and checked before use; forged or unknown ones
+  change nothing. 200 unless something worth retrying went wrong (Apple
+  retries anything else for a few days).
+  """
+  def app_store_notifications(conn, params) do
+    case Inkwell.Billing.AppStore.handle_notification(params) do
+      {:error, :retry} -> send_resp(conn, 503, "")
+      {:error, %Ecto.Changeset{}} -> send_resp(conn, 500, "")
+      _ -> send_resp(conn, 200, "")
+    end
+  end
+
   # See Billing.plus_checkout_state/1 for the rules and why.
   defp check_no_active_plus(user) do
     case Billing.plus_checkout_state(user) do
@@ -679,6 +732,16 @@ defmodule InkwellWeb.BillingController do
       error: "Your Plus is through Google Play. Change or cancel it in the Play Store's Subscriptions.",
       code: "google_play",
       manage_url: Inkwell.Billing.GooglePlay.manage_url()
+    })
+  end
+
+  defp plus_checkout_refused(conn, :app_store) do
+    conn
+    |> put_status(:conflict)
+    |> json(%{
+      error: "Your Plus is through the App Store. Change or cancel it in your iPhone's Settings → your name → Subscriptions.",
+      code: "app_store",
+      manage_url: Inkwell.Billing.AppStore.manage_url()
     })
   end
 

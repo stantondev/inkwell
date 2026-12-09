@@ -1,7 +1,7 @@
 import type { ExpoConfig } from "expo/config";
 
 /**
- * Inkwell for Android (iOS later): a native frame around inkwell.social.
+ * Inkwell for Android and iPhone: a native frame around inkwell.social.
  *
  * EXPO_PUBLIC_INKWELL_URL points the app at another server for testing
  * (e.g. http://localhost:3500 through `adb reverse`); plain-http addresses
@@ -47,7 +47,34 @@ const config: ExpoConfig = {
   },
   ios: {
     bundleIdentifier: "social.inkwell.app",
-    supportsTablet: true,
+    // Bump for every upload to App Store Connect (like versionCode).
+    buildNumber: "1",
+    // An iPhone app; on an iPad it runs in iPhone size.
+    supportsTablet: false,
+    // The App Store wants an icon without transparency.
+    icon: "./assets/icon-ios.png",
+    // Links to inkwell.social open in the app (sign-in links from email
+    // included). Verified through /.well-known/apple-app-site-association.
+    associatedDomains: ["applinks:inkwell.social"],
+    config: { usesNonExemptEncryption: false },
+    infoPlist: {
+      // Only https everywhere, except a local test server.
+      ...(testing ? { NSAppTransportSecurity: { NSAllowsArbitraryLoads: true } } : {}),
+      // Pictures picked for entries and letters go through the page's own
+      // file picker.
+      NSPhotoLibraryUsageDescription: "Choose pictures to add to your entries, letters and profile.",
+      NSCameraUsageDescription: "Take a picture to add to an entry, a letter or your profile.",
+    },
+    // What the app and its libraries do that Apple asks apps to declare.
+    privacyManifests: {
+      NSPrivacyTracking: false,
+      NSPrivacyAccessedAPITypes: [
+        { NSPrivacyAccessedAPIType: "NSPrivacyAccessedAPICategoryUserDefaults", NSPrivacyAccessedAPITypeReasons: ["CA92.1"] },
+        { NSPrivacyAccessedAPIType: "NSPrivacyAccessedAPICategoryFileTimestamp", NSPrivacyAccessedAPITypeReasons: ["C617.1"] },
+        { NSPrivacyAccessedAPIType: "NSPrivacyAccessedAPICategorySystemBootTime", NSPrivacyAccessedAPITypeReasons: ["35F9.1"] },
+        { NSPrivacyAccessedAPIType: "NSPrivacyAccessedAPICategoryDiskSpace", NSPrivacyAccessedAPITypeReasons: ["E174.1"] },
+      ],
+    },
   },
   plugins: [
     [
@@ -66,7 +93,7 @@ const config: ExpoConfig = {
     ],
     ["expo-build-properties", { android: { usesCleartextTraffic: testing } }],
     "./plugins/with-release-signing",
-    // Plus through Google Play Billing (src/billing.ts).
+    // Plus through Google Play Billing / the App Store (src/billing.ts).
     "expo-iap",
   ],
   extra: { siteUrl },

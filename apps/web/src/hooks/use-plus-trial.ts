@@ -24,6 +24,9 @@ export function usePlusTrial() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    // Not in the iPhone app: Apple allows Plus there only through its own
+    // in-app purchase, so a trial that unlocks it some other way is out.
+    if (document.body?.dataset.app === "ios") return;
     let alive = true;
     loadTrialStatus().then((s) => {
       if (!alive) return;

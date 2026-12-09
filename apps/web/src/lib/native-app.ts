@@ -1,5 +1,5 @@
 /**
- * Inkwell's Android (and later iOS) app is a native frame around these same
+ * Inkwell's Android and iPhone apps are a native frame around these same
  * pages: native tabs and the system back button outside, the website inside.
  * The app adds "InkwellApp/<version>" to its WebView's user agent; the root
  * layout turns that into <body data-app="android|ios">, and the pages leave
@@ -30,10 +30,11 @@ export type AppMessage =
   | { type: "counts"; notifications: number; letters: number; drafts: number }
   | { type: "share"; url: string; title?: string; text?: string }
   | { type: "haptic"; style?: "light" | "medium" | "success" }
-  // Plus through Google Play (lib/app-purchase.ts)
+  // Plus through Google Play or the App Store (lib/app-purchase.ts)
   | { type: "play-plans" }
   | { type: "play-buy"; basePlan: string; accountId: string }
   | { type: "play-confirmed"; purchaseToken: string }
+  | { type: "play-restore" }
   | { type: "play-manage" };
 
 type NativeBridge = { postMessage: (data: string) => void };

@@ -88,6 +88,8 @@ defmodule Inkwell.Accounts.User do
     field :square_subscription_id, :string
     field :google_play_purchase_token, :string
     field :google_play_base_plan, :string
+    field :app_store_original_transaction_id, :string
+    field :app_store_product_id, :string
     field :square_donor_subscription_id, :string
 
     # Founding Members (one-time purchase, Plus for as long as Inkwell runs)
@@ -214,10 +216,12 @@ defmodule Inkwell.Accounts.User do
       :stripe_customer_id, :stripe_subscription_id,
       :square_customer_id, :square_subscription_id,
       :google_play_purchase_token, :google_play_base_plan,
+      :app_store_original_transaction_id, :app_store_product_id,
       :subscription_tier, :subscription_status, :subscription_expires_at,
       :plus_trial_started_at
     ])
     |> unique_constraint(:google_play_purchase_token)
+    |> unique_constraint(:app_store_original_transaction_id)
     |> keep_founding_member_plus()
     |> stamp_plus_member_since()
   end

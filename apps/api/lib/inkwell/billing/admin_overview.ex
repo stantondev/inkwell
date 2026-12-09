@@ -145,6 +145,18 @@ defmodule Inkwell.Billing.AdminOverview do
     end
   end
 
+  # Bought in the iPhone app: the App Store bills and renews it, and tells
+  # Inkwell when that changes (Inkwell.Billing.AppStore). Nothing to act on.
+  defp plus_state(%User{app_store_original_transaction_id: t} = u, _square, _invoice, _now) when is_binary(t) do
+    plan = (Inkwell.Billing.AppStore.plan_for(u.app_store_product_id) || "plan") |> String.replace("-", " ")
+
+    case u.subscription_status do
+      "active" -> %{kind: "app_store", label: "Paying · App Store", detail: "#{plan}, renews through the App Store"}
+      "past_due" -> %{kind: "app_store", label: "App Store · payment problem", detail: "Apple is retrying the card; Plus continues until #{date(u.subscription_expires_at)}"}
+      _ -> %{kind: "app_store", label: "Canceled · App Store", detail: "Plus until #{date(u.subscription_expires_at)}"}
+    end
+  end
+
   defp plus_state(%User{} = u, square, invoice, now) do
     cond do
       u.subscription_status == "past_due" and match?(%{state: :written_off}, invoice) ->

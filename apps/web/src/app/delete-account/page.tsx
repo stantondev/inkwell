@@ -68,7 +68,9 @@ export default function DeleteAccountPage() {
       <Section title="Subscriptions">
         <p>
           A Plus membership paid through the website or through Google Play is canceled when you delete your account,
-          so you won&rsquo;t be charged again. A Founding Membership ends with the account.
+          so you won&rsquo;t be charged again. A Founding Membership ends with the account. Apple doesn&rsquo;t let
+          us cancel a membership bought in the iPhone app: before you delete your account, turn it off in your
+          iPhone&rsquo;s Settings &rarr; your name &rarr; Subscriptions.
         </p>
       </Section>
 

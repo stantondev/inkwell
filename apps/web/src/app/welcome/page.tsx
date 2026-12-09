@@ -105,7 +105,7 @@ function StepDots({ current, total }: { current: number; total: number }) {
 export default function WelcomePage() {
   const router = useRouter();
   const [step, setStep] = useState(0);
-  // Inside the Android app Plus is bought through Google Play.
+  // Inside the app Plus is bought through Google Play or the App Store.
   const appMode = useInApp();
 
   // Step 1: Username & Display Name
@@ -1467,7 +1467,7 @@ export default function WelcomePage() {
   );
 }
 
-/** Onboarding's Plus choice inside the app: Google Play's purchase panel. */
+/** Onboarding's Plus choice inside the app: the store's purchase panel (Google Play or the App Store). */
 function AppTierStep() {
   const [status, setStatus] = useState<AppPlusStatus | null>(null);
   const load = useCallback(() => {

@@ -1,5 +1,5 @@
 defmodule Inkwell.Push.Device do
-  @moduledoc "A phone running the Inkwell app, reached through Firebase Cloud Messaging."
+  @moduledoc "A phone running the Inkwell app: Android through Firebase Cloud Messaging, iPhones through APNs."
   use Ecto.Schema
   import Ecto.Changeset
 

@@ -111,6 +111,7 @@ config :inkwell, Oban,
        {"10 18 * * *", Inkwell.Workers.UnpaidRenewalsWorker},
        # Plus bought in the Android app: re-read every Google Play subscription.
        {"20 18 * * *", Inkwell.Workers.GooglePlayWorker},
+       {"25 18 * * *", Inkwell.Workers.AppStoreWorker},
        {"* * * * *", Inkwell.Workers.PublishScheduledEntriesWorker},
        # Newsletter scheduler — every 5 minutes. Healthchecks.io is configured
        # to expect a ping every 5 minutes; changing this cadence requires

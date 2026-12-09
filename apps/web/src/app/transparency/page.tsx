@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { NotInApp } from "@/components/not-in-app";
 import { apiFetch } from "@/lib/api";
 import { getSite } from "@/lib/site";
 import { notFound } from "next/navigation";
@@ -357,21 +358,27 @@ export default async function TransparencyPage() {
             <h2 className="text-xl font-semibold mb-2" style={serif}>How to help</h2>
             <ul className="text-sm leading-relaxed flex flex-col gap-2" style={{ color: "var(--muted)" }}>
               <li>
-                <strong style={{ color: "var(--foreground)" }}>Become a member</strong> — $50 a year or $5 a month,
-                or $100 a year / $10 a month to cover someone else&apos;s share too. This is what pays the monthly
-                bills, and members get Plus.
+                <strong style={{ color: "var(--foreground)" }}>Become a member</strong> —{" "}
+                <NotInApp inApp={<>yearly or monthly, or at the Supporter level to cover someone else&apos;s share too.</>}>
+                  $50 a year or $5 a month, or $100 a year / $10 a month to cover someone else&apos;s share too.
+                </NotInApp>{" "}
+                This is what pays the monthly bills, and members get Plus.
               </li>
               {data.founding.remaining > 0 && (
+                <NotInApp>
                 <li>
                   <strong style={{ color: "var(--foreground)" }}>Become a Founding Member</strong> —{" "}
                   {dollars(data.founding.price_cents)} once for Plus as long as Inkwell runs.{" "}
                   {data.founding.remaining} of {data.founding.cap} left.
                   {priceNote && <> {priceNote}.</>}
                 </li>
+                </NotInApp>
               )}
-              <li>
-                <strong style={{ color: "var(--foreground)" }}>Give once</strong> — any amount from $1, with nothing to renew.
-              </li>
+              <NotInApp>
+                <li>
+                  <strong style={{ color: "var(--foreground)" }}>Give once</strong> — any amount from $1, with nothing to renew.
+                </li>
+              </NotInApp>
               <li>
                 <strong style={{ color: "var(--foreground)" }}>Tell a friend who&apos;d like a quiet place to write.</strong> It costs nothing and helps just as much.
               </li>
