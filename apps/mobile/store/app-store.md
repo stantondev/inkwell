@@ -152,8 +152,7 @@ in-app Plus panel links our Terms either way).
 `apps/mobile/store/screenshots-ios/` (taken 2026-12-09 in the iPhone 18 Pro Max
 simulator, signed in as @stanton, status bar set to 9:41): journal, an entry,
 the editor, You, Readers. Only Stanton's own writing appears (his choice). Upload
-them in order. They show the holiday decorations; retake after Dec 27 (or with
-decorations off) if the listing goes up later.
+them in order. Taken with holiday decorations turned off, so they don't date.
 
 ## 4. Age rating (App Information → Age Ratings)
 - Every content question (violence, sexual content, profanity, drugs,
