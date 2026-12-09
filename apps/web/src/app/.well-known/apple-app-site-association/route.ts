@@ -17,7 +17,7 @@ import { NextResponse } from "next/server";
 import { getSite } from "@/lib/site";
 
 // Filled in after enrollment in the Apple Developer Program.
-const TEAM_ID = "";
+const TEAM_ID = "R6BA4R3BD6";
 
 export const dynamic = "force-dynamic";
 

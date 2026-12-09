@@ -47,6 +47,7 @@ const config: ExpoConfig = {
   },
   ios: {
     bundleIdentifier: "social.inkwell.app",
+    appleTeamId: "R6BA4R3BD6",
     // Bump for every upload to App Store Connect (like versionCode).
     buildNumber: "1",
     // An iPhone app; on an iPad it runs in iPhone size.
