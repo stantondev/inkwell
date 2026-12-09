@@ -161,13 +161,22 @@ export default function FediverseLogin({
         </p>
       )}
 
-      <p
-        className="text-xs text-center leading-relaxed"
-        style={{ color: "var(--muted)" }}
-      >
-        Also works with Pleroma, GoToSocial, Pixelfed and other fediverse
-        servers.
-      </p>
     </form>
+  );
+}
+
+/**
+ * The note under the Mastodon and Bluesky sign-in buttons. Pages place it
+ * after both buttons, so it reads as the last line of the sign-in options.
+ */
+export function FediverseServersNote() {
+  return (
+    <p
+      className="text-xs text-center leading-relaxed mt-3"
+      style={{ color: "var(--muted)" }}
+    >
+      &ldquo;Sign in with Mastodon&rdquo; also works with Pleroma, GoToSocial,
+      Pixelfed and other fediverse servers.
+    </p>
   );
 }
