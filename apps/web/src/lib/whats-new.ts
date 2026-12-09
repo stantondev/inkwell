@@ -18,6 +18,16 @@ export interface WhatsNewItem {
 
 export const WHATS_NEW: WhatsNewItem[] = [
   {
+    id: "2026-12-09-import-anywhere",
+    date: "2026-12-09",
+    title: "Bring your blog from almost anywhere",
+    body: "The JSON importer now finds your posts in exports from many more blogging platforms (Pika, Ghost and others), with their titles, original dates and tags. Posts written in Markdown come in formatted. Also fixed: changing the import format after choosing a file used to quietly drop the file, so the import said there was nothing to import.",
+    howTo: "Go to Settings → Import, choose your file and leave the format on Auto-detect.",
+    href: "/settings/import",
+    cta: "Import",
+    tag: "Writing",
+  },
+  {
     id: "2026-12-07-snow-globe",
     date: "2026-12-07",
     title: "The snow is a snow globe on your phone",
