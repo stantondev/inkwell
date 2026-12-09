@@ -36,6 +36,11 @@ defmodule Inkwell.Import.Parsers.InkwellJson do
       {:ok, entries} when is_list(entries) ->
         {:ok, Enum.filter(entries, &is_map/1) |> Enum.map(&parse_entry(&1, false))}
 
+      # Not an Inkwell export after all (people pick this option for any
+      # .json file): read it like any other platform's JSON.
+      {:ok, %{}} ->
+        Inkwell.Import.Parsers.GenericJson.parse(data)
+
       {:ok, _} ->
         {:error, "Invalid Inkwell JSON: expected an object with 'entries' key or an array"}
 

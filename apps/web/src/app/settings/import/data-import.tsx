@@ -103,17 +103,23 @@ const FORMAT_OPTIONS: FormatOption[] = [
   },
   {
     value: "generic_csv",
-    label: "Generic CSV",
-    help: "CSV with columns like: title, body/content, date, tags.",
+    label: "CSV from another blog platform",
+    help: "A spreadsheet with a header row and columns like title, body or content, date and tags.",
     accept: ".csv,.txt",
   },
   {
     value: "generic_json",
-    label: "Generic JSON",
-    help: "JSON array of entries with title, body_html/content, date fields.",
+    label: "JSON from another blog platform",
+    help: "A JSON export from any blogging platform. We look through the file for the list of posts and read their titles, dates and tags; the writing can be HTML, Markdown or plain text.",
     accept: ".json",
   },
 ];
+
+function fileFitsFormat(file: File, option: FormatOption): boolean {
+  if (!option.accept) return true;
+  const name = file.name.toLowerCase();
+  return option.accept.split(",").some((ext) => name.endsWith(ext.trim().toLowerCase()));
+}
 
 function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -128,8 +134,8 @@ const FORMAT_LABELS: Record<string, string> = {
   medium_html: "Medium",
   substack: "Substack",
   substack_csv: "Substack (CSV)",
-  generic_csv: "Generic CSV",
-  generic_json: "Generic JSON",
+  generic_csv: "CSV",
+  generic_json: "JSON",
   livejournal: "LiveJournal / Dreamwidth",
   livejournal_public: "LiveJournal (public entries)",
 };
@@ -340,6 +346,33 @@ export function DataImport() {
     }
   }
 
+  // Switching the format keeps the files already chosen, as long as the new
+  // format takes them. Until 2026-12-09 it silently dropped them, and the
+  // Import button then said "Please select a file to import."
+  function changeFormat(next: Format) {
+    const option = FORMAT_OPTIONS.find((f) => f.value === next);
+    setFormat(next);
+    setError("");
+    if (!option || option.byUsername) {
+      setFiles([]);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    const fits = files.filter((f) => fileFitsFormat(f, option));
+    const kept = option.multiFile ? fits : fits.slice(0, 1);
+    const dropped = files.length - kept.length;
+    setFiles(kept);
+    if (kept.length === 0 && fileInputRef.current) fileInputRef.current.value = "";
+    if (dropped > 0) {
+      setError(
+        dropped === 1 && files.length === 1
+          ? `${option.label} doesn't take ${files[0].name}, so it was removed. Choose a file for this format.`
+          : `${dropped} of your files don't fit ${option.label}, so they were removed.`,
+      );
+    }
+  }
+
   function removeFile(index: number) {
     setFiles((prev) => prev.filter((_, i) => i !== index));
   }
@@ -437,12 +470,7 @@ export function DataImport() {
             </label>
             <select
               value={format}
-              onChange={(e) => {
-                setFormat(e.target.value as Format);
-                setFiles([]);
-                setError("");
-                if (fileInputRef.current) fileInputRef.current.value = "";
-              }}
+              onChange={(e) => changeFormat(e.target.value as Format)}
               className="w-full rounded-lg border px-3 py-2 text-sm"
               style={{
                 borderColor: "var(--border)",
