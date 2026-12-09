@@ -148,8 +148,12 @@ in-app Plus panel links our Terms either way).
 **Copyright:** 2026 Inkwell Social LLC
 **Category:** Social Networking (secondary: Lifestyle)
 
-**Screenshots:** iPhone 6.9" (1320×2868), 3 to 10. Claude takes these in the
-simulator (iPhone 17 Pro Max) from the same scenes as the Play screenshots.
+**Screenshots:** iPhone 6.9" (1320×2868), 3 to 10. Five are in
+`apps/mobile/store/screenshots-ios/` (taken 2026-12-09 in the iPhone 18 Pro Max
+simulator, signed in as @stanton, status bar set to 9:41): journal, an entry,
+the editor, You, Readers. Only Stanton's own writing appears (his choice). Upload
+them in order. They show the holiday decorations; retake after Dec 27 (or with
+decorations off) if the listing goes up later.
 
 ## 4. Age rating (App Information → Age Ratings)
 - Every content question (violence, sexual content, profanity, drugs,
