@@ -43,6 +43,8 @@ type Props = {
   onPathChange?: (path: string) => void;
   /** Let this page follow sign-in links to other servers (Mastodon, Bluesky). */
   allowSignInElsewhere?: boolean;
+  /** iPhone: the page runs under the home indicator, and the scroll view keeps its end clear of it. */
+  underHomeIndicator?: boolean;
 };
 
 const isOurs = isInkwellUrl;
@@ -51,7 +53,7 @@ const isOurs = isInkwellUrl;
 const isOAuth = (url: URL) => /\/oauth\/|\/authorize|\/auth\//i.test(url.pathname);
 
 export const InkwellWebView = forwardRef<InkwellWebViewHandle, Props>(function InkwellWebView(
-  { initialPath, onMessage, onPathChange, allowSignInElsewhere = true },
+  { initialPath, onMessage, onPathChange, allowSignInElsewhere = true, underHomeIndicator = false },
   ref,
 ) {
   const theme = useTheme();
@@ -156,7 +158,10 @@ export const InkwellWebView = forwardRef<InkwellWebViewHandle, Props>(function I
         allowsFullscreenVideo
         allowsBackForwardNavigationGestures
         allowsInlineMediaPlayback
-        contentInsetAdjustmentBehavior="never"
+        // iPhone's form bar (up, down, Done) would sit over the editor's own
+        // toolbar, which moves above the keyboard while writing.
+        hideKeyboardAccessoryView
+        contentInsetAdjustmentBehavior={underHomeIndicator ? "automatic" : "never"}
         // iOS ends a page's process under memory pressure: reload it.
         onContentProcessDidTerminate={() => web.current?.reload()}
         mediaPlaybackRequiresUserAction

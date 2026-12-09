@@ -282,12 +282,14 @@ function Frame() {
       <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right"]}>
         {mode !== "tabs" && (
           // No tab bar here, so keep the page clear of Android's navigation buttons.
-          <View style={{ flex: 1, paddingBottom: insets.bottom }}>
+          // On iPhone the page runs to the bottom edge instead, as it does in Safari.
+          <View style={{ flex: 1, paddingBottom: Platform.OS === "ios" ? 0 : insets.bottom }}>
             <InkwellWebView
               key={`signin-${signInKey}`}
               ref={signInView}
               initialPath={signInPath}
               onMessage={handleMessage("signin", "signin")}
+              underHomeIndicator={Platform.OS === "ios"}
             />
           </View>
         )}
@@ -328,9 +330,18 @@ function Frame() {
       <WriteSheet open={writeOpen} onClose={() => setWriteOpen(false)} onEntry={openEditor} onSticky={jotSticky} />
 
       <Modal visible={editor !== null} animationType="slide" onRequestClose={() => setEditor(null)}>
-        <SafeAreaView style={{ flex: 1, backgroundColor: theme.surface }} edges={["top", "bottom", "left", "right"]}>
+        <SafeAreaView
+          style={{ flex: 1, backgroundColor: theme.surface }}
+          edges={Platform.OS === "ios" ? ["top", "left", "right"] : ["top", "bottom", "left", "right"]}
+        >
           {editor && (
-            <InkwellWebView ref={editorView} initialPath={editor} onPathChange={onEditorPath} onMessage={handleMessage("tab", "editor")} />
+            <InkwellWebView
+              ref={editorView}
+              initialPath={editor}
+              onPathChange={onEditorPath}
+              onMessage={handleMessage("tab", "editor")}
+              underHomeIndicator={Platform.OS === "ios"}
+            />
           )}
         </SafeAreaView>
       </Modal>

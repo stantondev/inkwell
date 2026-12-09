@@ -1,4 +1,4 @@
-import { useColorScheme } from "react-native";
+import { Platform, useColorScheme } from "react-native";
 
 /** The same tokens as apps/web/src/app/globals.css (:root and its dark version). */
 const light = {
@@ -32,5 +32,5 @@ export function useTheme(): Theme & { dark: boolean } {
   return scheme === "dark" ? { ...dark, dark: true } : { ...light, dark: false };
 }
 
-/** The serif Inkwell uses for labels (Android's built-in serif). */
-export const SERIF = "serif";
+/** The serif Inkwell uses for labels: Android's built-in serif, Georgia on iPhone ("serif" isn't a font name there). */
+export const SERIF = Platform.OS === "ios" ? "Georgia" : "serif";
