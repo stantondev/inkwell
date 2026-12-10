@@ -66,7 +66,7 @@ auto-converted); **Localization (English U.S.)**:
 - Display name: `Plus · Member` / `Plus · Supporter`
 - Description (45 max): `Plus for your journal, and Inkwell's bills.` (member),
   `Plus, and someone else's share of the bills.` (supporter)
-- Review screenshot: the Plus panel in the app (Claude takes it in the simulator).
+- Review screenshot: the Plus panel in the app, `store/review/plus-purchase.png` (1206×2622, taken in the simulator with a fresh free account; on all four subscriptions since 2026-12-10).
 - Review notes: `Same Plus as the website. Two levels with the same features; Supporter pays more to cover another member.`
 
 Group localization: display name `Inkwell Plus`.
@@ -226,3 +226,5 @@ Version 1.0 = the app's `version` in `apps/mobile/app.config.ts` (bump
 `ios.buildNumber` for every upload). Build: Xcode → Product → Archive →
 Distribute App → App Store Connect. Test with TestFlight on your iPhone
 (including a sandbox purchase of Plus) before **Add for Review**.
+
+**Known bug, not yet fixed (found 2026-12-10):** after signing out *inside the app*, opening an emailed sign-in link in the app uses the link up but leaves you on the sign-in page. A fresh install signs in fine from the link, and the code box always works. Likely cause: `sharedCookiesEnabled` in `InkwellWebView.tsx` copies the old, signed-out session cookie back into a newly opened page. Fix and check in the simulator (sign out, then sign in with a link) before the next build.
