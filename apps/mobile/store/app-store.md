@@ -153,6 +153,9 @@ in-app Plus panel links our Terms either way).
 simulator, signed in as @stanton, status bar set to 9:41): journal, an entry,
 the editor, You, Readers. Only Stanton's own writing appears (his choice). Upload
 them in order. Taken with holiday decorations turned off, so they don't date.
+App Store Connect's iPhone slot only took the 6.3" size (1206×2622), so the
+uploaded copies are in `apps/mobile/store/screenshots-ios-6.3/`
+(`sips -z 2622 1206`).
 
 ## 4. Age rating (App Information → Age Ratings)
 - Every content question (violence, sexual content, profanity, drugs,
@@ -206,6 +209,19 @@ search history, diagnostics, sensitive info.
 > ACCOUNT DELETION: You → Settings → Account → Delete Account.
 
 ## 7. Release
+
+**How the first upload went (2026-12-10):** the App Store version is 0.1.2,
+the same as Android's `version`. `expo prebuild` needs `LANG=en_US.UTF-8`
+(pod install fails otherwise). Xcode must be signed into the Apple Account, and
+the team needs at least one registered iPhone (Stanton's, added by UDID under
+Certificates, Identifiers & Profiles → Devices) or automatic signing refuses.
+Then from `apps/mobile/ios`:
+```
+xcodebuild -workspace Inkwell.xcworkspace -scheme Inkwell -configuration Release -destination 'generic/platform=iOS' -archivePath build/Inkwell.xcarchive -allowProvisioningUpdates archive
+xcodebuild -exportArchive -archivePath build/Inkwell.xcarchive -exportOptionsPlist ExportOptions.plist -exportPath build/export -allowProvisioningUpdates
+```
+with ExportOptions `method` app-store-connect, `destination` upload, `teamID`
+R6BA4R3BD6, `signingStyle` automatic.
 Version 1.0 = the app's `version` in `apps/mobile/app.config.ts` (bump
 `ios.buildNumber` for every upload). Build: Xcode → Product → Archive →
 Distribute App → App Store Connect. Test with TestFlight on your iPhone
