@@ -49,6 +49,11 @@ function isIOS(): boolean {
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 }
 
+function isAndroid(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return /Android/i.test(navigator.userAgent);
+}
+
 export interface PwaInstallState {
   /** Already running as an installed app. */
   installed: boolean;
@@ -56,16 +61,18 @@ export interface PwaInstallState {
   canPrompt: boolean;
   /** iOS: installing is manual (Share → Add to Home Screen). */
   ios: boolean;
+  /** Android, where the Inkwell app is on Google Play. */
+  android: boolean;
   prompt: () => Promise<boolean>;
 }
 
 export function usePwaInstall(): PwaInstallState {
   const [, force] = useState(0);
-  const [env, setEnv] = useState({ installed: false, ios: false });
+  const [env, setEnv] = useState({ installed: false, ios: false, android: false });
 
   useEffect(() => {
     // Read after mount: these differ between server and client.
-    setEnv({ installed: isStandalone(), ios: isIOS() });
+    setEnv({ installed: isStandalone(), ios: isIOS(), android: isAndroid() });
     const l = () => force((n) => n + 1);
     listeners.add(l);
     return () => { listeners.delete(l); };
@@ -74,6 +81,7 @@ export function usePwaInstall(): PwaInstallState {
   return {
     installed: env.installed,
     ios: env.ios,
+    android: env.android,
     canPrompt: deferredPrompt !== null,
     prompt: async () => {
       const p = deferredPrompt;

@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/app-stores";
 import { getSite } from "@/lib/site";
 
 // Pages about inkwell.social itself (its costs, marketing, trademark), which a
 // self-hosted server doesn't have.
-const INKWELL_SOCIAL_ONLY = new Set(["/transparency", "/for-writers", "/switch", "/brand", "/letter"]);
+const INKWELL_SOCIAL_ONLY = new Set(["/transparency", "/for-writers", "/switch", "/brand", "/letter", APP_STORE_URL, PLAY_STORE_URL]);
 
 const SECTIONS: { title: string; links: { href: string; label: string }[] }[] = [
   {
@@ -11,6 +12,8 @@ const SECTIONS: { title: string; links: { href: string; label: string }[] }[] = 
     links: [
       { href: "/about", label: "About" },
       { href: "/letter", label: "Welcome Letter" },
+      { href: APP_STORE_URL, label: "iPhone app" },
+      { href: PLAY_STORE_URL, label: "Android app" },
       { href: "/transparency", label: "Transparency" },
       { href: "/roadmap", label: "Roadmap" },
       { href: "/roadmap/new", label: "Submit Feedback" },
@@ -88,9 +91,15 @@ export function Footer() {
               <ul className="flex flex-col gap-2">
                 {section.links.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} className="hover:underline hover:text-[var(--foreground)]">
-                      {link.label}
-                    </Link>
+                    {link.href.startsWith("https://") ? (
+                      <a href={link.href} className="hover:underline hover:text-[var(--foreground)]" target="_blank" rel="noopener noreferrer">
+                        {link.label}
+                      </a>
+                    ) : (
+                      <Link href={link.href} className="hover:underline hover:text-[var(--foreground)]">
+                        {link.label}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

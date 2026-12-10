@@ -11,6 +11,7 @@ import { cookies, headers } from "next/headers";
 import { NAV_COOKIE, navStyleOf } from "@/lib/nav-style";
 import { decorationsOff, SEASON_COOKIE, siteSeason, type SeasonId } from "@/lib/seasons";
 import { appPlatformFromUserAgent } from "@/lib/native-app";
+import { APP_STORE_ID } from "@/lib/app-stores";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
 const lora = Lora({ variable: "--font-lora", subsets: ["latin"], display: "swap" });
@@ -58,6 +59,11 @@ export async function generateMetadata(): Promise<Metadata> {
       icon: [{ url: season ? `/favicon-${season}.svg` : "/favicon.svg", type: "image/svg+xml" }],
       apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
     },
+    // Safari on iPhone shows a banner offering the Inkwell app (inkwell.social
+    // only: not self-hosted servers, writers' own domains or downloaded sites).
+    ...(site.selfHosted || h.get("x-custom-domain") || h.get("x-inkwell-export") === "1"
+      ? {}
+      : { itunes: { appId: APP_STORE_ID } }),
     appleWebApp: {
       capable: true,
       statusBarStyle: "default",

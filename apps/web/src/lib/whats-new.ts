@@ -18,6 +18,16 @@ export interface WhatsNewItem {
 
 export const WHATS_NEW: WhatsNewItem[] = [
   {
+    id: "2026-12-10-iphone-app",
+    date: "2026-12-10",
+    title: "Inkwell is on the App Store",
+    body: "There\u2019s now an Inkwell app for iPhone, to go with the Android one on Google Play. It\u2019s the same Inkwell you know, with its own tabs, notifications on your phone and a badge on the icon. It\u2019s free, and anything new on the website shows up in the app straight away.",
+    howTo: "On an iPhone, search for \u201cInkwell social journal\u201d in the App Store, or choose You \u2192 Get the iPhone app. On Android, it\u2019s on Google Play. Both are also linked at the bottom of every page.",
+    href: "https://apps.apple.com/us/app/inkwell-social-journal/id6845269318",
+    cta: "Open the App Store",
+    tag: "Mobile",
+  },
+  {
     id: "2026-12-10-writing-prompts",
     date: "2026-12-10",
     title: "Need an idea? Writing prompts",

@@ -9,6 +9,7 @@ import { AvatarWithFrame } from "./avatar-with-frame";
 import { WhatsNewDot } from "./whats-new-state";
 import { usePwaInstall } from "@/lib/pwa";
 import { inApp } from "@/lib/native-app";
+import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/app-stores";
 import {
   DraftsIcon, PostsIcon, SavedIcon, ReadersIcon, PenPalsIcon, LettersIcon, StampAlbumIcon,
   GazetteIcon, CirclesIcon, PollsIcon, RoadmapIcon,
@@ -157,8 +158,13 @@ export function YouMenuBody({
   const [iosHelp, setIosHelp] = useState(false);
   const install = usePwaInstall();
   const isPlus = subscriptionTier === "plus";
-  // Inside the Inkwell app there's nothing to install.
-  const showInstall = !inApp() && !install.installed && (install.canPrompt || install.ios);
+  // On iPhones and Android phones, the Inkwell app from the store (not on a
+  // self-hosted server, which has no app). Inside the app there's nothing to install.
+  const storeUrl = selfHosted || inApp() ? null
+    : install.android ? PLAY_STORE_URL // before ios: the iPadOS check can match an Android UA
+    : install.ios ? APP_STORE_URL
+    : null;
+  const showInstall = !storeUrl && !inApp() && !install.installed && (install.canPrompt || install.ios);
 
   async function handleInstall() {
     if (install.canPrompt) await install.prompt();
@@ -193,6 +199,16 @@ export function YouMenuBody({
     <div className="you-sheet-list">
       {!isPlus && !selfHosted && (
         <Row href="/settings/billing" label="Become a member" icon={<span className="you-sheet-star">✦</span>} accent />
+      )}
+      {storeUrl && (
+        <a href={storeUrl} className="you-sheet-row" target="_blank" rel="noopener noreferrer">
+          <span className="you-sheet-row-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><rect x="6" y="2" width="12" height="20" rx="2" /><path d="M12 7v7M9 11l3 3 3-3" /></svg>
+          </span>
+          <span className="you-sheet-row-label">
+            {storeUrl === APP_STORE_URL ? "Get the iPhone app" : "Get the Android app"}
+          </span>
+        </a>
       )}
       {showInstall && (
         <>
