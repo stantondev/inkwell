@@ -215,7 +215,11 @@ export async function middleware(request: NextRequest) {
 
   if (PROTECTED.some((p) => pathname.startsWith(p)) && !token) {
     const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("next", pathname);
+    // The editor's address says what to start from (a writing prompt, a
+    // Gazette story, a circle), so it's kept through sign-in when it's short
+    // enough to remember (lib/return-to.ts allows 300 characters).
+    const withQuery = pathname + request.nextUrl.search;
+    loginUrl.searchParams.set("next", pathname === "/editor" && withQuery.length <= 300 ? withQuery : pathname);
     return NextResponse.redirect(loginUrl);
   }
 
