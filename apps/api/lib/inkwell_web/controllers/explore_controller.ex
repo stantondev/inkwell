@@ -17,6 +17,9 @@ defmodule InkwellWeb.ExploreController do
     sort = params["sort"] || "newest"
     source_filter = params["source"]
     viewer = conn.assigns[:current_user]
+    # Entries written from one writing prompt: Inkwell entries only.
+    prompt = if Inkwell.Journals.Entry.writing_prompt_id?(params["prompt"]), do: params["prompt"]
+    source_filter = if prompt, do: "inkwell", else: source_filter
 
     # Check if the viewer has opted in to see sensitive content
     include_sensitive =
@@ -59,7 +62,7 @@ defmodule InkwellWeb.ExploreController do
             offset: offset, per_page: limit, tag: tag, category: category,
             include_sensitive: include_sensitive, exclude_user_ids: exclude_ids,
             sort: sort, exclude_stickies: hide_stickies, showcase: showcase,
-            viewer_id: viewer && viewer.id
+            viewer_id: viewer && viewer.id, prompt: prompt
           )
           |> Enum.map(&%{type: :local, entry: &1, published_at: &1.published_at, ink_count: &1.ink_count || 0})
         end, &not_redacted.(&1.entry), needed)
@@ -272,8 +275,28 @@ defmodule InkwellWeb.ExploreController do
 
     json(conn, %{
       data: data,
-      pagination: %{page: page, per_page: per_page, has_more: has_more, tag: tag, category: category, sort: sort, source: source_filter}
+      pagination: %{page: page, per_page: per_page, has_more: has_more, tag: tag, category: category, sort: sort, source: source_filter, prompt: prompt}
     })
+  end
+
+  # GET /api/writing-prompts/:id — how many public entries were written from a
+  # writing prompt (the prompts themselves live in the web app). The entries
+  # are GET /api/explore?prompt=:id.
+  def writing_prompt(conn, %{"id" => id}) do
+    if Inkwell.Journals.Entry.writing_prompt_id?(id) do
+      viewer = conn.assigns[:current_user]
+      blocked_ids = if viewer, do: Social.get_blocked_user_ids(viewer.id), else: []
+
+      count =
+        Journals.count_writing_prompt_entries(id,
+          viewer_id: viewer && viewer.id,
+          exclude_user_ids: blocked_ids
+        )
+
+      json(conn, %{data: %{id: id, entries: count}})
+    else
+      conn |> put_status(:not_found) |> json(%{error: "Not found"})
+    end
   end
 
   # GET /api/explore/writers — "Writers to meet" on Explore. Signed out: anyone

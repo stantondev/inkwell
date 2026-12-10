@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useLiveNavCounts } from "./live-nav-counts";
 import { YouSheet } from "./you-sheet";
 import { openJot } from "@/lib/stickies";
+import { weeklyPrompt } from "@/lib/writing-prompts";
 
 interface BottomTabBarProps {
   username: string;
@@ -131,6 +132,15 @@ export function BottomTabBar({
                   <span className="bottom-tab-compose-sub">A quick thought, 500 characters</span>
                 </span>
               </button>
+              <Link href="/editor?prompt=week" role="menuitem" className="bottom-tab-compose-option" onClick={() => setComposeOpen(false)}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="1.5" /><line x1="3" y1="9.5" x2="21" y2="9.5" /><line x1="7" y1="13.5" x2="15" y2="13.5" />
+                </svg>
+                <span>
+                  <span className="bottom-tab-compose-title">This week&rsquo;s prompt</span>
+                  <span className="bottom-tab-compose-sub">&ldquo;{weeklyPrompt().title}&rdquo;</span>
+                </span>
+              </Link>
             </div>
           )}
           <button

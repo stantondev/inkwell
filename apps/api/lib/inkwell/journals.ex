@@ -1319,6 +1319,7 @@ defmodule Inkwell.Journals do
 
     query = filter_tag(query, tag)
     query = if category, do: where(query, [e], e.category == ^category), else: query
+    query = filter_writing_prompt(query, Keyword.get(opts, :prompt))
     query = maybe_exclude_stickies(query, Keyword.get(opts, :exclude_stickies, false))
 
     query =
@@ -1338,6 +1339,35 @@ defmodule Inkwell.Journals do
     |> offset(^Keyword.get(opts, :offset, (page - 1) * per_page))
     |> preload([:user, :user_icon])
     |> Repo.all()
+  end
+
+  # Entries written from one writing prompt (`entries.writing_prompt`).
+  defp filter_writing_prompt(query, prompt) when is_binary(prompt) and prompt != "",
+    do: where(query, [e], e.writing_prompt == ^prompt)
+
+  defp filter_writing_prompt(query, _), do: query
+
+  @doc """
+  How many public entries were written from a writing prompt, counted the
+  way Explore lists them (`prompt:` on `list_public_explore_entries/1`), so
+  the number on a prompt and the list behind it agree. Content-warned
+  entries are left out, as they are for signed-out readers.
+  """
+  def count_writing_prompt_entries(prompt, opts \\ []) when is_binary(prompt) do
+    exclude_user_ids = Keyword.get(opts, :exclude_user_ids, [])
+
+    from(e in Entry, as: :entry)
+    |> where([e], e.privacy in [:public, :paid])
+    |> where([e], e.status == :published and not is_nil(e.published_at))
+    |> where([e], e.writing_prompt == ^prompt)
+    |> where([e], e.sensitive == false and e.admin_sensitive == false)
+    |> where([e], e.user_id not in subquery(hidden_from_discovery_user_ids()))
+    |> hold_back_new_link_posters(Keyword.get(opts, :viewer_id))
+    |> then(fn q ->
+      if exclude_user_ids == [], do: q, else: where(q, [e], e.user_id not in ^exclude_user_ids)
+    end)
+    |> select([e], count(e.id))
+    |> Repo.one()
   end
 
   # New accounts that post outside links wait (up to 30 days) before Explore shows

@@ -146,6 +146,14 @@ export default function GuidePage() {
             <strong>⌘S</strong> to save.
           </p>
           <p>
+            Not sure what to write about? Choose <strong>Need an idea?</strong>{" "}
+            beside the date on a new entry. A card appears above your page with
+            this week&rsquo;s prompt, the same one for everyone on Inkwell, and
+            you can draw another if it isn&rsquo;t for you. The{" "}
+            <Link href="/prompts" className="underline">prompt&rsquo;s page</Link>{" "}
+            lists what other people wrote from it.
+          </p>
+          <p>
             Click a picture to make it small, column-width or wide, and to add{" "}
             <strong>alt text</strong> (a short description for people who
             can&rsquo;t see it); type a caption right under it. To move a

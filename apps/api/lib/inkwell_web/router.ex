@@ -169,6 +169,7 @@ defmodule InkwellWeb.Router do
     get "/explore/trending", ExploreController, :trending
     get "/explore/writers", ExploreController, :writers
     get "/explore/tags", ExploreController, :tags
+    get "/writing-prompts/:id", ExploreController, :writing_prompt
     post "/entries/:entry_id/read", ReadController, :create
 
     # Public discovery feed (optional auth for my_stamp)

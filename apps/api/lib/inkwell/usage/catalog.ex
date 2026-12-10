@@ -66,6 +66,9 @@ defmodule Inkwell.Usage.Catalog do
       sql: "SELECT user_id AS uid, published_at AS at #{@own_entries} AND crosspost_results IS NOT NULL AND crosspost_results::text NOT IN ('{}', 'null')"},
     %{key: "newsletter_sends", label: "Newsletter sends", group: "writing", how: :db,
       sql: "SELECT writer_id AS uid, inserted_at AS at FROM newsletter_sends"},
+    %{key: "prompt_entries", label: "Entries written from a writing prompt", group: "writing", how: :db,
+      sql: "SELECT user_id AS uid, published_at AS at #{@own_entries} AND writing_prompt IS NOT NULL"},
+    %{key: "writing_prompts", label: "Writing prompt opened in the editor", group: "writing", how: :tracked},
     %{key: "scheduled_posts", label: "Scheduled posts", group: "writing", how: :tracked},
     %{key: "drafts_page", label: "Drafts page", group: "writing", how: :tracked},
     %{key: "posts_bulk", label: "Posts page bulk tools", group: "writing", how: :tracked},
@@ -257,7 +260,9 @@ defmodule Inkwell.Usage.Catalog do
     "pen_pal_exchange" => ~D[2026-11-11],
     "fediverse_blocks" => ~D[2026-11-12],
     "decline_bot_follows" => ~D[2026-11-12],
-    "reading_digest" => ~D[2026-11-30]
+    "reading_digest" => ~D[2026-11-30],
+    "prompt_entries" => ~D[2026-12-10],
+    "writing_prompts" => ~D[2026-12-10]
   }
 
   # Tracked features start counting when tracking ships; until then they

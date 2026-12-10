@@ -310,9 +310,10 @@ defmodule InkwellWeb.EntryController do
                       "excerpt", "cover_image_id", "cover_image_alt", "category", "series_id",
                       "sensitive", "content_warning", "published_at",
                       "scheduled_at", "scheduled_options", "source_sticky_id",
-                      "gazette_story_id"])
+                      "gazette_story_id", "writing_prompt"])
         |> put_source_sticky(user.id)
         |> put_gazette_story()
+        |> put_writing_prompt()
         |> put_music_from(params, user)
         |> put_music_metadata()
         |> put_userpic(conn.assigns.current_user.id)
@@ -346,9 +347,10 @@ defmodule InkwellWeb.EntryController do
                       "privacy", "user_icon_id", "tags", "published_at", "custom_filter_id",
                       "excerpt", "cover_image_id", "cover_image_alt", "category", "series_id",
                       "sensitive", "content_warning", "source_sticky_id",
-                      "gazette_story_id"])
+                      "gazette_story_id", "writing_prompt"])
         |> put_source_sticky(user.id)
         |> put_gazette_story()
+        |> put_writing_prompt()
         |> put_music_from(params, user)
         |> put_music_metadata()
         |> put_userpic(conn.assigns.current_user.id)
@@ -406,9 +408,10 @@ defmodule InkwellWeb.EntryController do
         |> Map.take(["title", "body_html", "body_raw", "mood", "mood_key", "location", "music", "music_metadata",
                        "privacy", "user_icon_id", "tags", "published_at", "custom_filter_id",
                        "excerpt", "cover_image_id", "cover_image_alt", "category", "series_id",
-                       "sensitive", "content_warning",
+                       "sensitive", "content_warning", "writing_prompt",
                        # Drafts only; published entries ignore these.
                        "scheduled_at", "scheduled_options"])
+        |> put_writing_prompt()
         |> put_music_from(params, user)
         |> put_music_metadata()
         |> put_userpic(conn.assigns.current_user.id)
@@ -637,6 +640,15 @@ defmodule InkwellWeb.EntryController do
 
   defp put_gazette_story(attrs), do: Map.delete(attrs, "gazette_story_id")
 
+  # The writing prompt an entry was written from: an id from the web app's
+  # prompt library. "" or null clears it; anything else that isn't shaped
+  # like an id is treated as none, so it can never stop an entry saving.
+  defp put_writing_prompt(%{"writing_prompt" => value} = attrs) do
+    Map.put(attrs, "writing_prompt", if(Inkwell.Journals.Entry.writing_prompt_id?(value), do: value))
+  end
+
+  defp put_writing_prompt(attrs), do: attrs
+
   # The Gazette story an entry responds to, for the "In response to" line.
   defp gazette_story_link(%{gazette_story_id: nil}), do: nil
 
@@ -660,11 +672,12 @@ defmodule InkwellWeb.EntryController do
           |> Map.take(["title", "body_html", "body_raw", "mood", "mood_key", "location", "music", "music_metadata",
                         "privacy", "user_icon_id", "tags", "custom_filter_id",
                         "excerpt", "cover_image_id", "cover_image_alt", "category", "series_id",
-                        "sensitive", "content_warning",
+                        "sensitive", "content_warning", "writing_prompt",
                         # Lets an author backdate on publish. Omitted here, the
                         # draft's own published_at (e.g. an imported post's
                         # original date) is preserved by publish_changeset.
                         "published_at"])
+        |> put_writing_prompt()
         |> put_music_from(params, user)
         |> put_music_metadata()
         |> put_userpic(conn.assigns.current_user.id)
@@ -839,6 +852,7 @@ defmodule InkwellWeb.EntryController do
           sensitive: entry.sensitive || false,
           cover_image_id: entry.cover_image_id,
           cover_image_alt: entry.cover_image_alt,
+          writing_prompt: entry.writing_prompt,
           published_at: entry.published_at,
           scheduled_at: entry.scheduled_at,
           updated_at: entry.updated_at,
@@ -1272,6 +1286,7 @@ defmodule InkwellWeb.EntryController do
       excerpt_custom: entry.excerpt_custom,
       cover_image_id: entry.cover_image_id,
       cover_image_alt: entry.cover_image_alt,
+      writing_prompt: entry.writing_prompt,
       category: entry.category,
       series_id: entry.series_id,
       series_order: entry.series_order,

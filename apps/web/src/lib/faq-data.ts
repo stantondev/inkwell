@@ -130,6 +130,13 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: "writing",
   },
   {
+    id: "writing-prompts",
+    question: "I don't know what to write about. Are there prompts?",
+    answer:
+      'Yes. On a new entry, choose <strong>Need an idea?</strong> beside the date (or type <strong>/prompt</strong> on a new line). A card appears above your page with <strong>this week&rsquo;s prompt</strong>, which is the same for everyone on Inkwell and changes every Monday. Choose <strong>Another prompt</strong> to draw a different one, or pick a kind: a memory, today, a letter, a list, an opinion, or something made up. <strong>Use as my title</strong> copies the prompt&rsquo;s title; the prompt itself never goes into your entry&rsquo;s text. An entry written with the card out says which prompt it came from, and public ones are listed on the <a href="/prompts">prompt&rsquo;s page</a> with what other people wrote. Put the card away with the &times; and the entry isn&rsquo;t marked.',
+    category: "writing",
+  },
+  {
     id: "schedule",
     question: "Can I schedule a post, or change an entry's date?",
     answer:

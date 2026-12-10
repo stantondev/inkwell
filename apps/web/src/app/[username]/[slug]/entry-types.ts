@@ -146,6 +146,8 @@ export interface EntryData {
   expanded_into?: { slug: string; title: string | null; username: string } | null;
   source_sticky?: { slug: string; username: string; excerpt: string | null } | null;
   gazette_story?: { id: string; title: string; url: string; provider_name: string | null } | null;
+  /** The writing prompt this was written from (an id in lib/writing-prompts.ts). */
+  writing_prompt?: string | null;
   circle?: { id: string; name: string; slug: string; is_prompt: boolean; viewer_role: string | null } | null;
   circle_prompt?: { id: string; title: string | null; slug: string; username: string } | null;
   author: EntryAuthor;

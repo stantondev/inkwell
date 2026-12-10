@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { weeklyPromptsNote } from "@/lib/writing-prompts";
 import { Avatar } from "@/components/avatar";
 import { adminSections } from "./admin-sections";
 import { ReindexButton } from "./reindex-button";
@@ -66,6 +68,12 @@ export function AdminOverview({
   const s = stats?.stats;
   const billing = stats?.billing ?? null;
 
+  // The weekly writing prompts are a fixed list (lib/writing-prompts.ts);
+  // this says so when it's nearly used up. Worked out after mounting: it
+  // depends on today's date.
+  const [promptsNote, setPromptsNote] = useState<string | null>(null);
+  useEffect(() => { setPromptsNote(weeklyPromptsNote()); }, []);
+
   // Only the things that actually want a decision today.
   const attention: { text: string; go: string }[] = [];
   if (pendingReports > 0) {
@@ -100,7 +108,7 @@ export function AdminOverview({
 
   return (
     <div className="adm-overview">
-      {attention.length > 0 && (
+      {(attention.length > 0 || promptsNote) && (
         <div className="adm-attention">
           {attention.map((a) => (
             <button key={a.go} type="button" className="adm-attention-row" onClick={() => onGo(a.go)}>
@@ -109,6 +117,13 @@ export function AdminOverview({
               <span className="adm-attention-go" aria-hidden="true">→</span>
             </button>
           ))}
+          {promptsNote && (
+            <Link href="/prompts" className="adm-attention-row">
+              <span className="adm-attention-dot" aria-hidden="true" />
+              <span className="adm-attention-text">{promptsNote}</span>
+              <span className="adm-attention-go" aria-hidden="true">→</span>
+            </Link>
+          )}
         </div>
       )}
 

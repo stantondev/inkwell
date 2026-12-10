@@ -12,7 +12,7 @@ import type { SlashState } from "@/lib/tiptap-editor-menus";
 export type SlashItemId =
   | "text" | "h1" | "h2" | "h3"
   | "bullet" | "numbered" | "todo" | "quote"
-  | "image" | "gallery" | "divider" | "table" | "code" | "linkPreview" | "circle";
+  | "image" | "gallery" | "divider" | "table" | "code" | "linkPreview" | "circle" | "prompt";
 
 export interface SlashItem {
   id: SlashItemId;
@@ -83,6 +83,10 @@ export const SLASH_ITEMS: SlashItem[] = [
     id: "circle", label: "Circle card", hint: "Invite readers to a circle", keywords: ["circle", "community", "group", "embed"], group: "Insert",
     icon: svg(<><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /></>),
   },
+  {
+    id: "prompt", label: "Writing prompt", hint: "An idea to write from", keywords: ["prompt", "idea", "inspiration", "stuck", "topic", "what to write"], group: "Insert",
+    icon: svg(<><rect x="3" y="5" width="18" height="14" rx="1.5" /><line x1="3" y1="9.5" x2="21" y2="9.5" /><line x1="7" y1="13.5" x2="15" y2="13.5" /></>),
+  },
 ];
 
 export function filterSlashItems(query: string): SlashItem[] {
@@ -103,6 +107,7 @@ export interface SlashActions {
   gallery: () => void;
   linkPreview: () => void;
   circle: () => void;
+  prompt: () => void;
 }
 
 /** Removes the "/query" and does what the item says. */
@@ -124,6 +129,7 @@ export function runSlashItem(editor: Editor, item: SlashItem, range: SlashState,
     case "gallery": chain.run(); actions.gallery(); break;
     case "linkPreview": chain.run(); actions.linkPreview(); break;
     case "circle": chain.run(); actions.circle(); break;
+    case "prompt": chain.run(); actions.prompt(); break;
   }
 }
 

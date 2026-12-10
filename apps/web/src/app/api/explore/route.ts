@@ -13,6 +13,7 @@ export async function GET(request: NextRequest) {
   const sort = searchParams.get("sort");
   const source = searchParams.get("source");
   const perPage = searchParams.get("per_page");
+  const prompt = searchParams.get("prompt");
 
   const params = new URLSearchParams({ page });
   if (category) params.set("category", category);
@@ -20,6 +21,7 @@ export async function GET(request: NextRequest) {
   if (sort) params.set("sort", sort);
   if (source) params.set("source", source);
   if (perPage) params.set("per_page", perPage);
+  if (prompt) params.set("prompt", prompt);
 
   try {
     const headers: Record<string, string> = {};

@@ -52,6 +52,7 @@ import { notFoundOrRethrow } from "@/lib/page-errors";
 import { fediverseHandle } from "@/lib/fediverse";
 import { getSite } from "@/lib/site";
 import { TrackFeature } from "@/components/track-feature";
+import { openPrompt } from "@/lib/writing-prompts";
 // Comment type imported from shared utils
 import type { Comment } from "@/lib/comment-utils";
 
@@ -349,6 +350,8 @@ export default async function EntryPage({ params, searchParams }: EntryParams) {
   // The writer's entry-page style: first letter, its ink, paper, ending.
   const pageStyle = entryPageStyle(entry.entry_page);
   const opening = entryOpening(pageStyle, !!entry.title, entry.body_html ?? "");
+  // The writing prompt this was written from, if it's one we know.
+  const fromPrompt = openPrompt(entry.writing_prompt);
   const pageClasses = entryPageClasses(pageStyle, opening.initial);
   const pageInk = inkVars(pageStyle.ink, writerAccent(author)) as React.CSSProperties;
   const listened = songFrom(entry.music, entry.music_metadata);
@@ -490,6 +493,12 @@ export default async function EntryPage({ params, searchParams }: EntryParams) {
               title={entry.gazette_story.provider_name ?? undefined}
             >
               In response to &ldquo;{entry.gazette_story.title}&rdquo; in the Gazette &rarr;
+            </Link>
+          )}
+
+          {fromPrompt && (
+            <Link href={`/prompts/${fromPrompt.id}`} className="entry-grew-from entry-grew-from--prompt">
+              Written from the prompt &ldquo;{fromPrompt.title}&rdquo; &rarr;
             </Link>
           )}
 

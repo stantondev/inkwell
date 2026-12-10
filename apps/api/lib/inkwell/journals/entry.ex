@@ -35,6 +35,9 @@ defmodule Inkwell.Journals.Entry do
     # The writer's description of the cover for screen readers and the
     # fediverse. Plain text; nil means none was written.
     field :cover_image_alt, :string
+    # The writing prompt this entry was written from: an id from
+    # apps/web/src/lib/writing-prompts.ts. Only its shape is checked here.
+    field :writing_prompt, :string
     field :category, Ecto.Enum, values: [
       :personal, :creative_writing, :poetry, :fiction, :travel, :tech,
       :music, :film_tv, :food, :health, :career, :education,
@@ -256,12 +259,13 @@ defmodule Inkwell.Journals.Entry do
       :series_id, :series_order, :sensitive, :content_warning, :source,
       :quoted_entry_id, :quoted_remote_entry_id,
       :kind, :sticky_color, :source_sticky_id, :gazette_story_id,
-      :circle_id, :circle_prompt_id
+      :circle_id, :circle_prompt_id, :writing_prompt
     ])
     |> Inkwell.HtmlSanitizer.sanitize_change(:body_html)
     |> put_word_count()
     |> put_clean_tags()
     |> put_cover_alt()
+    |> put_writing_prompt()
     |> validate_required([:body_html, :privacy, :user_id])
     |> validate_sticky()
     |> validate_length(:title, max: 500)
@@ -306,6 +310,23 @@ defmodule Inkwell.Journals.Entry do
   end
   defp blank_to_nil(v), do: v
 
+  @writing_prompt_format ~r/\A[a-z0-9][a-z0-9-]{0,59}\z/
+
+  @doc "Whether a string has the shape of a writing prompt id."
+  def writing_prompt_id?(id), do: is_binary(id) and Regex.match?(@writing_prompt_format, id)
+
+  # Blank clears it. Anything that isn't shaped like a prompt id is dropped
+  # rather than refused: a stray value must never stop an entry from saving.
+  defp put_writing_prompt(changeset) do
+    case fetch_change(changeset, :writing_prompt) do
+      {:ok, value} ->
+        put_change(changeset, :writing_prompt, if(writing_prompt_id?(value), do: value, else: nil))
+
+      :error ->
+        changeset
+    end
+  end
+
   @doc "Where an imported entry came from, and whether it wears the archive mark."
   def archive_changeset(entry, attrs) do
     entry
@@ -331,7 +352,7 @@ defmodule Inkwell.Journals.Entry do
       :scheduled_at, :scheduled_options,
       :source_sticky_id,
       :gazette_story_id,
-      :circle_id, :circle_prompt_id,
+      :circle_id, :circle_prompt_id, :writing_prompt,
       # "import" for imported posts, so the editor opens them in the rich
       # editor rather than as raw HTML.
       :source
@@ -340,6 +361,7 @@ defmodule Inkwell.Journals.Entry do
     |> put_word_count()
     |> put_clean_tags()
     |> put_cover_alt()
+    |> put_writing_prompt()
     |> validate_required([:user_id])
     |> validate_not_future(:published_at)
     |> validate_schedule()
@@ -360,12 +382,13 @@ defmodule Inkwell.Journals.Entry do
       :privacy, :tags, :custom_filter_id, :user_icon_id,
       :word_count, :excerpt, :excerpt_custom, :cover_image_id, :cover_image_alt, :category,
       :series_id, :series_order, :sensitive, :content_warning,
-      :published_at, :circle_id, :circle_prompt_id
+      :published_at, :circle_id, :circle_prompt_id, :writing_prompt
     ])
     |> Inkwell.HtmlSanitizer.sanitize_change(:body_html)
     |> put_word_count()
     |> put_clean_tags()
     |> put_cover_alt()
+    |> put_writing_prompt()
     |> validate_required([:body_html, :privacy])
     |> validate_not_future(:published_at)
     |> validate_length(:title, max: 500)

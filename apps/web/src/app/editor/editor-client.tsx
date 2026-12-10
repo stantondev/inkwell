@@ -57,6 +57,9 @@ import { DeleteDialog } from "@/app/editor/delete-dialog";
 import { halloweenPrompt } from "@/lib/halloween-prompts";
 import { holidayPrompt } from "@/lib/holiday-prompts";
 import { FIRST_ENTRY_PROMPTS, firstEntryPrompt } from "@/lib/first-entry-prompts";
+import { openPrompt, promptById, weeklyPrompt } from "@/lib/writing-prompts";
+import { trackFeature } from "@/lib/usage";
+import { PromptCard, PromptInvite } from "@/app/editor/prompt-card";
 
 type Privacy = "public" | "friends_only" | "private" | "custom" | "paid" | "circle";
 
@@ -95,6 +98,8 @@ interface EditorState {
   /** The circle this entry is posted in, and the circle prompt it answers. */
   circleId: string | null;
   circlePromptId: string | null;
+  /** The writing prompt on the card above the page (lib/writing-prompts.ts), if any. */
+  writingPrompt: string | null;
 }
 
 interface MyCircle {
@@ -1250,6 +1255,7 @@ interface RecoveryData {
   contentWarning: string;
   coverImageId: string | null;
   coverImageAlt?: string;
+  writingPrompt?: string | null;
   htmlMode: boolean;
   htmlSource: string;
   timestamp: number;
@@ -1602,6 +1608,10 @@ export function EditorClient() {
   const [state, setState] = useState<EditorState>({
     title: "", mood: "", moodKey: null, location: "", userpicId: null, music: "", privacy: "public", customFilterId: null, tags: "", excerpt: "", category: null, seriesId: null, sensitive: false, contentWarning: "", coverImageAlt: "", publishedAt: "",
     circleId: fromCircleId, circlePromptId: fromCircleId ? fromCirclePromptId : null,
+    // "This week's prompt" from the Write menu (?prompt=week), or "Write
+    // from this prompt" on a prompt's page (?prompt=<id>): the card is out
+    // from the start and the page stays empty.
+    writingPrompt: editId ? null : promptParam === "week" ? weeklyPrompt().id : (openPrompt(promptParam)?.id ?? null),
   });
   const [myCircles, setMyCircles] = useState<MyCircle[] | null>(null);
   // "Make this the circle's prompt" (owners and moderators). Pre-ticked by
@@ -2483,6 +2493,7 @@ export function EditorClient() {
           publishedAt: toLocalInput(entry.scheduled_at || entry.published_at),
           circleId: entry.circle_id ?? null,
           circlePromptId: entry.circle_prompt_id ?? null,
+          writingPrompt: entry.writing_prompt ?? null,
         });
         setCircleAsPrompt(!!entry.is_circle_prompt);
         setLoadedPublishedAt(toLocalInput(entry.scheduled_at || entry.published_at));
@@ -2657,6 +2668,12 @@ export function EditorClient() {
       setWordCount(editor.storage.characterCount.words());
       return;
     }
+    if (promptParam === "week" || openPrompt(promptParam)) {
+      // A writing prompt: the card is already out (see the initial state).
+      promptApplied.current = true;
+      trackFeature("writing_prompts");
+      return;
+    }
     if (promptParam !== "welcome") return;
     promptApplied.current = true;
     const n = searchParams.get("n");
@@ -2667,6 +2684,19 @@ export function EditorClient() {
     setState((s) => ({ ...s, ...patch }));
     markUnsaved();
     scheduleAutosave();
+  };
+
+  // The writing prompt card. Taking a prompt out on a blank new page isn't
+  // an edit (nothing is saved until there's something on the page); on a
+  // saved entry it is, so the mark is saved with it.
+  const setWritingPrompt = (id: string | null) => {
+    if (savedEntryId || createdHereRef.current || pageHasSubstance()) update({ writingPrompt: id });
+    else setState((s) => ({ ...s, writingPrompt: id }));
+  };
+  const openWritingPrompt = () => {
+    trackFeature("writing_prompts");
+    setFirstPrompt(null);
+    setWritingPrompt(weeklyPrompt().id);
   };
 
   // Fills Listening to with what the writer is playing on ListenBrainz (or,
@@ -2764,6 +2794,7 @@ export function EditorClient() {
         contentWarning: state.contentWarning,
         coverImageId,
         coverImageAlt: state.coverImageAlt,
+        writingPrompt: state.writingPrompt,
         htmlMode,
         htmlSource,
         timestamp: Date.now(),
@@ -2870,6 +2901,7 @@ export function EditorClient() {
         ...(gazetteStoryRef.current ? { gazette_story_id: gazetteStoryRef.current } : {}),
         circle_id: state.circleId,
         circle_prompt_id: state.circleId ? state.circlePromptId : null,
+        writing_prompt: state.writingPrompt ?? "",
       };
 
       const existingId = savedEntryId ?? createdHereRef.current;
@@ -3208,6 +3240,7 @@ export function EditorClient() {
       ...(gazetteStoryRef.current ? { gazette_story_id: gazetteStoryRef.current } : {}),
       circle_id: state.circleId,
       circle_prompt_id: state.circleId ? state.circlePromptId : null,
+      writing_prompt: state.writingPrompt ?? "",
     };
     // Newsletter fields — only include when sending
     if (sendNewsletter && state.privacy === "public" && newsletterEnabled && !alreadySent && !alreadyQueued) {
@@ -3692,6 +3725,7 @@ export function EditorClient() {
       gallery: openGalleryEditor,
       linkPreview: () => setLinkEmbedOpen(true),
       circle: () => setCirclePickerOpen(true),
+      prompt: openWritingPrompt,
     });
     setSlash(null);
   };
@@ -3754,6 +3788,16 @@ export function EditorClient() {
       for (const account of fediverseAccounts.filter((a) => crosspostTo.has(a.id))) {
         lines.push({ icon: "↗", text: <>Also posted to <strong>@{account.remote_acct}</strong>.</> });
       }
+    }
+    const fromPrompt = promptById(state.writingPrompt);
+    if (fromPrompt) {
+      lines.push({
+        icon: "✎",
+        text: state.privacy === "public"
+          ? <>Listed with other entries written from {fromPrompt.id === weeklyPrompt().id ? "this week\u2019s prompt" : "the prompt"}, <strong>&ldquo;{fromPrompt.title}&rdquo;</strong>.</>
+          : <>Marked as written from the prompt <strong>&ldquo;{fromPrompt.title}&rdquo;</strong>.</>,
+        tone: "muted",
+      });
     }
     if (coverImageId && !state.coverImageAlt.trim()) {
       lines.push({ icon: "▢", text: "The cover picture has no alt text.", tone: "muted" });
@@ -3933,6 +3977,7 @@ export function EditorClient() {
                   publishedAt: s.publishedAt,
                   circleId: s.circleId,
                   circlePromptId: s.circlePromptId,
+                  writingPrompt: d.writingPrompt !== undefined ? d.writingPrompt : s.writingPrompt,
                   title: d.title,
                   mood: d.mood,
                   moodKey: d.moodKey ?? null,
@@ -3985,6 +4030,9 @@ export function EditorClient() {
             {/* Date line */}
             <div className={`editor-dateline${focusMode ? " hidden" : ""}`}>
               <span>{today}</span>
+              {isDraft && !state.writingPrompt && firstPrompt === null && !state.circlePromptId && (
+                <PromptInvite onOpen={openWritingPrompt} />
+              )}
             </div>
             {isDraft && isNewAccount && !focusMode && (
               <p className="editor-private-note">
@@ -4036,6 +4084,18 @@ export function EditorClient() {
                   </button>
                 </div>
               </div>
+            )}
+
+            {state.writingPrompt && promptById(state.writingPrompt) && !state.circlePromptId && !focusMode && (
+              <PromptCard
+                promptId={state.writingPrompt}
+                onChange={(id) => setWritingPrompt(id)}
+                onClose={() => setWritingPrompt(null)}
+                onUseTitle={(title) => update({ title })}
+                canUseTitle={isDraft && !state.title.trim()}
+                quiet={hasContent}
+                compact={!isDraft}
+              />
             )}
 
             {/* ── Cover image ──────────────────────────── */}

@@ -18,6 +18,16 @@ export interface WhatsNewItem {
 
 export const WHATS_NEW: WhatsNewItem[] = [
   {
+    id: "2026-12-10-writing-prompts",
+    date: "2026-12-10",
+    title: "Need an idea? Writing prompts",
+    body: "Not sure what to write about? A new entry now has \u201cNeed an idea?\u201d beside the date. It puts a card above your page with this week\u2019s prompt, which is the same for everyone on Inkwell, so you can read what other people made of it. If it isn\u2019t for you, draw another: a memory, today, a letter, a list, an opinion, or something made up. There are more than two hundred. The card stays above the page and never goes into your entry\u2019s text. Thanks to the person who asked for it.",
+    howTo: "In the editor, choose \u201cNeed an idea?\u201d beside the date, or type /prompt on a new line. On a phone, the Write button also offers this week\u2019s prompt. An entry written with the card out says which prompt it came from; put the card away with the \u2715 if you\u2019d rather it didn\u2019t.",
+    href: "/editor?prompt=week",
+    cta: "This week\u2019s prompt",
+    tag: "Writing",
+  },
+  {
     id: "2026-12-09-import-anywhere",
     date: "2026-12-09",
     title: "Bring your blog from almost anywhere",

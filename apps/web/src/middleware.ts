@@ -27,6 +27,7 @@ const APP_ROUTES = [
   "/pen-pals", "/developers", "/category", "/tag", "/manage", "/fediverse",
   "/help", "/ai", "/gazette", "/switch", "/readers", "/whats-new", "/preview",
   "/arrange", "/stamp-album", "/you", "/unsubscribe", "/delete-account", "/child-safety",
+  "/prompts",
 ];
 
 // In-memory cache for custom domain resolution.

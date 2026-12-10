@@ -23269,3 +23269,337 @@ body[data-focus-mode] .index-rail { display: none; }
 @media (prefers-reduced-motion: reduce) {
   body[data-nav="tabs"] .mobile-top-bar-shell { transition: none; }
 }
+
+/* ─── Writing prompts ─────────────────────────────────────────────────────
+   "Need an idea?" in the editor: an index card above the page
+   (app/editor/prompt-card.tsx), and the same card on a prompt's own page
+   (app/prompts). Its own paper tokens, so it reads the same on every theme. */
+.prompt-card,
+.prompt-page {
+  --pc-paper: #fffdf6;
+  --pc-edge: #e9e0cb;
+  --pc-rule: rgba(205, 92, 92, 0.5);
+  --pc-ink: #2a2622;
+  --pc-soft: rgba(42, 38, 34, 0.64);
+  --pc-accent: #2d4a8a;
+  --pc-chip: rgba(42, 38, 34, 0.06);
+  --pc-shadow: 0 1px 2px rgba(60, 40, 10, 0.07), 0 10px 22px -14px rgba(60, 40, 10, 0.35);
+}
+@media (prefers-color-scheme: dark) {
+  .prompt-card,
+  .prompt-page {
+    --pc-paper: #24211c;
+    --pc-edge: #3a342b;
+    --pc-rule: rgba(214, 110, 110, 0.42);
+    --pc-ink: #ece6da;
+    --pc-soft: rgba(236, 230, 218, 0.66);
+    --pc-accent: #9db8f0;
+    --pc-chip: rgba(236, 230, 218, 0.08);
+    --pc-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 22px -14px rgba(0, 0, 0, 0.8);
+  }
+}
+
+.prompt-card {
+  position: relative;
+  margin: 0 0 1.5rem;
+  padding: 0.625rem 1.125rem 0.875rem;
+  color: var(--pc-ink);
+  background-color: var(--pc-paper);
+  /* An index card: one red rule under the heading. */
+  background-image: linear-gradient(var(--pc-rule), var(--pc-rule));
+  background-size: 100% 1px;
+  background-position: 0 2.375rem;
+  background-repeat: no-repeat;
+  border: 1px solid var(--pc-edge);
+  border-radius: 4px;
+  box-shadow: var(--pc-shadow);
+  animation: prompt-card-out 0.28s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+@keyframes prompt-card-out {
+  from { opacity: 0; transform: translateY(-8px) rotate(-0.6deg); }
+  to { opacity: 1; transform: none; }
+}
+
+.prompt-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  height: 1.75rem;
+}
+.prompt-card-label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+  min-width: 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pc-accent);
+  white-space: nowrap;
+}
+.prompt-card-aside {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-lora, Georgia, serif);
+  font-size: 0.8125rem;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--pc-soft);
+}
+.prompt-card-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-right: -0.5rem;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--pc-soft);
+  cursor: pointer;
+}
+.prompt-card-close:hover { background: var(--pc-chip); color: var(--pc-ink); }
+
+.prompt-card-body {
+  padding-top: 1rem;
+  animation: prompt-card-turn 0.24s ease-out both;
+}
+@keyframes prompt-card-turn {
+  from { opacity: 0; transform: translateX(10px); }
+  to { opacity: 1; transform: none; }
+}
+.prompt-card-title {
+  margin: 0;
+  font-family: var(--font-lora, Georgia, serif);
+  font-size: 1.375rem;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--pc-ink);
+  overflow-wrap: anywhere;
+}
+.prompt-card-text {
+  margin: 0.375rem 0 0;
+  max-width: 38rem;
+  font-family: var(--font-lora, Georgia, serif);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--pc-ink);
+}
+.prompt-card-shared {
+  margin: 0.5rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--pc-soft);
+}
+.prompt-card-shared a { color: var(--pc-accent); text-decoration: none; white-space: nowrap; }
+.prompt-card-shared a:hover { text-decoration: underline; }
+
+.prompt-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.125rem;
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+}
+.prompt-card-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 1.75rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--pc-accent);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.prompt-card-actions button:hover { text-decoration: underline; }
+.prompt-card-another svg { transition: transform 0.35s ease; }
+.prompt-card-another:hover svg { transform: rotate(90deg); }
+
+.prompt-card-decks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.625rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--pc-edge);
+}
+.prompt-card-deck {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--pc-edge);
+  border-radius: 999px;
+  background: var(--pc-paper);
+  color: var(--pc-soft);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.prompt-card-deck:hover { color: var(--pc-ink); border-color: var(--pc-soft); }
+.prompt-card-deck[aria-pressed="true"] {
+  background: var(--pc-accent);
+  border-color: var(--pc-accent);
+  color: var(--pc-paper);
+}
+.prompt-card :is(button, a):focus-visible {
+  outline: 2px solid var(--pc-accent);
+  outline-offset: 2px;
+}
+
+/* A published entry: just the line saying which prompt it came from. */
+.prompt-card--compact { padding-bottom: 0.75rem; }
+.prompt-card--compact .prompt-card-title { font-size: 1.125rem; }
+.prompt-card--compact .prompt-card-body { padding-top: 0.875rem; }
+
+@media (max-width: 640px) {
+  .prompt-card { padding: 0.5rem 0.875rem 0.75rem; margin-bottom: 1.125rem; }
+  .prompt-card-title { font-size: 1.25rem; }
+  .prompt-card-text { font-size: 1rem; }
+  /* One row that scrolls sideways, so the card stays short above the keyboard. */
+  .prompt-card-decks {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -0.875rem;
+    padding-inline: 0.875rem;
+    scrollbar-width: none;
+  }
+  .prompt-card-decks::-webkit-scrollbar { display: none; }
+  .prompt-card-deck { flex: none; padding: 0.375rem 0.875rem; }
+  .prompt-card-actions button { min-height: 2.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prompt-card, .prompt-card-body { animation: none; }
+  .prompt-card-another svg { transition: none; }
+}
+
+/* The quiet way in, at the end of the editor's date line. */
+.editor-dateline:has(.prompt-invite) {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.prompt-invite {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex: none;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+  cursor: pointer;
+}
+.prompt-invite svg { position: relative; top: 1px; }
+.prompt-invite:hover { text-decoration: underline; }
+.prompt-invite:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+@media (max-width: 640px) {
+  .prompt-invite { font-size: 13px; min-height: 1.75rem; }
+}
+
+/* The line on an entry written from a prompt: a tiny index card for its mark. */
+.entry-grew-from--prompt::before {
+  width: 11px;
+  height: 8px;
+  background: #fffdf6;
+  border: 1px solid rgba(60, 40, 10, 0.28);
+  border-top: 2px solid rgba(205, 92, 92, 0.75);
+  box-shadow: none;
+  border-radius: 1px;
+}
+
+/* A prompt's own page (app/prompts/[id]). */
+.prompt-page-top {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.75rem 1rem 0.5rem;
+}
+.prompt-page-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0 0 1.25rem;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.prompt-page-kicker a { color: var(--muted); text-decoration: none; }
+.prompt-page-kicker a:hover { text-decoration: underline; color: var(--foreground); }
+.prompt-card--page { padding: 0.75rem 1.5rem 1.375rem; margin-bottom: 1.25rem; animation: none; }
+.prompt-card--page .prompt-card-body { animation: none; padding-top: 1.25rem; }
+.prompt-card--page .prompt-card-title { font-size: 1.875rem; }
+.prompt-card--page .prompt-card-text { font-size: 1.1875rem; margin-top: 0.625rem; }
+.prompt-page-write {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 1.25rem;
+}
+.prompt-page-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  background: var(--pc-accent);
+  color: var(--pc-paper);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.prompt-page-button:hover { filter: brightness(1.08); }
+.prompt-page-link { color: var(--pc-accent); font-size: 0.875rem; text-decoration: none; }
+.prompt-page-link:hover { text-decoration: underline; }
+.prompt-page-count {
+  margin: 0;
+  font-family: var(--font-lora, Georgia, serif);
+  font-style: italic;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+.prompt-page-earlier {
+  max-width: 44rem;
+  margin: 2rem auto 0;
+  padding: 0 1rem 3rem;
+}
+.prompt-page-earlier h2 {
+  margin: 0 0 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.prompt-page-earlier ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+.prompt-page-earlier a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground);
+  text-decoration: none;
+}
+.prompt-page-earlier a:hover .prompt-page-earlier-title { text-decoration: underline; }
+.prompt-page-earlier-title { font-family: var(--font-lora, Georgia, serif); font-style: italic; font-size: 1.0625rem; }
+.prompt-page-earlier-week { flex: none; font-size: 0.8125rem; color: var(--muted); }
+@media (max-width: 640px) {
+  .prompt-card--page { padding: 0.5rem 1rem 1.125rem; }
+  .prompt-card--page .prompt-card-title { font-size: 1.5rem; }
+  .prompt-card--page .prompt-card-text { font-size: 1.0625rem; }
+}
+
+/* The admin overview note about the weekly prompts is a link. */
+a.adm-attention-row { text-decoration: none; }

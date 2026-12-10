@@ -101,6 +101,7 @@ const MEMBER_PAGES: Page[] = [
   { label: "Letters", href: "/letters", words: "messages dm mail inbox" },
   { label: "Pen Pals", href: "/pen-pals", words: "friends followers following" },
   { label: "Write an entry", href: "/editor", words: "new post editor compose" },
+  { label: "This week\u2019s writing prompt", href: "/prompts", words: "prompt idea inspiration what to write" },
   { label: "Drafts", href: "/drafts", words: "unpublished" },
   { label: "Posts", href: "/manage", words: "manage bulk my entries spreadsheet" },
   { label: "Bookmarks", href: "/saved", words: "saved reading list" },

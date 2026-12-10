@@ -39,6 +39,7 @@ export const FEATURES = [
   "trick_or_treat",
   "advent_calendar",
   "reading_digest",
+  "writing_prompts",
 ] as const;
 
 export type Feature = (typeof FEATURES)[number];
