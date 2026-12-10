@@ -226,5 +226,3 @@ Version 1.0 = the app's `version` in `apps/mobile/app.config.ts` (bump
 `ios.buildNumber` for every upload). Build: Xcode → Product → Archive →
 Distribute App → App Store Connect. Test with TestFlight on your iPhone
 (including a sandbox purchase of Plus) before **Add for Review**.
-
-**Known bug, not yet fixed (found 2026-12-10):** after signing out *inside the app*, opening an emailed sign-in link in the app uses the link up but leaves you on the sign-in page. A fresh install signs in fine from the link, and the code box always works. Likely cause: `sharedCookiesEnabled` in `InkwellWebView.tsx` copies the old, signed-out session cookie back into a newly opened page. Fix and check in the simulator (sign out, then sign in with a link) before the next build.
