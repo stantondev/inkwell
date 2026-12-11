@@ -121,16 +121,43 @@ defmodule Inkwell.Push do
 
   @doc "One Oban job per phone, like deliver/2 for browsers."
   def deliver_to_devices(user_id, payload) when is_map(payload) do
-    user_id
-    |> list_devices()
-    |> Enum.filter(&sender_configured?/1)
-    |> Enum.each(fn device ->
-      %{device_id: device.id, payload: payload}
+    devices = user_id |> list_devices() |> Enum.filter(&sender_configured?/1)
+
+    # iPhones show the number on the app's icon only if the push carries it
+    # (the app can set it itself only while it's open), so count once here.
+    ios_payload =
+      if Enum.any?(devices, &(&1.platform == "ios")),
+        do: Map.put(payload, :app_badge, app_badge(user_id)),
+        else: payload
+
+    Enum.each(devices, fn device ->
+      %{device_id: device.id, payload: if(device.platform == "ios", do: ios_payload, else: payload)}
       |> Inkwell.Workers.FcmPushWorker.new()
       |> Oban.insert()
     end)
 
     :ok
+  end
+
+  @doc """
+  The number for the app's icon: unread notifications plus conversations
+  with unread letters (muted ones left out), the same total the app shows
+  while open. nil when the member hides notification badges.
+  """
+  def app_badge(user_id) do
+    case Repo.get(Inkwell.Accounts.User, user_id) do
+      %{settings: %{"hide_notification_badges" => true}} ->
+        nil
+
+      nil ->
+        nil
+
+      _user ->
+        Inkwell.Accounts.count_unread_notifications(user_id) +
+          Inkwell.Letters.count_unread_letters(user_id)
+    end
+  rescue
+    _ -> nil
   end
 
   @doc "True when either kind of push (browsers or the app) can be sent."

@@ -617,11 +617,32 @@ defmodule Inkwell.Accounts do
     end
   end
 
+  # A notification just inserted still has the atom keys it was built with;
+  # one read back from the database has string keys. Accept either, and
+  # treat a blank value as missing.
+  defp notification_data(notification, path) do
+    Enum.reduce_while(path, notification.data, fn key, acc ->
+      value =
+        case acc do
+          %{} -> Map.get(acc, key) || Map.get(acc, String.to_existing_atom(key))
+          _ -> nil
+        end
+
+      if is_nil(value), do: {:halt, nil}, else: {:cont, value}
+    end)
+    |> case do
+      "" -> nil
+      value -> value
+    end
+  rescue
+    ArgumentError -> nil
+  end
+
   defp resolve_push_actor_name(notification) do
     cond do
       notification.actor_id == nil and is_map(notification.data) ->
-        get_in(notification.data, ["remote_actor", "display_name"]) ||
-          get_in(notification.data, ["remote_actor", "username"]) ||
+        notification_data(notification, ["remote_actor", "display_name"]) ||
+          notification_data(notification, ["remote_actor", "username"]) ||
           "Someone"
 
       notification.actor_id != nil ->
@@ -638,8 +659,8 @@ defmodule Inkwell.Accounts do
   defp resolve_actor_username(notification) do
     cond do
       notification.actor_id == nil and is_map(notification.data) ->
-        username = get_in(notification.data, ["remote_actor", "username"])
-        domain = get_in(notification.data, ["remote_actor", "domain"])
+        username = notification_data(notification, ["remote_actor", "username"])
+        domain = notification_data(notification, ["remote_actor", "domain"])
         if username && domain, do: "#{username}@#{domain}", else: username
 
       notification.actor_id != nil ->

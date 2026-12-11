@@ -125,12 +125,21 @@ defmodule Inkwell.Push.Apns do
     url = data[:url] || data["url"] || "/notifications"
     tag = to_string(get.(:tag) || "inkwell")
 
+    aps = %{
+      alert: %{title: get.(:title) || "Inkwell", body: get.(:body) || ""},
+      sound: "default",
+      "thread-id": tag
+    }
+
+    # The number on the app's icon (Push.app_badge/1). Absent = leave it alone.
+    aps =
+      case get.(:app_badge) do
+        n when is_integer(n) and n >= 0 -> Map.put(aps, :badge, n)
+        _ -> aps
+      end
+
     %{
-      aps: %{
-        alert: %{title: get.(:title) || "Inkwell", body: get.(:body) || ""},
-        sound: "default",
-        "thread-id": tag
-      },
+      aps: aps,
       body: %{url: to_string(url)},
       collapse_id: tag
     }

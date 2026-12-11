@@ -114,4 +114,53 @@ defmodule Inkwell.PushApnsTest do
 
     assert_received {:apns, "production", _, %{"aps" => %{"alert" => %{"title" => "New ink"}}}, _}
   end
+
+  test "the push carries the unread count for the app's icon" do
+    stub_apns(%{})
+    writer = create_user()
+    reader = create_user()
+    {:ok, _} = Push.register_device(writer.id, nil, %{"token" => @token, "platform" => "ios"})
+
+    {:ok, _} = Inkwell.Accounts.create_notification(%{type: :ink, user_id: writer.id, actor_id: reader.id})
+    assert_received {:apns, _, _, %{"aps" => %{"badge" => 1}}, _}
+
+    {:ok, _} = Inkwell.Accounts.create_notification(%{type: :ink, user_id: writer.id, actor_id: create_user().id})
+    assert_received {:apns, _, _, %{"aps" => %{"badge" => 2}}, _}
+  end
+
+  test "no number on the icon for a member who hides notification badges" do
+    stub_apns(%{})
+    writer = create_user()
+    writer |> Ecto.Changeset.change(settings: %{"hide_notification_badges" => true}) |> Repo.update!()
+    {:ok, _} = Push.register_device(writer.id, nil, %{"token" => @token, "platform" => "ios"})
+
+    {:ok, _} = Inkwell.Accounts.create_notification(%{type: :ink, user_id: writer.id, actor_id: create_user().id})
+
+    assert_received {:apns, _, _, %{"aps" => aps}, _}
+    refute Map.has_key?(aps, "badge")
+  end
+
+  test "a push about someone on the fediverse or Bluesky names them" do
+    stub_apns(%{})
+    writer = create_user()
+    {:ok, _} = Push.register_device(writer.id, nil, %{"token" => @token, "platform" => "ios"})
+
+    {:ok, _} =
+      Inkwell.Accounts.create_notification(%{
+        type: :ink,
+        user_id: writer.id,
+        data: %{remote_actor: %{display_name: "Ada Lovelace", username: "ada", domain: "mastodon.social"}}
+      })
+
+    assert_received {:apns, _, _, %{"aps" => %{"alert" => %{"body" => "Ada Lovelace inked your entry"}}}, _}
+
+    {:ok, _} =
+      Inkwell.Accounts.create_notification(%{
+        type: :comment,
+        user_id: writer.id,
+        data: %{remote_actor: %{display_name: "", username: "andrew.bsky.social", domain: "bsky.app"}}
+      })
+
+    assert_received {:apns, _, _, %{"aps" => %{"alert" => %{"body" => "andrew.bsky.social commented on your entry"}}}, _}
+  end
 end
