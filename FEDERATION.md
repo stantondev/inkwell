@@ -165,7 +165,7 @@ Entries imported from LiveJournal, Dreamwidth, WordPress, Medium or Substack kee
 
 ### Note (stickies)
 
-Stickies (short posts, up to 500 characters, no title) are sent as `Note`s with the full text, so Mastodon shows them whole. Their ids are also `/entries/{uuid}`.
+Stickies (short posts, up to 500 characters, no title) are sent as `Note`s with the full text, so Mastodon shows them whole. Their ids are also `/entries/{uuid}`. A sticky can carry one photo, sent as the Note's `attachment` (one `Image` with `url`, `mediaType`, and `name` when the writer described it); a sticky that is only a photo has empty `content`.
 
 ### Note (comments)
 

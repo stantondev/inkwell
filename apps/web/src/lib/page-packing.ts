@@ -9,7 +9,9 @@ function estimateWeight(entry: JournalEntry): number {
   // half-page, a full 500 characters about a third.
   if (entry.kind === "sticky") {
     const len = entry.body_html ? entry.body_html.replace(/<[^>]+>/g, "").length : 0;
-    return 1.1 + (len > 120 ? 0.4 : 0) + (len > 300 ? 0.5 : 0);
+    // A photo is a small print beside the words; alone, it's a little taller.
+    const photo = entry.cover_image_id ? (len === 0 ? 0.5 : 0.2) : 0;
+    return 1.1 + (len > 120 ? 0.4 : 0) + (len > 300 ? 0.5 : 0) + photo;
   }
 
   let weight = 1; // base: author row + date + actions

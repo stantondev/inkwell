@@ -123,7 +123,8 @@ defmodule Inkwell.Journals.Entry do
     |> String.trim()
   end
 
-  # A sticky has no title, a short plain body, and one of the paper colors.
+  # A sticky has no title, a short plain body, one of the paper colors, and
+  # optionally one photo (kept in cover_image_id / cover_image_alt).
   # Things only journal entries have (series, category, cover, drafts) are
   # left off by StickyController; this is the backstop.
   # "Circle members only" needs a circle to be members of, and a post in a
@@ -200,7 +201,8 @@ defmodule Inkwell.Journals.Entry do
         changeset
         |> then(fn cs ->
           cond do
-            text == "" -> add_error(cs, :body_html, "can't be empty")
+            # A sticky can be just a photo.
+            text == "" and is_nil(get_field(cs, :cover_image_id)) -> add_error(cs, :body_html, "can't be empty")
             String.length(text) > @sticky_max_chars ->
               add_error(cs, :body_html, "should be at most #{@sticky_max_chars} characters")
             true -> cs

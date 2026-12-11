@@ -18,6 +18,14 @@ export interface WhatsNewItem {
 
 export const WHATS_NEW: WhatsNewItem[] = [
   {
+    id: "2026-12-11-sticky-photos",
+    date: "2026-12-11",
+    title: "Photos on stickies",
+    body: "A sticky can now carry a photo. In Feed, Explore and on your corkboard it shows as a little print taped to the note, so the note keeps its shape whatever the picture. Open the sticky and you see the whole picture; click it to see it full screen. A sticky can be just a photo, with no words at all. Thanks to Tim for asking.",
+    howTo: "Open a sticky and choose the picture button beside the paper colours, or paste or drop a picture onto the note. You can describe it for people who can\u2019t see it. One photo per sticky; editing a sticky lets you change it or take it off.",
+    tag: "Writing",
+  },
+  {
     id: "2026-12-10-iphone-app",
     date: "2026-12-10",
     title: "Inkwell is on the App Store",

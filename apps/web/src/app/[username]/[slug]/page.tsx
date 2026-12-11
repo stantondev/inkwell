@@ -945,7 +945,7 @@ function StickyPage({
           {isOwnEntry && (
             <StickyActions
               username={username}
-              sticky={{ id: entry.id, body_html: entry.body_html, sticky_color: entry.sticky_color, privacy: entry.privacy }}
+              sticky={{ id: entry.id, body_html: entry.body_html, sticky_color: entry.sticky_color, privacy: entry.privacy, image_id: entry.cover_image_id, image_alt: entry.cover_image_alt }}
             />
           )}
           {!isOwnEntry && isAdmin && <EntryActions entryId={entry.id} username={username} showEdit={false} />}

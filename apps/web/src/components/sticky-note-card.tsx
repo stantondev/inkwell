@@ -4,6 +4,7 @@ import { ContentWarning } from "@/components/content-warning";
 import { EntryContent } from "@/components/entry-content";
 import { StampDisplay } from "@/components/stamp-display";
 import { StickyClickArea } from "@/components/sticky-click-area";
+import { StickyPhoto } from "@/components/sticky-photo";
 import type { JournalEntry } from "@/components/journal-entry-card";
 import { stickyTilt } from "@/lib/stickies";
 
@@ -54,12 +55,16 @@ interface StickyNoteCardProps {
 
 /**
  * A Sticky: a short post drawn as a sticky note stuck into the journal.
- * No title, no cover. The paper color is the writer's choice.
+ * No title. The paper color is the writer's choice, and it can carry one
+ * photo (the entry's cover image), shown as a small print here and in full on
+ * the sticky's own page.
  */
 export function StickyNoteCard({ entry, actions, translatedBody, isOwn = false, isNew = false, readId, variant = "feed" }: StickyNoteCardProps) {
   const href = `/${entry.author.username}/${entry.slug ?? entry.id}`;
   const color = entry.sticky_color || "yellow";
   const expanded = entry.expanded_into;
+  const html = translatedBody || entry.body_html || "";
+  const hasWords = html.replace(/<[^>]+>/g, "").trim().length > 0;
 
   const className = `sticky-note sticky-note--${color} sticky-note--${variant}`;
   const style = { "--sticky-tilt": `${stickyTilt(entry.id)}deg` } as React.CSSProperties;
@@ -105,11 +110,18 @@ export function StickyNoteCard({ entry, actions, translatedBody, isOwn = false, 
         )}
 
         <ContentWarning isSensitive={!!entry.is_sensitive} contentWarning={entry.content_warning} compact>
-          <EntryContent
-            html={translatedBody || entry.body_html}
-            entryId={entry.id}
-            className="sticky-note-body"
-          />
+          <div className="sticky-note-content">
+            {entry.cover_image_id && (
+              <StickyPhoto
+                stickyId={entry.id}
+                imageId={entry.cover_image_id}
+                alt={entry.cover_image_alt}
+                variant={variant}
+                solo={!hasWords}
+              />
+            )}
+            {hasWords && <EntryContent html={html} entryId={entry.id} className="sticky-note-body" />}
+          </div>
         </ContentWarning>
 
         {(expanded || (isOwn && variant !== "board")) && (

@@ -17,7 +17,20 @@ export interface JotEditDetail {
   text?: string;
   sticky_color?: string | null;
   privacy?: string;
+  /** The sticky's photo (the entry's cover image) and its description. */
+  image_id?: string | null;
+  image_alt?: string | null;
 }
+
+/** The picture on the sticky being written: uploaded (`id`) or on its way. */
+interface JotPhoto {
+  id: string | null;
+  /** What to show in the composer: the uploaded picture, or the local file while it uploads. */
+  preview: string;
+}
+
+const PHOTO_TYPES = "image/png,image/jpeg,image/gif,image/webp,image/avif";
+const ALT_MAX = 1500;
 
 /** Window event fired after a sticky is posted or edited; detail is the API entry. */
 export const STICKY_SAVED_EVENT = "inkwell-sticky-saved";
@@ -62,6 +75,13 @@ export function JotComposer() {
   const [error, setError] = useState("");
   const [posted, setPosted] = useState<{ href: string; edited: boolean } | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [photo, setPhoto] = useState<JotPhoto | null>(null);
+  const [alt, setAlt] = useState("");
+  const [photoNote, setPhotoNote] = useState("");
+  const [dropping, setDropping] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  // Only the newest upload may land: a second pick, or removing the picture, cancels the first.
+  const uploadSeq = useRef(0);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -76,6 +96,43 @@ export function JotComposer() {
     insertMention,
   } = useMentionAutocomplete({ textareaRef, text, setText });
 
+  const clearPhoto = useCallback(() => {
+    uploadSeq.current++;
+    setPhoto((p) => {
+      if (p?.preview.startsWith("blob:")) URL.revokeObjectURL(p.preview);
+      return null;
+    });
+    setAlt("");
+    setPhotoNote("");
+  }, []);
+
+  // Add (or swap in) a picture: show it at once, upload it behind.
+  const addPhoto = useCallback(async (file: File | null | undefined) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setPhotoNote("Only pictures can go on a sticky.");
+      return;
+    }
+    const seq = ++uploadSeq.current;
+    const local = URL.createObjectURL(file);
+    setPhotoNote("");
+    setPhoto((p) => {
+      if (p?.preview.startsWith("blob:")) URL.revokeObjectURL(p.preview);
+      return { id: null, preview: local };
+    });
+    // Loaded on demand: the uploader shares a module with the entry editor's tools.
+    const { uploadImageFile } = await import("@/lib/image-paste");
+    const result = await uploadImageFile(file);
+    if (seq !== uploadSeq.current) return;
+    if (result.ok) {
+      setPhoto({ id: result.id, preview: local });
+    } else {
+      URL.revokeObjectURL(local);
+      setPhoto(null);
+      setPhotoNote(result.message);
+    }
+  }, []);
+
   // Open (new or edit) from anywhere
   useEffect(() => {
     function onOpen(e: Event) {
@@ -87,19 +144,25 @@ export function JotComposer() {
         setText(htmlToText(detail.body_html ?? ""));
         setColor((STICKY_COLORS.find((c) => c.id === detail.sticky_color)?.id ?? "yellow") as StickyColor);
         setPrivacy(detail.privacy && PRIVACY_OPTIONS.some((p) => p.id === detail.privacy) ? detail.privacy : "public");
+        uploadSeq.current++;
+        setPhoto(detail.image_id ? { id: detail.image_id, preview: `/api/images/${detail.image_id}` } : null);
+        setAlt(detail.image_alt ?? "");
+        setPhotoNote("");
       } else if (detail?.text) {
         setEditing(null);
         setText(detail.text.slice(0, STICKY_MAX_CHARS));
+        if (editing) clearPhoto();
       } else if (editing) {
         // Leaving an edit: start a fresh sticky rather than reusing the old text
         setEditing(null);
         setText("");
+        clearPhoto();
       }
       setOpen(true);
     }
     window.addEventListener(OPEN_JOT_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_JOT_EVENT, onOpen);
-  }, [editing]);
+  }, [editing, clearPhoto]);
 
   // Focus the textarea when it opens. The page behind stays scrollable, and
   // the note can be picked up and moved, so you can see what you're writing about.
@@ -140,7 +203,8 @@ export function JotComposer() {
 
   const length = text.trim().length;
   const over = length > STICKY_MAX_CHARS;
-  const canPost = length > 0 && !over && !saving;
+  const uploading = !!photo && !photo.id;
+  const canPost = (length > 0 || !!photo?.id) && !over && !saving && !uploading;
 
   async function submit() {
     if (!canPost) return;
@@ -150,7 +214,13 @@ export function JotComposer() {
       const res = await fetch(editing ? `/api/stickies/${editing}` : "/api/stickies", {
         method: editing ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ body: text, color, privacy }),
+        body: JSON.stringify({
+          body: text,
+          color,
+          privacy,
+          // An edit always says what the picture is now (null takes it off).
+          ...(photo?.id ? { image_id: photo.id, image_alt: alt.trim() } : editing ? { image_id: null } : {}),
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -162,6 +232,7 @@ export function JotComposer() {
       setPosted({ href: `/${entry.author.username}/${entry.slug}`, edited: !!editing });
       setText("");
       setEditing(null);
+      clearPhoto();
       setOpen(false);
       router.refresh();
     } catch {
@@ -179,6 +250,30 @@ export function JotComposer() {
     }
   }
 
+  // A picture pasted into the note (a screenshot, a copied photo) goes on it.
+  function onPaste(e: React.ClipboardEvent<HTMLTextAreaElement>) {
+    const file = Array.from(e.clipboardData?.files ?? []).find((f) => f.type.startsWith("image/"));
+    if (!file) return;
+    e.preventDefault();
+    addPhoto(file);
+  }
+
+  function onDragOver(e: React.DragEvent<HTMLDivElement>) {
+    if (!Array.from(e.dataTransfer?.types ?? []).includes("Files")) return;
+    e.preventDefault();
+    setDropping(true);
+  }
+
+  function onDrop(e: React.DragEvent<HTMLDivElement>) {
+    if (!Array.from(e.dataTransfer?.types ?? []).includes("Files")) return;
+    e.preventDefault();
+    setDropping(false);
+    const files = Array.from(e.dataTransfer.files ?? []);
+    const file = files.find((f) => f.type.startsWith("image/"));
+    if (file) addPhoto(file);
+    else if (files.length > 0) setPhotoNote("Only pictures can go on a sticky.");
+  }
+
   // Esc closes; Tab stays inside the note
   function onDialogKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
     if (e.key === "Escape" && !showDropdown) {
@@ -188,7 +283,7 @@ export function JotComposer() {
     }
     if (e.key === "Tab" && dialogRef.current) {
       const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
-        'textarea, select, button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+        'textarea, input:not([type="file"]), select, button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
       );
       if (focusable.length === 0) return;
       const first = focusable[0];
@@ -213,7 +308,10 @@ export function JotComposer() {
           <div className="jot-wrap">
             <div
               ref={dialogRef}
-              className={`jot-dialog${move.dragging ? " is-dragging" : ""}`}
+              className={`jot-dialog${move.dragging ? " is-dragging" : ""}${dropping ? " is-dropping" : ""}`}
+              onDragOver={onDragOver}
+              onDragLeave={() => setDropping(false)}
+              onDrop={onDrop}
               style={{ translate: `${move.offset.x}px ${move.offset.y}px` }}
               onPointerDown={move.onPointerDown}
               role="dialog"
@@ -227,11 +325,12 @@ export function JotComposer() {
                   <div className="relative">
                     <textarea
                       ref={textareaRef}
-                      className="jot-textarea"
+                      className={`jot-textarea${photo ? " has-photo" : ""}`}
                       value={text}
                       onChange={handleMentionChange}
                       onKeyDown={onKeyDown}
-                      placeholder="What's on your mind?"
+                      onPaste={onPaste}
+                      placeholder={photo ? "Say something about it (or don't)" : "What's on your mind?"}
                       aria-label="Sticky text"
                       maxLength={STICKY_MAX_CHARS + 200}
                     />
@@ -240,7 +339,62 @@ export function JotComposer() {
                     )}
                   </div>
 
+                  {photo && (
+                    <div className="jot-photo">
+                      <div className={`jot-photo-print${uploading ? " is-uploading" : ""}`}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={photo.preview} alt="" draggable={false} />
+                        <button type="button" className="jot-photo-remove" onClick={clearPhoto} aria-label="Take the picture off" title="Take the picture off">
+                          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+                        </button>
+                      </div>
+                      <div className="jot-photo-side">
+                        {uploading ? (
+                          <span className="jot-photo-status" role="status">Adding your picture…</span>
+                        ) : (
+                          <>
+                            <input
+                              type="text"
+                              className="jot-photo-alt"
+                              value={alt}
+                              onChange={(e) => setAlt(e.target.value.slice(0, ALT_MAX))}
+                              placeholder="Describe it (optional)"
+                              aria-label="Describe the picture for people who can't see it"
+                            />
+                            <span className="jot-photo-status">Shown small on the note, full size when it's opened.</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                  {photoNote && <p className="jot-error" role="alert">{photoNote}</p>}
+
                   <div className="jot-toolbar">
+                    <input
+                      ref={fileRef}
+                      type="file"
+                      accept={PHOTO_TYPES}
+                      className="sr-only"
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      onChange={(e) => {
+                        addPhoto(e.target.files?.[0]);
+                        e.target.value = "";
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="jot-photo-button"
+                      onClick={() => fileRef.current?.click()}
+                      aria-label={photo ? "Change the picture" : "Add a picture"}
+                      title={photo ? "Change the picture" : "Add a picture"}
+                    >
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="3" y="4.5" width="18" height="15" rx="2" />
+                        <circle cx="8.5" cy="10" r="1.6" />
+                        <path d="M21 15.5l-4.6-4.6a1 1 0 0 0-1.4 0L7 19" />
+                      </svg>
+                    </button>
                     <div className="jot-swatches" role="radiogroup" aria-label="Paper color">
                       {STICKY_COLORS.map((c) => (
                         <button

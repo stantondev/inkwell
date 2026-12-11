@@ -121,6 +121,80 @@ defmodule InkwellWeb.StickyTest do
     end
   end
 
+  describe "photos" do
+    defp picture(user) do
+      Repo.insert!(%Inkwell.Journals.EntryImage{
+        user_id: user.id,
+        data: "data:image/png;base64,AAAA",
+        content_type: "image/png",
+        byte_size: 3
+      })
+    end
+
+    test "a sticky can carry one of the writer's pictures, with a description" do
+      user = create_user()
+      image = picture(user)
+      sticky = stick(user, %{body: "The view today", image_id: image.id, image_alt: "  Hills in fog  "})
+
+      assert sticky["cover_image_id"] == image.id
+      assert sticky["cover_image_alt"] == "Hills in fog"
+    end
+
+    test "a photo alone is enough, twice in a row too" do
+      user = create_user()
+      one = stick(user, %{body: "", image_id: picture(user).id})
+      two = stick(user, %{body: "", image_id: picture(user).id})
+
+      assert one["body_html"] == "<p></p>"
+      assert one["slug"] && two["slug"] && one["slug"] != two["slug"]
+    end
+
+    test "someone else's picture, or a made-up id, is refused" do
+      user = create_user()
+      theirs = picture(create_user())
+
+      for id <- [theirs.id, Ecto.UUID.generate(), "nope"] do
+        res = as(user) |> post("/api/stickies", %{body: "Hi", image_id: id}) |> json_response(422)
+        assert res["code"] == "image_not_found"
+      end
+    end
+
+    test "editing keeps the photo unless told otherwise; taking it off needs words left" do
+      user = create_user()
+      image = picture(user)
+      sticky = stick(user, %{body: "Before", image_id: image.id, image_alt: "A cat"})
+
+      kept = as(user) |> patch("/api/stickies/#{sticky["id"]}", %{body: "After"}) |> json_response(200)
+      assert kept["data"]["cover_image_id"] == image.id
+      assert kept["data"]["cover_image_alt"] == "A cat"
+
+      other = picture(user)
+      swapped = as(user) |> patch("/api/stickies/#{sticky["id"]}", %{image_id: other.id, image_alt: ""}) |> json_response(200)
+      assert swapped["data"]["cover_image_id"] == other.id
+      assert swapped["data"]["cover_image_alt"] == nil
+
+      gone = as(user) |> patch("/api/stickies/#{sticky["id"]}", %{image_id: nil}) |> json_response(200)
+      assert gone["data"]["cover_image_id"] == nil
+
+      photo_only = stick(user, %{body: "", image_id: picture(user).id})
+      res = as(user) |> patch("/api/stickies/#{photo_only["id"]}", %{image_id: nil}) |> json_response(422)
+      assert res["error"] =~ "empty"
+    end
+
+    test "the photo goes to the fediverse as the Note's attachment" do
+      user = create_user()
+      image = picture(user)
+      sticky = stick(user, %{body: "Look", image_id: image.id, image_alt: "A cat"})
+
+      note = ActivityBuilder.build_article(Repo.get!(Entry, sticky["id"]), user)
+      assert [%{"type" => "Image", "url" => url, "name" => "A cat"}] = note["attachment"]
+      assert url =~ "/api/images/#{image.id}"
+
+      plain = stick(user, %{body: "No picture"})
+      refute Map.has_key?(ActivityBuilder.build_article(Repo.get!(Entry, plain["id"]), user), "attachment")
+    end
+  end
+
   describe "where stickies show up" do
     test "public stickies are in Explore; friends-only ones aren't" do
       user = create_user()

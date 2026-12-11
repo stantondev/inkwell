@@ -6,8 +6,15 @@ defmodule InkwellWeb.StickyController do
   entry paths. Only writing one is different: the body is plain text, turned
   into HTML here (links, #hashtags, line breaks; @mentions are linked by
   `EntryPublishing` like any entry).
+
+  A sticky can carry one photo: `image_id` (an image the writer uploaded
+  through `POST /api/images`) and `image_alt`. It is stored in the entry's
+  `cover_image_id` / `cover_image_alt`, so cleanup, exports and the fediverse
+  treat it like any cover. A sticky with a photo needs no text.
   """
   use InkwellWeb, :controller
+
+  import Ecto.Query, only: [from: 2]
 
   alias Inkwell.Journals
   alias Inkwell.Journals.Entry
@@ -15,7 +22,7 @@ defmodule InkwellWeb.StickyController do
 
   @max_tags 10
 
-  # POST /api/stickies — {body, privacy?, custom_filter_id?, color?, sensitive?, content_warning?}
+  # POST /api/stickies — {body, privacy?, custom_filter_id?, color?, image_id?, image_alt?, sensitive?, content_warning?}
   def create(conn, params) do
     user = conn.assigns.current_user
     tier = user.subscription_tier || "free"
@@ -36,8 +43,10 @@ defmodule InkwellWeb.StickyController do
       })
       |> EntryController.maybe_clear_custom_filter_id()
 
-    with :ok <- EntryController.check_entry_rate_limit(user.id, tier),
-         :ok <- EntryController.check_duplicate(user.id, body_html),
+    with {:ok, attrs} <- put_image(attrs, params, user.id),
+         :ok <- EntryController.check_entry_rate_limit(user.id, tier),
+         {:ok, attrs} <- photo_only(attrs),
+         :ok <- check_duplicate(user.id, attrs["body_html"]),
          :ok <- EntryController.validate_custom_filter_ownership(attrs, user.id),
          {:ok, entry} <- Journals.create_entry(attrs) do
       EntryController.record_entry_creation(user.id)
@@ -77,7 +86,9 @@ defmodule InkwellWeb.StickyController do
         end)
         |> EntryController.maybe_clear_custom_filter_id()
 
-      with :ok <- EntryController.validate_custom_filter_ownership(attrs, user.id),
+      with {:ok, attrs} <- put_image(attrs, params, user.id),
+           {:ok, attrs} <- photo_only(attrs, entry),
+           :ok <- EntryController.validate_custom_filter_ownership(attrs, user.id),
            {:ok, updated} <- Journals.update_entry(entry, attrs, subscription_tier: user.subscription_tier || "free") do
         updated = EntryPublishing.process_mentions(updated, user.id)
         EntryController.federate_edit(entry, updated, user.id)
@@ -103,6 +114,9 @@ defmodule InkwellWeb.StickyController do
     |> json(%{errors: errors, error: sticky_message(errors, message)})
   end
 
+  defp render_error(conn, {:error, :image_not_found}),
+    do: conn |> put_status(:unprocessable_entity) |> json(%{error: "That picture couldn't be found. Add it again.", code: "image_not_found"})
+
   defp render_error(conn, {:error, :rate_limited}),
     do: conn |> put_status(:too_many_requests) |> json(%{error: "You're posting very fast. Give it a few minutes."})
 
@@ -120,6 +134,53 @@ defmodule InkwellWeb.StickyController do
 
   defp sticky_message(%{body_html: [msg | _]}, _), do: "Your sticky #{msg}."
   defp sticky_message(_, msg), do: msg || "Couldn't save your sticky."
+
+  # The photo. A missing `image_id` key leaves it as it is; null or "" takes it
+  # off; anything else must be a picture this writer uploaded.
+  defp put_image(attrs, params, user_id) do
+    attrs =
+      if Map.has_key?(params, "image_alt"),
+        do: Map.put(attrs, "cover_image_alt", if(is_binary(params["image_alt"]), do: params["image_alt"], else: "")),
+        else: attrs
+
+    case Map.fetch(params, "image_id") do
+      :error ->
+        {:ok, attrs}
+
+      {:ok, blank} when blank in [nil, ""] ->
+        {:ok, Map.put(attrs, "cover_image_id", nil)}
+
+      {:ok, id} when is_binary(id) ->
+        with {:ok, uuid} <- Ecto.UUID.cast(id),
+             true <-
+               Inkwell.Repo.exists?(
+                 from(i in Inkwell.Journals.EntryImage, where: i.id == ^uuid and i.user_id == ^user_id)
+               ) do
+          {:ok, Map.put(attrs, "cover_image_id", uuid)}
+        else
+          _ -> {:error, :image_not_found}
+        end
+
+      _ ->
+        {:error, :image_not_found}
+    end
+  end
+
+  # A sticky that is only a photo still needs a body the rest of the site can
+  # rely on (entries require one), so it gets an empty paragraph.
+  @empty_body "<p></p>"
+
+  defp photo_only(attrs, entry \\ nil) do
+    image = if Map.has_key?(attrs, "cover_image_id"), do: attrs["cover_image_id"], else: entry && entry.cover_image_id
+
+    if attrs["body_html"] == "" and image,
+      do: {:ok, Map.put(attrs, "body_html", @empty_body)},
+      else: {:ok, attrs}
+  end
+
+  # Two photos posted one after the other have the same (empty) words.
+  defp check_duplicate(_user_id, @empty_body), do: :ok
+  defp check_duplicate(user_id, body_html), do: EntryController.check_duplicate(user_id, body_html)
 
   defp color(c) when is_binary(c) do
     if c in Entry.sticky_colors(), do: c, else: "yellow"

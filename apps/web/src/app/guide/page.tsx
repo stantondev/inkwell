@@ -197,7 +197,7 @@ export default function GuidePage() {
           </p>
           <p>
             For a quick thought that doesn&rsquo;t need a title, <strong>jot a
-            sticky</strong> (up to 500 characters). Stickies live on your
+            sticky</strong> (up to 500 characters, with a photo if you like). Stickies live on your
             profile&rsquo;s corkboard and in Feed, and any sticky can grow into a
             full entry later.
           </p>

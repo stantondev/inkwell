@@ -297,17 +297,22 @@ function StickyImage({
   handle,
   meta,
   site,
+  photo,
 }: {
   body: string;
   warning: string | null;
   color: string;
+  /** The sticky's photo (data URI), drawn as a print beside the words. */
+  photo?: string | null;
   avatar: string | null;
   name: string;
   handle: string;
   meta: string;
   site: string;
 }) {
-  const size = body.length > 260 ? 34 : body.length > 140 ? 40 : 48;
+  let size = body.length > 260 ? 34 : body.length > 140 ? 40 : 48;
+  if (photo && size > 38) size = 38;
+  const print = body ? 300 : 320;
   return (
     <div
       style={{
@@ -351,8 +356,27 @@ function StickyImage({
               {warning ? `Content warning: ${truncate(warning, 120)}` : "This sticky has a content warning"}
             </div>
           ) : (
-            <div style={{ display: "block", fontSize: size, color: "#2b2620", lineHeight: 1.4, lineClamp: 7 }}>
-              {truncate(body, 380)}
+            <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: body ? "space-between" : "center" }}>
+              {body ? (
+                <div style={{ display: "block", flex: 1, fontSize: size, color: "#2b2620", lineHeight: 1.4, lineClamp: 7 }}>
+                  {truncate(body, photo ? 240 : 380)}
+                </div>
+              ) : null}
+              {photo ? (
+                <div
+                  style={{
+                    display: "flex",
+                    marginLeft: body ? 44 : 0,
+                    padding: "12px 12px 26px",
+                    backgroundColor: "#fbf9f3",
+                    boxShadow: "0 2px 4px rgba(40,30,15,0.25), 0 12px 20px -8px rgba(40,30,15,0.45)",
+                    transform: "rotate(3deg)",
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+                  <img src={photo} width={print} height={print} style={{ width: print, height: print, objectFit: "cover" }} />
+                </div>
+              ) : null}
             </div>
           )}
         </div>
@@ -527,8 +551,14 @@ async function draw({ params }: { params: Promise<{ username: string; slug: stri
     );
   } else if (isSticky) {
     const color = STICKY_COLORS[entry.sticky_color ?? ""] ?? STICKY_COLORS.yellow;
+    // Never behind a content warning, like covers.
+    const photo =
+      !warning && entry.cover_image_id
+        ? await fetchImageDataUri(`${SERVER_API}/api/images/${encodeURIComponent(entry.cover_image_id)}`, 6_000_000)
+        : null;
     content = (
       <StickyImage
+        photo={photo}
         body={body}
         warning={warning}
         color={color}

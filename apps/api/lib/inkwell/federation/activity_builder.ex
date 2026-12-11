@@ -295,6 +295,13 @@ defmodule Inkwell.Federation.ActivityBuilder do
 
     note = put_tags_and_mentions(note, entry, frontend_host)
 
+    # A sticky's photo goes out as the Note's attachment, the way Mastodon
+    # sends a post with a picture.
+    note =
+      if entry.cover_image_id,
+        do: Map.put(note, "attachment", [cover_image(entry, federation_config(:instance_host))]),
+        else: note
+
     if (Map.get(entry, :sensitive) || false) or (Map.get(entry, :admin_sensitive) || false) do
       note
       |> Map.put("sensitive", true)

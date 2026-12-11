@@ -98,7 +98,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: "stickies",
     question: "What are stickies?",
     answer:
-      'Stickies are short thoughts — no title, up to 500 characters — drawn as sticky notes. Choose the small sticky-note button beside <strong>Write an entry</strong> in the sidebar (or Write &rarr; Sticky on your phone). They show on your profile&rsquo;s corkboard and in Feed, go to Mastodon in full, and any sticky can be expanded into a full entry later. Don&rsquo;t want to see them? Turn them off in <a href="/settings/content-safety">Settings &rarr; Content Safety</a>.',
+      'Stickies are short thoughts — no title, up to 500 characters — drawn as sticky notes. Choose the small sticky-note button beside <strong>Write an entry</strong> in the sidebar (or Write &rarr; Sticky on your phone). A sticky can carry one photo (the picture button beside the paper colours, or paste one in): it shows as a small print on the note and in full when the sticky is opened. They show on your profile&rsquo;s corkboard and in Feed, go to Mastodon in full, and any sticky can be expanded into a full entry later. Don&rsquo;t want to see them? Turn them off in <a href="/settings/content-safety">Settings &rarr; Content Safety</a>.',
     category: "writing",
   },
   {
