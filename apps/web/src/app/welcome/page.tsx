@@ -80,6 +80,7 @@ const HEARD_FROM_OPTIONS: { id: string; label: string }[] = [
   { id: "search", label: "Search" },
   { id: "social", label: "Reddit, Bluesky…" },
   { id: "ai", label: "An AI assistant" },
+  { id: "appstore", label: "App Store / Google Play" },
   { id: "other", label: "Something else" },
 ];
 

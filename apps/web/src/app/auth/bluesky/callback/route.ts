@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { TOKEN_COOKIE } from "@/lib/session";
-import { ATTRIBUTION_COOKIE, readAttribution } from "@/lib/attribution";
+import { ATTRIBUTION_COOKIE, signupAttribution } from "@/lib/attribution";
 
 const API_URL = process.env.API_URL ?? "http://localhost:4000";
 const TOKEN_MAX_AGE = 60 * 60 * 24 * 90; // 90 days
@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
     const res = await fetch(`${API_URL}/api/auth/bluesky/callback`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code, state, iss: params.get("iss"), attribution: readAttribution(request) }),
+      body: JSON.stringify({ code, state, iss: params.get("iss"), attribution: signupAttribution(request) }),
       cache: "no-store",
     });
 

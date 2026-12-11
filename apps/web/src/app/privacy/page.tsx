@@ -527,7 +527,8 @@ export default async function PrivacyPage() {
               account, we save those three things with it so we can tell which places bring people to Inkwell, then
               delete the cookie. It expires after 60 days, isn&apos;t shared with anyone, and isn&apos;t used for
               advertising. The optional &ldquo;How did you find Inkwell?&rdquo; question during signup is stored the
-              same way. Only Inkwell&apos;s admins can see either.
+              same way, and so is whether you created your account in the Inkwell iPhone or Android app. Only
+              Inkwell&apos;s admins can see any of it.
             </li>
           </ul>
           <p className="mt-3">

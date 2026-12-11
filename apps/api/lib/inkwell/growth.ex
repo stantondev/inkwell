@@ -9,6 +9,9 @@ defmodule Inkwell.Growth do
       cookie on a logged-out visitor's first page view and handed to the API
       at signup): the external site that linked to us (host only, never the
       full URL), an optional `?ref=` / `utm_source` tag, and the landing path.
+    * **App**: an account created inside the iPhone or Android app is
+      marked `signup_app` ("ios" / "android"), from the app's user agent
+      (the web server adds it; the browser can't).
     * **Self-reported**: the optional "How did you find Inkwell?" question in
       onboarding (`heard_from`, plus free text for "other").
 
@@ -21,7 +24,7 @@ defmodule Inkwell.Growth do
   alias Inkwell.Journals.Entry
   alias Inkwell.Repo
 
-  @heard_from_options ~w(friend fediverse writer switching search social ai other)
+  @heard_from_options ~w(friend fediverse writer switching search social ai appstore other)
 
   @heard_from_labels %{
     "friend" => "A friend or someone I follow",
@@ -31,6 +34,7 @@ defmodule Inkwell.Growth do
     "search" => "Search engine",
     "social" => "Reddit, Bluesky or another site",
     "ai" => "An AI assistant",
+    "appstore" => "The App Store or Google Play",
     "other" => "Something else"
   }
 
@@ -56,7 +60,7 @@ defmodule Inkwell.Growth do
     attrs = sanitize_attribution(raw)
 
     already =
-      user.signup_referrer_host || user.signup_ref || user.signup_landing_path
+      user.signup_referrer_host || user.signup_ref || user.signup_landing_path || user.signup_app
 
     if already || map_size(attrs) == 0 do
       {:ok, user}
@@ -77,7 +81,12 @@ defmodule Inkwell.Growth do
     |> put_if(:signup_referrer_host, clean_host(raw["host"]))
     |> put_if(:signup_ref, clean_ref(raw["ref"]))
     |> put_if(:signup_landing_path, clean_path(raw["path"]))
+    |> put_if(:signup_app, clean_app(raw["app"]))
   end
+
+  # Set by the web server from the app's user agent, never by the browser.
+  defp clean_app(a) when a in ["ios", "android"], do: a
+  defp clean_app(_), do: nil
 
   defp put_if(map, _k, nil), do: map
   defp put_if(map, k, v), do: Map.put(map, k, v)
@@ -186,6 +195,7 @@ defmodule Inkwell.Growth do
     "search" => {"search", "A search engine (they told us)"},
     "social" => {"social", "Reddit, Bluesky or similar (they told us)"},
     "ai" => {"ai", "An AI assistant (they told us)"},
+    "appstore" => {"other", "The App Store or Google Play (they told us)"},
     "other" => {"other", "Something else (they told us)"}
   }
 
@@ -216,6 +226,14 @@ defmodule Inkwell.Growth do
 
       u.signup_referrer_host ->
         src("other", "site:" <> u.signup_referrer_host, u.signup_referrer_host)
+
+      # Signed up inside the iPhone or Android app. Stores don't pass on
+      # where someone found the listing, so this is as far back as we can see.
+      u.signup_app == "ios" ->
+        src("other", "app:ios", "Signed up in the iPhone app")
+
+      u.signup_app == "android" ->
+        src("other", "app:android", "Signed up in the Android app")
 
       bluesky_login?(u) ->
         src("social", "bluesky_login", "Signed in with Bluesky")
@@ -395,7 +413,7 @@ defmodule Inkwell.Growth do
       (u.subscription_tier == "plus" and u.subscription_status in ["active", "past_due"])
   end
 
-  defp tracked?(u), do: u.signup_referrer_host || u.signup_ref || u.signup_landing_path
+  defp tracked?(u), do: u.signup_referrer_host || u.signup_ref || u.signup_landing_path || u.signup_app
 
   defp group(rows, key_fun, label_fun) do
     rows
@@ -490,6 +508,7 @@ defmodule Inkwell.Growth do
       referrer_host: u.signup_referrer_host,
       ref: u.signup_ref,
       landing_path: u.signup_landing_path,
+      app: u.signup_app,
       invited: not is_nil(u.invited_by_id),
       fediverse_login: fediverse_login?(u),
       limited: u.moderation_state == "limited",

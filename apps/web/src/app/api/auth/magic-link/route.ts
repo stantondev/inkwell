@@ -7,7 +7,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SERVER_API } from "@/lib/api";
 import { HANDOFF_COOKIE } from "@/lib/session";
-import { ATTRIBUTION_COOKIE, readAttribution } from "@/lib/attribution";
+import { ATTRIBUTION_COOKIE, signupAttribution } from "@/lib/attribution";
 import { appPlatformFromUserAgent } from "@/lib/native-app";
 
 export async function POST(request: NextRequest) {
@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     // Where this visitor first arrived from; the API stores it only when this
     // request creates a new account. Never taken from the request body.
-    const attribution = readAttribution(request);
+    const attribution = signupAttribution(request);
 
     const res = await fetch(`${SERVER_API}/api/auth/magic-link`, {
       method: "POST",

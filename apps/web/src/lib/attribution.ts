@@ -8,11 +8,12 @@
  */
 import type { NextRequest } from "next/server";
 import { getSite } from "@/lib/site";
+import { appPlatformFromUserAgent, type AppPlatform } from "@/lib/native-app";
 
 export const ATTRIBUTION_COOKIE = "inkwell_attr";
 export const ATTRIBUTION_MAX_AGE = 60 * 60 * 24 * 60; // 60 days
 
-export type Attribution = { host?: string; ref?: string; path?: string };
+export type Attribution = { host?: string; ref?: string; path?: string; app?: AppPlatform };
 
 const OWN_HOSTS = new Set([
   "inkwell.social",
@@ -75,4 +76,16 @@ export function readAttribution(request: NextRequest): Attribution | undefined {
   } catch {
     return undefined;
   }
+}
+
+/**
+ * What a signup route sends the API: the first-visit cookie plus, for a
+ * request from the iPhone or Android app, which app. `app` comes only from
+ * the user agent, never from the cookie or the request body.
+ */
+export function signupAttribution(request: NextRequest): Attribution | undefined {
+  const attr = readAttribution(request);
+  const app = appPlatformFromUserAgent(request.headers.get("user-agent"));
+  if (!app) return attr;
+  return { ...(attr ?? {}), app };
 }

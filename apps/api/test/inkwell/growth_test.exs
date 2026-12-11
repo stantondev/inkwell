@@ -13,6 +13,8 @@ defmodule Inkwell.GrowthTest do
     :ok
   end
 
+  defp source(attrs), do: Growth.source_of(struct(Inkwell.Accounts.User, attrs))
+
   defp admin, do: create_user() |> Ecto.Changeset.change(role: "admin") |> Repo.update!()
 
   describe "sanitize_attribution/1" do
@@ -152,8 +154,52 @@ defmodule Inkwell.GrowthTest do
     end
   end
 
+  describe "signups inside the iPhone and Android apps" do
+    test "the app is stored, even with no first-visit cookie", %{conn: conn} do
+      post(conn, "/api/auth/magic-link", %{
+        email: "fromiphone@example.com",
+        terms_accepted: true,
+        attribution: %{app: "ios", path: "/login"}
+      })
+      |> json_response(200)
+
+      u = Accounts.get_user_by_email("fromiphone@example.com")
+      assert u.signup_app == "ios"
+      assert u.signup_landing_path == "/login"
+
+      post(conn, "/api/auth/magic-link", %{
+        email: "fromandroid@example.com",
+        terms_accepted: true,
+        attribution: %{app: "android"}
+      })
+      |> json_response(200)
+
+      assert Accounts.get_user_by_email("fromandroid@example.com").signup_app == "android"
+    end
+
+    test "anything but ios/android is ignored" do
+      assert Growth.sanitize_attribution(%{"app" => "windows"}) == %{}
+      assert Growth.sanitize_attribution(%{"app" => "ios"}) == %{signup_app: "ios"}
+    end
+
+    test "app signups are their own source, after invites" do
+      assert %{family: "other", key: "app:ios", label: "Signed up in the iPhone app"} =
+               source(signup_app: "ios", signup_landing_path: "/login", heard_from: "friend")
+
+      assert %{key: "app:android", label: "Signed up in the Android app"} =
+               source(signup_app: "android", email: "a@mastodon.social.fediverse.inkwell.social")
+
+      assert %{key: "invite"} = source(signup_app: "ios", invited_by_id: Ecto.UUID.generate())
+    end
+
+    test "the App Store / Google Play answer is accepted and labelled" do
+      assert "appstore" in Growth.heard_from_options()
+      assert %{key: "said:appstore", label: "The App Store or Google Play (they told us)"} =
+               source(heard_from: "appstore", signup_landing_path: "/")
+    end
+  end
+
   describe "source_of/1" do
-    defp source(attrs), do: Growth.source_of(struct(Inkwell.Accounts.User, attrs))
 
     test "ChatGPT's utm_source tag and its referring site both read as ChatGPT" do
       assert %{family: "ai", key: "chatgpt", label: "ChatGPT"} = source(signup_ref: "chatgpt.com")

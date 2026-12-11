@@ -19,6 +19,8 @@ export interface Recent {
   referrer_host: string | null;
   ref: string | null;
   landing_path: string | null;
+  /** "ios" / "android" when the account was created inside the app. */
+  app: string | null;
   invited: boolean;
   fediverse_login: boolean;
   limited: boolean;
@@ -49,7 +51,7 @@ export const FAMILY_HELP: Record<string, string> = {
   people: "Joined through a member's invite, or told us a friend sent them.",
   writers: "Landed straight on a writer's post or profile, or told us a writer's post brought them.",
   campaign: "Clicked a link with a tag you added yourself (?ref=something).",
-  other: "A site we don't have a name for, an email, or an answer like “something else”.",
+  other: "Signed up inside the iPhone or Android app, a site we don't have a name for, an email, or an answer like “something else” or “the App Store or Google Play”. The app stores don't tell us how someone found the listing.",
   direct: "Nothing told us where they came from: they typed the address, used a bookmark, or tapped a link in an app that hides it (email, Discord, iMessage and many phone apps do). Also people whose browser blocked the tracking cookie.",
   before: "Signed up before 19 September 2026, when Inkwell started recording where people come from.",
 };
@@ -70,6 +72,9 @@ export function arrival(r: Recent): string {
   if (s.key === "email") return "Clicked a link in an email";
   if (s.key.startsWith("ref:")) return `Clicked a link tagged “${r.ref}”`;
   if (s.key.startsWith("site:")) return `Came from ${s.label}`;
+  if (s.key === "app:ios") return "Signed up in the iPhone app";
+  if (s.key === "app:android") return "Signed up in the Android app";
+  if (s.key === "bluesky_login") return "Signed up with a Bluesky account";
   if (s.key === "fediverse_login") return "Signed up with a Mastodon account";
   if (s.key.startsWith("said:")) return "No link told us where they came from";
   if (s.key === "writer_page") return "Arrived straight on a writer's page";
@@ -119,6 +124,7 @@ export function story(r: Recent): string {
     bits.push(`told us “${r.heard_from}${r.heard_from_detail ? ` — ${r.heard_from_detail}` : ""}”`);
   }
   if (r.fediverse_login && r.source.key !== "fediverse_login") bits.push("signed in with Mastodon");
+  if (r.app && !r.source.key.startsWith("app:")) bits.push(`signed up in the ${r.app === "ios" ? "iPhone" : "Android"} app`);
   return bits.join(" · ");
 }
 

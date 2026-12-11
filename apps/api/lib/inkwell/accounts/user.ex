@@ -136,6 +136,7 @@ defmodule Inkwell.Accounts.User do
     field :signup_referrer_host, :string
     field :signup_ref, :string
     field :signup_landing_path, :string
+    field :signup_app, :string
     field :heard_from, :string
     field :heard_from_detail, :string
 
@@ -386,7 +387,8 @@ defmodule Inkwell.Accounts.User do
   @doc "Signup attribution, written once when the account is created (Inkwell.Growth)."
   def attribution_changeset(user, attrs) do
     user
-    |> cast(attrs, [:signup_referrer_host, :signup_ref, :signup_landing_path])
+    |> cast(attrs, [:signup_referrer_host, :signup_ref, :signup_landing_path, :signup_app])
+    |> validate_inclusion(:signup_app, ~w(ios android))
     |> validate_length(:signup_referrer_host, max: 253)
     |> validate_length(:signup_ref, max: 64)
     |> validate_length(:signup_landing_path, max: 200)
