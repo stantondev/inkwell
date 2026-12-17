@@ -21,7 +21,7 @@ export const WHATS_NEW: WhatsNewItem[] = [
     id: "2026-12-17-calling-cards",
     date: "2026-12-17",
     title: "Calling cards",
-    body: "Rest the pointer on a writer\u2019s name and a small card opens: who they are, a line or two about them and their latest entry, on paper in their own page\u2019s colours. You can follow them or write them a letter without leaving what you\u2019re reading. A turned-down corner means you\u2019re pen pals, the way visitors once folded a card they\u2019d left in person. Thanks to Tim for asking.",
+    body: "Rest the pointer on a writer\u2019s name and a small card opens: who they are, a line or two about them and their latest entry, on paper in their own page\u2019s colours. You can follow them or write them a letter without leaving what you\u2019re reading. A turned-down corner means you\u2019re pen pals, the way visitors once folded a card they\u2019d left in person. People on Mastodon and elsewhere on the fediverse have cards too, with an airmail edge. Thanks to Tim for asking.",
     howTo: "On a computer, rest the pointer on a name in Feed, Explore, footnotes, guestbooks, circles or an @mention. Move away or press Escape to close the card; clicking the name still opens their page. You can turn cards off in Settings \u2192 Look & feel. On a phone, tapping a name opens their page as before.",
     href: "/settings/look",
     cta: "Look & feel",

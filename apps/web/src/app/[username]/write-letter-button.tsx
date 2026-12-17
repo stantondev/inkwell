@@ -7,9 +7,11 @@ interface Props {
   username: string;
   /** They take letter requests and you aren't pen pals: one letter, into their Requests. */
   request?: boolean;
+  /** Someone on the fediverse: letters go by their account's id. */
+  remoteActorId?: string;
 }
 
-export function WriteLetterButton({ username, request = false }: Props) {
+export function WriteLetterButton({ username, request = false, remoteActorId }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
@@ -21,7 +23,7 @@ export function WriteLetterButton({ username, request = false }: Props) {
       const res = await fetch("/api/letters", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username }),
+        body: JSON.stringify(remoteActorId ? { remote_actor_id: remoteActorId } : { username }),
       });
       const json = await res.json().catch(() => ({}));
       if (res.ok && json.data?.id) {

@@ -212,7 +212,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: "calling-cards",
     question: "What is the card that opens on a writer's name?",
     answer:
-      'That\'s their <strong>calling card</strong>. On a computer, rest the pointer on a name and it shows who they are, their latest entry, and a way to follow them or write them a letter. It\'s in the colours of their own page, and a turned-down corner means you\'re pen pals. It only shows entries you could read anyway. If you share pen pals it says how many, and names only those in the writer\'s own Top Pen Pals. Press Escape or move away to close it. To turn cards off, go to <a href="/settings/look">Settings &rarr; Look &amp; feel</a>. Phones don\'t have cards; tap a name to open the page.',
+      'That\'s their <strong>calling card</strong>. On a computer, rest the pointer on a name and it shows who they are, their latest entry, and a way to follow them or write them a letter. It\'s in the colours of their own page, and a turned-down corner means you\'re pen pals. It only shows entries you could read anyway. If you share pen pals it says how many, and names only those in the writer\'s own Top Pen Pals. People on Mastodon and other fediverse servers have cards with an airmail edge, showing the latest of their posts that Inkwell has; if a name has no card, Inkwell hasn\'t met that account yet. Press Escape or move away to close it. To turn cards off, go to <a href="/settings/look">Settings &rarr; Look &amp; feel</a>. Phones don\'t have cards; tap a name to open the page.',
     category: "social",
   },
   {

@@ -359,7 +359,7 @@ export function PenPalsClient({
                   </a>
                   <div className="flex-1 min-w-0">
                     <a href={actor.profile_url} target="_blank" rel="noopener noreferrer" className="hover:underline">
-                      <p className="text-sm font-medium truncate">{actor.display_name || actor.username}</p>
+                      <p className="text-sm font-medium truncate"><span data-calling-card={`${actor.username}@${actor.domain}`}>{actor.display_name || actor.username}</span></p>
                     </a>
                     <p className="text-xs truncate" style={{ color: "var(--muted)" }}>
                       {actor.bot && <span className="ppf-bot-tag ppf-bot-tag-lead" title="This account says it's automated">Bot</span>}

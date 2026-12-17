@@ -319,7 +319,7 @@ export function JournalEntryCard({ entry, actions, translatedBody, translatedTit
             <div className="flex items-center gap-2 flex-nowrap min-w-0">
               <a
                 href={authorHref}
-              data-calling-card={isRemote ? undefined : entry.author.username}
+              data-calling-card={isRemote ? `${entry.author.username}@${entry.author.domain}` : entry.author.username}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 group"
@@ -359,7 +359,7 @@ export function JournalEntryCard({ entry, actions, translatedBody, translatedTit
           ) : (
             <Link
               href={authorHref}
-              data-calling-card={isRemote ? undefined : entry.author.username}
+              data-calling-card={isRemote ? `${entry.author.username}@${entry.author.domain}` : entry.author.username}
               className="flex items-center gap-2 group"
             >
               <AvatarWithFrame

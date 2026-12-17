@@ -23872,3 +23872,12 @@ a.adm-attention-row { text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { .calling-card { animation: none; } }
 /* The follow button keeps its size when its note appears beneath it. */
 .calling-card-actions > .inline-flex > button { align-self: flex-start; }
+/* Someone on another server: airmail stripes along the top edge. */
+.calling-card--abroad { padding-top: 24px; }
+.calling-card--abroad::before {
+  border-top: 5px solid transparent;
+  border-image: none;
+  background: repeating-linear-gradient(-45deg, #b8423a 0 8px, transparent 8px 12px, var(--accent) 12px 20px, transparent 20px 24px) top / 100% 5px no-repeat border-box;
+}
+/* Post titles are opening words more often than titles */
+.calling-card--abroad .calling-card-entry { font-size: 15px; }

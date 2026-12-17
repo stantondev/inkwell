@@ -300,7 +300,7 @@ export function Guestbook({
                   {profileHref ? (
                     <a
                       href={profileHref}
-                      data-calling-card={isRemote ? undefined : entry.author?.username}
+                      data-calling-card={isRemote ? `${entry.remote_author!.username}@${entry.remote_author!.domain}` : entry.author?.username}
                       className="flex-shrink-0"
                       {...(isRemote ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                     >
@@ -314,7 +314,7 @@ export function Guestbook({
                       {profileHref ? (
                         <a
                           href={profileHref}
-                      data-calling-card={isRemote ? undefined : entry.author?.username}
+                      data-calling-card={isRemote ? `${entry.remote_author!.username}@${entry.remote_author!.domain}` : entry.author?.username}
                           className="text-xs font-medium hover:underline"
                           {...(isRemote ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                         >
@@ -408,7 +408,7 @@ function signer(entry: GuestbookEntry) {
   const isRemote = !!entry.remote_author;
   return {
     isRemote,
-    username: isRemote ? undefined : entry.author?.username,
+    cardName: isRemote ? `${entry.remote_author!.username}@${entry.remote_author!.domain}` : entry.author?.username,
     name: isRemote
       ? entry.remote_author!.display_name || entry.remote_author!.username
       : entry.author?.display_name || entry.author?.username || "Someone who left",
@@ -469,7 +469,7 @@ function Signatures({
                 <span className="gb-postcard-line">
                   From{" "}
                   {who.href ? (
-                    <a href={who.href} data-calling-card={who.username} {...(who.isRemote ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{who.name}</a>
+                    <a href={who.href} data-calling-card={who.cardName} {...(who.isRemote ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{who.name}</a>
                   ) : (
                     who.name
                   )}
@@ -525,7 +525,7 @@ function Signatures({
                   <p>{entry.body}</p>
                   <p className="gb-letter-sign">
                     {who.href ? (
-                      <a href={who.href} data-calling-card={who.username} {...(who.isRemote ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{who.name}</a>
+                      <a href={who.href} data-calling-card={who.cardName} {...(who.isRemote ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{who.name}</a>
                     ) : (
                       who.name
                     )}

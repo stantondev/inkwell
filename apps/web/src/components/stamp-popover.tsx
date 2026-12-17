@@ -23,7 +23,7 @@ export function SenderLink({ sender, size = 22 }: { sender: StampSender; size?: 
   );
   if (sender.remote) {
     return sender.profile_url ? (
-      <a href={sender.profile_url} target="_blank" rel="noopener noreferrer" className="stamp-sender">
+      <a href={sender.profile_url} data-calling-card={sender.handle?.replace(/^@/, "")} target="_blank" rel="noopener noreferrer" className="stamp-sender">
         {inner}
       </a>
     ) : (

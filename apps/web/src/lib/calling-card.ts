@@ -26,21 +26,58 @@ export interface CallingCard {
   in_common: { count: number; names: string[] } | null;
 }
 
+/** Someone on Mastodon or another fediverse server (Inkwell.CallingCard.for_fediverse). */
+export interface FediverseCard {
+  remote_actor_id: string;
+  username: string;
+  domain: string;
+  display_name: string;
+  bio: string | null;
+  avatar_url: string | null;
+  profile_url: string | null;
+  joined_at: string | null;
+  bot: boolean;
+  /** The newest of their posts Inkwell has, not necessarily their newest. */
+  latest_entry: { id: string; title: string; published_at: string } | null;
+  relationship: "following" | "requested" | null;
+  follows_you: boolean;
+  letter_access: "letter" | null;
+}
+
 /**
- * The username a link's calling card is for, or null when it shouldn't have
- * one. Only links that really go to that member's page on this site count: a
- * post from another Inkwell server can carry `data-mention` too.
+ * Who a link's calling card is for: "username" for a member, "user@server"
+ * for a fediverse account, or null when it shouldn't have one.
+ *
+ * A member's name must link to their page on this site: a post from another
+ * Inkwell server can carry `data-mention="alice"` too. An @mention written on
+ * Mastodon only has its link (https://server/@user), so it's read from that.
  */
-export function cardUsername(link: {
+export function cardHandle(link: {
   name: string | null | undefined;
+  mention: boolean;
   origin: string;
   pathname: string;
   siteOrigin: string;
 }): string | null {
-  const { name } = link;
-  if (!name || !/^[a-z0-9_]{1,30}$/i.test(name)) return null;
-  if (link.origin !== link.siteOrigin) return null;
-  return link.pathname.toLowerCase() === `/${name.toLowerCase()}` ? name : null;
+  const { name, mention, origin, pathname } = link;
+  const here = origin === link.siteOrigin;
+
+  const full = name?.match(/^@?([a-z0-9_.-]{1,100})@([a-z0-9.-]+\.[a-z]{2,})$/i);
+  if (full) {
+    return full[2].toLowerCase() === new URL(link.siteOrigin).hostname
+      ? full[1]
+      : `${full[1]}@${full[2].toLowerCase()}`;
+  }
+  if (name) {
+    if (!/^[a-z0-9_]{1,30}$/i.test(name) || !here) return null;
+    return pathname.toLowerCase() === `/${name.toLowerCase()}` ? name : null;
+  }
+
+  if (!mention) return null;
+  if (here) return pathname.match(/^\/([a-z0-9_]{1,30})$/i)?.[1] ?? null;
+  if (!origin.startsWith("https://")) return null;
+  const user = pathname.match(/^\/(?:@|users?\/|u\/)([a-z0-9_.-]{1,100})(?:@([a-z0-9.-]+\.[a-z]{2,}))?\/?$/i);
+  return user ? `${user[1]}@${(user[2] ?? new URL(origin).hostname).toLowerCase()}` : null;
 }
 
 // ── The card's colours ───────────────────────────────────────────────────
@@ -143,6 +180,14 @@ export function sinceLine(card: Pick<CallingCard, "joined_at" | "latest_entry">,
     ...(at.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }),
   });
   return `${card.latest_entry ? "Writing here" : "On Inkwell"} since ${when}`;
+}
+
+/** "On mastodon.social since November 2022" */
+export function abroadSinceLine(card: Pick<FediverseCard, "domain" | "joined_at">): string {
+  if (!card.joined_at) return `On ${card.domain}`;
+  // Servers give the day without a time, so it's read in UTC.
+  const when = new Date(card.joined_at).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  return `On ${card.domain} since ${when}`;
 }
 
 export function inCommonLine(common: CallingCard["in_common"]): string | null {

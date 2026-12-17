@@ -131,6 +131,16 @@ defmodule InkwellWeb.UserController do
     end
   end
 
+  # GET /api/fediverse/card?handle=user@server — the same for a fediverse account
+  def fediverse_card(conn, %{"handle" => handle}) when is_binary(handle) do
+    case Inkwell.CallingCard.for_fediverse(handle, conn.assigns[:current_user]) do
+      {:ok, card} -> json(conn, %{data: card})
+      :error -> conn |> put_status(:not_found) |> json(%{error: "Account not found"})
+    end
+  end
+
+  def fediverse_card(conn, _), do: conn |> put_status(:bad_request) |> json(%{error: "handle is required"})
+
   # GET /api/me — current user
   def me(conn, _params) do
     user = conn.assigns.current_user

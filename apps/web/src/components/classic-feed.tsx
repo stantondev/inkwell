@@ -33,6 +33,11 @@ function profileHref(entry: JournalEntry) {
   return `/${entry.author.username}`;
 }
 
+/** Who the name's calling card is for (components/calling-cards.tsx). */
+function cardName(entry: JournalEntry) {
+  return entry.source === "remote" ? `${entry.author.username}@${entry.author.domain}` : entry.author.username;
+}
+
 function UserHead({ remote }: { remote: boolean }) {
   // LJ's little person icon beside every username; a globe for fediverse writers.
   return remote ? (
@@ -52,7 +57,7 @@ function UserHead({ remote }: { remote: boolean }) {
 function Userpic({ entry }: { entry: JournalEntry }) {
   const name = entry.author.display_name || entry.author.username;
   return (
-    <a href={profileHref(entry)} data-calling-card={entry.author.username} className="classic-userpic" aria-label={name}>
+    <a href={profileHref(entry)} data-calling-card={cardName(entry)} className="classic-userpic" aria-label={name}>
       {entry.userpic || entry.author.avatar_url ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={entry.userpic?.url ?? entry.author.avatar_url!} alt="" width={100} height={100} loading="lazy"
@@ -90,7 +95,7 @@ function ClassicEntry({
       <header className="classic-entry-bar">
         <span className="classic-entry-who">
           <UserHead remote={remote} />
-          <a href={profileHref(entry)} data-calling-card={entry.author.username} className="classic-username">{handle}</a>
+          <a href={profileHref(entry)} data-calling-card={cardName(entry)} className="classic-username">{handle}</a>
           {entry.source === "reprint" && entry.reprinter && (
             <span className="classic-reprint">
               {" "}reprinted by <Link href={`/${entry.reprinter.username}`} data-calling-card={entry.reprinter.username}>{entry.reprinter.username}</Link>

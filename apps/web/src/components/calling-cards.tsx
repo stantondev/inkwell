@@ -8,12 +8,14 @@ import { AvatarWithFrame } from "./avatar-with-frame";
 import { FollowButton } from "@/app/[username]/follow-button";
 import { WriteLetterButton } from "@/app/[username]/write-letter-button";
 import {
+  abroadSinceLine,
+  cardHandle,
   cardLook,
-  cardUsername,
   inCommonLine,
   sinceLine,
   whenWritten,
   type CallingCard,
+  type FediverseCard,
 } from "@/lib/calling-card";
 import { trackFeature } from "@/lib/usage";
 
@@ -24,8 +26,9 @@ import { trackFeature } from "@/lib/usage";
  * Mounted once in AppShell and works by listening on the document, so a name
  * needs nothing but `data-calling-card={username}` on its link (server
  * components included), or on the name inside a link that covers a whole row.
- * @mentions inside posts already carry `data-mention`,
- * so they have cards too, old posts included.
+ * @mentions inside posts are found by their class, so they have cards too, old
+ * posts included. Fediverse people go by `user@server`; only accounts Inkwell
+ * has already met have a card.
  *
  * Cards that open too eagerly and cover what you're reading are the usual
  * complaint about these, so: the pointer has to come to rest on a name (not
@@ -35,7 +38,7 @@ import { trackFeature } from "@/lib/usage";
  * on a touch screen a tap opens the page, as ever.
  */
 
-const NAMES = "[data-calling-card], a.mention[data-mention]";
+const NAMES = "[data-calling-card], a.mention:not(.hashtag)";
 const PREFETCH_AFTER = 150;
 const OPEN_AFTER = 500;
 /** Moving on to another name while a card is open. */
@@ -46,15 +49,24 @@ const STILL_FOR = 70;
 const CLOSE_AFTER = 220;
 const KEEP_FOR = 60_000;
 
-const cache = new Map<string, { at: number; card: Promise<CallingCard | null> }>();
+type AnyCard = { member: CallingCard } | { abroad: FediverseCard };
 
-function loadCard(username: string): Promise<CallingCard | null> {
-  const key = username.toLowerCase();
+const cache = new Map<string, { at: number; card: Promise<AnyCard | null> }>();
+
+function loadCard(handle: string): Promise<AnyCard | null> {
+  const key = handle.toLowerCase();
+  const abroad = handle.includes("@");
   const kept = cache.get(key);
   if (kept && Date.now() - kept.at < KEEP_FOR) return kept.card;
-  const card = fetch(`/api/users/${encodeURIComponent(username)}/card`)
-    .then(async (res) => {
-      if (res.ok) return (await res.json()).data as CallingCard;
+  const url = abroad
+    ? `/api/fediverse/card?handle=${encodeURIComponent(handle)}`
+    : `/api/users/${encodeURIComponent(handle)}/card`;
+  const card = fetch(url)
+    .then(async (res): Promise<AnyCard | null> => {
+      if (res.ok) {
+        const { data } = await res.json();
+        return abroad ? { abroad: data } : { member: data };
+      }
       // 404 = there's no card for this person; anything else may pass.
       if (res.status !== 404) cache.delete(key);
       return null;
@@ -67,11 +79,12 @@ function loadCard(username: string): Promise<CallingCard | null> {
   return card;
 }
 
-function usernameOf(name: HTMLElement): string | null {
+function handleOf(name: HTMLElement): string | null {
   const link = name.closest("a");
   if (!link || name.isContentEditable) return null;
-  return cardUsername({
+  return cardHandle({
     name: name.dataset.callingCard ?? name.dataset.mention,
+    mention: name.classList.contains("mention"),
     origin: link.origin,
     pathname: link.pathname,
     siteOrigin: window.location.origin,
@@ -79,7 +92,7 @@ function usernameOf(name: HTMLElement): string | null {
 }
 
 interface OpenCard {
-  card: CallingCard;
+  card: AnyCard;
   link: HTMLElement;
   key: number;
 }
@@ -126,18 +139,19 @@ export function CallingCards({ signedIn }: { signedIn: boolean }) {
     closeRef.current = () => dismiss(null);
 
     const start = (link: HTMLElement, after: number, byPointer: boolean) => {
-      const username = usernameOf(link);
-      if (!username) return;
+      // First, so a name crossed on the way here doesn't open in its place.
       cancel();
+      const handle = handleOf(link);
+      if (!handle) return;
       pending = link;
-      timers.push(setTimeout(() => void loadCard(username), Math.min(PREFETCH_AFTER, after)));
+      timers.push(setTimeout(() => void loadCard(handle), Math.min(PREFETCH_AFTER, after)));
       const tryOpen = async () => {
         const still = performance.now() - lastMove;
         if (byPointer && still < STILL_FOR) {
           timers.push(setTimeout(tryOpen, STILL_FOR - still));
           return;
         }
-        const card = await loadCard(username);
+        const card = await loadCard(handle);
         if (pending !== link) return;
         cancel();
         if (!card || !link.isConnected) return;
@@ -240,7 +254,11 @@ export function CallingCards({ signedIn }: { signedIn: boolean }) {
       // Above other floating layers: names in the footnotes pop-up have cards too.
       style={{ overflow: "visible", overflowY: "visible", zIndex: 10000 }}
     >
-      <Card card={open.card} signedIn={signedIn} onNavigate={() => closeRef.current()} />
+      {"abroad" in open.card ? (
+        <CardFromAbroad card={open.card.abroad} signedIn={signedIn} onNavigate={() => closeRef.current()} />
+      ) : (
+        <Card card={open.card.member} signedIn={signedIn} onNavigate={() => closeRef.current()} />
+      )}
     </FloatingPopup>
   );
 }
@@ -309,6 +327,95 @@ function Card({ card, signedIn, onNavigate }: { card: CallingCard; signedIn: boo
         )}
         {card.letter_access && <WriteLetterButton username={card.username} request={card.letter_access === "request"} />}
       </div>
+    </div>
+  );
+}
+
+/** Someone on another server: Inkwell's own paper with an airmail edge. */
+function CardFromAbroad({ card, signedIn, onNavigate }: { card: FediverseCard; signedIn: boolean; onNavigate: () => void }) {
+  const { latest_entry: latest, relationship } = card;
+  const mutual = card.follows_you && relationship === "following";
+  const away = card.profile_url && { href: card.profile_url, target: "_blank", rel: "noopener noreferrer nofollow" };
+
+  return (
+    <div
+      role="group"
+      aria-label={`About ${card.display_name}`}
+      className={`calling-card calling-card--abroad${mutual ? " calling-card--pal" : ""}`}
+      onClickCapture={(e) => {
+        if ((e.target as Element).closest("button")) cache.delete(`${card.username}@${card.domain}`.toLowerCase());
+      }}
+    >
+      <div className="calling-card-who">
+        <AvatarWithFrame url={card.avatar_url} name={card.display_name} size={56} />
+        <div className="min-w-0">
+          {away ? <a {...away} className="calling-card-name">{card.display_name}</a> : <span className="calling-card-name">{card.display_name}</span>}
+          <p className="calling-card-handle">
+            @{card.username}@{card.domain}
+            {card.bot && <> · bot</>}
+          </p>
+        </div>
+      </div>
+
+      {card.bio && <p className="calling-card-bio">{card.bio}</p>}
+
+      <div className="calling-card-latest">
+        {latest && (
+          <>
+            <p className="calling-card-small">Latest post on Inkwell, {whenWritten(latest.published_at)}</p>
+            <Link href={`/fediverse/${latest.id}`} onClick={onNavigate} className="calling-card-entry">{latest.title}</Link>
+          </>
+        )}
+        <p className="calling-card-small">
+          {card.follows_you && <>{mutual ? "You follow each other" : "Follows you"} · </>}
+          {abroadSinceLine(card)}
+        </p>
+      </div>
+
+      <div className="calling-card-actions">
+        {signedIn ? (
+          <FollowAbroad remoteActorId={card.remote_actor_id} initial={relationship} />
+        ) : (
+          away && <a {...away} className="calling-card-button">See their profile ↗</a>
+        )}
+        {card.letter_access && <WriteLetterButton username={card.username} remoteActorId={card.remote_actor_id} />}
+      </div>
+    </div>
+  );
+}
+
+function FollowAbroad({ remoteActorId, initial }: { remoteActorId: string; initial: FediverseCard["relationship"] }) {
+  const [state, setState] = useState<FediverseCard["relationship"] | "sending">(initial);
+  const [failed, setFailed] = useState(false);
+
+  async function follow() {
+    setState("sending");
+    setFailed(false);
+    try {
+      const res = await fetch("/api/search/fediverse/follow", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ remote_actor_id: remoteActorId }),
+      });
+      if (!res.ok) throw new Error();
+      const { data } = await res.json();
+      setState(data?.status === "accepted" ? "following" : "requested");
+    } catch {
+      setState(null);
+      setFailed(true);
+    }
+  }
+
+  if (state === "following") return <span className="calling-card-state">Following ✓</span>;
+  if (state === "requested") {
+    return <span className="calling-card-state" title="Their server hasn't confirmed yet">Follow requested</span>;
+  }
+  return (
+    <div>
+      <button type="button" onClick={follow} disabled={state === "sending"} className="calling-card-button">
+        {state === "sending" ? "Following…" : "Follow"}
+      </button>
+      {failed && <p className="calling-card-small" role="alert">That didn&rsquo;t go through. Try again.</p>}
     </div>
   );
 }

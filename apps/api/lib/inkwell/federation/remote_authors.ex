@@ -60,6 +60,11 @@ defmodule Inkwell.Federation.RemoteAuthors do
     end
   end
 
+  @doc "Reads one cached actor again in the background when its copy is over a day old."
+  def refresh_if_old(%RemoteActorSchema{} = actor) do
+    refresh_stale([actor.ap_id], [{actor.ap_id, actor.avatar_url, actor.updated_at}])
+  end
+
   defp ap_id_of(%{remote_author: %{} = ra}) do
     case ra["ap_id"] || ra[:ap_id] do
       "https://" <> _ = ap_id -> ap_id

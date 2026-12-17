@@ -70,6 +70,12 @@ export function CommentNode({
     : isRemote && comment.remote_author!.profile_url
       ? comment.remote_author!.profile_url
       : null;
+  // Imported comments and Bluesky replies have no fediverse account behind them.
+  const cardName = isLocal
+    ? comment.author!.username
+    : isRemote && !comment.remote_author!.source
+      ? `${comment.remote_author!.username}@${comment.remote_author!.domain}`
+      : undefined;
   const avatarFrame = isLocal ? comment.author?.avatar_frame : null;
   const avatarAnimation = isLocal ? comment.author?.avatar_animation : null;
   const subscriptionTier = isLocal ? comment.author?.subscription_tier : undefined;
@@ -125,7 +131,7 @@ export function CommentNode({
           {profileHref ? (
             <a
               href={profileHref}
-              data-calling-card={isLocal ? comment.author!.username : undefined}
+              data-calling-card={cardName}
               {...(isRemote ? { target: "_blank", rel: "noopener noreferrer" } : {})}
             >
               <AvatarWithFrame
@@ -149,7 +155,7 @@ export function CommentNode({
             {profileHref ? (
               <a
                 href={profileHref}
-              data-calling-card={isLocal ? comment.author!.username : undefined}
+              data-calling-card={cardName}
                 className="comment-author-name"
                 {...(isRemote ? { target: "_blank", rel: "noopener noreferrer" } : {})}
               >

@@ -212,7 +212,7 @@ export default async function FediverseEntryPage({ params, searchParams }: Fediv
             }
             title={entry.title ? <TranslatableTitle id={entry.id}>{entry.title}</TranslatableTitle> : undefined}
             from={
-              <a href={author.profile_url} target="_blank" rel="noopener noreferrer" className="entry-from-writer">
+              <a href={author.profile_url} data-calling-card={`${author.username}@${domain}`} target="_blank" rel="noopener noreferrer" className="entry-from-writer">
                 <AvatarWithFrame url={author.avatar_url} name={authorName} size={26} />
                 <span>{authorName}</span>
               </a>

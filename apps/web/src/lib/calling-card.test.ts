@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cardLook, cardUsername, contrast, inCommonLine, sinceLine, whenWritten, type CallingCard } from "./calling-card";
+import { abroadSinceLine, cardHandle, cardLook, contrast, inCommonLine, sinceLine, whenWritten, type CallingCard } from "./calling-card";
 import { PROFILE_THEMES } from "./profile-themes";
 
 const CARD: CallingCard = {
@@ -11,17 +11,41 @@ const CARD: CallingCard = {
   letter_access: null, in_common: null,
 };
 
-test("only links to a member's own page on this site get a card", () => {
-  const link = (name: string | null, href: string) => {
-    const u = new URL(href);
-    return cardUsername({ name, origin: u.origin, pathname: u.pathname, siteOrigin: "https://inkwell.social" });
-  };
-  assert.equal(link("tim", "https://inkwell.social/tim"), "tim");
-  assert.equal(link("Tim", "https://inkwell.social/tim"), "Tim");
-  assert.equal(link("tim", "https://other.example/tim"), null);
-  assert.equal(link("tim", "https://inkwell.social/tim/an-entry"), null);
-  assert.equal(link("tim@appdot.net", "https://appdot.net/@tim"), null);
-  assert.equal(link(null, "https://inkwell.social/tim"), null);
+const handle = (name: string | null, href: string, mention = false) => {
+  const u = new URL(href);
+  return cardHandle({ name, mention, origin: u.origin, pathname: u.pathname, siteOrigin: "https://inkwell.social" });
+};
+
+test("a member's card needs a link to their own page on this site", () => {
+  assert.equal(handle("tim", "https://inkwell.social/tim"), "tim");
+  assert.equal(handle("Tim", "https://inkwell.social/tim"), "Tim");
+  assert.equal(handle("tim", "https://other.example/tim"), null);
+  assert.equal(handle("tim", "https://inkwell.social/tim/an-entry"), null);
+  assert.equal(handle(null, "https://inkwell.social/tim"), null);
+});
+
+test("fediverse people go by their handle", () => {
+  assert.equal(handle("tim@Appdot.net", "https://appdot.net/@tim"), "tim@appdot.net");
+  assert.equal(handle("@tim@appdot.net", "https://appdot.net/@tim"), "tim@appdot.net");
+  assert.equal(handle("tim@inkwell.social", "https://inkwell.social/tim"), "tim");
+  assert.equal(handle("tim@nowhere", "https://appdot.net/@tim"), null);
+});
+
+test("mentions written on other servers are read from their link", () => {
+  assert.equal(handle(null, "https://mastodon.social/@Gargron", true), "Gargron@mastodon.social");
+  assert.equal(handle(null, "https://mastodon.social/@ada@social.example", true), "ada@social.example");
+  assert.equal(handle(null, "https://social.example/users/ada", true), "ada@social.example");
+  assert.equal(handle(null, "https://activitypub.space/user/julian", true), "julian@activitypub.space");
+  assert.equal(handle(null, "https://inkwell.social/tim", true), "tim");
+  assert.equal(handle(null, "https://mastodon.social/tags/cats", true), null);
+  assert.equal(handle(null, "https://mastodon.social/@Gargron/1234", true), null);
+  assert.equal(handle(null, "http://mastodon.social/@Gargron", true), null);
+  assert.equal(handle(null, "https://mastodon.social/@Gargron"), null);
+});
+
+test("how long they've been on their server", () => {
+  assert.equal(abroadSinceLine({ domain: "mastodon.social", joined_at: "2022-11-01T00:00:00Z" }), "On mastodon.social since November 2022");
+  assert.equal(abroadSinceLine({ domain: "mastodon.social", joined_at: null }), "On mastodon.social");
 });
 
 test("every theme is readable on its card", () => {

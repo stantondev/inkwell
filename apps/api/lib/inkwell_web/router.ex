@@ -222,6 +222,7 @@ defmodule InkwellWeb.Router do
 
     # The calling card that opens when the pointer rests on a name
     get "/users/:username/card", UserController, :card
+    get "/fediverse/card", UserController, :fediverse_card
 
     # What a member is listening to, for their profile (ListenBrainz)
     get "/users/:username/listening", ListenBrainzController, :profile

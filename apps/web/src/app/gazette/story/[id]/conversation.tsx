@@ -66,7 +66,7 @@ export function Conversation({ storyId }: { storyId: string }) {
                 <span className="gz-post-avatar" aria-hidden />
               )}
               <div className="gz-post-who">
-                <a href={p.author.profile_url ?? p.url} target="_blank" rel="noopener noreferrer nofollow" className="gz-post-name">
+                <a href={p.author.profile_url ?? p.url} target="_blank" rel="noopener noreferrer nofollow" data-calling-card={p.author.acct} className="gz-post-name">
                   {p.author.display_name}
                 </a>
                 <span className="gz-post-acct">@{p.author.acct}</span>
