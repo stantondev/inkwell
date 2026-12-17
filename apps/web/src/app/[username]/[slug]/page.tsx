@@ -564,7 +564,7 @@ export default async function EntryPage({ params, searchParams }: EntryParams) {
             ) : undefined}
             title={entry.title ? <TranslatableTitle id={entry.id}>{entry.title}</TranslatableTitle> : undefined}
             from={
-              <Link href={`/${username}`} className="entry-from-writer">
+              <Link href={`/${username}`} data-calling-card={username} className="entry-from-writer">
                 {entry.userpic ? (
                   // A chosen userpic is shown bigger than the default avatar.
                   // eslint-disable-next-line @next/next/no-img-element
@@ -810,7 +810,7 @@ export default async function EntryPage({ params, searchParams }: EntryParams) {
 
         {/* Author card */}
         <div className="mt-8 pt-8 border-t flex items-center gap-4" style={{ borderColor: "var(--border)" }}>
-          <Link href={`/${username}`} className="flex-shrink-0">
+          <Link href={`/${username}`} data-calling-card={username} className="flex-shrink-0">
             <AvatarWithFrame
               url={author.avatar_url}
               name={author.display_name}
@@ -821,7 +821,7 @@ export default async function EntryPage({ params, searchParams }: EntryParams) {
             />
           </Link>
           <div className="flex-1 min-w-0">
-            <Link href={`/${username}`} className="font-semibold hover:underline">
+            <Link href={`/${username}`} data-calling-card={username} className="font-semibold hover:underline">
               {author.display_name}
             </Link>
             <p className="text-sm" style={{ color: "var(--muted)" }}>
@@ -902,7 +902,7 @@ function StickyPage({
     <div className="min-h-screen" style={{ background: "var(--background)", color: "var(--foreground)" }}>
       <div className="mx-auto max-w-2xl px-4 sm:px-6 pt-10 pb-8">
         <div className="flex items-center justify-between gap-3 mb-6">
-          <Link href={`/${username}`} className="flex items-center gap-2.5 min-w-0 group">
+          <Link href={`/${username}`} data-calling-card={username} className="flex items-center gap-2.5 min-w-0 group">
             <AvatarWithFrame
               url={author.avatar_url}
               name={author.display_name}

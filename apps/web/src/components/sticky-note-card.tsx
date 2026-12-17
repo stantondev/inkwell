@@ -91,7 +91,7 @@ export function StickyNoteCard({ entry, actions, translatedBody, isOwn = false, 
 
         {variant === "feed" && (
           <div className="sticky-note-byline">
-            <Link href={`/${entry.author.username}`} className="sticky-note-author">
+            <Link href={`/${entry.author.username}`} data-calling-card={entry.author.username} className="sticky-note-author">
               <AvatarWithFrame
                 url={entry.author.avatar_url}
                 name={entry.author.display_name}

@@ -225,7 +225,7 @@ export function JournalEntryCard({ entry, actions, translatedBody, translatedTit
             <polyline points="7 23 3 19 7 15" />
             <path d="M21 13v2a4 4 0 0 1-4 4H3" />
           </svg>
-          <a href={`/${entry.reprinter.username}`} className="reprint-attribution-name">
+          <a href={`/${entry.reprinter.username}`} data-calling-card={entry.reprinter.username} className="reprint-attribution-name">
             {entry.reprinter.display_name || entry.reprinter.username}
           </a>
           <span>reprinted</span>
@@ -319,6 +319,7 @@ export function JournalEntryCard({ entry, actions, translatedBody, translatedTit
             <div className="flex items-center gap-2 flex-nowrap min-w-0">
               <a
                 href={authorHref}
+              data-calling-card={isRemote ? undefined : entry.author.username}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 group"
@@ -358,6 +359,7 @@ export function JournalEntryCard({ entry, actions, translatedBody, translatedTit
           ) : (
             <Link
               href={authorHref}
+              data-calling-card={isRemote ? undefined : entry.author.username}
               className="flex items-center gap-2 group"
             >
               <AvatarWithFrame

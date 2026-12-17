@@ -149,7 +149,7 @@ export default async function ReleasesPage({ searchParams }: PageProps) {
                           <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                             Asked for by
                             <Avatar url={item.author.avatar_url} name={item.author.display_name} size={18} />
-                            <Link href={`/${item.author.username}`}>@{item.author.username}</Link>
+                            <Link href={`/${item.author.username}`} data-calling-card={item.author.username}>@{item.author.username}</Link>
                           </span>
                         )}
                         <UpvoteButton

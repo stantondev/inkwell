@@ -205,7 +205,7 @@ export function PenPalExchange({
                 frame={showIntro.other_user.avatar_frame ?? null}
               />
               <div className="ppx-person-text">
-                <Link href={`/${showIntro.other_user.username}`} className="ppx-person-name">
+                <Link href={`/${showIntro.other_user.username}`} data-calling-card={showIntro.other_user.username} className="ppx-person-name">
                   {showIntro.other_user.display_name}
                 </Link>
                 <span className="ppx-person-meta">

@@ -416,7 +416,7 @@ function StickerGivers({ givers }: { givers: StickerGiver[] }) {
       {shown.map((g, i) => (
         <span key={g.username}>
           {i > 0 && (i === shown.length - 1 && more === 0 ? " and " : ", ")}
-          <Link href={`/${g.username}`}>{g.display_name || `@${g.username}`}</Link>
+          <Link href={`/${g.username}`} data-calling-card={g.username}>{g.display_name || `@${g.username}`}</Link>
         </span>
       ))}
       {more > 0 && ` and ${more} more`}

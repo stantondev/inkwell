@@ -121,6 +121,16 @@ defmodule InkwellWeb.UserController do
     end
   end
 
+  # GET /api/users/:username/card — the calling card that opens on a name
+  def card(conn, %{"username" => username}) do
+    with %{} = user <- Accounts.get_user_by_username(username),
+         {:ok, card} <- Inkwell.CallingCard.for_viewer(user, conn.assigns[:current_user]) do
+      json(conn, %{data: card})
+    else
+      _ -> conn |> put_status(:not_found) |> json(%{error: "User not found"})
+    end
+  end
+
   # GET /api/me — current user
   def me(conn, _params) do
     user = conn.assigns.current_user
@@ -182,7 +192,7 @@ defmodule InkwellWeb.UserController do
         nil -> allowed
         new_settings when is_map(new_settings) ->
           merged = Map.merge(user.settings || %{}, new_settings)
-          merged = merged |> sanitize_redacted_words() |> sanitize_pinned_settings() |> sanitize_mood_theme() |> sanitize_site_look() |> sanitize_feed_seen_at() |> sanitize_listenbrainz_username() |> sanitize_listenbrainz_on_profile() |> sanitize_seasonal_decorations() |> sanitize_entry_page() |> sanitize_decline_bot_follows() |> sanitize_reading_digest_disabled()
+          merged = merged |> sanitize_redacted_words() |> sanitize_pinned_settings() |> sanitize_mood_theme() |> sanitize_site_look() |> sanitize_feed_seen_at() |> sanitize_listenbrainz_username() |> sanitize_listenbrainz_on_profile() |> sanitize_seasonal_decorations() |> sanitize_calling_cards() |> sanitize_entry_page() |> sanitize_decline_bot_follows() |> sanitize_reading_digest_disabled()
           Map.put(allowed, "settings", merged)
         _ -> allowed
       end
@@ -795,6 +805,10 @@ defmodule InkwellWeb.UserController do
   # Holiday decorations (apps/web/src/lib/seasons.ts): on unless false.
   defp sanitize_seasonal_decorations(%{"seasonal_decorations" => v} = settings) when is_boolean(v), do: settings
   defp sanitize_seasonal_decorations(settings), do: Map.delete(settings, "seasonal_decorations")
+
+  # Calling cards when the pointer rests on a name: on unless false.
+  defp sanitize_calling_cards(%{"calling_cards" => v} = settings) when is_boolean(v), do: settings
+  defp sanitize_calling_cards(settings), do: Map.delete(settings, "calling_cards")
 
   # Turn down follows from fediverse accounts marked as bots.
   defp sanitize_decline_bot_follows(%{"decline_bot_follows" => v} = settings) when is_boolean(v), do: settings

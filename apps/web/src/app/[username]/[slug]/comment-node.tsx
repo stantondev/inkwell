@@ -125,6 +125,7 @@ export function CommentNode({
           {profileHref ? (
             <a
               href={profileHref}
+              data-calling-card={isLocal ? comment.author!.username : undefined}
               {...(isRemote ? { target: "_blank", rel: "noopener noreferrer" } : {})}
             >
               <AvatarWithFrame
@@ -148,6 +149,7 @@ export function CommentNode({
             {profileHref ? (
               <a
                 href={profileHref}
+              data-calling-card={isLocal ? comment.author!.username : undefined}
                 className="comment-author-name"
                 {...(isRemote ? { target: "_blank", rel: "noopener noreferrer" } : {})}
               >

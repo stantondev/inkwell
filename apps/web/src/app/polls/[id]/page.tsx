@@ -49,7 +49,7 @@ export default async function PollDetailPage({ params }: { params: Promise<{ id:
         {poll.type === "platform" && poll.creator && (
           <span>
             Created by{" "}
-            <Link href={`/${poll.creator.username}`} style={{ color: "var(--accent)", textDecoration: "none" }}>
+            <Link href={`/${poll.creator.username}`} data-calling-card={poll.creator.username} style={{ color: "var(--accent)", textDecoration: "none" }}>
               @{poll.creator.username}
             </Link>
             {" · "}

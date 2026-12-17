@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { saveSiteLook, siteLookOf, type SiteLook } from "@/lib/site-look";
 import { setSeasonCookie } from "@/components/seasonal/turn-off";
 import { decorationsOff, SEASON_COOKIE, siteSeason } from "@/lib/seasons";
@@ -49,6 +50,9 @@ export default function LookPage() {
   const [error, setError] = useState<string | null>(null);
   const [seasonal, setSeasonal] = useState<boolean | null>(null);
   const [seasonalSaving, setSeasonalSaving] = useState(false);
+  const [cards, setCards] = useState<boolean | null>(null);
+  const [cardsSaving, setCardsSaving] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     (async () => {
@@ -57,6 +61,7 @@ export default function LookPage() {
         if (!res.ok) throw new Error();
         const { data } = await res.json();
         setCurrent(siteLookOf(data?.settings));
+        setCards(data?.settings?.calling_cards !== false);
         // Same rule as the page itself, cookie included, so the switch never
         // says On while this browser shows them off.
         const cookie = document.cookie.split("; ").find((c) => c.startsWith(`${SEASON_COOKIE}=`))?.split("=")[1];
@@ -96,6 +101,26 @@ export default function LookPage() {
       setSeasonalSaving(false);
       setError("That didn't save. Try again in a moment.");
     }
+  }
+
+  async function toggleCards(on: boolean) {
+    if (cardsSaving) return;
+    setCardsSaving(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/me", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ settings: { calling_cards: on } }),
+      });
+      if (!res.ok) throw new Error();
+      setCards(on);
+      // The layout decides whether names have cards.
+      router.refresh();
+    } catch {
+      setError("That didn't save. Try again in a moment.");
+    }
+    setCardsSaving(false);
   }
 
   return (
@@ -159,6 +184,31 @@ export default function LookPage() {
             aria-label="Holiday decorations"
           />
           <span className="text-sm">{seasonalSaving ? "Saving…" : seasonal ? "On" : "Off"}</span>
+        </label>
+      </div>
+      <div
+        className="rounded-xl border p-4 flex items-start justify-between gap-4"
+        style={{ borderColor: "var(--border)", background: "var(--surface)" }}
+      >
+        <div>
+          <p className="font-semibold">Calling cards</p>
+          <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>
+            Rest the pointer on a writer&rsquo;s name and a small card opens with who they are and
+            their latest entry, so you can meet them without leaving the page. Turn it off and
+            names are plain links. Touch screens don&rsquo;t have cards: a tap opens their page.
+          </p>
+        </div>
+        <label className="flex items-center gap-2 shrink-0 cursor-pointer">
+          <input
+            type="checkbox"
+            className="h-5 w-5"
+            style={{ accentColor: "var(--accent)" }}
+            checked={!!cards}
+            disabled={cards === null || cardsSaving}
+            onChange={(e) => toggleCards(e.target.checked)}
+            aria-label="Calling cards"
+          />
+          <span className="text-sm">{cardsSaving ? "Saving…" : cards ? "On" : "Off"}</span>
         </label>
       </div>
       {error && <p className="text-sm" style={{ color: "var(--danger)" }}>{error}</p>}

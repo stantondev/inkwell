@@ -167,7 +167,7 @@ export default function CircleDetailClient({
           {circle.owner && (
             <span>
               Run by{" "}
-              <Link href={`/${circle.owner.username}`} style={{ color: "var(--accent)", textDecoration: "none" }}>
+              <Link href={`/${circle.owner.username}`} data-calling-card={circle.owner.username} style={{ color: "var(--accent)", textDecoration: "none" }}>
                 @{circle.owner.username}
               </Link>
             </span>

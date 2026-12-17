@@ -81,7 +81,7 @@ export function FeedbackCommentItem({
         <Avatar url={comment.author.avatar_url} name={comment.author.display_name} size={24} />
         <span className="text-xs font-medium">
           {comment.author.username !== "[deleted]" ? (
-            <Link href={`/${comment.author.username}`} className="hover:underline">
+            <Link href={`/${comment.author.username}`} data-calling-card={comment.author.username} className="hover:underline">
               @{comment.author.username}
             </Link>
           ) : (

@@ -145,7 +145,7 @@ export default function MembersSection({
                       <div>
                         <div style={{ display: "flex", alignItems: "center", gap: "0.375rem" }}>
                           <span className="circle-member-name">
-                            {m.user.display_name || m.user.username}
+                            <span data-calling-card={m.user.username}>{m.user.display_name || m.user.username}</span>
                           </span>
                           {m.role === "owner" && (
                             <span className="circle-role-badge circle-role-badge--owner">Owner</span>

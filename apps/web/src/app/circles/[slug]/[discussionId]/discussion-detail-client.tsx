@@ -201,7 +201,7 @@ export default function DiscussionDetailClient({
                   <img src={d.author.avatar_url} alt="" style={{ width: 28, height: 28, borderRadius: "50%", objectFit: "cover" }} />
                 )}
                 <div>
-                  <Link href={`/${d.author.username}`} style={{ fontSize: "0.8125rem", color: "var(--foreground)", fontWeight: 500, textDecoration: "none" }}>
+                  <Link href={`/${d.author.username}`} data-calling-card={d.author.username} style={{ fontSize: "0.8125rem", color: "var(--foreground)", fontWeight: 500, textDecoration: "none" }}>
                     {d.author.display_name || d.author.username}
                   </Link>
                   <span style={{ fontSize: "0.75rem", color: "var(--muted)", marginLeft: "0.5rem" }}>{date}</span>

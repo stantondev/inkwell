@@ -211,6 +211,9 @@ defmodule Inkwell.Usage.Catalog do
     %{key: "advent_calendar", label: "Advent calendar (December's writing prompts)", group: "tools", how: :tracked},
     %{key: "seasonal_off", label: "Holiday decorations turned off", group: "tools", how: :state,
       sql: "SELECT id AS uid FROM users WHERE settings->>'seasonal_decorations' = 'false'"},
+    %{key: "calling_cards", label: "Calling cards (rested on a name)", group: "discovery", how: :tracked},
+    %{key: "calling_cards_off", label: "Calling cards turned off", group: "tools", how: :state,
+      sql: "SELECT id AS uid FROM users WHERE settings->>'calling_cards' = 'false'"},
     %{key: "fediverse_blocks", label: "Blocking fediverse accounts", group: "community", how: :db, core: true,
       sql: "SELECT user_id AS uid, inserted_at AS at FROM blocked_remote_actors"},
     %{key: "decline_bot_follows", label: "Turning bot accounts away", group: "community", how: :state,
@@ -262,7 +265,9 @@ defmodule Inkwell.Usage.Catalog do
     "decline_bot_follows" => ~D[2026-11-12],
     "reading_digest" => ~D[2026-11-30],
     "prompt_entries" => ~D[2026-12-10],
-    "writing_prompts" => ~D[2026-12-10]
+    "writing_prompts" => ~D[2026-12-10],
+    "calling_cards" => ~D[2026-12-17],
+    "calling_cards_off" => ~D[2026-12-17]
   }
 
   # Tracked features start counting when tracking ships; until then they

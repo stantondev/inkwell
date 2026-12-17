@@ -51,7 +51,7 @@ export default function ResponseCard({
   return (
     <div className="circle-response">
       {r.author?.avatar_url ? (
-        <Link href={`/${r.author.username}`}>
+        <Link href={`/${r.author.username}`} data-calling-card={r.author.username}>
           <img src={r.author.avatar_url} alt="" className="circle-response-avatar" />
         </Link>
       ) : (
@@ -60,7 +60,7 @@ export default function ResponseCard({
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.25rem" }}>
           {r.author && (
-            <Link href={`/${r.author.username}`} style={{ fontSize: "0.8125rem", fontWeight: 600, color: "var(--foreground)", textDecoration: "none" }}>
+            <Link href={`/${r.author.username}`} data-calling-card={r.author.username} style={{ fontSize: "0.8125rem", fontWeight: 600, color: "var(--foreground)", textDecoration: "none" }}>
               {r.author.display_name || r.author.username}
             </Link>
           )}

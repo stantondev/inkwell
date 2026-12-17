@@ -79,7 +79,7 @@ function SavedEntryCard({ entry, onRemove }: SavedEntryCardProps) {
         {/* Top row: author + bookmark toggle */}
         <div className="flex items-center justify-between gap-3 mb-3">
           <Link
-            href={`/${entry.author.username}`}
+            href={`/${entry.author.username}`} data-calling-card={entry.author.username}
             className="flex items-center gap-2 group min-w-0"
           >
             <Avatar

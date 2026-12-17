@@ -29,7 +29,7 @@ export default function MemberStrip({
       <div className="circle-member-strip">
         {members.map((m) =>
           m.user ? (
-            <Link key={m.id} href={`/${m.user.username}`} title={`${m.user.display_name || m.user.username}${m.role === "owner" ? " (Owner)" : m.role === "moderator" ? " (Mod)" : ""}`} className="circle-member-avatar-wrap">
+            <Link key={m.id} href={`/${m.user.username}`} data-calling-card={m.user.username} title={`${m.user.display_name || m.user.username}${m.role === "owner" ? " (Owner)" : m.role === "moderator" ? " (Mod)" : ""}`} className="circle-member-avatar-wrap">
               <span className="circle-member-avatar" style={{ display: "inline-block", overflow: "hidden" }}>
                 <AvatarWithFrame url={m.user.avatar_url} name={m.user.display_name || m.user.username} size={24} />
               </span>

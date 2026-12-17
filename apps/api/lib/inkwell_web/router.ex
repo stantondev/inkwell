@@ -220,6 +220,9 @@ defmodule InkwellWeb.Router do
     # User profile (optional auth for relationship status)
     get "/users/:username", UserController, :show
 
+    # The calling card that opens when the pointer rests on a name
+    get "/users/:username/card", UserController, :card
+
     # What a member is listening to, for their profile (ListenBrainz)
     get "/users/:username/listening", ListenBrainzController, :profile
 

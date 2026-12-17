@@ -13,7 +13,8 @@
     "test:images": "tsx --test src/lib/stored-image.test.ts",
     "test:stamps": "tsx --test src/lib/stamp-book.test.ts",
     "test:seasons": "tsx --test src/lib/seasons.test.ts",
-    "test:prompts": "tsx --test src/lib/writing-prompts.test.ts"
+    "test:prompts": "tsx --test src/lib/writing-prompts.test.ts",
+    "test:cards": "tsx --test src/lib/calling-card.test.ts"
   },
   "dependencies": {
     "@apache-annotator/dom": "^0.2.0",

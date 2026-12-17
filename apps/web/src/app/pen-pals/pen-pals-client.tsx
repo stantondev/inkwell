@@ -195,7 +195,7 @@ export function PenPalsClient({
                           <Link href={`/${person.username}`} className="flex items-center gap-3 flex-1 min-w-0">
                             <Avatar url={person.avatar_url} name={person.display_name} size={40} />
                             <div className="min-w-0">
-                              <p className="text-sm font-medium truncate">{person.display_name}</p>
+                              <p className="text-sm font-medium truncate"><span data-calling-card={person.username}>{person.display_name}</span></p>
                               <p className="text-xs truncate" style={{ color: "var(--muted)" }}>@{person.username}</p>
                             </div>
                           </Link>
@@ -220,7 +220,7 @@ export function PenPalsClient({
                           <Link href={`/${person.username}`} className="flex items-center gap-3 flex-1 min-w-0">
                             <Avatar url={person.avatar_url} name={person.display_name} size={40} />
                             <div className="min-w-0">
-                              <p className="text-sm font-medium truncate">{person.display_name}</p>
+                              <p className="text-sm font-medium truncate"><span data-calling-card={person.username}>{person.display_name}</span></p>
                               <p className="text-xs truncate" style={{ color: "var(--muted)" }}>@{person.username}</p>
                             </div>
                           </Link>
@@ -258,7 +258,7 @@ export function PenPalsClient({
                       <Link href={`/${pal.username}`} className="flex items-center gap-3 flex-1 min-w-0">
                         <Avatar url={pal.avatar_url} name={pal.display_name} size={40} />
                         <div className="min-w-0">
-                          <p className="text-sm font-medium truncate">{pal.display_name}</p>
+                          <p className="text-sm font-medium truncate"><span data-calling-card={pal.username}>{pal.display_name}</span></p>
                           <p className="text-xs truncate" style={{ color: "var(--muted)" }}>@{pal.username}</p>
                         </div>
                       </Link>
@@ -286,7 +286,7 @@ export function PenPalsClient({
                       style={{ borderColor: "var(--border)" }}>
                       <Avatar url={reader.avatar_url} name={reader.display_name} size={40} />
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium truncate">{reader.display_name}</p>
+                        <p className="text-sm font-medium truncate"><span data-calling-card={reader.username}>{reader.display_name}</span></p>
                         <p className="text-xs truncate" style={{ color: "var(--muted)" }}>@{reader.username}</p>
                       </div>
                       <span className="text-xs" style={{ color: "var(--muted)" }}>Follower</span>
@@ -314,7 +314,7 @@ export function PenPalsClient({
                       <Link href={`/${person.username}`} className="flex items-center gap-3 flex-1 min-w-0">
                         <Avatar url={person.avatar_url} name={person.display_name} size={40} />
                         <div className="min-w-0">
-                          <p className="text-sm font-medium truncate">{person.display_name}</p>
+                          <p className="text-sm font-medium truncate"><span data-calling-card={person.username}>{person.display_name}</span></p>
                           <p className="text-xs truncate" style={{ color: "var(--muted)" }}>@{person.username}</p>
                         </div>
                       </Link>

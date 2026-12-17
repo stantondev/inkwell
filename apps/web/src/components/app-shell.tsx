@@ -15,6 +15,7 @@ import { HolidayAtmosphere } from "./seasonal/holiday-atmosphere";
 import type { SeasonId } from "@/lib/seasons";
 import type { AppPlatform } from "@/lib/native-app";
 import { AppBridge } from "./app-bridge";
+import { CallingCards } from "./calling-cards";
 import type { NavStyle } from "@/lib/nav-style";
 
 /**
@@ -85,6 +86,9 @@ export async function AppShell({
 
       {/* Quick search: the magnifying glass in the sidebar / top bars, ⌘K and "/" */}
       <QuickSearch signedIn={!!user} username={user?.username ?? null} />
+
+      {/* Calling cards: rest the pointer on a writer's name */}
+      {user?.settings?.calling_cards !== false && <CallingCards signedIn={!!user} />}
 
       {/* Jot composer for Stickies — opened from the sidebar, feed and profile */}
       {user && <JotComposer />}

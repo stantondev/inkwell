@@ -46,7 +46,7 @@ export default function ThreadAnswers({
             {a.id === highlightId && <p className="circle-answer-posted">Your answer is posted.</p>}
             <div className="circle-thread-meta">
               {author && (
-                <Link href={`/${author.username}`} className="circle-thread-author">
+                <Link href={`/${author.username}`} data-calling-card={author.username} className="circle-thread-author">
                   <AvatarWithFrame
                     url={author.avatar_url}
                     name={author.display_name || author.username}

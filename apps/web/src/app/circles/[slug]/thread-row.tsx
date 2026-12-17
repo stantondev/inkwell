@@ -65,7 +65,7 @@ export default function ThreadRow({ entry, circleId, circleSlug, canModerate, cu
         {entry.excerpt && entry.title && <p className="circle-thread-excerpt">{entry.excerpt}</p>}
         <div className="circle-thread-meta">
           {author && (
-            <Link href={`/${author.username}`} className="circle-thread-author">
+            <Link href={`/${author.username}`} data-calling-card={author.username} className="circle-thread-author">
               <AvatarWithFrame url={author.avatar_url} name={author.display_name || author.username} size={20} />
               {author.display_name || author.username}
             </Link>

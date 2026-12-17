@@ -121,7 +121,7 @@ export function SuggestedWriters({
           const name = w.display_name || w.username;
           return (
             <li key={w.id} className="writer-row">
-              <Link href={`/${w.username}`} className="writer-row-link" title={w.bio ? `${name}: ${w.bio}` : name}>
+              <Link href={`/${w.username}`} data-calling-card={w.username} className="writer-row-link">
                 <AvatarWithFrame
                   url={w.avatar_url}
                   name={name}
@@ -159,7 +159,7 @@ export function SuggestedWriters({
             className="flex items-start gap-3 rounded-xl border p-3 text-left"
             style={{ borderColor: "var(--border)", background: "var(--background)" }}
           >
-            <Link href={`/${w.username}`} className="flex-shrink-0">
+            <Link href={`/${w.username}`} data-calling-card={w.username} className="flex-shrink-0">
               <AvatarWithFrame
                 url={w.avatar_url}
                 name={name}
@@ -170,7 +170,7 @@ export function SuggestedWriters({
               />
             </Link>
             <div className="min-w-0 flex-1">
-              <Link href={`/${w.username}`} className="block text-sm font-semibold truncate hover:underline">
+              <Link href={`/${w.username}`} data-calling-card={w.username} className="block text-sm font-semibold truncate hover:underline">
                 {name}
               </Link>
               <p className="text-xs truncate" style={{ color: "var(--muted)" }}>

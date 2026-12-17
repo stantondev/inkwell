@@ -175,7 +175,7 @@ export function TopFriends({ friends, isOwnProfile, styles }: { friends: TopFrie
       </div>
       <div className="grid grid-cols-3 gap-2">
         {friends.map((slot) => (
-          <Link key={slot.user.username} href={`/${slot.user.username}`}
+          <Link key={slot.user.username} href={`/${slot.user.username}`} data-calling-card={slot.user.username}
             className="flex flex-col items-center gap-1 group">
             <AvatarWithFrame url={slot.user.avatar_url} name={slot.user.display_name} size={36} frame={slot.user.avatar_frame} animation={slot.user.avatar_animation} />
             <span className="text-xs text-center leading-tight truncate w-full group-hover:underline"

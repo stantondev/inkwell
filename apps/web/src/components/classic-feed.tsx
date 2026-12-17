@@ -52,7 +52,7 @@ function UserHead({ remote }: { remote: boolean }) {
 function Userpic({ entry }: { entry: JournalEntry }) {
   const name = entry.author.display_name || entry.author.username;
   return (
-    <a href={profileHref(entry)} className="classic-userpic" title={name}>
+    <a href={profileHref(entry)} data-calling-card={entry.author.username} className="classic-userpic" aria-label={name}>
       {entry.userpic || entry.author.avatar_url ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={entry.userpic?.url ?? entry.author.avatar_url!} alt="" width={100} height={100} loading="lazy"
@@ -90,10 +90,10 @@ function ClassicEntry({
       <header className="classic-entry-bar">
         <span className="classic-entry-who">
           <UserHead remote={remote} />
-          <a href={profileHref(entry)} className="classic-username">{handle}</a>
+          <a href={profileHref(entry)} data-calling-card={entry.author.username} className="classic-username">{handle}</a>
           {entry.source === "reprint" && entry.reprinter && (
             <span className="classic-reprint">
-              {" "}reprinted by <Link href={`/${entry.reprinter.username}`}>{entry.reprinter.username}</Link>
+              {" "}reprinted by <Link href={`/${entry.reprinter.username}`} data-calling-card={entry.reprinter.username}>{entry.reprinter.username}</Link>
             </span>
           )}
           {entry.circle && (
@@ -160,7 +160,7 @@ function ClassicEntry({
               {entry.quoted_entry.type === "remote" ? (
                 <a href={entry.quoted_entry.url ?? "#"}>{entry.quoted_entry.author.username}@{entry.quoted_entry.author.domain}</a>
               ) : (
-                <Link href={`/${entry.quoted_entry.author.username}`}>{entry.quoted_entry.author.username}</Link>
+                <Link href={`/${entry.quoted_entry.author.username}`} data-calling-card={entry.quoted_entry.author.username}>{entry.quoted_entry.author.username}</Link>
               )}
               {entry.quoted_entry.title && <>: <em>{decodeEntities(entry.quoted_entry.title)}</em></>}
             </blockquote>

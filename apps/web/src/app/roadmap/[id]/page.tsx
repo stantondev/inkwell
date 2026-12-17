@@ -138,7 +138,7 @@ export default async function RoadmapDetailPage({ params, searchParams }: PagePr
   const author = deleted ? (
     <span>@{post.author.username}</span>
   ) : (
-    <Link href={`/${post.author.username}`}>@{post.author.username}</Link>
+    <Link href={`/${post.author.username}`} data-calling-card={post.author.username}>@{post.author.username}</Link>
   );
 
   return (

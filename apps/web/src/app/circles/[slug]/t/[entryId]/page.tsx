@@ -80,7 +80,7 @@ export default async function ThreadPage({
           <h1 className="circle-title">{post.title || "Untitled"}</h1>
           <div className="circle-thread-meta" style={{ marginTop: "0.625rem" }}>
             {author && (
-              <Link href={`/${author.username}`} className="circle-thread-author">
+              <Link href={`/${author.username}`} data-calling-card={author.username} className="circle-thread-author">
                 <AvatarWithFrame
                   url={author.avatar_url}
                   name={author.display_name || author.username}

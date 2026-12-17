@@ -31,7 +31,7 @@ export function SenderLink({ sender, size = 22 }: { sender: StampSender; size?: 
     );
   }
   return (
-    <Link href={`/${sender.username}`} className="stamp-sender">
+    <Link href={`/${sender.username}`} data-calling-card={sender.username} className="stamp-sender">
       {inner}
     </Link>
   );

@@ -103,7 +103,7 @@ export function FollowButton({
         <button
           onClick={handleAccept}
           className="rounded-full px-4 py-1.5 text-sm font-medium transition-colors"
-          style={{ background: "var(--accent)", color: "white" }}
+          style={{ background: "var(--accent)", color: "var(--background)" }}
         >
           Accept
         </button>
