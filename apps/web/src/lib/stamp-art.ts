@@ -553,8 +553,8 @@ const DESIGNS: Record<string, Design> = {
         .join(""),
   },
 
-  // A front door standing open with the light on inside, Inkwell's nib in
-  // the light and a plant on the step: for someone's first pages.
+  // A front door standing open with the light on inside, a mat and a plant
+  // on the step: for someone's first pages.
   welcome: {
     bg: "#2f8f8a",
     band: "#1c5957",
@@ -579,9 +579,11 @@ const DESIGNS: Record<string, Design> = {
       `<rect x="25.6" y="31" width="28.8" height="38.6" fill="#fbf6ea"/>` +
       // the light inside
       `<rect x="28.6" y="33.6" width="22.8" height="36" fill="#ffd978"/>` +
-      `<circle cx="40" cy="50" r="10.2" fill="#fff0b8" opacity="0.7"/>` +
+      `<rect x="28.6" y="33.6" width="22.8" height="10" fill="#ffe7a3"/>` +
       `<path d="M28.6 62.6H51.4V69.6H28.6Z" fill="#f2b94a" opacity="0.5"/>` +
-      nib(40, 49.4, 0.58, "#2d4a8a", "#fff0b8") +
+      // a doormat on the step
+      `<path d="M30.6 70.5H49.4L51 73.3H29Z" fill="#c9503a"/>` +
+      `<path d="M31.4 71.9H49.8" stroke="#f6d9a8" stroke-width="0.5" stroke-dasharray="1.4 1"/>` +
       // the door, swung open toward us: its free edge is nearer, so taller
       `<path d="M28.6 33.6L17.6 30.4V73.2L28.6 69.6Z" fill="#1d3f6e"/>` +
       `<path d="M28.6 33.6V69.6" stroke="#122b4d" stroke-width="0.6"/>` +
@@ -601,7 +603,7 @@ const DESIGNS: Record<string, Design> = {
 
   // Six festival lights from different traditions (a star, a candle, an oil
   // lamp, a paper lantern, a pierced metal lantern, candles on a stand), all
-  // the same size, strung on one thread around Inkwell's nib, on evergreen
+  // the same size, strung on one thread around the world, on evergreen
   // with gold rays, stars and confetti. No emblem of any one faith, and none
   // set above another: the light is what they share.
   happy_holidays: {
@@ -696,10 +698,16 @@ const DESIGNS: Record<string, Design> = {
         hatch(ART, 1.8, "#ffffff", 0.04) +
         confetti +
         beads +
-        // Inkwell's nib in the middle, in the glow of all of them
-        `<circle cx="40" cy="45.5" r="11" fill="#ffd98a" opacity="0.14"/>` +
-        `<circle cx="40" cy="45.5" r="8.2" fill="#ffd98a" opacity="0.2"/>` +
-        nib(40, 44.9, 0.56, "#f8dc94", "#0c3326") +
+        // the world in the middle, lit by all of them
+        `<circle cx="40" cy="45.5" r="11.4" fill="#ffd98a" opacity="0.14"/>` +
+        `<circle cx="40" cy="45.5" r="9.2" fill="#ffd98a" opacity="0.22"/>` +
+        `<circle cx="40" cy="45.5" r="7.7" fill="#4fb0de"/>` +
+        `<path d="M34.6 41.6C36 40 38.6 39.8 39.4 41.4C40 42.8 38.8 43.8 39 45.2C39.2 46.8 38 48.8 36.8 48.6C35.6 48.4 36 46.4 35 45.2C34 44 33.8 42.6 34.6 41.6Z" fill="#8fd08a"/>` +
+        `<path d="M41.8 42.6C43 41.2 45.4 41.6 46 43.2C46.6 44.8 45.4 45.4 45.2 46.8C45 48.2 43.8 49.6 42.8 48.8C41.8 48 42.8 46.8 42 45.6C41.4 44.6 41 43.6 41.8 42.6Z" fill="#8fd08a"/>` +
+        `<path d="M38.4 50.9Q40 49.9 41.4 51Q40 52.4 38.4 50.9Z" fill="#8fd08a"/>` +
+        `<path d="M41 39.4Q42.6 38.9 43.8 39.9Q42.4 40.7 41 39.4Z" fill="#8fd08a"/>` +
+        `<path d="M34.6 41.4A6.4 6.4 0 0 1 38.4 39" fill="none" stroke="#ffffff" stroke-width="0.7" stroke-linecap="round" opacity="0.7"/>` +
+        `<circle cx="40" cy="45.5" r="7.7" fill="none" stroke="#f8dc94" stroke-width="0.6"/>` +
         lights
           .map((draw, i) => {
             const [x, y] = at(i);
