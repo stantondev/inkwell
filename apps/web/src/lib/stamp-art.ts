@@ -600,45 +600,103 @@ const DESIGNS: Record<string, Design> = {
       sparkle(66.5, 41.5, 1.3, "#fff0b8", 0.6),
   },
 
-  // A little red boat under full sail on a bright day: happy holidays, for
-  // anyone off on a break, at any time of year.
+  // Six festival lights from different traditions (a star, a candle, an oil
+  // lamp, a paper lantern, a pierced metal lantern, candles on a stand), all
+  // the same size, strung on one thread around a smiling heart. No emblem of
+  // any one faith, and none set above another: the light is what they share.
   happy_holidays: {
-    bg: "#9ad6ef",
-    band: "#0f5f83",
-    bandInk: PAPER,
-    frame: "#0f5f83",
-    top: "#0f5f83",
+    bg: "#6b2459",
+    band: "#3d1235",
+    bandInk: "#f8dc94",
+    frame: "#f8dc94",
+    top: "#f8dc94",
+    badge: "#f8dc94",
+    badgeInk: "#3d1235",
     name: "Happy holidays",
-    art: () =>
-      bands([
-        [7, "#86cdec"],
-        [24, "#9ad6ef"],
-        [38, "#b9e4f3"],
-        [48, "#d5eff5"],
-      ]) +
-      rays(57, 31, 16, "#fff6cf", 0.45, { x: 7, y: 7, w: 66, h: 47 }) +
-      `<circle cx="57" cy="31" r="9.6" fill="#fbe08a" opacity="0.6"/>` +
-      `<circle cx="57" cy="31" r="7.4" fill="#f7bd3b"/>` +
-      // clouds
-      `<path d="M12 40a3 3 0 0 1 3.4-3a4.2 4.2 0 0 1 7.8 0.6a3 3 0 0 1 0.6 5.8H14.4A2.8 2.8 0 0 1 12 40Z" fill="#ffffff" opacity="0.9"/>` +
-      `<path d="M58 47.4a2.2 2.2 0 0 1 2.6-2.2a3.2 3.2 0 0 1 6 0.4a2.2 2.2 0 0 1 0.4 4.4H59.8A2.2 2.2 0 0 1 58 47.4Z" fill="#ffffff" opacity="0.8"/>` +
-      // gulls
-      `<path d="M27 24.6q2-2.2 3.6 0q1.6-2.2 3.6 0M36.4 20.6q1.5-1.6 2.7 0q1.2-1.6 2.7 0" fill="none" stroke="#0f5f83" stroke-width="0.7" stroke-linecap="round"/>` +
-      // the sea
-      `<rect x="7" y="54" width="66" height="20" fill="#2b9cc4"/>` +
-      `<path d="M7 54H73" stroke="#e9f8fb" stroke-width="0.5" opacity="0.8"/>` +
-      // the boat
-      `<path d="M37.6 26.4V57" stroke="#5a3a22" stroke-width="1" stroke-linecap="round"/>` +
-      `<path d="M37.6 26.6L45 28.4L37.6 30.4Z" fill="#e0523f"/>` +
-      `<path d="M39 31.6C46 37.6 50.6 45.4 52 54H39Z" fill="#fffaf0"/>` +
-      `<path d="M36.2 33.4C31 39.6 27.4 46.6 26 54H36.2Z" fill="#f6e3a6"/>` +
-      `<path d="M21.6 56H55.4L51.4 63.6H26.6Z" fill="#c8402f"/>` +
-      `<path d="M21.6 56H55.4L54.6 57.6H22.5Z" fill="#fffaf0"/>` +
-      `<circle cx="32" cy="60.4" r="1" fill="#fffaf0"/><circle cx="38.4" cy="60.4" r="1" fill="#fffaf0"/><circle cx="44.8" cy="60.4" r="1" fill="#fffaf0"/>` +
-      // waves across the hull and the foreground
-      `<path d="M7 62.6q4.1-2.6 8.25 0t8.25 0t8.25 0t8.25 0t8.25 0t8.25 0t8.25 0t8.25 0V74H7Z" fill="#1f86b0"/>` +
-      `<path d="M7 68.4q5.5-2.4 11 0t11 0t11 0t11 0t11 0t11 0V74H7Z" fill="#17688c"/>` +
-      `<path d="M12 59.4q2-1.4 4 0M58 58.6q2.4-1.6 4.8 0M63 65.6q2-1.4 4 0M14 66q2-1.4 4 0" fill="none" stroke="#e9f8fb" stroke-width="0.6" stroke-linecap="round" opacity="0.85"/>`,
+    art: () => {
+      const flame = (x: number, y: number, k = 1) =>
+        `<path d="M${n(x)} ${n(y - 4 * k)}C${n(x + 2 * k)} ${n(y - 1.5 * k)} ${n(x + 1.8 * k)} ${n(y + k)} ${n(x)} ${n(y + 1.2 * k)}C${n(x - 1.8 * k)} ${n(y + k)} ${n(x - 2 * k)} ${n(y - 1.5 * k)} ${n(x)} ${n(y - 4 * k)}Z" fill="#f6a52c"/>` +
+        `<path d="M${n(x)} ${n(y - 1.8 * k)}C${n(x + 0.9 * k)} ${n(y - 0.4 * k)} ${n(x + 0.8 * k)} ${n(y + 0.7 * k)} ${n(x)} ${n(y + 0.8 * k)}C${n(x - 0.8 * k)} ${n(y + 0.7 * k)} ${n(x - 0.9 * k)} ${n(y - 0.4 * k)} ${n(x)} ${n(y - 1.8 * k)}Z" fill="#fff3bf"/>`;
+      const at = (i: number): Pt => {
+        const a = ((-90 + 60 * i) * Math.PI) / 180;
+        return [40 + 19.5 * Math.cos(a), 45.5 + 19.5 * Math.sin(a)];
+      };
+      const lights: ((x: number, y: number) => string)[] = [
+        // a star
+        (x, y) => {
+          let d = "";
+          for (let k = 0; k < 10; k++) {
+            const a = ((-90 + 36 * k) * Math.PI) / 180;
+            const r = k % 2 ? 2.5 : 5.6;
+            d += `${k ? "L" : "M"}${n(x + r * Math.cos(a))} ${n(y + 0.4 + r * Math.sin(a))}`;
+          }
+          return `<path d="${d}Z" fill="#ffd95e" stroke="#ffd95e" stroke-width="0.8" stroke-linejoin="round"/><circle cx="${n(x)}" cy="${n(y + 0.4)}" r="1.5" fill="#fff3bf"/>`;
+        },
+        // a candle
+        (x, y) =>
+          `<rect x="${n(x - 1.7)}" y="${n(y - 0.4)}" width="3.4" height="5.6" rx="0.5" fill="#fbf6ea"/>` +
+          `<rect x="${n(x - 1.7)}" y="${n(y - 0.4)}" width="1.1" height="5.6" fill="#e2d6bb"/>` +
+          `<rect x="${n(x - 2.9)}" y="${n(y + 4.8)}" width="5.8" height="1" rx="0.5" fill="#f8dc94"/>` +
+          flame(x, y - 1.6),
+        // an oil lamp
+        (x, y) =>
+          `<path d="M${n(x - 5)} ${n(y + 0.6)}H${n(x + 3.6)}L${n(x + 5.4)} ${n(y - 0.6)}C${n(x + 5)} ${n(y + 4.6)} ${n(x - 4.4)} ${n(y + 5.6)} ${n(x - 5)} ${n(y + 0.6)}Z" fill="#e2773f"/>` +
+          `<path d="M${n(x - 3.6)} ${n(y + 2.4)}Q${n(x)} ${n(y + 4.4)} ${n(x + 3.4)} ${n(y + 2)}" fill="none" stroke="#f8dc94" stroke-width="0.5" stroke-linecap="round"/>` +
+          flame(x + 3.4, y - 1.6),
+        // a paper lantern
+        (x, y) =>
+          `<path d="M${n(x)} ${n(y - 5.4)}V${n(y - 3.6)}M${n(x)} ${n(y + 4.4)}V${n(y + 5.8)}" stroke="#f8dc94" stroke-width="0.6" stroke-linecap="round"/>` +
+          `<ellipse cx="${n(x)}" cy="${n(y + 0.4)}" rx="4.4" ry="3.7" fill="#e5484d"/>` +
+          `<ellipse cx="${n(x)}" cy="${n(y + 0.4)}" rx="2" ry="3.7" fill="#f4675f"/>` +
+          `<ellipse cx="${n(x)}" cy="${n(y + 0.4)}" rx="1.2" ry="2.4" fill="#ffd98a" opacity="0.85"/>` +
+          `<rect x="${n(x - 1.9)}" y="${n(y - 4)}" width="3.8" height="1" rx="0.3" fill="#f8dc94"/>` +
+          `<rect x="${n(x - 1.9)}" y="${n(y + 3.8)}" width="3.8" height="1" rx="0.3" fill="#f8dc94"/>`,
+        // a pierced metal lantern
+        (x, y) =>
+          `<path d="M${n(x)} ${n(y - 5.6)}L${n(x + 2.6)} ${n(y - 2.2)}H${n(x - 2.6)}Z" fill="#f8dc94"/>` +
+          `<path d="M${n(x - 3.2)} ${n(y - 2.2)}H${n(x + 3.2)}L${n(x + 2.3)} ${n(y + 4)}H${n(x - 2.3)}Z" fill="#35b3a1"/>` +
+          `<path d="M${n(x - 1.5)} ${n(y + 3)}V${n(y + 0.2)}A1.5 1.5 0 0 1 ${n(x + 1.5)} ${n(y + 0.2)}V${n(y + 3)}Z" fill="#ffe08a"/>` +
+          `<rect x="${n(x - 3)}" y="${n(y + 4)}" width="6" height="1.1" rx="0.4" fill="#f8dc94"/>`,
+        // candles together on a stand
+        (x, y) =>
+          `<path d="M${n(x - 3.6)} ${n(y + 2.6)}Q${n(x)} ${n(y + 6)} ${n(x + 3.6)} ${n(y + 2.6)}M${n(x)} ${n(y + 2.6)}V${n(y + 5.4)}M${n(x - 2.6)} ${n(y + 5.6)}H${n(x + 2.6)}" fill="none" stroke="#f8dc94" stroke-width="0.8" stroke-linecap="round"/>` +
+          [-3.6, 0, 3.6]
+            .map(
+              (dx, k) =>
+                `<rect x="${n(x + dx - 0.9)}" y="${n(y - 0.8)}" width="1.8" height="3.6" rx="0.3" fill="${["#8fd3f4", "#fbf6ea", "#f2a0b5"][k]}"/>` +
+                flame(x + dx, y - 1.5, 0.58),
+            )
+            .join(""),
+      ];
+      return (
+        bands([
+          [7, "#5a1e4e"],
+          [28, "#6b2459"],
+          [52, "#7c2b63"],
+        ]) +
+        hatch(ART, 1.8, "#ffffff", 0.05) +
+        // the thread that joins them
+        `<circle cx="40" cy="45.5" r="19.5" fill="none" stroke="#f8dc94" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="0.1 2.6" opacity="0.9"/>` +
+        // the heart they all warm
+        `<circle cx="40" cy="45.5" r="11" fill="#ffd98a" opacity="0.14"/>` +
+        `<circle cx="40" cy="45.5" r="8" fill="#ffd98a" opacity="0.2"/>` +
+        `<path d="${heartD(40, 45.8, 6.2)}" fill="#f0586a"/>` +
+        `<ellipse cx="36.2" cy="43" rx="1.5" ry="0.9" transform="rotate(-35 36.2 43)" fill="#ffb3bd" opacity="0.9"/>` +
+        `<circle cx="38" cy="45.4" r="0.65" fill="#3d1235"/><circle cx="42" cy="45.4" r="0.65" fill="#3d1235"/>` +
+        `<path d="M38.4 47.4Q40 49 41.6 47.4" fill="none" stroke="#3d1235" stroke-width="0.6" stroke-linecap="round"/>` +
+        `<circle cx="36.4" cy="46.9" r="0.9" fill="#ff8fa0" opacity="0.8"/><circle cx="43.6" cy="46.9" r="0.9" fill="#ff8fa0" opacity="0.8"/>` +
+        lights
+          .map((draw, i) => {
+            const [x, y] = at(i);
+            return `<circle cx="${n(x)}" cy="${n(y)}" r="7.4" fill="#6b2459"/><circle cx="${n(x)}" cy="${n(y)}" r="7.4" fill="#ffd98a" opacity="0.16"/>` + draw(x, y);
+          })
+          .join("") +
+        sparkle(66, 45.5, 1.5, "#f8dc94", 0.7) +
+        sparkle(14, 45.5, 1.5, "#f8dc94", 0.7) +
+        sparkle(13.5, 69, 1.2, "#f8dc94", 0.55) +
+        sparkle(66.5, 69, 1.2, "#f8dc94", 0.55)
+      );
+    },
   },
 
   // Autumn 2026 commemorative: leaves falling through amber air.

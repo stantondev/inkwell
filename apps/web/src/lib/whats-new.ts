@@ -21,7 +21,7 @@ export const WHATS_NEW: WhatsNewItem[] = [
     id: "2026-12-21-welcome-stamps-remove-notifications",
     date: "2026-12-21",
     title: "Two new stamps, and notifications you can remove",
-    body: "There are two new everyday stamps on the sheet: Welcome, an open front door with the light on, for someone\u2019s first pages, and Happy Holidays, a little boat under sail, for anyone off on a break at any time of year. Both are free and work on letters too. And every notification now has a small \u00d7 that takes it off your list for good. Thanks to @agate_bleue for asking for both.",
+    body: "There are two new everyday stamps on the sheet: Welcome, an open front door with the light on, for someone\u2019s first pages, and Happy Holidays, six festival lights from different traditions strung on one thread around a smiling heart, for whatever the person you\u2019re writing to celebrates. Both are free and work on letters too. And every notification now has a small \u00d7 that takes it off your list for good. Thanks to @agate_bleue for asking for both.",
     howTo: "Press Send a stamp under an entry to see the new designs. On Notifications, press the \u00d7 at the end of a row to remove it. A pen pal request that\u2019s still waiting has to be accepted or declined instead.",
     href: "/notifications",
     cta: "Notifications",
