@@ -23881,3 +23881,25 @@ a.adm-attention-row { text-decoration: none; }
 }
 /* Post titles are opening words more often than titles */
 .calling-card--abroad .calling-card-entry { font-size: 15px; }
+
+/* Notifications: the × that takes one off the list. */
+.notification-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  color: var(--muted);
+  opacity: 0.55;
+  transition: opacity 0.15s, background 0.15s, color 0.15s;
+}
+.notification-remove:hover,
+.notification-remove:focus-visible {
+  opacity: 1;
+  color: var(--foreground);
+  background: var(--surface-hover);
+}
+@media (hover: none) {
+  .notification-remove { width: 36px; height: 36px; }
+}

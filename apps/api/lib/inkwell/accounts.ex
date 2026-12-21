@@ -750,6 +750,22 @@ defmodule Inkwell.Accounts do
     |> Repo.delete_all()
   end
 
+  @doc """
+  Remove one of a member's own notifications for good. Returns `:ok`, or
+  `:not_found` when the id isn't theirs (or isn't an id).
+  """
+  def delete_notification(user_id, id) do
+    with {:ok, uuid} <- Ecto.UUID.cast(id),
+         {1, _} <-
+           Notification
+           |> where([n], n.user_id == ^user_id and n.id == ^uuid)
+           |> Repo.delete_all() do
+      :ok
+    else
+      _ -> :not_found
+    end
+  end
+
   def count_unread_notifications(user_id) do
     Notification
     |> where(user_id: ^user_id, read: false)

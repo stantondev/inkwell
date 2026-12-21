@@ -421,6 +421,7 @@ defmodule InkwellWeb.Router do
     get "/notifications", NotificationController, :index
     post "/notifications/read", NotificationController, :mark_read
     post "/notifications/:id/reply", NotificationController, :reply_target
+    delete "/notifications/:id", NotificationController, :delete
 
     # Feedback / Roadmap
     post "/feedback", FeedbackController, :create

@@ -18,6 +18,16 @@ export interface WhatsNewItem {
 
 export const WHATS_NEW: WhatsNewItem[] = [
   {
+    id: "2026-12-21-welcome-stamps-remove-notifications",
+    date: "2026-12-21",
+    title: "Two new stamps, and notifications you can remove",
+    body: "There are two new everyday stamps on the sheet: Welcome, an open door with the lamp on, for someone\u2019s first pages, and Bon Voyage, a little boat under sail, for anyone heading off on a trip or a break. Both are free and work on letters too. And every notification now has a small \u00d7 that takes it off your list for good. Thanks to @agate_bleue for asking for both.",
+    howTo: "Press Send a stamp under an entry to see the new designs. On Notifications, press the \u00d7 at the end of a row to remove it. A pen pal request that\u2019s still waiting has to be accepted or declined instead.",
+    href: "/notifications",
+    cta: "Notifications",
+    tag: "Reading",
+  },
+  {
     id: "2026-12-17-calling-cards",
     date: "2026-12-17",
     title: "Calling cards",

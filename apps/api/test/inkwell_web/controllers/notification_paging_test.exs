@@ -46,4 +46,21 @@ defmodule InkwellWeb.NotificationPagingTest do
     unread = conn |> get("/api/notifications?unread=1") |> json_response(200)
     assert [%{"read" => false}] = unread["data"]
   end
+
+  test "a member can remove one of their own notifications, and only their own", %{conn: conn} do
+    user = create_user()
+    other = create_user()
+    mine = Repo.insert!(%Notification{user_id: user.id, type: :new_entry, read: false, data: %{}})
+    theirs = Repo.insert!(%Notification{user_id: other.id, type: :new_entry, read: false, data: %{}})
+    conn = log_in_user(conn, user)
+
+    assert conn |> delete("/api/notifications/#{mine.id}") |> json_response(200) == %{"ok" => true}
+    refute Repo.get(Notification, mine.id)
+    assert Inkwell.Accounts.count_unread_notifications(user.id) == 0
+
+    assert conn |> delete("/api/notifications/#{theirs.id}") |> json_response(404)
+    assert Repo.get(Notification, theirs.id)
+
+    assert conn |> delete("/api/notifications/not-an-id") |> json_response(404)
+  end
 end

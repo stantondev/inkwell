@@ -16,7 +16,7 @@ defmodule Inkwell.Stamps.Stamp do
   @foreign_key_type :binary_id
 
   # Free for everyone, always offered.
-  @everyday [:felt, :rooting, :beautifully_said, :holding_space, :thank_you, :made_me_laugh, :first_class]
+  @everyday [:felt, :rooting, :beautifully_said, :holding_space, :thank_you, :made_me_laugh, :welcome, :bon_voyage, :first_class]
   # Seasonal issues: free for everyone.
   @issues [:christmas_2026, :winter_2026, :autumn_2026, :halloween_2026]
   # Seasonal issues are on sale only during their season, every year (UTC

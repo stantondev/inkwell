@@ -38,6 +38,8 @@ export const STAMP_CONFIG: Record<string, StampInfo> = {
   holding_space: { label: "Holding Space", description: "Holding space for you", sheet: "everyday" },
   thank_you: { label: "Thank You", description: "Thank you for writing this", sheet: "everyday" },
   made_me_laugh: { label: "Made Me Laugh", description: "This made me laugh", sheet: "everyday" },
+  welcome: { label: "Welcome", description: "Welcome to Inkwell", sheet: "everyday" },
+  bon_voyage: { label: "Bon Voyage", description: "Have a wonderful time away", sheet: "everyday" },
   first_class: { label: "First Class", description: "First-class writing", sheet: "everyday" },
 
   christmas_2026: {

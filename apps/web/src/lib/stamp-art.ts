@@ -553,6 +553,96 @@ const DESIGNS: Record<string, Design> = {
         .join(""),
   },
 
+  // An open door with the lamp on inside, a heart in the light and a plant
+  // on the step: for someone's first pages.
+  welcome: {
+    bg: "#2f8f8a",
+    band: "#1c5957",
+    bandInk: PAPER,
+    frame: "#f6efd9",
+    top: "#f6efd9",
+    name: "Welcome",
+    art: () =>
+      bands([
+        [7, "#287f7b"],
+        [30, "#2f8f8a"],
+        [54, "#38a09a"],
+      ]) +
+      rays(40, 52, 20, "#bfe9d8", 0.16) +
+      hatch(ART, 1.8, "#ffffff", 0.06) +
+      // the step
+      `<rect x="19" y="69.6" width="42" height="4.4" fill="#efe2c4"/>` +
+      `<path d="M19 69.6H61" stroke="#c9b68c" stroke-width="0.5"/>` +
+      // the doorway, lit from inside
+      `<path d="M26 69.6V38A14 14 0 0 1 54 38V69.6Z" fill="#fbf6ea"/>` +
+      `<path d="M28.6 69.6V38.4A11.4 11.4 0 0 1 51.4 38.4V69.6Z" fill="#ffd978"/>` +
+      `<circle cx="40" cy="50" r="10.5" fill="#fff0b8" opacity="0.7"/>` +
+      `<path d="M28.6 62H51.4V69.6H28.6Z" fill="#f2b94a" opacity="0.55"/>` +
+      `<path d="${heartD(40, 49, 5.6)}" fill="#e0523f"/>` +
+      `<path d="M36.6 46.6Q37.8 45 39.4 46" fill="none" stroke="#ffb7a8" stroke-width="0.7" stroke-linecap="round"/>` +
+      // the door, swung open toward us
+      `<path d="M28.6 31.6L17 37.6V73L28.6 69.6Z" fill="#1d3f6e"/>` +
+      `<path d="M26.6 36.4L19 40.2V52.4L26.6 50.4ZM26.6 54L19 56V69.4L26.6 67.2Z" fill="none" stroke="#5f86b8" stroke-width="0.6"/>` +
+      `<circle cx="19.6" cy="54.4" r="1.2" fill="#f2c95a"/>` +
+      // a plant on the step
+      `<path d="M62 60C61 55 62.4 51 61.2 46.6" fill="none" stroke="#17463a" stroke-width="0.8" stroke-linecap="round"/>` +
+      `<path d="${leafD(58.4, 52.6, 4.4, 0.55)}" transform="rotate(-48 58.4 52.6)" fill="#8fd08a"/>` +
+      `<path d="${leafD(65.2, 54, 4.2, 0.55)}" transform="rotate(50 65.2 54)" fill="#6fbf74"/>` +
+      `<path d="${leafD(61.4, 46.4, 4.4, 0.55)}" transform="rotate(-6 61.4 46.4)" fill="#a8dd95"/>` +
+      `<path d="M57.4 60H66.6L65.4 69.6H58.6Z" fill="#c9603a"/>` +
+      `<rect x="56.8" y="59" width="10.4" height="2.2" rx="0.6" fill="#de7a50"/>` +
+      // the lamp over the door
+      `<circle cx="40" cy="26.6" r="5.4" fill="#fff0b8" opacity="0.28"/>` +
+      `<path d="M40 19.6V23" stroke="#f6efd9" stroke-width="0.6"/>` +
+      `<path d="M37.4 23H42.6L43.6 28.6H36.4Z" fill="#ffd978"/>` +
+      `<path d="M36 28.6H44" stroke="#f6efd9" stroke-width="0.8" stroke-linecap="round"/>` +
+      sparkle(62.5, 30, 2.2, "#fff0b8", 0.85) +
+      sparkle(14, 30.5, 1.6, "#fff0b8", 0.7) +
+      sparkle(66, 40.5, 1.3, "#fff0b8", 0.6),
+  },
+
+  // A little red boat under full sail, off on a bright day: for anyone
+  // heading away on a trip or a break.
+  bon_voyage: {
+    bg: "#9ad6ef",
+    band: "#0f5f83",
+    bandInk: PAPER,
+    frame: "#0f5f83",
+    top: "#0f5f83",
+    name: "Bon voyage",
+    art: () =>
+      bands([
+        [7, "#86cdec"],
+        [24, "#9ad6ef"],
+        [38, "#b9e4f3"],
+        [48, "#d5eff5"],
+      ]) +
+      rays(57, 31, 16, "#fff6cf", 0.45, { x: 7, y: 7, w: 66, h: 47 }) +
+      `<circle cx="57" cy="31" r="9.6" fill="#fbe08a" opacity="0.6"/>` +
+      `<circle cx="57" cy="31" r="7.4" fill="#f7bd3b"/>` +
+      // clouds
+      `<path d="M12 40a3 3 0 0 1 3.4-3a4.2 4.2 0 0 1 7.8 0.6a3 3 0 0 1 0.6 5.8H14.4A2.8 2.8 0 0 1 12 40Z" fill="#ffffff" opacity="0.9"/>` +
+      `<path d="M58 47.4a2.2 2.2 0 0 1 2.6-2.2a3.2 3.2 0 0 1 6 0.4a2.2 2.2 0 0 1 0.4 4.4H59.8A2.2 2.2 0 0 1 58 47.4Z" fill="#ffffff" opacity="0.8"/>` +
+      // gulls
+      `<path d="M27 24.6q2-2.2 3.6 0q1.6-2.2 3.6 0M36.4 20.6q1.5-1.6 2.7 0q1.2-1.6 2.7 0" fill="none" stroke="#0f5f83" stroke-width="0.7" stroke-linecap="round"/>` +
+      // the sea
+      `<rect x="7" y="54" width="66" height="20" fill="#2b9cc4"/>` +
+      `<path d="M7 54H73" stroke="#e9f8fb" stroke-width="0.5" opacity="0.8"/>` +
+      // the boat
+      `<path d="M37.6 26.4V57" stroke="#5a3a22" stroke-width="1" stroke-linecap="round"/>` +
+      `<path d="M37.6 26.6L45 28.4L37.6 30.4Z" fill="#e0523f"/>` +
+      `<path d="M39 31.6C46 37.6 50.6 45.4 52 54H39Z" fill="#fffaf0"/>` +
+      `<path d="M39 40.6C43.6 42 47.4 44.6 50 48" fill="none" stroke="#e6d7b6" stroke-width="0.6"/>` +
+      `<path d="M36.2 33.4C31 39.6 27.4 46.6 26 54H36.2Z" fill="#f6e3a6"/>` +
+      `<path d="M21.6 56H55.4L51.4 63.6H26.6Z" fill="#c8402f"/>` +
+      `<path d="M21.6 56H55.4L54.6 57.6H22.5Z" fill="#fffaf0"/>` +
+      `<circle cx="32" cy="60.4" r="1" fill="#fffaf0"/><circle cx="38.4" cy="60.4" r="1" fill="#fffaf0"/><circle cx="44.8" cy="60.4" r="1" fill="#fffaf0"/>` +
+      // waves across the hull and the foreground
+      `<path d="M7 62.6q4.1-2.6 8.25 0t8.25 0t8.25 0t8.25 0t8.25 0t8.25 0t8.25 0t8.25 0V74H7Z" fill="#1f86b0"/>` +
+      `<path d="M7 68.4q5.5-2.4 11 0t11 0t11 0t11 0t11 0t11 0V74H7Z" fill="#17688c"/>` +
+      `<path d="M12 59.4q2-1.4 4 0M58 58.6q2.4-1.6 4.8 0M63 65.6q2-1.4 4 0M14 66q2-1.4 4 0" fill="none" stroke="#e9f8fb" stroke-width="0.6" stroke-linecap="round" opacity="0.85"/>`,
+  },
+
   // Autumn 2026 commemorative: leaves falling through amber air.
   autumn_2026: {
     bg: "#f2c066",

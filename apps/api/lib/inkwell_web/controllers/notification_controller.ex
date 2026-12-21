@@ -65,6 +65,15 @@ defmodule InkwellWeb.NotificationController do
     json(conn, %{ok: true})
   end
 
+  # DELETE /api/notifications/:id
+  # Takes one notification off the member's list for good.
+  def delete(conn, %{"id" => id}) do
+    case Accounts.delete_notification(conn.assigns.current_user.id, id) do
+      :ok -> json(conn, %{ok: true})
+      :not_found -> conn |> put_status(:not_found) |> json(%{error: "Notification not found"})
+    end
+  end
+
   # POST /api/notifications/:id/reply
   # For a fediverse mention: saves the post it's about on Inkwell (if it isn't
   # already) and returns its id, so the member can answer it with a footnote.

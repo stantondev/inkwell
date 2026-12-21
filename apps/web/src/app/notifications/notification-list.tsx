@@ -935,6 +935,7 @@ export function NotificationList({
   const [loadingMore, setLoadingMore] = useState<"older" | "unread" | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [markingAll, setMarkingAll] = useState(false);
+  const [removeError, setRemoveError] = useState(false);
   const autoMarkDoneRef = useRef(false);
 
   // Unread notifications can sit beyond the loaded page, so counting only what's
@@ -1088,6 +1089,26 @@ export function NotificationList({
     markAsReadOnServer([id]).then(() => router.refresh());
   }
 
+  // Takes one notification off the list for good. It goes at once; if the
+  // server refuses, it comes back where it was with a note.
+  async function handleRemove(n: Notification) {
+    const before = notifications;
+    setRemoveError(false);
+    setNotifications((prev) => prev.filter((x) => x.id !== n.id));
+    if (!n.read) setServerUnread((v) => Math.max(0, v - 1));
+    try {
+      const res = await fetch(`/api/notifications/${encodeURIComponent(n.id)}`, { method: "DELETE" });
+      // 404 means it was already gone, which is what was asked for.
+      if (!res.ok && res.status !== 404) throw new Error("remove failed");
+      if (!n.read) window.dispatchEvent(new Event("inkwell-nav-refresh"));
+      router.refresh();
+    } catch {
+      setNotifications(before);
+      if (!n.read) setServerUnread((v) => v + 1);
+      setRemoveError(true);
+    }
+  }
+
   return (
     <>
       {/* Header */}
@@ -1139,6 +1160,12 @@ export function NotificationList({
             {loadingMore === "unread" ? "Finding…" : serverUnread - loadedUnread === 1 ? "Show it" : "Show them"}
           </button>
         </div>
+      )}
+
+      {removeError && (
+        <p className="text-sm mb-4" role="alert" style={{ color: "var(--danger)" }}>
+          That notification couldn&rsquo;t be removed. Try again in a moment.
+        </p>
       )}
 
       {/* Empty state */}
@@ -1424,23 +1451,44 @@ export function NotificationList({
                           )}
                       </div>
 
-                      {/* Unread dot */}
-                      {!n.read && (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleMarkOneReadOnly(n.id);
-                          }}
-                          className="mt-1 flex-shrink-0 group relative"
-                          title="Mark as read"
-                          aria-label="Mark as read"
-                        >
-                          <div
-                            className="w-2.5 h-2.5 rounded-full transition-transform group-hover:scale-125"
-                            style={{ background: "var(--accent)" }}
-                          />
-                        </button>
-                      )}
+                      <div className="flex items-center gap-1 flex-shrink-0 -mr-1.5">
+                        {/* Unread dot */}
+                        {!n.read && (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleMarkOneReadOnly(n.id);
+                            }}
+                            onKeyDown={(e) => e.stopPropagation()}
+                            className="flex-shrink-0 group relative p-1.5"
+                            title="Mark as read"
+                            aria-label="Mark as read"
+                          >
+                            <div
+                              className="w-2.5 h-2.5 rounded-full transition-transform group-hover:scale-125"
+                              style={{ background: "var(--accent)" }}
+                            />
+                          </button>
+                        )}
+                        {/* Remove. A request still waiting has to be answered instead. */}
+                        {!isPendingFollowRequest && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleRemove(n);
+                            }}
+                            onKeyDown={(e) => e.stopPropagation()}
+                            className="notification-remove"
+                            title="Remove this notification"
+                            aria-label="Remove this notification"
+                          >
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                              <path d="M6 6l12 12M18 6L6 18" />
+                            </svg>
+                          </button>
+                        )}
+                      </div>
                     </div>
                   );
                 })}
