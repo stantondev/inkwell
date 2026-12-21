@@ -553,8 +553,8 @@ const DESIGNS: Record<string, Design> = {
         .join(""),
   },
 
-  // A front door standing open with the light on inside, a heart in the
-  // light and a plant on the step: for someone's first pages.
+  // A front door standing open with the light on inside, Inkwell's nib in
+  // the light and a plant on the step: for someone's first pages.
   welcome: {
     bg: "#2f8f8a",
     band: "#1c5957",
@@ -581,8 +581,7 @@ const DESIGNS: Record<string, Design> = {
       `<rect x="28.6" y="33.6" width="22.8" height="36" fill="#ffd978"/>` +
       `<circle cx="40" cy="50" r="10.2" fill="#fff0b8" opacity="0.7"/>` +
       `<path d="M28.6 62.6H51.4V69.6H28.6Z" fill="#f2b94a" opacity="0.5"/>` +
-      `<path d="${heartD(40, 49.4, 5.6)}" fill="#e0523f"/>` +
-      `<path d="M36.6 47Q37.8 45.4 39.4 46.4" fill="none" stroke="#ffb7a8" stroke-width="0.7" stroke-linecap="round"/>` +
+      nib(40, 49.4, 0.58, "#2d4a8a", "#fff0b8") +
       // the door, swung open toward us: its free edge is nearer, so taller
       `<path d="M28.6 33.6L17.6 30.4V73.2L28.6 69.6Z" fill="#1d3f6e"/>` +
       `<path d="M28.6 33.6V69.6" stroke="#122b4d" stroke-width="0.6"/>` +
@@ -602,16 +601,17 @@ const DESIGNS: Record<string, Design> = {
 
   // Six festival lights from different traditions (a star, a candle, an oil
   // lamp, a paper lantern, a pierced metal lantern, candles on a stand), all
-  // the same size, strung on one thread around a smiling heart. No emblem of
-  // any one faith, and none set above another: the light is what they share.
+  // the same size, strung on one thread around Inkwell's nib, on evergreen
+  // with gold rays, stars and confetti. No emblem of any one faith, and none
+  // set above another: the light is what they share.
   happy_holidays: {
-    bg: "#6b2459",
-    band: "#3d1235",
+    bg: "#17553f",
+    band: "#0c3326",
     bandInk: "#f8dc94",
     frame: "#f8dc94",
     top: "#f8dc94",
     badge: "#f8dc94",
-    badgeInk: "#3d1235",
+    badgeInk: "#0c3326",
     name: "Happy holidays",
     art: () => {
       const flame = (x: number, y: number, k = 1) =>
@@ -630,7 +630,7 @@ const DESIGNS: Record<string, Design> = {
             const r = k % 2 ? 2.5 : 5.6;
             d += `${k ? "L" : "M"}${n(x + r * Math.cos(a))} ${n(y + 0.4 + r * Math.sin(a))}`;
           }
-          return `<path d="${d}Z" fill="#ffd95e" stroke="#ffd95e" stroke-width="0.8" stroke-linejoin="round"/><circle cx="${n(x)}" cy="${n(y + 0.4)}" r="1.5" fill="#fff3bf"/>`;
+          return `<path d="${d}Z" fill="#ffd95e" stroke="#ffd95e" stroke-width="0.8" stroke-linejoin="round"/>`;
         },
         // a candle
         (x, y) =>
@@ -668,27 +668,42 @@ const DESIGNS: Record<string, Design> = {
             )
             .join(""),
       ];
+      // The thread that joins them: three beads in every gap, placed by
+      // angle so each gap is the same.
+      let beads = "";
+      for (let g = 0; g < 6; g++) {
+        for (const off of [-6.5, 0, 6.5]) {
+          const a = ((-60 + 60 * g + off) * Math.PI) / 180;
+          beads += `<circle cx="${n(40 + 19.5 * Math.cos(a))}" cy="${n(45.5 + 19.5 * Math.sin(a))}" r="0.62" fill="#f8dc94"/>`;
+        }
+      }
+      const confetti = (
+        [
+          [12.5, 27, "#f2a0b5"], [67.5, 30.5, "#8fd3f4"], [11.5, 58, "#8fd3f4"], [68.5, 57.5, "#f2a0b5"],
+          [21, 70, "#ffd95e"], [59.5, 70.5, "#f4675f"], [30, 22.5, "#f4675f"], [50.5, 21.5, "#ffd95e"],
+          [40, 71.3, "#fbf6ea"],
+        ] as [number, number, string][]
+      )
+        .map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="0.8" fill="${c}" opacity="0.9"/>`)
+        .join("");
       return (
         bands([
-          [7, "#5a1e4e"],
-          [28, "#6b2459"],
-          [52, "#7c2b63"],
+          [7, "#124a37"],
+          [28, "#17553f"],
+          [52, "#1c6149"],
         ]) +
-        hatch(ART, 1.8, "#ffffff", 0.05) +
-        // the thread that joins them
-        `<circle cx="40" cy="45.5" r="19.5" fill="none" stroke="#f8dc94" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="0.1 2.6" opacity="0.9"/>` +
-        // the heart they all warm
+        rays(40, 45.5, 24, "#f8dc94", 0.09) +
+        hatch(ART, 1.8, "#ffffff", 0.04) +
+        confetti +
+        beads +
+        // Inkwell's nib in the middle, in the glow of all of them
         `<circle cx="40" cy="45.5" r="11" fill="#ffd98a" opacity="0.14"/>` +
-        `<circle cx="40" cy="45.5" r="8" fill="#ffd98a" opacity="0.2"/>` +
-        `<path d="${heartD(40, 45.8, 6.2)}" fill="#f0586a"/>` +
-        `<ellipse cx="36.2" cy="43" rx="1.5" ry="0.9" transform="rotate(-35 36.2 43)" fill="#ffb3bd" opacity="0.9"/>` +
-        `<circle cx="38" cy="45.4" r="0.65" fill="#3d1235"/><circle cx="42" cy="45.4" r="0.65" fill="#3d1235"/>` +
-        `<path d="M38.4 47.4Q40 49 41.6 47.4" fill="none" stroke="#3d1235" stroke-width="0.6" stroke-linecap="round"/>` +
-        `<circle cx="36.4" cy="46.9" r="0.9" fill="#ff8fa0" opacity="0.8"/><circle cx="43.6" cy="46.9" r="0.9" fill="#ff8fa0" opacity="0.8"/>` +
+        `<circle cx="40" cy="45.5" r="8.2" fill="#ffd98a" opacity="0.2"/>` +
+        nib(40, 44.9, 0.56, "#f8dc94", "#0c3326") +
         lights
           .map((draw, i) => {
             const [x, y] = at(i);
-            return `<circle cx="${n(x)}" cy="${n(y)}" r="7.4" fill="#6b2459"/><circle cx="${n(x)}" cy="${n(y)}" r="7.4" fill="#ffd98a" opacity="0.16"/>` + draw(x, y);
+            return `<circle cx="${n(x)}" cy="${n(y)}" r="7.4" fill="#17553f"/><circle cx="${n(x)}" cy="${n(y)}" r="7.4" fill="#ffd98a" opacity="0.16"/>` + draw(x, y);
           })
           .join("") +
         sparkle(66, 45.5, 1.5, "#f8dc94", 0.7) +
