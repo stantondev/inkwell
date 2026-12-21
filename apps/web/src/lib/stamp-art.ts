@@ -553,8 +553,8 @@ const DESIGNS: Record<string, Design> = {
         .join(""),
   },
 
-  // An open door with the lamp on inside, a heart in the light and a plant
-  // on the step: for someone's first pages.
+  // A front door standing open with the light on inside, a heart in the
+  // light and a plant on the step: for someone's first pages.
   welcome: {
     bg: "#2f8f8a",
     band: "#1c5957",
@@ -570,46 +570,45 @@ const DESIGNS: Record<string, Design> = {
       ]) +
       rays(40, 52, 20, "#bfe9d8", 0.16) +
       hatch(ART, 1.8, "#ffffff", 0.06) +
-      // the step
-      `<rect x="19" y="69.6" width="42" height="4.4" fill="#efe2c4"/>` +
-      `<path d="M19 69.6H61" stroke="#c9b68c" stroke-width="0.5"/>` +
-      // the doorway, lit from inside
-      `<path d="M26 69.6V38A14 14 0 0 1 54 38V69.6Z" fill="#fbf6ea"/>` +
-      `<path d="M28.6 69.6V38.4A11.4 11.4 0 0 1 51.4 38.4V69.6Z" fill="#ffd978"/>` +
-      `<circle cx="40" cy="50" r="10.5" fill="#fff0b8" opacity="0.7"/>` +
-      `<path d="M28.6 62H51.4V69.6H28.6Z" fill="#f2b94a" opacity="0.55"/>` +
-      `<path d="${heartD(40, 49, 5.6)}" fill="#e0523f"/>` +
-      `<path d="M36.6 46.6Q37.8 45 39.4 46" fill="none" stroke="#ffb7a8" stroke-width="0.7" stroke-linecap="round"/>` +
-      // the door, swung open toward us
-      `<path d="M28.6 31.6L17 37.6V73L28.6 69.6Z" fill="#1d3f6e"/>` +
-      `<path d="M26.6 36.4L19 40.2V52.4L26.6 50.4ZM26.6 54L19 56V69.4L26.6 67.2Z" fill="none" stroke="#5f86b8" stroke-width="0.6"/>` +
-      `<circle cx="19.6" cy="54.4" r="1.2" fill="#f2c95a"/>` +
-      // a plant on the step
-      `<path d="M62 60C61 55 62.4 51 61.2 46.6" fill="none" stroke="#17463a" stroke-width="0.8" stroke-linecap="round"/>` +
-      `<path d="${leafD(58.4, 52.6, 4.4, 0.55)}" transform="rotate(-48 58.4 52.6)" fill="#8fd08a"/>` +
-      `<path d="${leafD(65.2, 54, 4.2, 0.55)}" transform="rotate(50 65.2 54)" fill="#6fbf74"/>` +
-      `<path d="${leafD(61.4, 46.4, 4.4, 0.55)}" transform="rotate(-6 61.4 46.4)" fill="#a8dd95"/>` +
-      `<path d="M57.4 60H66.6L65.4 69.6H58.6Z" fill="#c9603a"/>` +
-      `<rect x="56.8" y="59" width="10.4" height="2.2" rx="0.6" fill="#de7a50"/>` +
-      // the lamp over the door
-      `<circle cx="40" cy="26.6" r="5.4" fill="#fff0b8" opacity="0.28"/>` +
-      `<path d="M40 19.6V23" stroke="#f6efd9" stroke-width="0.6"/>` +
-      `<path d="M37.4 23H42.6L43.6 28.6H36.4Z" fill="#ffd978"/>` +
-      `<path d="M36 28.6H44" stroke="#f6efd9" stroke-width="0.8" stroke-linecap="round"/>` +
-      sparkle(62.5, 30, 2.2, "#fff0b8", 0.85) +
-      sparkle(14, 30.5, 1.6, "#fff0b8", 0.7) +
-      sparkle(66, 40.5, 1.3, "#fff0b8", 0.6),
+      // the step, wide enough for the door and the plant
+      `<rect x="11.5" y="69.6" width="57" height="4.4" fill="#efe2c4"/>` +
+      `<path d="M11.5 69.6H68.5" stroke="#c9b68c" stroke-width="0.5"/>` +
+      // the porch roof and the door frame
+      `<path d="M21.6 31.4L40 21.6L58.4 31.4Z" fill="#fbf6ea"/>` +
+      `<path d="M27.4 29.6L40 23.2L52.6 29.6Z" fill="none" stroke="#d9c9a3" stroke-width="0.5"/>` +
+      `<rect x="25.6" y="31" width="28.8" height="38.6" fill="#fbf6ea"/>` +
+      // the light inside
+      `<rect x="28.6" y="33.6" width="22.8" height="36" fill="#ffd978"/>` +
+      `<circle cx="40" cy="50" r="10.2" fill="#fff0b8" opacity="0.7"/>` +
+      `<path d="M28.6 62.6H51.4V69.6H28.6Z" fill="#f2b94a" opacity="0.5"/>` +
+      `<path d="${heartD(40, 49.4, 5.6)}" fill="#e0523f"/>` +
+      `<path d="M36.6 47Q37.8 45.4 39.4 46.4" fill="none" stroke="#ffb7a8" stroke-width="0.7" stroke-linecap="round"/>` +
+      // the door, swung open toward us: its free edge is nearer, so taller
+      `<path d="M28.6 33.6L17.6 30.4V73.2L28.6 69.6Z" fill="#1d3f6e"/>` +
+      `<path d="M28.6 33.6V69.6" stroke="#122b4d" stroke-width="0.6"/>` +
+      `<path d="M26.6 36L20 34.2V49.4H26.6ZM26.6 52H20V69.8L26.6 67.6Z" fill="none" stroke="#5f86b8" stroke-width="0.6" stroke-linejoin="round"/>` +
+      `<circle cx="20.4" cy="51" r="1.2" fill="#f2c95a"/>` +
+      // a plant, standing squarely on the step
+      `<path d="M61.6 59.4C60.8 55 62 51 61 47" fill="none" stroke="#17463a" stroke-width="0.8" stroke-linecap="round"/>` +
+      `<path d="${leafD(58.2, 52.6, 4.4, 0.55)}" transform="rotate(-48 58.2 52.6)" fill="#8fd08a"/>` +
+      `<path d="${leafD(64.8, 53.8, 4.2, 0.55)}" transform="rotate(50 64.8 53.8)" fill="#6fbf74"/>` +
+      `<path d="${leafD(61.2, 46.6, 4.4, 0.55)}" transform="rotate(-6 61.2 46.6)" fill="#a8dd95"/>` +
+      `<path d="M57.2 60.4H65.8L64.8 69.6H58.2Z" fill="#c9603a"/>` +
+      `<rect x="56.4" y="59" width="10.2" height="2.2" rx="0.6" fill="#de7a50"/>` +
+      sparkle(63, 31, 2.2, "#fff0b8", 0.85) +
+      sparkle(13.6, 26.5, 1.6, "#fff0b8", 0.7) +
+      sparkle(66.5, 41.5, 1.3, "#fff0b8", 0.6),
   },
 
-  // A little red boat under full sail, off on a bright day: for anyone
-  // heading away on a trip or a break.
-  bon_voyage: {
+  // A little red boat under full sail on a bright day: happy holidays, for
+  // anyone off on a break, at any time of year.
+  happy_holidays: {
     bg: "#9ad6ef",
     band: "#0f5f83",
     bandInk: PAPER,
     frame: "#0f5f83",
     top: "#0f5f83",
-    name: "Bon voyage",
+    name: "Happy holidays",
     art: () =>
       bands([
         [7, "#86cdec"],
@@ -632,7 +631,6 @@ const DESIGNS: Record<string, Design> = {
       `<path d="M37.6 26.4V57" stroke="#5a3a22" stroke-width="1" stroke-linecap="round"/>` +
       `<path d="M37.6 26.6L45 28.4L37.6 30.4Z" fill="#e0523f"/>` +
       `<path d="M39 31.6C46 37.6 50.6 45.4 52 54H39Z" fill="#fffaf0"/>` +
-      `<path d="M39 40.6C43.6 42 47.4 44.6 50 48" fill="none" stroke="#e6d7b6" stroke-width="0.6"/>` +
       `<path d="M36.2 33.4C31 39.6 27.4 46.6 26 54H36.2Z" fill="#f6e3a6"/>` +
       `<path d="M21.6 56H55.4L51.4 63.6H26.6Z" fill="#c8402f"/>` +
       `<path d="M21.6 56H55.4L54.6 57.6H22.5Z" fill="#fffaf0"/>` +
