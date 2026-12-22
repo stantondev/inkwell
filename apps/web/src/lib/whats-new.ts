@@ -18,6 +18,16 @@ export interface WhatsNewItem {
 
 export const WHATS_NEW: WhatsNewItem[] = [
   {
+    id: "2026-12-22-page-patterns",
+    date: "2026-12-22",
+    title: "Background patterns for your page",
+    body: "Your page can now have a patterned background: dots, grid, lines, stripes, checks, stars, waves, leaves or confetti. Each one is drawn in your page\u2019s own colours, so it suits whichever theme you use, in light and dark. It\u2019s free for everyone. Thanks to @jadedu94 for the idea.",
+    howTo: "On your profile choose Arrange page, open Layouts, and pick one under Background pattern. Press Save. A background picture (Plus) covers the pattern.",
+    href: "/arrange",
+    cta: "Arrange your page",
+    tag: "Profile",
+  },
+  {
     id: "2026-12-22-drawing-and-washi-tape",
     date: "2026-12-22",
     title: "Draw in your journal, and more washi tape",

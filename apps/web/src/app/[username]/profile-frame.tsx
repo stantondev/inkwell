@@ -1,5 +1,6 @@
 import { ProfileEffects } from "@/components/profile-effects";
 import type { ProfileStyles, ProfileUser } from "./profile-types";
+import type { PagePattern } from "@/lib/profile-home";
 
 export interface ProfileFrameProps {
   profile: ProfileUser;
@@ -21,15 +22,19 @@ export function ProfileFrame({
   containerClassName,
   children,
   before,
+  pattern,
 }: {
   frame: ProfileFrameProps;
   containerClassName: string;
   children: React.ReactNode;
   before?: React.ReactNode;
+  /** The page's background pattern (not drawn over a background picture). */
+  pattern?: PagePattern;
 }) {
   const { profile, styles, isPlus, hasCustomBackground } = frame;
+  const shownPattern = pattern && pattern !== "none" && !hasCustomBackground ? pattern : undefined;
   return (
-    <div className={`min-h-screen relative ${styles.themeClass}`} data-profile-wrapper style={{
+    <div className={`min-h-screen relative ${styles.themeClass}`} data-profile-wrapper data-page-pattern={shownPattern} style={{
       ...styles.page,
       ...(hasCustomBackground ? { background: "transparent" } : {}),
     }}>
@@ -57,7 +62,7 @@ export function ProfileFrame({
         <style dangerouslySetInnerHTML={{ __html: frame.customCssStyles }} />
       )}
 
-      <div id={frame.scopeId} className={`@container mx-auto ${containerClassName} overflow-hidden`}
+      <div id={frame.scopeId} className={`profile-page-container @container mx-auto ${containerClassName} overflow-hidden`}
         style={{ fontFamily: frame.fontFamily }}>
         {children}
       </div>

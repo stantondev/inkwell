@@ -130,9 +130,34 @@ export interface OwnSticker {
   ratio: number;
 }
 
+/** Background patterns for the page, drawn in the page's own colours so they
+ *  suit every theme. Free for everyone. Must match `@patterns` in
+ *  apps/api/lib/inkwell/profile_home.ex. */
+export const PAGE_PATTERNS = [
+  { id: "none", label: "None" },
+  { id: "dots", label: "Dots" },
+  { id: "grid", label: "Grid" },
+  { id: "lines", label: "Lines" },
+  { id: "stripes", label: "Stripes" },
+  { id: "gingham", label: "Checks" },
+  { id: "stars", label: "Stars" },
+  { id: "waves", label: "Waves" },
+  { id: "leaves", label: "Leaves" },
+  { id: "confetti", label: "Confetti" },
+] as const;
+
+export type PagePattern = (typeof PAGE_PATTERNS)[number]["id"];
+
+/** The pattern a page shows ("none" for pages saved before patterns existed). */
+export function pagePattern(home: { pattern?: string | null } | null | undefined): PagePattern {
+  const found = PAGE_PATTERNS.find((p) => p.id === home?.pattern);
+  return found ? found.id : "none";
+}
+
 export interface ProfileHome {
   version: number;
   width: "standard" | "narrow";
+  pattern?: PagePattern;
   sections: ProfileSection[];
   stickers: ProfileSticker[];
 }

@@ -332,3 +332,10 @@ test("a new guestbook, and one laid out by a template, are envelopes; a chosen l
   postcards.sections[1].columns[1].blocks[0].config = { look: "postcards" };
   for (const t of TEMPLATES) assert.equal(gbOf(applyTemplate(postcards, t)).config.look, "postcards", t.id);
 });
+
+test("layouts and Shuffle keep the page's background pattern", () => {
+  const h: ProfileHome = { ...sample(), pattern: "stars" };
+  for (const out of [...TEMPLATES.map((t) => applyTemplate(h, t)), shuffleHome(h)]) {
+    assert.equal(out.pattern, "stars");
+  }
+});

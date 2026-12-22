@@ -16,7 +16,7 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 
-import { columnTracks, type ProfileBlock, type ProfileBlockType, type ProfileHome, type ProfileSection } from "@/lib/profile-home";
+import { PAGE_PATTERNS, pagePattern, columnTracks, type ProfileBlock, type ProfileBlockType, type ProfileHome, type ProfileSection } from "@/lib/profile-home";
 import {
   BLOCK_INFO,
   LAYOUT_PRESETS,
@@ -405,6 +405,19 @@ export function ArrangeEditor({ initialHome, ctx, frame, username }: Props) {
                 </button>
               ))}
             </div>
+            <p className={s.menuHeading}>Background pattern</p>
+            <div className="pattern-picker" role="group" aria-label="Background pattern">
+              {PAGE_PATTERNS.map((p) => (
+                <button key={p.id} type="button" className="pattern-swatch" aria-pressed={pagePattern(home) === p.id}
+                  onClick={() => commit({ ...home, pattern: p.id })}>
+                  <span className="pattern-swatch-face" data-page-pattern={p.id === "none" ? undefined : p.id} aria-hidden="true" />
+                  {p.label}
+                </button>
+              ))}
+            </div>
+            {frame.hasCustomBackground && (
+              <p className="px-3 pb-2 text-xs" style={{ color: "var(--muted)" }}>Your background picture covers the pattern. Take the picture off in Customize to see it.</p>
+            )}
             <p className={s.menuHeading}>Take it with you</p>
             <Link className={s.menuItem} href="/settings/export#website">
               <strong>Download as a website</strong>
@@ -485,7 +498,7 @@ export function ArrangeEditor({ initialHome, ctx, frame, username }: Props) {
         onDragCancel={onDragCancel}
         autoScroll={{ threshold: { x: 0, y: 0.12 }, acceleration: 6 }}
       >
-        <ProfileFrame frame={frame} containerClassName="px-3 sm:px-4 pt-6 pb-24">
+        <ProfileFrame frame={frame} pattern={pagePattern(home)} containerClassName="px-3 sm:px-4 pt-6 pb-24">
           <CanvasBoundary>
             <div
               className={`${s.canvas} ${view === "phone" ? s.phone : ""} ${stickers.placing ? s.placing : ""} @container mx-auto ${view === "phone" ? "" : narrow ? "max-w-2xl" : "max-w-7xl"}`}

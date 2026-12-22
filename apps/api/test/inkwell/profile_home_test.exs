@@ -132,6 +132,18 @@ defmodule Inkwell.ProfileHomeTest do
       assert b["size"] == %{"w" => 1, "h" => 1}
     end
 
+    test "keeps a known background pattern and drops anything else" do
+      home = ProfileHome.from_legacy(%{profile_layout: "classic", profile_widgets: %{}, subscription_tier: "free"})
+
+      for pattern <- ProfileHome.patterns() do
+        assert {:ok, %{"pattern" => ^pattern}} = ProfileHome.normalize(Map.put(home, "pattern", pattern))
+      end
+
+      assert {:ok, %{"pattern" => "none"}} = ProfileHome.normalize(home)
+      assert {:ok, %{"pattern" => "none"}} = ProfileHome.normalize(Map.put(home, "pattern", "url(javascript:1)"))
+      assert {:ok, %{"pattern" => "none"}} = ProfileHome.normalize(Map.put(home, "pattern", %{"x" => 1}))
+    end
+
     test "rejects things that aren't a home" do
       assert {:error, _} = ProfileHome.normalize(nil)
       assert {:error, _} = ProfileHome.normalize(%{})

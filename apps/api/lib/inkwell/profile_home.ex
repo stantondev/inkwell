@@ -13,6 +13,7 @@ defmodule Inkwell.ProfileHome do
       %{
         "version" => 1,
         "width" => "standard" | "narrow",
+        "pattern" => "none" | "dots" | … (see @patterns),
         "sections" => [
           %{"id" => "s-main", "style" => "columns",
             "columns" => [
@@ -51,6 +52,11 @@ defmodule Inkwell.ProfileHome do
 
   @section_styles ~w[columns flow tiles]
   @widths ~w[standard narrow]
+  # Page background patterns (free), drawn in the page's own colours.
+  # Must match PAGE_PATTERNS in apps/web/src/lib/profile-home.ts.
+  @patterns ~w[none dots grid lines stripes gingham stars waves leaves confetti]
+
+  def patterns, do: @patterns
   @entry_displays ~w[cards full preview magazine]
   @entry_limits [3, 6, 9, 12]
   @note_styles ~w[card sticky index letter]
@@ -170,6 +176,7 @@ defmodule Inkwell.ProfileHome do
     %{
       "version" => @version,
       "width" => if(layout == "minimal", do: "narrow", else: "standard"),
+      "pattern" => "none",
       "sections" => top ++ rest,
       "stickers" => []
     }
@@ -203,6 +210,7 @@ defmodule Inkwell.ProfileHome do
      %{
        "version" => @version,
        "width" => if(home["width"] in @widths, do: home["width"], else: "standard"),
+       "pattern" => if(home["pattern"] in @patterns, do: home["pattern"], else: "none"),
        "sections" => sections,
        "stickers" => normalize_stickers(home["stickers"], sections, opts)
      }}

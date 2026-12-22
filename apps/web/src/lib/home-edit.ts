@@ -514,7 +514,7 @@ export const TEMPLATES: Template[] = [
 export function applyTemplate(home: ProfileHome, template: Template): ProfileHome {
   const pieces = piecesOf(home);
   const built = template.build(pieces);
-  return pruneStickers({ ...keepSpares(built, pieces.spareDividers()), stickers: home.stickers });
+  return pruneStickers({ ...keepSpares(built, pieces.spareDividers()), stickers: home.stickers, pattern: home.pattern });
 }
 
 function shuffled<T>(list: T[]): T[] {
@@ -563,7 +563,7 @@ export function shuffleHome(home: ProfileHome, shown: (b: ProfileBlock) => boole
     : sec("columns", [main, [entries]], [side, [...loose, p.rss]]);
 
   const built = page(home.width, [...top, sec("columns", [12, [ornament()]]), ...band, sec("columns", [12, [p.pinned]]), body]);
-  return pruneStickers({ ...keepSpares(built, p.spareDividers()), stickers: home.stickers });
+  return pruneStickers({ ...keepSpares(built, p.spareDividers()), stickers: home.stickers, pattern: home.pattern });
 }
 
 // ── Stickers ─────────────────────────────────────────────────────────────

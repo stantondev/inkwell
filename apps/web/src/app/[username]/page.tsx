@@ -10,7 +10,7 @@ import { fediverseHandle } from "@/lib/fediverse";
 import { profileFiltersFromParams } from "@/lib/profile-archive-params";
 import { getSite } from "@/lib/site";
 import { ProfileLayout } from "./profile-layout";
-import { journalHome } from "@/lib/profile-home";
+import { journalHome, pagePattern } from "@/lib/profile-home";
 import { loadProfile, ProfileFrame } from "./load-profile";
 import type { ProfileUser } from "./profile-types";
 
@@ -181,6 +181,7 @@ export default async function ProfilePage({ params, searchParams }: ProfileParam
   return (
     <ProfileFrame
       frame={frame}
+      pattern={pagePattern(loaded.home)}
       containerClassName={`px-3 sm:px-4 ${isOnCustomDomain ? "lg:px-8 xl:px-12" : ""} py-8 ${width}`}
       before={
         <script
