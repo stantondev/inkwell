@@ -263,8 +263,8 @@ defmodule Inkwell.ProfileHome do
   # measured from that edge (so they stay put when the card grows); anywhere
   # else on the card they're "free", placed by % of its size.
   # Keys mirror apps/web/src/lib/stickers.tsx.
-  @sticker_keys ~w[stamp postmark airmail washi-dots washi-plain paperclip daisy leaf inkblot heart star ticket]
-  @plus_sticker_keys ~w[wax-seal photo-corner rose moon par-avion butterfly]
+  @sticker_keys ~w[stamp postmark airmail washi-dots washi-plain paperclip daisy leaf inkblot heart star ticket washi-stripes washi-gingham washi-glitter washi-waves washi-leaves washi-grid]
+  @plus_sticker_keys ~w[wax-seal photo-corner rose moon par-avion butterfly tape-foil tape-night tape-tartan tape-floral]
   @max_stickers 30
 
   def sticker_keys, do: @sticker_keys

@@ -18,6 +18,16 @@ export interface WhatsNewItem {
 
 export const WHATS_NEW: WhatsNewItem[] = [
   {
+    id: "2026-12-22-drawing-and-washi-tape",
+    date: "2026-12-22",
+    title: "Draw in your journal, and more washi tape",
+    body: "You can now draw a picture right in an entry. A sheet of paper opens with a fountain pen (slow lines come out full, quick ones fine), a pencil, a marker for colouring in and an eraser, sixteen inks, and cream, white, kraft or night paper, plain or ruled. It works with a finger, a mouse or a stylus, and a drawing you close without finishing is kept for next time. Pictures in entries can also be stuck on with a strip of tape, and Arrange my page has a new free Washi tape pack: striped, checked, glitter, waves, leaves and graph paper. Plus members get four more in Fine tape. Thanks to @agate_bleue for both ideas.",
+    howTo: "In the editor, press the picture button and choose Draw a picture, or type / and pick Drawing. When you\u2019re done, press Add to entry. To tape a picture down, hover over it (or tap it) and press Tape. For the new tape stickers, open Arrange page on your profile and choose Stickers.",
+    href: "/editor",
+    cta: "Open the editor",
+    tag: "Writing",
+  },
+  {
     id: "2026-12-21-welcome-stamps-remove-notifications",
     date: "2026-12-21",
     title: "Two new stamps, and notifications you can remove",

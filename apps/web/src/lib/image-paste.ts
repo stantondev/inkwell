@@ -60,6 +60,12 @@ export async function uploadImageFile(file: File): Promise<UploadResult> {
   } catch {
     return { ok: false, ...UNREADABLE };
   }
+  return uploadImageDataUri(dataUri);
+}
+
+/** Upload a picture that is already a data URI, as it is (a drawing made in
+ *  the editor stays a PNG this way). Never throws. */
+export async function uploadImageDataUri(dataUri: string): Promise<UploadResult> {
   try {
     const res = await fetch("/api/images", {
       method: "POST",

@@ -28,7 +28,8 @@ import { ScheduleButton } from "./schedule-button";
 import { songFrom, mightBeFediverseMedia, parseMusicUrl, resolveMusicEmbed, type MusicMetadata } from "@/lib/music";
 import { ListeningCard } from "@/components/listening-card";
 import { resizeEntryImage } from "@/lib/image-utils";
-import { imageFilesFrom, uploadImageFile, uploadImageBatch, addingLabel, pictureInsertPoint } from "@/lib/image-paste";
+import { imageFilesFrom, uploadImageFile, uploadImageBatch, uploadImageDataUri, addingLabel, pictureInsertPoint } from "@/lib/image-paste";
+import { SketchPad, type SketchSaveResult } from "@/components/sketch-pad";
 
 /** Dropping or pasting this many pictures at once makes a photo gallery. */
 const GALLERY_FROM = 3;
@@ -277,7 +278,7 @@ function MenuCheck({ on }: { on: boolean }) {
   return <span className="w-3 inline-flex justify-center" style={{ color: "var(--accent)" }}>{on ? Icon.check : null}</span>;
 }
 
-function EditorToolbar({ editor, htmlMode, onToggleHtml, onUploadImage, isUploading, focusMode, onToggleFocus, comfortMode, onToggleComfort, wide, onToggleWide, onLink, onInsertCircle, onInsertLinkEmbed, onInsertGallery, previewLabel, onPreview, deleteLabel, onDelete }: {
+function EditorToolbar({ editor, htmlMode, onToggleHtml, onUploadImage, isUploading, focusMode, onToggleFocus, comfortMode, onToggleComfort, wide, onToggleWide, onLink, onInsertCircle, onInsertLinkEmbed, onInsertGallery, onDraw, previewLabel, onPreview, deleteLabel, onDelete }: {
   editor: Editor | null; htmlMode: boolean; onToggleHtml: () => void;
   onUploadImage: (file: File) => void; isUploading: boolean;
   focusMode: boolean; onToggleFocus: () => void;
@@ -287,6 +288,7 @@ function EditorToolbar({ editor, htmlMode, onToggleHtml, onUploadImage, isUpload
   onInsertCircle: () => void;
   onInsertLinkEmbed: () => void;
   onInsertGallery: () => void;
+  onDraw: () => void;
   /** "Preview as readers see it" (drafts) / "View the published entry"; null hides it. */
   previewLabel: string | null;
   onPreview: () => void;
@@ -595,6 +597,15 @@ function EditorToolbar({ editor, htmlMode, onToggleHtml, onUploadImage, isUpload
                   From a web address
                 </button>
               )}
+              <button type="button"
+                onClick={() => { setShowImageMenu(false); onDraw(); }}
+                className="w-full text-left px-3 py-2 text-sm hover:bg-[var(--accent-light)] transition-colors flex items-center gap-2"
+                style={{ color: "var(--foreground)" }}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M4 20l1.2-4.6L16.5 4.1a1.6 1.6 0 0 1 2.3 0l1.1 1.1a1.6 1.6 0 0 1 0 2.3L8.6 18.8z"/><path d="M14.5 6.1l3.4 3.4"/>
+                </svg>
+                Draw a picture
+              </button>
               <button type="button"
                 onClick={() => { setShowImageMenu(false); onInsertGallery(); }}
                 className="w-full text-left px-3 py-2 text-sm hover:bg-[var(--accent-light)] transition-colors flex items-center gap-2"
@@ -1793,6 +1804,7 @@ export function EditorClient() {
   // Link embed picker
   const [linkEmbedOpen, setLinkEmbedOpen] = useState(false);
   // Photo gallery editor
+  const [sketchOpen, setSketchOpen] = useState(false);
   const [galleryEditorOpen, setGalleryEditorOpen] = useState(false);
   const [editingGalleryAttrs, setEditingGalleryAttrs] = useState<PhotoGalleryAttrs | undefined>();
 
@@ -3687,6 +3699,26 @@ export function EditorClient() {
   }, [savedEntryId, isDraft, backAuthor, entrySlug, clearAutosaveTimers, waitForAutosave]);
 
   // Gallery: edit the one the cursor is on, or the entry's only gallery, or start one.
+  // A drawing made on the sheet goes in as a picture, where the cursor was.
+  const openSketch = useCallback(() => {
+    setSketchOpen(true);
+    trackFeature("drawings");
+  }, []);
+
+  const saveSketch = useCallback(async (dataUri: string): Promise<SketchSaveResult> => {
+    if (!editor) return { ok: false, message: "The page isn't ready yet." };
+    const result = await uploadImageDataUri(dataUri);
+    if (!result.ok) {
+      if (result.storageFull) setStorageExceeded(true);
+      return { ok: false, message: result.message };
+    }
+    const src = `${window.location.origin}${result.url}`;
+    const at = pictureInsertPoint(editor.state);
+    if (at === null) editor.chain().focus().insertPicture({ src }).run();
+    else editor.chain().focus().insertContentAt(at, { type: "image", attrs: { src, alt: null } }).run();
+    return { ok: true };
+  }, [editor]);
+
   const openGalleryEditor = useCallback(() => {
     if (editor) {
       const { from } = editor.state.selection;
@@ -3723,6 +3755,7 @@ export function EditorClient() {
     runSlashItem(editor, item, slash, {
       image: () => floatingImageRef.current?.click(),
       gallery: openGalleryEditor,
+      drawing: openSketch,
       linkPreview: () => setLinkEmbedOpen(true),
       circle: () => setCirclePickerOpen(true),
       prompt: openWritingPrompt,
@@ -4367,6 +4400,7 @@ export function EditorClient() {
                 onInsertCircle={() => setCirclePickerOpen(true)}
                 onInsertLinkEmbed={() => setLinkEmbedOpen(true)}
                 onInsertGallery={openGalleryEditor}
+                onDraw={openSketch}
                 previewLabel={previewLabel} onPreview={() => { void openPreview(); }}
                 deleteLabel={deleteLabel} onDelete={requestDelete} />
             </div>
@@ -5164,6 +5198,8 @@ export function EditorClient() {
           <button type="button" onClick={() => setPictureNote("")} aria-label="Dismiss">×</button>
         </div>
       )}
+
+      {sketchOpen && <SketchPad onClose={() => setSketchOpen(false)} onSave={saveSketch} />}
 
       {/* Photo gallery editor modal */}
       {galleryEditorOpen && (

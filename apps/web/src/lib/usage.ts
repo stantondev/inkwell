@@ -14,6 +14,7 @@
  * `apps/api/lib/inkwell/usage/catalog.ex`** (a test checks). Never rename one.
  */
 export const FEATURES = [
+  "drawings",
   "scheduled_posts",
   "drafts_page",
   "posts_bulk",

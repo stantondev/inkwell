@@ -349,9 +349,222 @@ const KEEPSAKES: StickerDef[] = [
   },
 ];
 
+/** Tape strips are all this size, so they swap for one another neatly. */
+const TAPE: [number, number] = [120, 28];
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+/** A small four-point sparkle. */
+const sparkle = (cx: number, cy: number, r: number) =>
+  `M${cx} ${cy - r} L${cx + r * 0.28} ${cy - r * 0.28} L${cx + r} ${cy} L${cx + r * 0.28} ${cy + r * 0.28} L${cx} ${cy + r} L${cx - r * 0.28} ${cy + r * 0.28} L${cx - r} ${cy} L${cx - r * 0.28} ${cy - r * 0.28} Z`;
+/** A five-point star. */
+const star5 = (cx: number, cy: number, r: number) =>
+  range(10)
+    .map((i) => {
+      const a = (Math.PI / 5) * i - Math.PI / 2;
+      const k = i % 2 ? r * 0.42 : r;
+      return `${i ? "L" : "M"}${(cx + Math.cos(a) * k).toFixed(2)} ${(cy + Math.sin(a) * k).toFixed(2)}`;
+    })
+    .join(" ") + " Z";
+
+const TAPES: StickerDef[] = [
+  {
+    key: "washi-stripes",
+    label: "Washi tape, striped",
+    viewBox: TAPE,
+    draw: () => (
+      <>
+        <path d={tape(120, 28)} fill="#f2a9ba" opacity="0.92" />
+        {range(9).map((i) => {
+          const x = 6 + i * 12;
+          return <path key={i} d={`M${x + 8} 0 H${x + 14} L${x + 6} 28 H${x} Z`} fill="#fff" opacity="0.62" />;
+        })}
+      </>
+    ),
+  },
+  {
+    key: "washi-gingham",
+    label: "Washi tape, checked",
+    viewBox: TAPE,
+    draw: () => (
+      <>
+        <path d={tape(120, 28)} fill="#7fa8d6" opacity="0.92" />
+        {range(8).map((i) => (
+          <rect key={`c${i}`} x={6 + i * 14} y="0" width="7" height="28" fill="#fff" opacity="0.38" />
+        ))}
+        <rect x="4" y="0" width="112" height="7" fill="#fff" opacity="0.38" />
+        <rect x="4" y="14" width="112" height="7" fill="#fff" opacity="0.38" />
+      </>
+    ),
+  },
+  {
+    key: "washi-glitter",
+    label: "Washi tape, glitter",
+    viewBox: TAPE,
+    draw: () => (
+      <>
+        <path d={tape(120, 28)} fill="#e6c36c" opacity="0.95" />
+        {range(26).map((i) => {
+          const x = 7 + ((i * 37) % 106);
+          const y = 3 + ((i * 53) % 22);
+          return <circle key={`d${i}`} cx={x} cy={y} r={i % 3 === 0 ? 1.1 : 0.7} fill={i % 2 ? "#fff8dc" : "#b98a2a"} opacity={i % 2 ? 0.9 : 0.6} />;
+        })}
+        {[[16, 9, 4.2], [38, 19, 3.2], [58, 8, 3.6], [79, 18, 4.4], [98, 9, 3.2], [108, 20, 2.6]].map(([x, y, r], i) => (
+          <path key={`s${i}`} d={sparkle(x, y, r)} fill="#fffdf2" opacity="0.95" />
+        ))}
+      </>
+    ),
+  },
+  {
+    key: "washi-waves",
+    label: "Washi tape, waves",
+    viewBox: TAPE,
+    draw: () => (
+      <>
+        <path d={tape(120, 28)} fill="#58b3a8" opacity="0.92" />
+        {[7, 14, 21].map((y) => (
+          <path
+            key={y}
+            d={`M5 ${y} ` + range(11).map((i) => `q5 ${i % 2 ? 5 : -5} 10 0`).join(" ")}
+            fill="none"
+            stroke="#fff"
+            strokeOpacity="0.7"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+        ))}
+      </>
+    ),
+  },
+  {
+    key: "washi-leaves",
+    label: "Washi tape, leaves",
+    viewBox: TAPE,
+    draw: () => (
+      <>
+        <path d={tape(120, 28)} fill="#cfe0b8" opacity="0.95" />
+        {range(9).map((i) => {
+          const x = 12 + i * 12;
+          const y = i % 2 ? 18 : 10;
+          const turn = i % 2 ? 35 : -35;
+          return (
+            <g key={i} transform={`rotate(${turn} ${x} ${y})`}>
+              <path d={`M${x - 6} ${y} Q${x} ${y - 5.5} ${x + 6} ${y} Q${x} ${y + 5.5} ${x - 6} ${y} Z`} fill={i % 3 === 0 ? "#4f8a55" : "#6fa567"} />
+              <path d={`M${x - 5} ${y} H${x + 5}`} stroke="#e9f2dc" strokeWidth="0.8" />
+            </g>
+          );
+        })}
+      </>
+    ),
+  },
+  {
+    key: "washi-grid",
+    label: "Washi tape, graph paper",
+    viewBox: TAPE,
+    draw: () => (
+      <>
+        <path d={tape(120, 28)} fill="#fbf6ea" opacity="0.96" />
+        {range(15).map((i) => (
+          <path key={`v${i}`} d={`M${11 + i * 7} 0 V28`} stroke="#5d7fb8" strokeOpacity={i % 5 === 0 ? 0.7 : 0.35} strokeWidth="0.8" />
+        ))}
+        {[7, 14, 21].map((y) => (
+          <path key={y} d={`M4 ${y} H116`} stroke="#5d7fb8" strokeOpacity={y === 14 ? 0.7 : 0.35} strokeWidth="0.8" />
+        ))}
+      </>
+    ),
+  },
+];
+
+const FINE_TAPES: StickerDef[] = [
+  {
+    key: "tape-foil",
+    label: "Gold foil tape",
+    viewBox: TAPE,
+    draw: () => (
+      <>
+        <path d={tape(120, 28)} fill="#c99a2e" />
+        {[10, 44, 78].map((x) => (
+          <path key={x} d={`M${x + 12} 0 H${x + 26} L${x + 14} 28 H${x} Z`} fill="#f6df9a" opacity="0.7" />
+        ))}
+        {[22, 56, 90].map((x) => (
+          <path key={x} d={`M${x + 10} 0 H${x + 13} L${x + 3} 28 H${x} Z`} fill="#fff7d6" opacity="0.8" />
+        ))}
+        <path d="M5 3.2 H115 M5 24.8 H115" stroke="#8a6414" strokeOpacity="0.6" strokeWidth="0.8" strokeDasharray="2 2" />
+      </>
+    ),
+  },
+  {
+    key: "tape-night",
+    label: "Night sky tape",
+    viewBox: TAPE,
+    draw: () => (
+      <>
+        <path d={tape(120, 28)} fill="#1f2a4d" opacity="0.96" />
+        {range(22).map((i) => (
+          <circle key={`d${i}`} cx={7 + ((i * 41) % 106)} cy={3 + ((i * 29) % 22)} r={i % 4 === 0 ? 0.9 : 0.55} fill="#fff" opacity="0.75" />
+        ))}
+        {[[18, 10, 4.4], [48, 19, 3.4], [72, 9, 4], [100, 18, 3.6]].map(([x, y, r], i) => (
+          <path key={`s${i}`} d={star5(x, y, r)} fill="#f4cf5f" />
+        ))}
+        <path d="M34 6 a5.5 5.5 0 1 0 5 8.5 a4.4 4.4 0 1 1 -5 -8.5 Z" fill="#f7e7a8" />
+        <path d="M86 15 a4.5 4.5 0 1 0 4 7 a3.6 3.6 0 1 1 -4 -7 Z" fill="#f7e7a8" />
+      </>
+    ),
+  },
+  {
+    key: "tape-tartan",
+    label: "Tartan tape",
+    viewBox: TAPE,
+    draw: () => (
+      <>
+        <path d={tape(120, 28)} fill="#b23a3f" />
+        {range(6).map((i) => (
+          <rect key={`v${i}`} x={8 + i * 19} y="0" width="8" height="28" fill="#1f4a36" opacity="0.6" />
+        ))}
+        <rect x="4" y="5" width="112" height="7" fill="#1f4a36" opacity="0.6" />
+        <rect x="4" y="18" width="112" height="5" fill="#1f4a36" opacity="0.6" />
+        {range(5).map((i) => (
+          <path key={`y${i}`} d={`M${21.5 + i * 19} 0 V28`} stroke="#f1d67a" strokeOpacity="0.85" strokeWidth="0.9" />
+        ))}
+        <path d="M4 15 H116" stroke="#f1d67a" strokeOpacity="0.85" strokeWidth="0.9" />
+        <path d="M4 2.5 H116 M4 25.8 H116" stroke="#fff" strokeOpacity="0.45" strokeWidth="0.7" />
+      </>
+    ),
+  },
+  {
+    key: "tape-floral",
+    label: "Floral tape",
+    viewBox: TAPE,
+    draw: () => (
+      <>
+        <path d={tape(120, 28)} fill="#f9e2d2" opacity="0.97" />
+        {range(6).map((i) => {
+          const x = 14 + i * 18.5;
+          const y = i % 2 ? 17 : 11;
+          const petal = i % 3 === 0 ? "#e58aa5" : i % 3 === 1 ? "#f0b35a" : "#9a86cf";
+          return (
+            <g key={i}>
+              {range(5).map((k) => {
+                const a = ((Math.PI * 2) / 5) * k - Math.PI / 2;
+                return <circle key={k} cx={(x + Math.cos(a) * 3.4).toFixed(2)} cy={(y + Math.sin(a) * 3.4).toFixed(2)} r="2.5" fill={petal} />;
+              })}
+              <circle cx={x} cy={y} r="1.8" fill="#fbe9a6" />
+            </g>
+          );
+        })}
+        {range(5).map((i) => {
+          const x = 23.2 + i * 18.5;
+          const y = i % 2 ? 8 : 20;
+          return <path key={`l${i}`} d={`M${x - 3.5} ${y} Q${x} ${y - 3.2} ${x + 3.5} ${y} Q${x} ${y + 3.2} ${x - 3.5} ${y} Z`} fill="#7fae78" />;
+        })}
+      </>
+    ),
+  },
+];
+
 export const STICKER_PACKS: StickerPack[] = [
   { id: "desk", label: "Desk drawer", blurb: "Stamps, tape, pressed flowers and doodles.", plus: false, stickers: DESK },
+  { id: "tape", label: "Washi tape", blurb: "Striped, checked, glittery: tape for corners and edges.", plus: false, stickers: TAPES },
   { id: "keepsakes", label: "Keepsakes", blurb: "Wax seals, gilded corners and more.", plus: true, stickers: KEEPSAKES },
+  { id: "fine-tape", label: "Fine tape", blurb: "Gold foil, night sky, tartan and flowers.", plus: true, stickers: FINE_TAPES },
 ];
 
 const BY_KEY = new Map(STICKER_PACKS.flatMap((p) => p.stickers.map((s) => [s.key, { def: s, plus: p.plus }] as const)));

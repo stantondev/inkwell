@@ -12,7 +12,7 @@ import type { SlashState } from "@/lib/tiptap-editor-menus";
 export type SlashItemId =
   | "text" | "h1" | "h2" | "h3"
   | "bullet" | "numbered" | "todo" | "quote"
-  | "image" | "gallery" | "divider" | "table" | "code" | "linkPreview" | "circle" | "prompt";
+  | "image" | "gallery" | "drawing" | "divider" | "table" | "code" | "linkPreview" | "circle" | "prompt";
 
 export interface SlashItem {
   id: SlashItemId;
@@ -64,6 +64,10 @@ export const SLASH_ITEMS: SlashItem[] = [
     icon: svg(<><rect x="3" y="3" width="8" height="8" rx="1.5" /><rect x="13" y="3" width="8" height="8" rx="1.5" /><rect x="3" y="13" width="8" height="8" rx="1.5" /><rect x="13" y="13" width="8" height="8" rx="1.5" /></>),
   },
   {
+    id: "drawing", label: "Drawing", hint: "Draw a picture by hand", keywords: ["draw", "drawing", "sketch", "doodle", "paint", "pen", "handwriting", "dessin"], group: "Insert",
+    icon: svg(<><path d="M4 20l1.2-4.6L16.5 4.1a1.6 1.6 0 0 1 2.3 0l1.1 1.1a1.6 1.6 0 0 1 0 2.3L8.6 18.8z" /><path d="M14.5 6.1l3.4 3.4" /></>),
+  },
+  {
     id: "divider", label: "Divider", hint: "Type --- on a new line", keywords: ["divider", "hr", "line", "separator", "break", "rule"], group: "Insert",
     icon: svg(<><line x1="3" y1="12" x2="21" y2="12" /></>),
   },
@@ -105,6 +109,7 @@ export function filterSlashItems(query: string): SlashItem[] {
 export interface SlashActions {
   image: () => void;
   gallery: () => void;
+  drawing: () => void;
   linkPreview: () => void;
   circle: () => void;
   prompt: () => void;
@@ -127,6 +132,7 @@ export function runSlashItem(editor: Editor, item: SlashItem, range: SlashState,
     case "table": chain.insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(); break;
     case "image": chain.run(); actions.image(); break;
     case "gallery": chain.run(); actions.gallery(); break;
+    case "drawing": chain.run(); actions.drawing(); break;
     case "linkPreview": chain.run(); actions.linkPreview(); break;
     case "circle": chain.run(); actions.circle(); break;
     case "prompt": chain.run(); actions.prompt(); break;

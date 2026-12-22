@@ -69,6 +69,7 @@ defmodule Inkwell.Usage.Catalog do
     %{key: "prompt_entries", label: "Entries written from a writing prompt", group: "writing", how: :db,
       sql: "SELECT user_id AS uid, published_at AS at #{@own_entries} AND writing_prompt IS NOT NULL"},
     %{key: "writing_prompts", label: "Writing prompt opened in the editor", group: "writing", how: :tracked},
+    %{key: "drawings", label: "Drawing sheet opened in the editor", group: "writing", how: :tracked},
     %{key: "scheduled_posts", label: "Scheduled posts", group: "writing", how: :tracked},
     %{key: "drafts_page", label: "Drafts page", group: "writing", how: :tracked},
     %{key: "posts_bulk", label: "Posts page bulk tools", group: "writing", how: :tracked},
@@ -267,7 +268,8 @@ defmodule Inkwell.Usage.Catalog do
     "prompt_entries" => ~D[2026-12-10],
     "writing_prompts" => ~D[2026-12-10],
     "calling_cards" => ~D[2026-12-17],
-    "calling_cards_off" => ~D[2026-12-17]
+    "calling_cards_off" => ~D[2026-12-17],
+    "drawings" => ~D[2026-12-22]
   }
 
   # Tracked features start counting when tracking ships; until then they

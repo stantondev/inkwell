@@ -12,7 +12,10 @@ import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer, type NodeViewP
 // stores the size as a class because the server's HTML sanitizer keeps
 // classes on <figure> but not data attributes.
 //
-// Published HTML: <figure class="entry-figure [entry-figure-small|-wide]">
+// "Taped" (a strip of washi tape across the top, like a print stuck on the
+// page) is a class too.
+//
+// Published HTML: <figure class="entry-figure [entry-figure-small|-wide] [entry-figure-taped]">
 //   <img src alt><figcaption>…</figcaption></figure>
 
 export type FigureSize = "small" | "normal" | "wide";
@@ -30,6 +33,10 @@ function sizeFromClass(className: string | null | undefined): FigureSize {
   return "normal";
 }
 
+function tapedFromClass(className: string | null | undefined): boolean {
+  return !!className && /\bentry-figure-taped\b/.test(className);
+}
+
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
     picture: {
@@ -40,7 +47,7 @@ declare module "@tiptap/core" {
 }
 
 function FigureView({ node, updateAttributes, deleteNode, selected, editor, getPos }: NodeViewProps) {
-  const { src, alt, size } = node.attrs as { src: string; alt: string | null; size: FigureSize };
+  const { src, alt, size, taped } = node.attrs as { src: string; alt: string | null; size: FigureSize; taped: boolean };
   const [altOpen, setAltOpen] = useState(false);
   const [altDraft, setAltDraft] = useState(alt ?? "");
   const altRef = useRef<HTMLInputElement>(null);
@@ -60,7 +67,7 @@ function FigureView({ node, updateAttributes, deleteNode, selected, editor, getP
     setAltOpen(false);
   };
 
-  const sizeClass = size === "normal" ? "" : ` entry-figure-${size}`;
+  const sizeClass = `${size === "normal" ? "" : ` entry-figure-${size}`}${taped ? " entry-figure-taped" : ""}`;
 
   return (
     <NodeViewWrapper as="figure" className={`entry-figure${sizeClass}${selected ? " is-selected" : ""}`}>
@@ -77,6 +84,12 @@ function FigureView({ node, updateAttributes, deleteNode, selected, editor, getP
               </button>
             ))}
             <span className="entry-figure-tools-sep" aria-hidden="true" />
+            <button type="button" aria-pressed={!!taped}
+              title="Stick it on with a strip of tape"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => updateAttributes({ taped: !taped })}>
+              Tape
+            </button>
             <button type="button" aria-pressed={altOpen}
               title="Alt text: describes the picture for people who can't see it"
               onMouseDown={(e) => e.preventDefault()}
@@ -142,6 +155,7 @@ export const Picture = Node.create({
       alt: { default: null },
       title: { default: null },
       size: { default: "normal" },
+      taped: { default: false },
     };
   },
 
@@ -156,7 +170,7 @@ export const Picture = Node.create({
           const img = figure.querySelector("img");
           const src = img?.getAttribute("src");
           if (!img || !src) return false;
-          return { src, alt: img.getAttribute("alt") || null, title: img.getAttribute("title"), size: sizeFromClass(figure.getAttribute("class")) };
+          return { src, alt: img.getAttribute("alt") || null, title: img.getAttribute("title"), size: sizeFromClass(figure.getAttribute("class")), taped: tapedFromClass(figure.getAttribute("class")) };
         },
         contentElement: (el) =>
           (el as HTMLElement).querySelector("figcaption") ?? (el as HTMLElement).ownerDocument.createElement("figcaption"),
@@ -173,10 +187,10 @@ export const Picture = Node.create({
   },
 
   renderHTML({ node }) {
-    const { src, alt, title, size } = node.attrs as { src: string; alt: string | null; title: string | null; size: FigureSize };
+    const { src, alt, title, size, taped } = node.attrs as { src: string; alt: string | null; title: string | null; size: FigureSize; taped: boolean };
     return [
       "figure",
-      { class: `entry-figure${size && size !== "normal" ? ` entry-figure-${size}` : ""}` },
+      { class: `entry-figure${size && size !== "normal" ? ` entry-figure-${size}` : ""}${taped ? " entry-figure-taped" : ""}` },
       ["img", { src, alt: alt || null, title: title || null }],
       ["figcaption", 0],
     ];
