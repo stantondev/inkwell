@@ -1187,8 +1187,8 @@ defmodule Inkwell.Journals do
   """
   @new_account_hold_days 30
 
-  def showcase_excluded_user_ids do
-    new_link_posters = new_link_poster_user_ids(@new_account_hold_days)
+  def showcase_excluded_user_ids(user_id \\ nil) do
+    new_link_posters = new_link_poster_user_ids(@new_account_hold_days, user_id)
 
     from(u in Inkwell.Accounts.User,
       where: u.moderation_state == "limited" or u.id in subquery(new_link_posters),
@@ -1234,7 +1234,12 @@ defmodule Inkwell.Journals do
   # Inkwell or have written nothing but link out from their profile.
   @outside_link_pattern "href=\"https?://(?!(www\\.)?inkwell\\.social)"
   @outside_url_pattern "https?://(?!(www\\.)?inkwell\\.social)"
-  defp new_link_poster_user_ids(days) do
+  # `offset: 0` on the link check matters: without it Postgres may answer it by
+  # running the pattern over every published entry on the site (~65 ms) instead
+  # of only these accounts' entries (< 10 ms). It did that on every profile,
+  # entry and home page, and used up the database's CPU allowance on 2026-12-28.
+  # `only_user_id` narrows the check to one account.
+  defp new_link_poster_user_ids(days, only_user_id \\ nil) do
     cutoff = DateTime.utc_now() |> DateTime.add(-days, :day)
 
     from(u in Inkwell.Accounts.User,
@@ -1244,7 +1249,8 @@ defmodule Inkwell.Journals do
           (exists(
              from(e in Entry,
                where: e.user_id == parent_as(:u).id and e.status == :published,
-               where: fragment("? ~* ?", e.body_html, ^@outside_link_pattern)
+               where: fragment("? ~* ?", e.body_html, ^@outside_link_pattern),
+               offset: 0
              )
            ) or
              # A profile that is only an ad: a link out in the bio, social
@@ -1269,6 +1275,9 @@ defmodule Inkwell.Journals do
           ),
       select: u.id
     )
+    |> then(fn query ->
+      if only_user_id, do: where(query, [u], u.id == ^only_user_id), else: query
+    end)
   end
 
   @doc """
@@ -1280,7 +1289,7 @@ defmodule Inkwell.Journals do
   """
   def held_back_from_search?(user_id) do
     from(u in Inkwell.Accounts.User,
-      where: u.id == ^user_id and u.id in subquery(showcase_excluded_user_ids())
+      where: u.id == ^user_id and u.id in subquery(showcase_excluded_user_ids(user_id))
     )
     |> Repo.exists?()
   end
