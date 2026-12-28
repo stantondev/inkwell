@@ -44,7 +44,8 @@ defmodule Inkwell.MixProject do
       # Parser-based allowlist HTML sanitizing (Inkwell.HtmlSanitizer)
       {:html_sanitize_ex, "~> 1.5"},
       {:gen_smtp, "~> 1.2"},
-      {:web_push_encryption, "~> 0.3"},
+      # ES256 tokens and signatures (web push, APNs, App Store, Bluesky)
+      {:jose, "~> 1.11"},
       # Object storage (Tigris, S3-compatible): built-in AWS SigV4 signing
       {:req, "~> 0.5"},
       # Size- and time-limited downloads (Inkwell.Download); req already uses it

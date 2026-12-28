@@ -248,11 +248,6 @@ if config_env() == :prod do
       public_key: vapid_public,
       private_key: vapid_private,
       subject: vapid_subject
-
-    config :web_push_encryption, :vapid_details,
-      subject: vapid_subject,
-      public_key: vapid_public,
-      private_key: vapid_private
   end
 
   # Inkwell app notifications through Firebase Cloud Messaging: the service

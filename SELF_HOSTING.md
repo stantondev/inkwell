@@ -118,7 +118,7 @@ Members' questions, reports and appeals go to `ADMIN_EMAIL` (or `CONTACT_EMAIL` 
 | Feature | Settings in `.env` |
 |---|---|
 | Full-text search | Start with `--profile search`, set `MEILI_MASTER_KEY` (long random string) and `MEILI_URL=http://meilisearch:7700`. Without it, search still works (slower). |
-| Browser push notifications | `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`. Generate a pair: `docker compose -f docker-compose.selfhosted.yml exec api bin/inkwell eval 'IO.inspect(WebPushEncryption.generate_vapid_key())'` |
+| Browser push notifications | `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`. Generate a pair: `docker compose -f docker-compose.selfhosted.yml exec api bin/inkwell eval 'IO.inspect(Inkwell.Push.WebPush.generate_vapid_keys())'` |
 | Translation | `DEEPL_API_KEY` (DeepL's free tier allows 500K characters a month) |
 | Admin notices in Slack | `SLACK_WEBHOOK_URL` |
 | Images in object storage | Any S3-compatible bucket (Tigris, Cloudflare R2, Backblaze B2, MinIO, AWS S3): `BUCKET_NAME`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION` (`auto` if unsure), `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`. Keep the bucket private: images are still served through your server. New uploads go to the bucket; to copy existing ones, run `docker compose -f docker-compose.selfhosted.yml exec api bin/inkwell rpc 'Oban.insert(Inkwell.Workers.MoveImagesToObjectStoreWorker.new(%{}))'`. |

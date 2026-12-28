@@ -20,6 +20,9 @@ defmodule Inkwell.Push.PushSubscription do
     |> cast(attrs, [:user_id, :endpoint, :p256dh, :auth, :user_agent])
     |> validate_required([:user_id, :endpoint, :p256dh, :auth])
     |> validate_length(:endpoint, max: 2000)
+    |> validate_change(:endpoint, fn :endpoint, url ->
+      if Inkwell.Push.WebPush.check_endpoint(url) == :ok, do: [], else: [endpoint: "is not a push service address"]
+    end)
     |> validate_length(:user_agent, max: 500)
     |> unique_constraint(:endpoint)
   end

@@ -40,18 +40,13 @@ config :inkwell, :deliver_federation, false
 config :inkwell, :bluesky_signin, "on"
 
 # Web Push (VAPID keys for local dev)
-# Generate your own: mix run -e "IO.inspect(WebPushEncryption.generate_vapid_key())"
+# Generate your own: mix run -e "IO.inspect(Inkwell.Push.WebPush.generate_vapid_keys())"
 # Then set VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY environment variables, or
 # uncomment and paste your keys below:
 # config :inkwell, :vapid,
 #   public_key: "YOUR_PUBLIC_KEY",
 #   private_key: "YOUR_PRIVATE_KEY",
 #   subject: "mailto:dev@inkwell.local"
-#
-# config :web_push_encryption, :vapid_details,
-#   subject: "mailto:dev@inkwell.local",
-#   public_key: "YOUR_PUBLIC_KEY",
-#   private_key: "YOUR_PRIVATE_KEY"
 
 config :logger, :console, format: "[$level] $message\n"
 

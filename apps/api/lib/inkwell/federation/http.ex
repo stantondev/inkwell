@@ -29,7 +29,7 @@ defmodule Inkwell.Federation.Http do
         {:error, :blocked_url}
 
       %URI{host: host} ->
-        host = String.downcase(host)
+        host = host |> String.downcase() |> String.trim_trailing(".")
 
         cond do
           # Block known internal hostnames
@@ -54,20 +54,23 @@ defmodule Inkwell.Federation.Http do
 
   defp is_private_ip?(host) do
     case :inet.parse_address(String.to_charlist(host)) do
-      {:ok, {127, _, _, _}} -> true
-      {:ok, {10, _, _, _}} -> true
-      {:ok, {172, b, _, _}} when b >= 16 and b <= 31 -> true
-      {:ok, {192, 168, _, _}} -> true
-      {:ok, {169, 254, _, _}} -> true  # Link-local / cloud metadata
-      {:ok, {0, 0, 0, 0}} -> true
-      {:ok, {0, 0, 0, 0, 0, 0, 0, 1}} -> true  # ::1
-      {:ok, {0, 0, 0, 0, 0, 0, 0, 0}} -> true  # ::
-      {:ok, {0xfe80, _, _, _, _, _, _, _}} -> true  # IPv6 link-local
-      {:ok, {0xfc00, _, _, _, _, _, _, _}} -> true  # IPv6 ULA (fc00::/7)
-      {:ok, {0xfd00, _, _, _, _, _, _, _}} -> true  # IPv6 ULA
+      {:ok, ip} -> private_ip?(ip)
       _ -> false
     end
   end
+
+  defp private_ip?({a, _, _, _}) when a in [0, 10, 127], do: true
+  defp private_ip?({172, b, _, _}) when b in 16..31, do: true
+  defp private_ip?({192, 168, _, _}), do: true
+  # Link-local / cloud metadata
+  defp private_ip?({169, 254, _, _}), do: true
+  # :: and ::1
+  defp private_ip?({0, 0, 0, 0, 0, 0, 0, h}) when h in [0, 1], do: true
+  # An IPv4 address written as IPv6 (::ffff:127.0.0.1)
+  defp private_ip?({0, 0, 0, 0, 0, 0xFFFF, g, h}), do: private_ip?({div(g, 256), rem(g, 256), div(h, 256), rem(h, 256)})
+  # Link-local fe80::/10 and private fc00::/7 (Fly's internal network is fdaa:)
+  defp private_ip?({a, _, _, _, _, _, _, _}) when a in 0xFE80..0xFEBF or a in 0xFC00..0xFDFF, do: true
+  defp private_ip?(_), do: false
 
   # Per-domain rate limiting for outbound GET requests.
   # Prevents DDoS amplification: a flood of inbound activities with different actor URIs
