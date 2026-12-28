@@ -486,7 +486,7 @@ Magic link email auth, fully backed by Postgres (NOT Redis):
   - `apps/api/lib/inkwell/accounts.ex` — `maybe_send_push/2` hooked into `create_notification/1`
   - Routes: `GET /api/push/vapid-key` (public), `POST /api/push/subscribe` (auth), `POST /api/push/unsubscribe` (auth)
   - Migration: `20260314000063_create_push_subscriptions.exs`
-  - `apps/api/lib/inkwell/push/web_push.ex` — encryption (`aesgcm`), VAPID signing (JOSE) and sending through `Inkwell.Download`. The endpoint is a URL a member gives us: https only, never internal (checked when registered and when sent), no redirects, first 16 KB of the reply. New key pair: `Inkwell.Push.WebPush.generate_vapid_keys()`. Tests: `web_push_test.exs` (8)
+  - `apps/api/lib/inkwell/push/web_push.ex` — encryption (`aesgcm`), VAPID signing (JOSE) and sending through `Inkwell.Download`. The endpoint is a URL a member gives us: https only, never internal (checked when registered and when sent), no redirects, first 16 KB of the reply. New key pair: `Inkwell.Push.WebPush.generate_vapid_keys()`. Tests: `web_push_test.exs` (7)
 - **Frontend**:
   - `apps/web/src/hooks/use-push-subscription.ts` — React hook: `{ supported, permission, subscribed, loading, subscribe, unsubscribe }`
   - `apps/web/src/app/settings/notification-settings.tsx` — Push Notifications card (enable/disable, browser permission hints, pause toggle) + In-App Notifications card
