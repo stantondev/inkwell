@@ -16,7 +16,9 @@ defmodule InkwellWeb.Endpoint do
   plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]
 
   plug Plug.Parsers,
-    parsers: [:urlencoded, :multipart, :json],
+    # Multipart: `length` is what's kept in memory (form fields, part headers),
+    # `file_length` the uploaded files, which go to disk (imports).
+    parsers: [:urlencoded, {:multipart, length: 1_000_000, file_length: 52_428_800}, :json],
     pass: ["*/*"],
     json_decoder: Phoenix.json_library(),
     body_reader: {__MODULE__, :cache_body_reader, []},
