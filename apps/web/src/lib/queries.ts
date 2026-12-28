@@ -17,6 +17,7 @@
 
 import { cache } from "react";
 import { apiFetch } from "./api";
+import { crawlerHeaders } from "@/lib/crawler";
 
 /**
  * GET /api/users/:username — cached profile lookup.
@@ -52,6 +53,6 @@ export const getEntry = cache(
  */
 export const getRemoteEntry = cache(
   async <T = unknown>(id: string, token?: string | null): Promise<T> => {
-    return apiFetch<T>(`/api/remote-entries/${id}`, {}, token);
+    return apiFetch<T>(`/api/remote-entries/${id}`, { headers: await crawlerHeaders() }, token);
   }
 );

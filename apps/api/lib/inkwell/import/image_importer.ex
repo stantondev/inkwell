@@ -98,31 +98,23 @@ defmodule Inkwell.Import.ImageImporter do
   end
 
   defp download_image(url) do
-    # Use :httpc for HTTP downloads
-    url_charlist = to_charlist(url)
-
-    http_options = [
-      timeout: @download_timeout,
-      connect_timeout: 5_000,
-      autoredirect: true,
-      relaxed: true
-    ]
-
     request_headers = [
       {~c"user-agent", ~c"Inkwell/1.0 (import image fetcher)"},
       {~c"accept", ~c"image/*"}
     ]
 
-    case :httpc.request(:get, {url_charlist, request_headers}, http_options, [body_format: :binary]) do
-      {:ok, {{_, status, _}, headers, body}} when status in 200..299 ->
+    case Inkwell.Download.request(to_string(url), request_headers,
+           max_bytes: @max_image_size,
+           timeout: @download_timeout,
+           connect_timeout: 5_000,
+           check: &Inkwell.Federation.Http.validate_url/1
+         ) do
+      {:ok, {status, headers, body}} when status in 200..299 ->
         content_type = extract_content_type(headers)
 
         cond do
           !image_content_type?(content_type) ->
             {:error, "not an image (#{content_type})"}
-
-          byte_size(body) > @max_image_size ->
-            {:error, "image too large (#{div(byte_size(body), 1024)}KB > 5MB)"}
 
           byte_size(body) == 0 ->
             {:error, "empty response"}
@@ -131,8 +123,11 @@ defmodule Inkwell.Import.ImageImporter do
             {:ok, body, content_type}
         end
 
-      {:ok, {{_, status, _}, _, _}} ->
+      {:ok, {status, _, _}} ->
         {:error, "HTTP #{status}"}
+
+      {:error, :too_large} ->
+        {:error, "image too large (over 5MB)"}
 
       {:error, reason} ->
         {:error, inspect(reason)}

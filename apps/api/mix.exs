@@ -47,6 +47,8 @@ defmodule Inkwell.MixProject do
       {:web_push_encryption, "~> 0.3"},
       # Object storage (Tigris, S3-compatible): built-in AWS SigV4 signing
       {:req, "~> 0.5"},
+      # Size- and time-limited downloads (Inkwell.Download); req already uses it
+      {:mint, "~> 1.7"},
       # IANA time zones (newsletter digests go out at the writer's local hour)
       {:tz, "~> 0.28"}
     ]

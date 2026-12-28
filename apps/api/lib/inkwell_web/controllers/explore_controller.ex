@@ -149,7 +149,7 @@ defmodule InkwellWeb.ExploreController do
     # Replies/boosts/favourites from the post's home server + what members did.
     remote_entries = for %{type: :remote, entry: re} <- all_items, do: re
     remote_counts = Engagement.summaries(remote_entries, viewer && viewer.id)
-    Engagement.refresh_stale(remote_entries)
+    unless InkwellWeb.Helpers.Crawler.visit?(conn), do: Engagement.refresh_stale(remote_entries)
 
     reprints_set =
       if viewer do

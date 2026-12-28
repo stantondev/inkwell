@@ -5,6 +5,7 @@ import { LocalDate, FULL_DATE, SHORT_DATE } from "@/components/local-date";
 import { decodeEntities } from "@/lib/decode-entities";
 
 import { apiFetch, ApiError } from "@/lib/api";
+import { crawlerHeaders } from "@/lib/crawler";
 import { getEntry } from "@/lib/queries";
 import { getSession, getToken } from "@/lib/session";
 import { siteLookOf } from "@/lib/site-look";
@@ -295,7 +296,7 @@ export default async function EntryPage({ params, searchParams }: EntryParams) {
   // page still renders, without pretending the entry has no footnotes.
   const commentsPromise = apiFetch<{ data: Comment[] }>(
     `/api/users/${encodeURIComponent(username)}/entries/${encodeURIComponent(slug)}/comments`,
-    {},
+    { headers: await crawlerHeaders() },
     token
   )
     .then((data) => data.data ?? [])

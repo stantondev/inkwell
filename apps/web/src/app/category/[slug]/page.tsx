@@ -4,6 +4,7 @@ import { cache } from "react";
 import { notFound } from "next/navigation";
 import { getSession, getToken } from "@/lib/session";
 import { apiFetch } from "@/lib/api";
+import { crawlerHeaders } from "@/lib/crawler";
 import { JournalFeed } from "@/components/journal-feed";
 import type { JournalEntry } from "@/components/journal-entry-card";
 import { SourceTabs, type FeedSource } from "@/components/source-tabs";
@@ -27,7 +28,7 @@ const getCategoryEntries = cache(async (category: string, source: FeedSource, pa
   try {
     const data = await apiFetch<{ data: JournalEntry[] }>(
       `/api/explore?category=${encodeURIComponent(category)}&source=${source}&page=${page}`,
-      {},
+      { headers: await crawlerHeaders() },
       token
     );
     return data.data ?? [];
@@ -40,7 +41,7 @@ const categoryHasEntries = cache(async (category: string, source: FeedSource, to
   try {
     const data = await apiFetch<{ data: JournalEntry[] }>(
       `/api/explore?category=${encodeURIComponent(category)}&source=${source}&per_page=1`,
-      {},
+      { headers: await crawlerHeaders() },
       token
     );
     return (data.data ?? []).length > 0;

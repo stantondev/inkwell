@@ -4,7 +4,7 @@ defmodule InkwellWeb.RemoteEntryController do
   alias Inkwell.{Accounts, Inks, Journals, Social, Stamps}
   alias Inkwell.Federation.{ActivityBuilder, CommentFederation, Engagement, RemoteEntries, ReplyFetcher}
   alias Inkwell.Journals.Comment
-  alias InkwellWeb.Helpers.MentionHelper
+  alias InkwellWeb.Helpers.{Crawler, MentionHelper}
   alias Inkwell.Federation.Workers.{DeliverActivityWorker, FetchRepliesWorker}
   alias Inkwell.Repo
   alias InkwellWeb.StampController
@@ -37,11 +37,12 @@ defmodule InkwellWeb.RemoteEntryController do
             )
 
           counts = Engagement.summary(remote_entry, viewer && viewer.id)
-          Engagement.refresh_stale([remote_entry])
+          crawler? = Crawler.visit?(conn)
+          unless crawler?, do: Engagement.refresh_stale([remote_entry])
 
           # Enqueue link preview enrichment if entry has links but no preview yet
           enriching_preview =
-            if not String.contains?(remote_entry.body_html || "", "data-link-embed") and
+            if not crawler? and not String.contains?(remote_entry.body_html || "", "data-link-embed") and
                String.contains?(remote_entry.body_html || "", "<a ") do
               %{remote_entry_id: remote_entry.id}
               |> Inkwell.Workers.LinkPreviewWorker.new()

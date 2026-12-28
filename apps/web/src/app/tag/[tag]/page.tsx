@@ -4,6 +4,7 @@ import { cache } from "react";
 import { notFound } from "next/navigation";
 import { getSession, getToken } from "@/lib/session";
 import { apiFetch } from "@/lib/api";
+import { crawlerHeaders } from "@/lib/crawler";
 import { notFoundOrRethrow } from "@/lib/page-errors";
 import { JournalFeed } from "@/components/journal-feed";
 import type { JournalEntry } from "@/components/journal-entry-card";
@@ -47,7 +48,7 @@ const getTagEntries = cache(async (tagName: string, source: FeedSource, page: nu
   try {
     const data = await apiFetch<{ data: JournalEntry[] }>(
       `/api/explore?tag=${encodeURIComponent(tagName)}&source=${source}&page=${page}`,
-      {},
+      { headers: await crawlerHeaders() },
       token
     );
     return data.data ?? [];
@@ -61,7 +62,7 @@ const tagHasEntries = cache(async (tagName: string, source: FeedSource, token: s
   try {
     const data = await apiFetch<{ data: JournalEntry[] }>(
       `/api/explore?tag=${encodeURIComponent(tagName)}&source=${source}&per_page=1`,
-      {},
+      { headers: await crawlerHeaders() },
       token
     );
     return (data.data ?? []).length > 0;

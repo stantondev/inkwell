@@ -333,13 +333,13 @@ defmodule Inkwell.OAuth do
   end
 
   defp http_get(url, headers) do
-    :ssl.start()
-    :inets.start()
-    url_cl = String.to_charlist(url)
-
-    case :httpc.request(:get, {url_cl, headers}, http_opts(), []) do
-      {:ok, {{_, status, _}, _resp_headers, body}} ->
-        {:ok, {status, to_string(body)}}
+    case Inkwell.Download.request(url, headers,
+           timeout: 15_000,
+           connect_timeout: 10_000,
+           check: &Inkwell.Federation.Http.validate_url/1
+         ) do
+      {:ok, {status, _resp_headers, body}} ->
+        {:ok, {status, body}}
 
       {:error, reason} ->
         Logger.warning("OAuth HTTP GET failed for #{url}: #{inspect(reason)}")

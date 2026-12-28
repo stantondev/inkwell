@@ -22,12 +22,13 @@ defmodule InkwellWeb.CommentController do
 
       if accessible? do
         # Replies to the entry's Bluesky share come back as footnotes.
-        Inkwell.Workers.BlueskyEngagementWorker.maybe_enqueue(entry)
+        crawler? = InkwellWeb.Helpers.Crawler.visit?(conn)
+        unless crawler?, do: Inkwell.Workers.BlueskyEngagementWorker.maybe_enqueue(entry)
         comments = Journals.list_comments(entry.id)
         # Post-filter comments from blocked users
         blocked_ids = if viewer, do: Social.get_blocked_user_ids(viewer.id), else: []
         comments = if blocked_ids != [], do: Enum.reject(comments, fn c -> c.user_id in blocked_ids end), else: comments
-        comments = Inkwell.Federation.RemoteAuthors.with_current_avatars(comments)
+        comments = Inkwell.Federation.RemoteAuthors.with_current_avatars(comments, refresh: not crawler?)
         json(conn, %{data: Enum.map(comments, &render_comment/1)})
       else
         conn |> put_status(:not_found) |> json(%{error: "Entry not found"})
@@ -51,7 +52,8 @@ defmodule InkwellWeb.CommentController do
 
       if accessible? do
         # Replies to the entry's Bluesky share come back as footnotes.
-        Inkwell.Workers.BlueskyEngagementWorker.maybe_enqueue(entry)
+        crawler? = InkwellWeb.Helpers.Crawler.visit?(conn)
+        unless crawler?, do: Inkwell.Workers.BlueskyEngagementWorker.maybe_enqueue(entry)
         comments = Journals.list_comments(entry.id)
         # Post-filter comments from blocked users
         blocked_ids = if viewer, do: Social.get_blocked_user_ids(viewer.id), else: []
@@ -60,7 +62,7 @@ defmodule InkwellWeb.CommentController do
         limited =
           comments
           |> Enum.take(-limit)
-          |> Inkwell.Federation.RemoteAuthors.with_current_avatars()
+          |> Inkwell.Federation.RemoteAuthors.with_current_avatars(refresh: not crawler?)
         json(conn, %{data: Enum.map(limited, &render_comment/1)})
       else
         conn |> put_status(:not_found) |> json(%{error: "Entry not found"})

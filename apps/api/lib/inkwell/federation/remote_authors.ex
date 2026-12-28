@@ -27,9 +27,11 @@ defmodule Inkwell.Federation.RemoteAuthors do
 
   @doc """
   Returns `records` (anything with a `remote_author` map) with each fediverse
-  author's `avatar_url` replaced by their current one, when we have it.
+  author's `avatar_url` replaced by their current one, when we have it. Authors
+  we haven't looked at for a day are re-read in the background, unless
+  `refresh: false` (a crawler's visit).
   """
-  def with_current_avatars(records) when is_list(records) do
+  def with_current_avatars(records, opts \\ []) when is_list(records) do
     ap_ids =
       records
       |> Enum.map(&ap_id_of/1)
@@ -46,7 +48,7 @@ defmodule Inkwell.Federation.RemoteAuthors do
         )
         |> Repo.all()
 
-      refresh_stale(ap_ids, actors)
+      if Keyword.get(opts, :refresh, true), do: refresh_stale(ap_ids, actors)
 
       current =
         for {ap_id, url, _} <- actors, is_binary(url) and url != "", into: %{}, do: {ap_id, url}

@@ -123,15 +123,12 @@ defmodule Inkwell.Federation.Http do
   # The 30s/15s previous values let a single slow remote tie up a Phoenix
   # process for 30 seconds, contributing to the multi-endpoint slowdowns
   # observed at peak fan-out times.
-  defp http_opts(extra \\ []) do
-    Keyword.merge(
-      [
-        {:ssl, Inkwell.SSL.httpc_opts()},
-        {:timeout, 5_000},
-        {:connect_timeout, 3_000}
-      ],
-      extra
-    )
+  defp http_opts do
+    [
+      {:ssl, Inkwell.SSL.httpc_opts()},
+      {:timeout, 5_000},
+      {:connect_timeout, 3_000}
+    ]
   end
 
   @doc """
@@ -139,9 +136,9 @@ defmodule Inkwell.Federation.Http do
   `extra_headers` is a list of `{charlist_key, charlist_value}` tuples.
   Returns `{:ok, {status, body_string}}` or `{:error, reason}`.
   """
-  # `opts`: `follow_redirects: false` stops :httpc following redirects, which
-  # would otherwise skip `validate_url/1` for the redirect target. Use it for
-  # fetches of links people paste.
+  # Reads at most 5 MB (`Inkwell.Download`; `{:error, :too_large}` past that).
+  # Every redirect is checked with `validate_url/1`; `follow_redirects: false`
+  # returns the redirect itself instead.
   def get(url, extra_headers \\ [], opts \\ []) do
     case validate_url(url) do
       {:error, :blocked_url} ->
@@ -155,28 +152,24 @@ defmodule Inkwell.Federation.Http do
             {:error, :domain_rate_limited}
 
           :ok ->
-        headers = [{~c"user-agent", @user_agent} | extra_headers]
-        url_cl = String.to_charlist(url)
+            headers = [{~c"user-agent", @user_agent} | extra_headers]
 
-        redirect_opts =
-          if Keyword.get(opts, :follow_redirects, true), do: [], else: [{:autoredirect, false}]
+            # `timeout:` for the few non-federation reads that are slow by nature
+            # (Mastodon's link timeline); federation fetches keep the 5s default.
+            # `max_bytes:` for the odd large file.
+            download_opts =
+              opts
+              |> Keyword.take([:timeout, :max_bytes, :follow_redirects])
+              |> Keyword.put(:check, &validate_url/1)
 
-        # `timeout:` for the few non-federation reads that are slow by nature
-        # (Mastodon's link timeline); federation fetches keep the 5s default.
-        timeout_opts =
-          case Keyword.get(opts, :timeout) do
-            ms when is_integer(ms) -> [{:timeout, ms}]
-            _ -> []
-          end
+            case Inkwell.Download.request(url, headers, download_opts) do
+              {:ok, {status, _headers, body}} ->
+                {:ok, {status, body}}
 
-        case :httpc.request(:get, {url_cl, headers}, http_opts(redirect_opts ++ timeout_opts), []) do
-          {:ok, {{_, status, _}, _resp_headers, body}} ->
-            {:ok, {status, :erlang.list_to_binary(body)}}
-
-          {:error, reason} ->
-            Logger.warning("Federation HTTP GET failed for #{url}: #{inspect(reason)}")
-            {:error, reason}
-        end
+              {:error, reason} ->
+                Logger.warning("Federation HTTP GET failed for #{url}: #{inspect(reason)}")
+                {:error, reason}
+            end
         end  # end domain rate check
     end
   end
@@ -206,7 +199,7 @@ defmodule Inkwell.Federation.Http do
 
   @doc """
   GETs a JSON API endpoint (Mastodon's public API). Returns `{:ok, decoded}`
-  or an error. Doesn't follow redirects, which would skip `validate_url/1`.
+  or an error. Doesn't follow redirects.
   """
   def get_json(url) when is_binary(url) do
     get_decoded(url, [{~c"accept", ~c"application/json"}], follow_redirects: false)
@@ -219,14 +212,17 @@ defmodule Inkwell.Federation.Http do
   def post_json(url, body) when is_binary(url) and is_map(body) do
     with :ok <- validate_url(url),
          :ok <- check_domain_rate(url) do
-      headers = [{~c"user-agent", @user_agent}, {~c"accept", ~c"application/json"}]
-      payload = :erlang.binary_to_list(Jason.encode!(body))
+      headers = [
+        {"user-agent", to_string(@user_agent)},
+        {"accept", "application/json"},
+        {"content-type", "application/json"}
+      ]
 
-      case :httpc.request(:post, {String.to_charlist(url), headers, ~c"application/json", payload}, http_opts([{:autoredirect, false}]), []) do
-        {:ok, {{_, status, _}, _headers, resp}} when status in 200..299 ->
-          Jason.decode(:erlang.list_to_binary(resp))
+      case Inkwell.Download.request(url, headers, method: "POST", body: Jason.encode!(body), follow_redirects: false) do
+        {:ok, {status, _headers, resp}} when status in 200..299 ->
+          Jason.decode(resp)
 
-        {:ok, {{_, status, _}, _headers, _resp}} ->
+        {:ok, {status, _headers, _resp}} ->
           {:error, {:http_error, status}}
 
         {:error, reason} ->
@@ -275,13 +271,13 @@ defmodule Inkwell.Federation.Http do
     # :erlang.binary_to_list preserves the raw UTF-8 byte sequence.
     body_bytes = :erlang.binary_to_list(body)
 
-    case :httpc.request(:post, {url_cl, headers, content_type, body_bytes}, http_opts(), []) do
+    case :httpc.request(:post, {url_cl, headers, content_type, body_bytes}, http_opts(), body_format: :binary) do
       {:ok, {{_, status, _}, _resp_headers, _resp_body}} when status in 200..299 ->
         Logger.info("Federation POST to #{url} succeeded (#{status})")
         :ok
 
       {:ok, {{_, status, _}, _resp_headers, resp_body}} ->
-        excerpt = resp_body |> to_string() |> String.slice(0..200)
+        excerpt = resp_body |> binary_part(0, min(byte_size(resp_body), 200)) |> String.replace_invalid()
         Logger.warning("Federation POST to #{url} failed: HTTP #{status} — #{excerpt}")
         {:error, {:http_error, status}}
 

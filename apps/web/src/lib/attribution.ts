@@ -7,6 +7,7 @@
  * created account (Inkwell.Growth). Host only, never the full referring URL.
  */
 import type { NextRequest } from "next/server";
+import { isCrawlerUserAgent } from "@/lib/crawler-ua";
 import { getSite } from "@/lib/site";
 import { appPlatformFromUserAgent, type AppPlatform } from "@/lib/native-app";
 
@@ -23,15 +24,12 @@ const OWN_HOSTS = new Set([
   "127.0.0.1",
 ]);
 
-const BOT_UA =
-  /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|mastodon|pleroma|akkoma|misskey|gotosocial|curl|wget|python|go-http|headless/i;
-
 /** Build the first-visit record for this request, or null if it shouldn't count. */
 export function firstVisitAttribution(request: NextRequest): Attribution | null {
   if (request.method !== "GET") return null;
   // Next.js link prefetches aren't visits.
   if (request.headers.get("next-router-prefetch") || request.headers.get("purpose") === "prefetch") return null;
-  if (BOT_UA.test(request.headers.get("user-agent") ?? "")) return null;
+  if (isCrawlerUserAgent(request.headers.get("user-agent"))) return null;
   // Static files (logo, frames, robots.txt…) aren't a landing page.
   if (/\.[a-z0-9]{2,5}$/i.test(request.nextUrl.pathname)) return null;
 

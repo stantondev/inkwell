@@ -144,25 +144,20 @@ defmodule Inkwell.Embeds do
     end
   end
 
+  # Reads the first 512 KB and hangs up. Redirects are checked like the link
+  # itself, so one can't lead to an internal address.
   defp http_get(url) do
-    url_cl = String.to_charlist(url)
     headers = [{~c"user-agent", @user_agent}, {~c"accept", ~c"text/html,application/xhtml+xml"}]
 
-    http_opts = [
-      {:ssl, Inkwell.SSL.httpc_opts()},
-      {:timeout, @fetch_timeout},
-      {:connect_timeout, @connect_timeout},
-      {:autoredirect, true}
-    ]
-
-    case :httpc.request(:get, {url_cl, headers}, http_opts, [{:body_format, :binary}]) do
-      {:ok, {{_, status, _}, resp_headers, body}} ->
-        # Truncate body to max size
-        body = if byte_size(body) > @max_body_bytes, do: binary_part(body, 0, @max_body_bytes), else: body
-        {:ok, {status, body, resp_headers}}
-
-      {:error, reason} ->
-        {:error, reason}
+    case Inkwell.Download.request(url, headers,
+           max_bytes: @max_body_bytes,
+           on_limit: :truncate,
+           timeout: @fetch_timeout,
+           connect_timeout: @connect_timeout,
+           check: fn hop -> with :ok <- validate_url(hop), do: check_ssrf(hop) end
+         ) do
+      {:ok, {status, resp_headers, body}} -> {:ok, {status, body, resp_headers}}
+      {:error, reason} -> {:error, reason}
     end
   end
 

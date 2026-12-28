@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getSession } from "@/lib/session";
 import { siteLookOf } from "@/lib/site-look";
 import { apiFetch } from "@/lib/api";
+import { crawlerHeaders } from "@/lib/crawler";
 import { JournalFeed } from "@/components/journal-feed";
 import { EducationCard } from "@/components/education-card";
 import { ResubscribeBanner } from "@/components/resubscribe-banner";
@@ -78,7 +79,7 @@ export default async function ExplorePage({ searchParams }: PageProps) {
   const showCover = page === 1 && !category && activeSort === "newest" && activeSource === "inkwell";
 
   const [entriesRes, writersRes, inkedRes, tagsRes] = await Promise.allSettled([
-    apiFetch<{ data: JournalEntry[] }>(`/api/explore?page=${page}&${listQuery}`, {}, session?.token),
+    apiFetch<{ data: JournalEntry[] }>(`/api/explore?page=${page}&${listQuery}`, { headers: await crawlerHeaders() }, session?.token),
     showCover ? apiFetch<{ data: SuggestedWriter[] }>("/api/explore/writers?limit=5", {}, session?.token) : Promise.resolve({ data: [] }),
     showCover ? apiFetch<{ data: JournalEntry[] }>("/api/explore/trending", {}, session?.token) : Promise.resolve({ data: [] }),
     showCover ? apiFetch<{ data: PopularTag[] }>("/api/explore/tags?limit=12", {}, session?.token) : Promise.resolve({ data: [] }),

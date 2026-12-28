@@ -152,7 +152,7 @@ defmodule Inkwell.Workers.CrosspostWorker do
   defp as_jpeg_if_avif({:ok, "image/avif", _}, image) do
     url = Inkwell.Instance.frontend_url() <> "/api/images/" <> image.id
 
-    case Inkwell.Federation.Http.get(url, [{~c"accept", ~c"image/jpeg"}]) do
+    case Inkwell.Federation.Http.get(url, [{~c"accept", ~c"image/jpeg"}], max_bytes: 10_000_000) do
       {:ok, {200, body}} ->
         if Inkwell.Images.detect_type(body) == "jpeg",
           do: {:ok, "image/jpeg", body},
