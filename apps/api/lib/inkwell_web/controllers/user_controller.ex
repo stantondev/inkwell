@@ -106,6 +106,8 @@ defmodule InkwellWeb.UserController do
                 %{} = viewer -> Inkwell.StickerGifts.can_give?(viewer, user)
                 _ -> false
               end,
+            # The signs this writer chose to show this viewer (Inkwell.Astrology), or nil.
+            birth_chart_card: Inkwell.Astrology.card_for(user, conn.assigns[:current_user]),
             # The profile shows a ListenBrainz "listening now" card.
             shows_listening: Inkwell.ListenBrainz.profile_username(user) != nil,
             noindex: Inkwell.Journals.held_back_from_search?(user.id),
@@ -202,7 +204,7 @@ defmodule InkwellWeb.UserController do
         nil -> allowed
         new_settings when is_map(new_settings) ->
           merged = Map.merge(user.settings || %{}, new_settings)
-          merged = merged |> sanitize_redacted_words() |> sanitize_pinned_settings() |> sanitize_mood_theme() |> sanitize_site_look() |> sanitize_feed_seen_at() |> sanitize_listenbrainz_username() |> sanitize_listenbrainz_on_profile() |> sanitize_seasonal_decorations() |> sanitize_calling_cards() |> sanitize_entry_page() |> sanitize_decline_bot_follows() |> sanitize_reading_digest_disabled()
+          merged = merged |> sanitize_redacted_words() |> sanitize_pinned_settings() |> sanitize_mood_theme() |> sanitize_site_look() |> sanitize_feed_seen_at() |> sanitize_listenbrainz_username() |> sanitize_listenbrainz_on_profile() |> sanitize_seasonal_decorations() |> sanitize_calling_cards() |> sanitize_entry_page() |> sanitize_decline_bot_follows() |> sanitize_reading_digest_disabled() |> sanitize_hide_astrology()
           Map.put(allowed, "settings", merged)
         _ -> allowed
       end
@@ -817,6 +819,9 @@ defmodule InkwellWeb.UserController do
   defp sanitize_seasonal_decorations(settings), do: Map.delete(settings, "seasonal_decorations")
 
   # Calling cards when the pointer rests on a name: on unless false.
+  defp sanitize_hide_astrology(%{"hide_astrology" => true} = settings), do: settings
+  defp sanitize_hide_astrology(settings), do: Map.delete(settings, "hide_astrology")
+
   defp sanitize_calling_cards(%{"calling_cards" => v} = settings) when is_boolean(v), do: settings
   defp sanitize_calling_cards(settings), do: Map.delete(settings, "calling_cards")
 

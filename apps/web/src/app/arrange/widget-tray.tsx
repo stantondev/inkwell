@@ -11,7 +11,7 @@ import s from "./arrange.module.css";
 export const TRAY_PREFIX = "tray:";
 
 const PROFILE_PIECES: ProfileBlockType[] = [
-  "pinned", "top_pals", "guestbook", "music", "tags", "series", "newsletter", "support", "rss", "custom_html",
+  "pinned", "top_pals", "guestbook", "music", "tags", "series", "newsletter", "support", "rss", "custom_html", "chart",
 ];
 
 /** What can go on the page: pieces of the profile not on it yet, and things to make. */
@@ -85,6 +85,7 @@ const ICONS: Partial<Record<ProfileBlockType, string>> = {
   photo: "▣",
   quote: "❝",
   now: "☕",
+  chart: "☉",
   countdown: "⏳",
   links: "↗",
   divider: "〰",

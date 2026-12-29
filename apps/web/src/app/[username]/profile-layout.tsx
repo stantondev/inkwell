@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { ChartCard, type BirthChartCard } from "@/components/astro/chart-card";
 import { ProfileMusicWidget } from "@/components/profile-music-widget";
 import { ProfileListening } from "@/components/profile-listening";
 import type { JournalEntry } from "@/components/journal-entry-card";
@@ -57,6 +58,8 @@ export interface ProfileContext {
   topFriends: TopFriendSlot[];
   /** Pen pals who gave the stickers on this page. */
   stickerGivers?: StickerGiver[];
+  /** The signs this writer shows this visitor from their birth chart, if any. */
+  chartCard?: BirthChartCard | null;
   /**
    * Drawing the page for "Download as a website" (app/api/me/site-export):
    * no buttons that need Inkwell, every entry listed, the guestbook drawn
@@ -120,6 +123,9 @@ export function blockVisible(block: ProfileBlock, ctx: ProfileContext): boolean 
       return !!profile.newsletter_enabled && !ctx.exportView;
     case "custom_html":
       return !!ctx.customHtml?.bodyHtml;
+    case "chart":
+      // Only what the writer chose to show this visitor; left out of downloaded sites.
+      return !!ctx.chartCard && !ctx.exportView;
     case "note":
     case "photo":
     case "quote":
@@ -240,6 +246,8 @@ export function ProfileBlockView({ block, ctx, className }: { block: ProfileBloc
       return <QuoteWidget block={block} styles={styles} />;
     case "now":
       return <NowWidget block={block} styles={styles} />;
+    case "chart":
+      return ctx.chartCard ? <ChartCard card={ctx.chartCard} own={ctx.isOwnProfile} /> : null;
     case "countdown":
       return <CountdownWidget block={block} styles={styles} />;
     case "links":

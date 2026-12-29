@@ -20,6 +20,7 @@ export type ProfileBlockType =
   | "rss"
   | "divider"
   | "now"
+  | "chart"
   | "note"
   | "photo"
   | "quote"
@@ -191,7 +192,7 @@ export const CLASSIC_HOME: ProfileHome = {
 /** Blocks a page holds at most one of (the rest can repeat). */
 export const SINGLETON_BLOCKS: ProfileBlockType[] = [
   "profile_card", "entries", "pinned", "top_pals", "tags", "series", "music",
-  "guestbook", "support", "newsletter", "custom_html", "rss", "now",
+  "guestbook", "support", "newsletter", "custom_html", "rss", "now", "chart",
 ];
 
 /** The whole journal on its own (?journal=1): the profile card, then every entry. */

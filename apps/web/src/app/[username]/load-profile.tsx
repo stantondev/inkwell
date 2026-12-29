@@ -1,4 +1,5 @@
 import { apiFetch, SERVER_API } from "@/lib/api";
+import type { BirthChartCard } from "@/components/astro/chart-card";
 import { getProfile } from "@/lib/queries";
 import type { SessionUser } from "@/lib/session";
 import { buildProfileStyles } from "@/lib/profile-styles";
@@ -73,6 +74,7 @@ export async function loadProfile(
   let letterAccess: string | null = null;
   let canGiveSticker = false;
   let stickerGivers: StickerGiver[] = [];
+  let chartCard: BirthChartCard | null = null;
 
   let entryYears: number[] = [];
   let entryMonths: { year: number; month: number; count: number }[] = [];
@@ -102,6 +104,7 @@ export async function loadProfile(
         shows_listening?: boolean;
         can_give_sticker?: boolean;
         sticker_givers?: StickerGiver[];
+        birth_chart_card?: BirthChartCard | null;
       };
     }>(username, session?.token);
 
@@ -118,6 +121,7 @@ export async function loadProfile(
     letterAccess = data.meta.letter_access ?? null;
     canGiveSticker = data.meta.can_give_sticker ?? false;
     stickerGivers = data.meta.sticker_givers ?? [];
+    chartCard = data.meta.birth_chart_card ?? null;
     entryYears = data.meta.entry_years ?? [];
     entryMonths = data.meta.entry_months ?? [];
     entryTags = data.meta.entry_tags ?? [];
@@ -296,6 +300,7 @@ export async function loadProfile(
     },
     topFriends,
     stickerGivers,
+    chartCard,
     exportView,
     seriesList,
     pinnedEntries,

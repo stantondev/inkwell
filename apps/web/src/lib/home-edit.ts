@@ -43,6 +43,7 @@ export const BLOCK_INFO: Record<ProfileBlockType, BlockInfo> = {
   newsletter: { label: "Newsletter sign-up", blurb: "Readers can subscribe by email." },
   custom_html: { label: "Custom HTML", blurb: "The card you write in Customize.", plusOnly: true },
   rss: { label: "RSS feed", blurb: "A link to your journal's feed." },
+  chart: { label: "Birth chart", blurb: "Your Sun, Moon and rising sign, and whatever else you choose to show." },
   now: { label: "Currently", blurb: "What you're reading, listening to, feeling…", editable: true, own: true },
   note: { label: "Note", blurb: "A few words: a card, sticky note, index card or letter.", editable: true, own: true },
   photo: { label: "Photo", blurb: "A picture, plain, as a polaroid or taped in.", editable: true, own: true },

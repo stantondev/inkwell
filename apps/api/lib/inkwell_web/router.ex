@@ -263,6 +263,9 @@ defmodule InkwellWeb.Router do
     patch "/me", UserController, :update
     patch "/me/profile", UserController, :update_profile
     put "/me/home", ProfileHomeController, :update
+    get "/me/birth-chart", BirthChartController, :show
+    put "/me/birth-chart", BirthChartController, :update
+    delete "/me/birth-chart", BirthChartController, :delete
     get "/me/stamps", StampController, :album
     get "/me/stamp-album", StampController, :album_book
     put "/me/stamp-album", StampController, :save_album_book

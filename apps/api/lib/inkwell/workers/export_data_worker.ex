@@ -68,6 +68,7 @@ defmodule Inkwell.Workers.ExportDataWorker do
       friend_filters: build_friend_filters(user.id),
       guestbook_received: build_guestbook_received(user.id),
       guestbook_written: build_guestbook_written(user.id),
+      birth_chart: build_birth_chart(user.id),
       feedback_posts: build_feedback_posts(user.id),
       feedback_votes: build_feedback_votes(user.id),
       feedback_comments: build_feedback_comments(user.id),
@@ -275,6 +276,13 @@ defmodule Inkwell.Workers.ExportDataWorker do
         created_at: f.inserted_at
       }
     end)
+  end
+
+  defp build_birth_chart(user_id) do
+    case Inkwell.Astrology.get(user_id) do
+      nil -> nil
+      row -> %{chart: row.chart, visibility: row.visibility, show: row.show}
+    end
   end
 
   defp build_guestbook_received(user_id) do

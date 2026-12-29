@@ -7,6 +7,7 @@ export function ContentSafety() {
   const [eyeComfort, setEyeComfort] = useState(false);
   const [showStickies, setShowStickies] = useState(true);
   const [showNewcomers, setShowNewcomers] = useState(true);
+  const [showAstrology, setShowAstrology] = useState(true);
   const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
   // A failed load must not look like "everything is off": the toggles would
@@ -27,6 +28,7 @@ export function ContentSafety() {
         setEyeComfort(!!data.settings?.eye_comfort_mode);
         setShowStickies(!data.settings?.hide_stickies);
         setShowNewcomers(!data.settings?.new_writers_in_feed_disabled);
+        setShowAstrology(!data.settings?.hide_astrology);
       } catch {
         setLoadError(true);
       } finally {
@@ -158,6 +160,29 @@ export function ContentSafety() {
           <p className="text-xs mt-1" style={{ color: "var(--muted)" }}>
             When someone new to Inkwell publishes their first entry, it appears in your Feed
             for a week, marked &ldquo;New to Inkwell&rdquo;, even if you don&apos;t follow them yet.
+          </p>
+        </div>
+      </label>
+      <label
+        className="flex items-start gap-3 cursor-pointer mt-4 pt-4"
+        style={{ opacity: saving ? 0.6 : 1, borderTop: "1px solid var(--border)" }}
+      >
+        <input
+          type="checkbox"
+          checked={showAstrology}
+          onChange={(e) => {
+            const show = e.target.checked;
+            setShowAstrology(show);
+            toggleSetting("hide_astrology", !show, (hidden) => setShowAstrology(!hidden));
+          }}
+          disabled={saving}
+          className="mt-0.5"
+        />
+        <div>
+          <span className="text-sm font-medium">Show birth chart cards on other people&apos;s pages</span>
+          <p className="text-xs mt-1" style={{ color: "var(--muted)" }}>
+            Some writers show their Sun, Moon and rising sign on their page. Untick this if
+            you&apos;d rather not see astrology on Inkwell.
           </p>
         </div>
       </label>

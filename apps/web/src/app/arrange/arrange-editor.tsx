@@ -72,6 +72,7 @@ const EMPTY_HINTS: Partial<Record<ProfileBlockType, string>> = {
   photo: "No picture yet: edit it to add one.",
   quote: "Empty quote: edit it to add the words.",
   now: "Edit it to say what you're up to.",
+  chart: "Make your birth chart in Settings → Birth chart, then choose who sees its card.",
   countdown: "Edit it to choose a date.",
   links: "Edit it to add your links.",
 };

@@ -16,7 +16,8 @@
     "test:prompts": "tsx --test src/lib/writing-prompts.test.ts",
     "test:cards": "tsx --test src/lib/calling-card.test.ts",
     "test:sketch": "tsx --test src/lib/sketch-ink.test.ts",
-    "test:crawler": "tsx --test src/lib/crawler-ua.test.ts"
+    "test:crawler": "tsx --test src/lib/crawler-ua.test.ts",
+    "test:chart": "tsx --test src/lib/astro/chart.test.ts src/lib/astro/insight.test.ts src/lib/astro/time.test.ts src/lib/astro/wheel.test.ts"
   },
   "dependencies": {
     "@apache-annotator/dom": "^0.2.0",
@@ -41,6 +42,7 @@
     "@tiptap/pm": "^3.20.0",
     "@tiptap/react": "^3.20.0",
     "@tiptap/starter-kit": "^3.20.0",
+    "astronomy-engine": "^2.1.19",
     "fastest-levenshtein": "^1.0.16",
     "fflate": "0.8.2",
     "marked": "^17.0.6",

@@ -44,7 +44,7 @@ defmodule Inkwell.ProfileHome do
   @version 1
 
   # Blocks that appear at most once on a page.
-  @singletons ~w[profile_card entries pinned top_pals tags series music guestbook support newsletter custom_html rss now]
+  @singletons ~w[profile_card entries pinned top_pals tags series music guestbook support newsletter custom_html rss now chart]
   # Blocks a page may hold several of. Everything after "divider" is content
   # the writer puts on the page themselves (Phase 1, 2026-10-16).
   @repeatables ~w[divider note photo quote countdown links]

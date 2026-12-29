@@ -218,7 +218,11 @@ defmodule Inkwell.Usage.Catalog do
     %{key: "fediverse_blocks", label: "Blocking fediverse accounts", group: "community", how: :db, core: true,
       sql: "SELECT user_id AS uid, inserted_at AS at FROM blocked_remote_actors"},
     %{key: "decline_bot_follows", label: "Turning bot accounts away", group: "community", how: :state,
-      sql: "SELECT id AS uid FROM users WHERE settings->>'decline_bot_follows' = 'true'"}
+      sql: "SELECT id AS uid FROM users WHERE settings->>'decline_bot_follows' = 'true'"},
+    %{key: "birth_chart", label: "Birth chart made", group: "page", how: :state,
+      sql: "SELECT user_id AS uid FROM birth_charts"},
+    %{key: "birth_chart_shared", label: "Birth chart card shown to others", group: "page", how: :state,
+      sql: "SELECT user_id AS uid FROM birth_charts WHERE visibility <> 'only_me'"}
   ]
 
   # `core: true` = never called a retirement candidate: the basics, and the
@@ -269,7 +273,9 @@ defmodule Inkwell.Usage.Catalog do
     "writing_prompts" => ~D[2026-12-10],
     "calling_cards" => ~D[2026-12-17],
     "calling_cards_off" => ~D[2026-12-17],
-    "drawings" => ~D[2026-12-22]
+    "drawings" => ~D[2026-12-22],
+    "birth_chart" => ~D[2026-12-29],
+    "birth_chart_shared" => ~D[2026-12-29]
   }
 
   # Tracked features start counting when tracking ships; until then they

@@ -22,6 +22,7 @@ const iconProps = {
 
 /* eslint-disable react/jsx-key */
 const I = {
+  zodiac: <svg {...iconProps}><circle cx="12" cy="12" r="7.5" /><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none" /><path d="M12 1.5v2M12 20.5v2M1.5 12h2M20.5 12h2" /></svg>,
   profile: <svg {...iconProps}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>,
   avatar: <svg {...iconProps}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="10" r="3" /><path d="M6.2 18.5a6.5 6.5 0 0 1 11.6 0" /></svg>,
   look: <svg {...iconProps}><rect x="2" y="4" width="20" height="14" rx="1" /><path d="M2 8h20" /><circle cx="5" cy="6" r=".5" fill="currentColor" /><path d="M8 21h8M12 18v3" /></svg>,
@@ -211,6 +212,15 @@ export const SETTINGS_CATALOG: SettingsEntry[] = [
     icon: I.chart,
     group: "writing",
     keywords: ["vote", "survey", "results"],
+  },
+  {
+    id: "birth-chart",
+    href: "/chart",
+    title: "Birth chart",
+    blurb: "Your full astrological chart, worked out on your device and private unless you show part of it on your page.",
+    icon: I.zodiac,
+    group: "space",
+    keywords: ["astrology", "zodiac", "horoscope", "star sign", "sun sign", "moon sign", "rising", "natal", "numerology", "life path", "planets", "houses"],
   },
   {
     id: "listening",

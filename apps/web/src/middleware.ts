@@ -14,7 +14,7 @@ import {
 // on it (a bookmark, the back button after signing out, a shared link) got
 // the whole wizard, filled it in, and only found out at "Finish setup" that
 // nothing could be saved.
-const PROTECTED = ["/feed", "/editor", "/drafts", "/admin", "/letters", "/saved", "/settings", "/manage", "/welcome", "/readers", "/preview/", "/stamp-album"];
+const PROTECTED = ["/feed", "/editor", "/drafts", "/admin", "/letters", "/saved", "/settings", "/manage", "/welcome", "/readers", "/preview/", "/stamp-album", "/chart"];
 const TOKEN_MAX_AGE = 60 * 60 * 24 * 90; // 90 days
 
 // ── Custom domain detection ─────────────────────────────────────────────────
@@ -27,7 +27,7 @@ const APP_ROUTES = [
   "/pen-pals", "/developers", "/category", "/tag", "/manage", "/fediverse",
   "/help", "/ai", "/gazette", "/switch", "/readers", "/whats-new", "/preview",
   "/arrange", "/stamp-album", "/you", "/unsubscribe", "/delete-account", "/child-safety",
-  "/prompts",
+  "/prompts", "/chart",
 ];
 
 // In-memory cache for custom domain resolution.
@@ -263,6 +263,6 @@ export const config = {
   // Run on all page routes, skip Next.js internals, API proxy routes, static files,
   // and ActivityPub federation endpoints (.well-known, /users, /inbox, /nodeinfo)
   matcher: [
-    "/((?!_next/static|_next/image|favicon\\.ico|sw\\.js|manifest\\.webmanifest|icons/|stamps/|cutout/|api/|\\.well-known/|users/|inbox$|nodeinfo/).*)",
+    "/((?!_next/static|_next/image|favicon\\.ico|sw\\.js|manifest\\.webmanifest|icons/|stamps/|cutout/|astro/|api/|\\.well-known/|users/|inbox$|nodeinfo/).*)",
   ],
 };
