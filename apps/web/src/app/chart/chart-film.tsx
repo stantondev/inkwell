@@ -154,7 +154,8 @@ export function ChartFilm({ chart, reading, trio, born, onClose }: Props) {
   }), [scene]);
 
   const cameraFor = useCallback((shot: Shot, t: number): Camera => {
-    if (!shot.focus) return wide((st.current.index % 3) * 0.9 + t * 0.05);
+    // Wide shots stay within a third of a turn of the front: side on, the tilted ring closes to a line.
+    if (!shot.focus) return wide([0, -1.05, -0.4][st.current.index % 3] + t * 0.05);
     const pos = scene.positionOf(shot.focus);
     if (!pos) return wide(t * 0.05);
     return {

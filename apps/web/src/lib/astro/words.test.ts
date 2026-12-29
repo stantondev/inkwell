@@ -66,5 +66,15 @@ test("all 1,728 trios and 144 pairs have their own name", async () => {
     }
   }
   assert.equal(names.size, 1728 + 144);
-  assert.equal((await loadTrio(4, 5, 5))?.name, "The Stage Manager");
+  assert.equal((await loadTrio(4, 5, 5)).name, "The Stage Manager");
+});
+
+test("a trio whose own name isn't written yet still gets one", async () => {
+  const names = new Set<string>();
+  for (let sun = 0; sun < 12; sun++) for (let moon = 0; moon < 12; moon++) for (let rising = 0; rising < 12; rising++) {
+    const named = await loadTrio(sun, moon, rising);
+    assert.ok(named.name.startsWith("The ") && named.line.length > 60 && !/[—–]/.test(named.line));
+    names.add(named.name);
+  }
+  assert.equal(names.size, 1728);
 });
