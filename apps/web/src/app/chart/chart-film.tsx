@@ -3,25 +3,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { StoredChart } from "@/lib/astro/chart";
-import { sectOf } from "@/lib/astro/deep";
 import { longitudeFor, type ChartReading, type ReadKey } from "@/lib/astro/read";
-import { POINT_WORDS } from "@/lib/astro/words";
 import type { Named } from "@/lib/astro/words/trios/types";
+import { scriptFor, type Shot } from "./sky/film-script";
 import { FilmSound } from "./sky/film-sound";
 import { SkyScene, type Camera } from "./sky/scene";
 import styles from "./chart.module.css";
-
-interface Shot {
-  id: string;
-  seconds: number;
-  /** What the camera moves in on, and what lights up. Null is the whole sky. */
-  focus: ReadKey | null;
-  kicker: string;
-  title: string;
-  text: string;
-  /** The name card: set large, in the middle. */
-  big?: boolean;
-}
 
 interface Props {
   chart: StoredChart;
@@ -29,113 +16,12 @@ interface Props {
   trio: Named | null;
   born: Date | null;
   onClose: () => void;
-}
-
-const firstSentence = (text: string) => {
-  const cut = text.search(/[.!?](\s|$)/);
-  return cut < 0 ? text : text.slice(0, cut + 1);
-};
-const sentence = (words: string[]) => {
-  const joined = words.join(", ");
-  return joined ? `${joined[0].toUpperCase()}${joined.slice(1)}.` : "";
-};
-
-/** The shots, in order, from what this chart actually has. */
-function scriptFor(chart: StoredChart, reading: ChartReading, trio: Named | null, born: Date | null): Shot[] {
-  const { byKey, portrait, aspects, patterns } = reading;
-  const shots: Shot[] = [];
-  const sun = byKey.get("sun")!;
-  const moon = byKey.get("moon")!;
-  const rising = byKey.get("asc");
-  const gift = (key: ReadKey) => {
-    const r = byKey.get(key)!;
-    return r.notes.find((n) => n.kind === "gift")?.text ?? firstSentence(r.lead);
-  };
-  const date = born
-    ? new Intl.DateTimeFormat(undefined, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(born)
-    : null;
-
-  shots.push({
-    id: "open", seconds: 5.5, focus: null,
-    kicker: date ?? "The moment you were born",
-    title: "This was the sky.",
-    text: chart.has_time ? "Every planet where it stood, the ground beneath you, the stars turning overhead." : "Every planet where it stood that day.",
-  });
-  shots.push({ id: "sun", seconds: 7, focus: "sun", kicker: "Your Sun: who you are at heart", title: `Sun in ${sun.signName}`, text: gift("sun") });
-  shots.push({ id: "moon", seconds: 7, focus: "moon", kicker: "Your Moon: what you need to feel safe", title: `Moon in ${moon.signName}`, text: gift("moon") });
-  if (rising) {
-    shots.push({ id: "rising", seconds: 7, focus: "asc", kicker: "Your rising sign: how you meet the world", title: `${rising.signName} rising`, text: gift("asc") });
-  }
-  shots.push({
-    id: "name", seconds: 9, focus: null, big: true,
-    kicker: rising ? "Sun, Moon and rising, together" : "Sun and Moon, together",
-    title: trio?.name ?? "A sky of your own",
-    text: trio?.line ?? portrait.blend ?? "",
-  });
-  if (portrait.strongest) {
-    const s = portrait.strongest;
-    shots.push({
-      id: "loud", seconds: 7.5, focus: s.planet,
-      kicker: "The loudest voice in your chart",
-      title: POINT_WORDS[s.planet].name,
-      text: `${sentence(s.reasons.slice(0, 3))} ${firstSentence(s.text)}`.trim(),
-    });
-  }
-  if (aspects[0]) {
-    const a = aspects[0];
-    shots.push({
-      id: "tight", seconds: 8, focus: a.a as ReadKey,
-      kicker: `Your tightest aspect, ${a.orb < 0.1 ? "exact" : `${a.orb.toFixed(1)}° from exact`}`,
-      title: a.title,
-      text: `${a.plain} ${firstSentence(a.text)}`,
-    });
-  }
-  const shape = patterns.find((p) => p.type !== "stellium" && p.texts.length) ?? patterns.find((p) => p.texts.length);
-  if (shape) {
-    shots.push({
-      id: "pattern", seconds: 7.5, focus: shape.planets[0],
-      kicker: shape.type === "stellium" ? "Where your planets crowd together" : "A shape your planets make",
-      title: shape.name,
-      text: `${shape.planets.map((p) => POINT_WORDS[p].name).join(", ")}. ${firstSentence(shape.texts[0])}`,
-    });
-  } else if (portrait.stars[0]) {
-    const star = portrait.stars[0];
-    const note = [...byKey.values()].flatMap((r) => r.notes).find((n) => n.kind === "star");
-    shots.push({
-      id: "star", seconds: 7.5, focus: null,
-      kicker: "A star you were born with",
-      title: star.name,
-      text: `${star.with} stood within a degree of it. ${note ? firstSentence(note.text) : ""}`.trim(),
-    });
-  } else {
-    shots.push({
-      id: "shape", seconds: 7, focus: null,
-      kicker: "The shape of the whole chart",
-      title: portrait.shape.name,
-      text: firstSentence(portrait.shape.about),
-    });
-  }
-  const sect = sectOf(chart);
-  if (sect && portrait.sect) {
-    const above = [...byKey.values()].filter((r) => r.house != null && r.house >= 7 && r.key !== "fortune" && r.key !== "node" && r.key !== "chiron" && r.key !== "lilith").length;
-    shots.push({
-      id: "sect", seconds: 7, focus: null,
-      kicker: `${above} of your ten planets were above the horizon`,
-      title: sect === "day" ? "Born by day" : "Born by night",
-      text: firstSentence(portrait.sect.about),
-    });
-  }
-  shots.push({
-    id: "close", seconds: 6.5, focus: null,
-    kicker: "One sky",
-    title: "No one else has this one.",
-    text: "The same three signs come round again. Every planet where yours stood does not.",
-  });
-  return shots;
+  /** Close the film and open the sky full screen. */
+  onExplore: () => void;
 }
 
 /** A short film of the chart: the same sky, a moving camera, and what stands out. */
-export function ChartFilm({ chart, reading, trio, born, onClose }: Props) {
+export function ChartFilm({ chart, reading, trio, born, onClose, onExplore }: Props) {
   const scene = useMemo(() => new SkyScene(chart, { horizonLine: 0.44 }), [chart]);
   const shots = useMemo(() => scriptFor(chart, reading, trio, born), [chart, reading, trio, born]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -207,6 +93,25 @@ export function ChartFilm({ chart, reading, trio, born, onClose }: Props) {
     go(0);
   }
 
+  const pause = useCallback((on: boolean) => {
+    st.current.paused = on;
+    setPaused(on);
+    sound.current?.setPaused(on);
+  }, []);
+
+  // A quick tap moves on; a press held down stops the film for as long as it is held.
+  const press = useRef({ held: false, timer: 0 });
+  const pressDown = () => {
+    press.current.held = false;
+    window.clearTimeout(press.current.timer);
+    press.current.timer = window.setTimeout(() => { press.current.held = true; pause(true); }, 280);
+  };
+  const pressUp = (step: number) => {
+    window.clearTimeout(press.current.timer);
+    if (press.current.held) { press.current.held = false; pause(false); }
+    else if (step) { if (st.current.paused) pause(false); go(st.current.index + step); }
+  };
+
   const close = useCallback(() => {
     sound.current?.stop();
     sound.current = null;
@@ -225,7 +130,7 @@ export function ChartFilm({ chart, reading, trio, born, onClose }: Props) {
       else if (s.phase !== "playing") return;
       else if (e.key === "ArrowRight") go(s.index + 1);
       else if (e.key === "ArrowLeft") go(s.index - 1);
-      else if (e.key === " ") { e.preventDefault(); s.paused = !s.paused; setPaused(s.paused); sound.current?.setPaused(s.paused); }
+      else if (e.key === " ") { e.preventDefault(); pause(!s.paused); }
     };
     window.addEventListener("keydown", onKey, true);
     return () => {
@@ -233,7 +138,7 @@ export function ChartFilm({ chart, reading, trio, born, onClose }: Props) {
       window.removeEventListener("keydown", onKey, true);
       sound.current?.stop();
     };
-  }, [close, go]);
+  }, [close, go, pause]);
 
   // The picture.
   useEffect(() => {
@@ -316,8 +221,20 @@ export function ChartFilm({ chart, reading, trio, born, onClose }: Props) {
 
       {phase === "playing" && (
         <>
-          <button type="button" className={`${styles.filmTap} ${styles.filmTapBack}`} aria-label="Back" onClick={() => go(st.current.index - 1)} />
-          <button type="button" className={`${styles.filmTap} ${styles.filmTapNext}`} aria-label="Next" onClick={() => go(st.current.index + 1)} />
+          {([[-1, styles.filmTapBack, "Back"], [1, styles.filmTapNext, "Next"]] as const).map(([step, side, label]) => (
+            <button
+              key={label}
+              type="button"
+              className={`${styles.filmTap} ${side}`}
+              aria-label={label}
+              onPointerDown={pressDown}
+              onPointerUp={() => pressUp(step)}
+              onPointerCancel={() => pressUp(0)}
+              onPointerLeave={() => pressUp(0)}
+              onContextMenu={(e) => e.preventDefault()}
+              onClick={(e) => { if (e.detail === 0) go(st.current.index + step); }}
+            />
+          ))}
         </>
       )}
 
@@ -329,7 +246,7 @@ export function ChartFilm({ chart, reading, trio, born, onClose }: Props) {
         {phase === "playing" && (
           <button
             type="button"
-            onClick={() => { st.current.paused = !st.current.paused; setPaused(st.current.paused); sound.current?.setPaused(st.current.paused); }}
+            onClick={() => pause(!st.current.paused)}
             aria-label={paused ? "Play" : "Pause"}
           >
             {paused ? "Play" : "Pause"}
@@ -343,8 +260,9 @@ export function ChartFilm({ chart, reading, trio, born, onClose }: Props) {
           <p className={styles.filmKicker}>A short film of your chart</p>
           <h2 className={styles.filmName}>{trio?.name ?? "Your sky"}</h2>
           <p className={styles.filmText}>
-            About a minute. Your Sun, Moon and rising sign, what they make together, and what stands out in the rest.
-            Drawn on your device from your own chart.
+            About four minutes at an easy reading pace; tap to move on sooner, hold to pause. Your Sun, Moon and
+            rising sign, what they make together, and what stands out in the rest. Drawn on your device from your own
+            chart.
           </p>
           <div className={styles.filmActions}>
             <button ref={startRef} type="button" className={styles.filmPrimary} onClick={() => begin(true)}>Play with sound</button>
@@ -361,13 +279,17 @@ export function ChartFilm({ chart, reading, trio, born, onClose }: Props) {
           {shot.text && <p className={styles.filmText}>{shot.text}</p>}
         </div>
       )}
+      {phase === "playing" && (
+        <p className={styles.filmHint} aria-hidden="true">{paused ? "Paused" : "Tap to go on · hold to pause"}</p>
+      )}
 
       {phase === "done" && (
         <div className={styles.filmCard}>
           <p className={styles.filmKicker}>{trio ? "You are" : "That was"}</p>
           <h2 className={styles.filmName}>{trio?.name ?? "your sky"}</h2>
           <div className={styles.filmActions}>
-            <button type="button" className={styles.filmPrimary} onClick={close}>Explore your sky</button>
+            <button type="button" className={styles.filmPrimary} onClick={() => { sound.current?.stop(); sound.current = null; onExplore(); }}>Explore your sky, full screen</button>
+            <button type="button" className={styles.filmSecondary} onClick={close}>Back to the chart</button>
             <button type="button" className={styles.filmSecondary} onClick={() => begin(hadSound.current)}>Watch again</button>
           </div>
         </div>

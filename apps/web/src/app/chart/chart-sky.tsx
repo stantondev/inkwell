@@ -43,13 +43,15 @@ interface Props {
   jump: { t: number; n: number } | null;
   /** What the picked planet means, shown over the sky when it fills the screen. */
   caption: { title: string; sub: string; text: string } | null;
+  /** Change this number to open the sky full screen (the film does, when it ends). */
+  enterSignal?: number;
 }
 
 const easeOut = (t: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 /** The chart as a sky to turn, step into and run forward through time. */
-export function ChartSky({ chart, selected, onSelect, born, marks, jump, caption }: Props) {
+export function ChartSky({ chart, selected, onSelect, born, marks, jump, caption, enterSignal = 0 }: Props) {
   const scene = useMemo(() => new SkyScene(chart), [chart]);
   const home = useMemo<Camera>(
     () => (scene.hasHorizon ? { yaw: 0.62, pitch: 0.3, dist: 3.7 } : { yaw: 0.2, pitch: 0.72, dist: 3.95 }),
@@ -280,6 +282,8 @@ export function ChartSky({ chart, selected, onSelect, born, marks, jump, caption
     let pinch = 0;
     let lastMove = 0;
     const pitchRange: [number, number] = scene.hasHorizon ? [0.07, 1.45] : [0.2, 1.5];
+    // Full screen lets you fly right in among the planets.
+    const nearest = () => (canvas.dataset.inside === "1" ? 1.15 : 2.1);
 
     const wake = () => {
       if (s.intro < 1) {
@@ -352,7 +356,7 @@ export function ChartSky({ chart, selected, onSelect, born, marks, jump, caption
       } else if (pointers.size === 2) {
         const [a, b] = [...pointers.values()];
         const gap = Math.hypot(a.x - b.x, a.y - b.y);
-        if (pinch > 0) s.cam.dist = Math.max(2.1, Math.min(8, s.cam.dist * (pinch / gap)));
+        if (pinch > 0) s.cam.dist = Math.max(nearest(), Math.min(8, s.cam.dist * (pinch / gap)));
         pinch = gap;
         s.cam.pitch = Math.max(pitchRange[0], Math.min(pitchRange[1], s.cam.pitch + dy * 0.003));
         s.fly = null;
@@ -380,10 +384,16 @@ export function ChartSky({ chart, selected, onSelect, born, marks, jump, caption
       if (canvas.dataset.inside !== "1" && !e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
       wake();
-      s.cam.dist = Math.max(2.1, Math.min(8, s.cam.dist * Math.exp(e.deltaY * 0.0016)));
+      s.cam.dist = Math.max(nearest(), Math.min(8, s.cam.dist * Math.exp(e.deltaY * 0.0016)));
       s.fly = null;
       s.dirty = true;
     };
+    const onDouble = (e: MouseEvent) => {
+      const box = canvas.getBoundingClientRect();
+      if (hitAt(e.clientX - box.left, e.clientY - box.top)) return;
+      canvas.dispatchEvent(new CustomEvent("sky-fullscreen", { bubbles: true }));
+    };
+    canvas.addEventListener("dblclick", onDouble);
     canvas.addEventListener("pointerdown", onDown);
     canvas.addEventListener("pointermove", onMove);
     canvas.addEventListener("pointerup", onUp);
@@ -391,6 +401,7 @@ export function ChartSky({ chart, selected, onSelect, born, marks, jump, caption
     canvas.addEventListener("pointerleave", onLeave);
     canvas.addEventListener("wheel", onWheel, { passive: false });
     return () => {
+      canvas.removeEventListener("dblclick", onDouble);
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onUp);
@@ -400,19 +411,55 @@ export function ChartSky({ chart, selected, onSelect, born, marks, jump, caption
     };
   }, [scene, home, onSelect]);
 
-  // Stepping inside: the sky takes the whole screen and the page behind holds still.
+  // Full screen: the real thing where the browser allows it, and the whole window where it doesn't (iPhones).
+  const enter = useCallback(() => {
+    setImmersive(true);
+    setTouched(false);
+    st.current.drift = false;
+    const el = wrapRef.current;
+    if (el?.requestFullscreen && !document.fullscreenElement) void el.requestFullscreen().catch(() => {});
+  }, []);
+  const leave = useCallback(() => {
+    setImmersive(false);
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+  }, []);
+  useEffect(() => {
+    const onChange = () => { if (!document.fullscreenElement) setImmersive(false); };
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+  const entered = useRef(enterSignal);
+  useEffect(() => {
+    if (enterSignal !== entered.current) { entered.current = enterSignal; enter(); }
+  }, [enterSignal, enter]);
+
+  // While it fills the screen, the page behind holds still.
   useEffect(() => {
     if (!immersive) return;
     const before = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     st.current.dirty = true;
-    return () => { document.body.style.overflow = before; };
-  }, [immersive]);
+    // Escape leaves, wherever the keyboard's attention happens to be.
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") leave(); };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = before;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [immersive, leave]);
+
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const toggle = () => (immersive ? leave() : enter());
+    wrap.addEventListener("sky-fullscreen", toggle);
+    return () => wrap.removeEventListener("sky-fullscreen", toggle);
+  }, [immersive, enter, leave]);
 
   function zoom(by: number) {
     const s = st.current;
     s.drift = false;
-    s.fly = { yaw: s.cam.yaw, pitch: s.cam.pitch, dist: Math.max(2.1, Math.min(8, s.cam.dist * by)) };
+    s.fly = { yaw: s.cam.yaw, pitch: s.cam.pitch, dist: Math.max(immersive ? 1.15 : 2.1, Math.min(8, s.cam.dist * by)) };
     if (s.reduce) { s.cam.dist = s.fly.dist; s.fly = null; s.dirty = true; }
   }
 
@@ -432,7 +479,8 @@ export function ChartSky({ chart, selected, onSelect, born, marks, jump, caption
     else if (e.key === "ArrowDown") turn(0, -0.08);
     else if (e.key === "+" || e.key === "=") { zoom(0.85); e.preventDefault(); }
     else if (e.key === "-") { zoom(1.18); e.preventDefault(); }
-    else if (e.key === "Escape" && immersive) { setImmersive(false); e.preventDefault(); }
+    else if (e.key === "Escape" && immersive) { leave(); e.preventDefault(); }
+    else if (e.key === "f" || e.key === "F") { if (immersive) leave(); else enter(); e.preventDefault(); }
   }
 
   function togglePlay() {
@@ -488,14 +536,19 @@ export function ChartSky({ chart, selected, onSelect, born, marks, jump, caption
           <button type="button" onClick={() => zoom(1.22)} aria-label="Move back" title="Further">−</button>
           <button type="button" onClick={() => setLabels((v) => !v)} aria-pressed={labels} title="Names on or off">Aa</button>
           <button type="button" onClick={reset} title="Back to the first view">Reset</button>
-          <button type="button" className={styles.skyEnter} onClick={() => setImmersive((v) => !v)}>
-            {immersive ? "Close" : "Step inside"}
+          <button type="button" className={styles.skyEnter} onClick={() => (immersive ? leave() : enter())} title="Full screen (F)">
+            <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              {immersive ? <path d="M6 2v4H2M10 2v4h4M6 14v-4H2M10 14v-4h4" /> : <path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4" />}
+            </svg>
+            {immersive ? "Exit full screen" : "Full screen"}
           </button>
         </div>
       </div>
 
       {!touched && (
-        <p className={styles.skyHint} aria-hidden="true">Drag to turn the sky. Tap a planet to read it.</p>
+        <p className={styles.skyHint} aria-hidden="true">
+          {immersive ? "Drag to look around. Scroll or pinch to move in. Tap a planet to read it." : "Drag to turn the sky. Tap a planet to read it."}
+        </p>
       )}
 
       {immersive && caption && (

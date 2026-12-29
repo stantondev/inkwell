@@ -262,6 +262,7 @@
 }
 
 /* ───────────── The sky (3D chart). Always night, whatever the page's mode. ───────────── */
+.sky:fullscreen { border-radius: 0; }
 .sky {
   position: relative;
   border-radius: 18px;
@@ -275,10 +276,12 @@
   font-family: ui-sans-serif, system-ui, sans-serif;
 }
 @media (max-width: 700px) { .sky { aspect-ratio: 1 / 1.5; border-radius: 14px; } }
+/* A sticky parent would trap the full-screen sky under the rest of the page: let go of it while the sky is open. */
+.skyWrap:has(.skyInside) { position: static; }
 .skyInside {
   position: fixed;
   inset: 0;
-  z-index: 200;
+  z-index: 1000;
   border-radius: 0;
   aspect-ratio: auto;
   height: 100dvh;
@@ -332,7 +335,7 @@
 .skyTools button:hover, .skyJumps button:hover:not(:disabled), .skyPlay:hover { background: rgba(48, 60, 140, 0.85); }
 .skyTools button[aria-pressed="false"] { opacity: 0.55; }
 .skyTools button:focus-visible, .skyJumps button:focus-visible, .skyPlay:focus-visible, .skyTrack input:focus-visible { outline: 2px solid #9fb2ff; outline-offset: 2px; }
-.skyTools .skyEnter { background: #f3d27a; color: #14122b; border-color: #f3d27a; }
+.skyTools .skyEnter { background: #f3d27a; color: #14122b; border-color: #f3d27a; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0 0.85rem; }
 .skyTools .skyEnter:hover { background: #ffe39a; }
 @media (max-width: 700px) {
   .skyTop { flex-direction: column; gap: 0.45rem; }
@@ -452,7 +455,7 @@
   .skyCaption { bottom: 10rem; max-height: 34%; }
 }
 
-.viewSwitch { display: flex; justify-content: center; margin-top: 0.6rem; }
+.viewSwitch { display: flex; justify-content: center; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.6rem; }
 
 /* ───────────── The rebuilt reading ───────────── */
 .headActions { display: flex; flex-direction: column; align-items: flex-end; gap: 0.6rem; }
@@ -593,3 +596,9 @@
 @media (prefers-reduced-motion: reduce) {
   .filmKicker, .filmTitle, .filmName, .filmText, .filmActions { animation: none !important; }
 }
+
+.filmHint {
+  position: absolute; z-index: 3; right: 1rem; bottom: max(0.8rem, env(safe-area-inset-bottom));
+  margin: 0; font-size: 0.72rem; letter-spacing: 0.04em; color: rgba(230, 233, 255, 0.6); pointer-events: none;
+}
+.filmTap { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }

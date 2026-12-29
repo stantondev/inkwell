@@ -139,6 +139,7 @@ export function ChartView({ data, username, save, remove, onRedo, fresh = false 
   const [now, setNow] = useState<Date | null>(null);
   const [chapters, setChapters] = useState<ChapterReading[] | null>(null);
   const [jump, setJump] = useState<{ t: number; n: number } | null>(null);
+  const [enterSky, setEnterSky] = useState(0);
   const [filter, setFilter] = useState<Nature | "all">("all");
   const [allAspects, setAllAspects] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
@@ -262,6 +263,7 @@ export function ChartView({ data, username, save, remove, onRedo, fresh = false 
               marks={marks}
               jump={jump}
               caption={picked ? { title: picked.title, sub: where(picked), text: picked.lead } : null}
+              enterSignal={enterSky}
             />
           )}
           <div className={styles.viewSwitch}>
@@ -269,6 +271,11 @@ export function ChartView({ data, username, save, remove, onRedo, fresh = false 
               <button type="button" aria-pressed={!flat} onClick={() => setFlat(false)}>The sky</button>
               <button type="button" aria-pressed={flat} onClick={() => setFlat(true)}>The flat wheel</button>
             </div>
+            {!flat && (
+              <button type="button" className={styles.secondary} onClick={() => setEnterSky((n) => n + 1)}>
+                Explore the sky full screen
+              </button>
+            )}
           </div>
         </div>
 
@@ -735,7 +742,14 @@ export function ChartView({ data, username, save, remove, onRedo, fresh = false 
       </footer>
 
       {film && (
-        <ChartFilm chart={chart} reading={reading} trio={trio} born={born} onClose={() => setFilm(false)} />
+        <ChartFilm
+          chart={chart}
+          reading={reading}
+          trio={trio}
+          born={born}
+          onClose={() => setFilm(false)}
+          onExplore={() => { setFilm(false); setFlat(false); setEnterSky((n) => n + 1); }}
+        />
       )}
     </article>
   );
