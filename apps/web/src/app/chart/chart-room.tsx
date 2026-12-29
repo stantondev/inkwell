@@ -20,6 +20,7 @@ export type SaveBody = { chart?: StoredChart; visibility?: string; show?: string
 export function ChartRoom({ initial, username }: { initial: ChartData | null; username: string }) {
   const [data, setData] = useState<ChartData | null>(initial);
   const [redoing, setRedoing] = useState(false);
+  const [fresh, setFresh] = useState(false);
 
   async function save(body: SaveBody): Promise<string | null> {
     try {
@@ -57,7 +58,7 @@ export function ChartRoom({ initial, username }: { initial: ChartData | null; us
           onCancel={data ? () => setRedoing(false) : undefined}
           onChart={async (chart) => {
             const error = await save({ chart });
-            if (!error) setRedoing(false);
+            if (!error) { setFresh(true); setRedoing(false); }
             return error;
           }}
         />
@@ -67,7 +68,7 @@ export function ChartRoom({ initial, username }: { initial: ChartData | null; us
 
   return (
     <div className={styles.room}>
-      <ChartView data={data} username={username} save={save} remove={remove} onRedo={() => setRedoing(true)} />
+      <ChartView data={data} username={username} save={save} remove={remove} onRedo={() => setRedoing(true)} fresh={fresh} />
     </div>
   );
 }

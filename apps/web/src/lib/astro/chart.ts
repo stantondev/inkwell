@@ -378,7 +378,7 @@ export interface Aspect {
 /** Aspects between the planets (and the angles, when known), tightest first. */
 export function aspectsOf(chart: StoredChart): Aspect[] {
   const bodies: { key: Aspect["a"]; lon: number }[] = PLANETS.map((key) => ({ key, lon: chart.points[key].lon }));
-  for (const key of ["node", "chiron"] as const) {
+  for (const key of ["node", "chiron", "lilith"] as const) {
     const point = chart.points[key];
     if (point) bodies.push({ key, lon: point.lon });
   }
@@ -394,12 +394,16 @@ export function aspectsOf(chart: StoredChart): Aspect[] {
       if (!chart.has_time && (a.key === "moon" || b.key === "moon")) continue;
       const sep = Math.abs(arc(a.lon, b.lon));
       const luminary = [a.key, b.key].some((k) => k === "sun" || k === "moon");
-      const minor = (k: Aspect["a"]) => k === "asc" || k === "mc" || k === "node" || k === "chiron";
-      if (minor(a.key) && minor(b.key)) continue;
+      const minor = (k: Aspect["a"]) => k === "asc" || k === "mc" || k === "node" || k === "chiron" || k === "lilith";
+      // Two points (not planets) count only when close and in a strong aspect; the two angles never.
+      const both = minor(a.key) && minor(b.key);
+      const isAngle = (k: Aspect["a"]) => k === "asc" || k === "mc";
+      if (both && isAngle(a.key) && isAngle(b.key)) continue;
       const angle = minor(a.key) || minor(b.key);
       for (const asp of ASPECTS) {
+        if (both && asp.key !== "conjunction" && asp.key !== "square" && asp.key !== "opposition") continue;
         const orb = Math.abs(sep - asp.angle);
-        const allowed = angle ? Math.min(asp.orb, 4) : luminary ? asp.orb + 1 : asp.orb;
+        const allowed = both ? 2 : angle ? Math.min(asp.orb, 4) : luminary ? asp.orb + 1 : asp.orb;
         if (orb <= allowed) {
           found.push({ a: a.key, b: b.key, type: asp.key, orb: Math.round(orb * 100) / 100 });
           break;

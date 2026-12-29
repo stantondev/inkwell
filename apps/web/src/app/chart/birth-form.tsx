@@ -283,9 +283,10 @@ export function BirthForm({ redo, onCancel, onChart }: Props) {
       </fieldset>
 
       <aside className={styles.promise}>
-        <strong>Your birth details stay on this device.</strong> The chart is worked out here, in your browser. Inkwell
-        saves only the result (where each planet was), never your birth date, time or place. To change the chart later,
-        you enter them again.
+        <strong>What you type here stays on this device.</strong> The chart is worked out here, in your browser, and
+        Inkwell saves only the result: where each planet stood. Those positions belong to one moment, so they are kept
+        for your eyes alone, and the card on your page shows sign names and nothing finer. To change the chart later,
+        you enter your details again.
       </aside>
 
       {error && <p role="alert" className={styles.error}>{error}</p>}

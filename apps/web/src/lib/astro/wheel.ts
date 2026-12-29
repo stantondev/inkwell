@@ -26,7 +26,7 @@ export function spread<T extends { angle: number }>(items: T[], gap: number): (T
   const at = line.map((item) => norm360(item.angle - start));
 
   // Crowds: runs of items, each laid out `room` apart around the run's middle.
-  let crowds = at.map((x, i) => ({ from: i, to: i, centre: x }));
+  const crowds = at.map((x, i) => ({ from: i, to: i, centre: x }));
   for (let merged = true; merged; ) {
     merged = false;
     for (let i = 0; i + 1 < crowds.length; i++) {

@@ -1,18 +1,36 @@
 /**
- * Puts a stored chart into words, from Inkwell's written library (words.ts).
- * Nothing here is generated: every sentence was written ahead of time and is
- * picked by where the planets are.
+ * Puts a stored chart into words, from Inkwell's written library (words.ts and
+ * words/). Nothing here is generated: every sentence was written ahead of time
+ * and is picked by where the planets are.
+ *
+ * `readChart` builds the whole reading in one pass so that it can promise one
+ * thing: no text is ever shown twice on the page. Every piece goes through
+ * `once`, and a piece that has already been used is left out.
  */
 import {
-  PLANETS, aspectsOf, cuspsOf, formatDegree, houseOf, signIndex, SIGNS,
-  type Aspect, type AspectKey, type Planet, type PointKey, type StoredChart,
+  ELEMENTS, MODES, PLANETS, SIGNS, aspectsOf, balanceOf, cuspsOf, elementOf, formatDegree, houseOf, modeOf,
+  signIndex,
+  type Aspect, type AspectKey, type Element, type Mode, type Planet, type PointKey, type StoredChart,
 } from "./chart";
-import { dignityOf, partOfFortune, type Dignity } from "./insight";
 import {
-  ASPECT_WORDS, CHIRON_IN_SIGN, DIGNITY_WORDS, HOUSE_WORDS, LILITH_IN_SIGN, MIDHEAVEN_IN_SIGN,
-  NODE_IN_SIGN, PAIR_WORDS, PLANET_IN_HOUSE, PLANET_IN_SIGN, POINT_WORDS, RETROGRADE_WORDS,
-  RISING_IN_SIGN, SIGN_WORDS,
-} from "./words";
+  chaptersOf, decanOf, decanSign, degreeNote, finalDispositor, houseRulers, mutualReceptions, sectOf, shapeOf,
+  starsOf, strengthsOf, transitsAt,
+  type ChapterKey, type Strength, type Transit,
+} from "./deep";
+import { dignityOf, hemispheres, moonPhaseOf, partOfFortune, patternsOf, type Dignity, type PatternKey } from "./insight";
+import { LIFE_PATH_WORDS, POINT_WORDS, SIGN_WORDS } from "./words";
+import { ASPECTS_A } from "./words/aspects-a";
+import { ASPECTS_B } from "./words/aspects-b";
+import { ASPECT_KINDS, DEGREES, POINT_ASPECTS, POINT_PAIRS, STARS } from "./words/aspects-points";
+import { SUN_MOON, SUN_RISING } from "./words/blends";
+import { CHIRON_HOUSE, FORTUNE_HOUSE, HOUSES, IN_HOUSE, LILITH_HOUSE, NODE_HOUSE } from "./words/houses";
+import {
+  APEX, DOMINANT, ELEMENT_BALANCE, FINAL_DISPOSITOR, GRAND_TRINE_ELEMENT, HEMISPHERE, HOUSE_RULER, MODE_BALANCE,
+  MOON_PHASE, MUTUAL_RECEPTION, PATTERNS, SECT, SHAPES, STELLIUM_HOUSE, STELLIUM_SIGN, T_SQUARE_MODE,
+} from "./words/rulers";
+import { CHIRON_SIGN, DECANS, LILITH_SIGN, NODE_SIGN, RETROGRADE, SIGN_OUTER } from "./words/signs-outer";
+import { MIDHEAVEN, RISING, SIGN_PERSONAL } from "./words/signs-personal";
+import { CHAPTERS, TRANSITS, TRANSIT_PLANETS } from "./words/transits";
 
 export type ReadKey = PointKey | "asc" | "mc" | "fortune";
 
@@ -23,8 +41,13 @@ export const READ_ORDER: ReadKey[] = [
 ];
 
 export const ORDINALS = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th", "11th", "12th"];
+const THIRDS = ["first", "middle", "last"];
 
 const isPlanet = (k: string): k is Planet => (PLANETS as readonly string[]).includes(k);
+const PERSONAL = ["sun", "moon", "mercury", "venus", "mars"] as const;
+const isPersonal = (k: Planet): k is (typeof PERSONAL)[number] => (PERSONAL as readonly string[]).includes(k);
+const nameOf = (k: ReadKey) => POINT_WORDS[k].name;
+const signName = (i: number) => SIGN_WORDS[SIGNS[i]].name;
 
 export function longitudeFor(chart: StoredChart, key: ReadKey): number | null {
   if (key === "asc") return chart.asc ?? null;
@@ -33,10 +56,20 @@ export function longitudeFor(chart: StoredChart, key: ReadKey): number | null {
   return chart.points[key]?.lon ?? null;
 }
 
+export type NoteKind =
+  | "gift" | "watch" | "practice" | "house" | "from" | "medicine" | "retro" | "decan" | "degree" | "star" | "ruler";
+
+export interface Note {
+  kind: NoteKind;
+  label: string;
+  text: string;
+}
+
 export interface Reading {
   key: ReadKey;
   name: string;
   short: string;
+  about: string;
   lon: number;
   sign: number;
   /** Two signs when a missing birth time leaves it open. */
@@ -48,93 +81,430 @@ export interface Reading {
   dignity: Dignity | null;
   /** "Moon in Virgo" */
   title: string;
-  paragraphs: string[];
+  /** The main paragraph. */
+  lead: string;
+  /** Both possibilities, when the sign is open. */
+  alt?: { sign: string; text: string }[];
+  notes: Note[];
+}
+
+export type Nature = "blend" | "ease" | "friction";
+const NATURE: Record<AspectKey, Nature> = {
+  conjunction: "blend", sextile: "ease", trine: "ease", square: "friction", opposition: "friction", quincunx: "friction",
+};
+export type OrbBand = "exact" | "close" | "moderate" | "wide";
+const bandOf = (orb: number): OrbBand => (orb < 1 ? "exact" : orb < 3 ? "close" : orb < 6 ? "moderate" : "wide");
+
+export interface AspectReading extends Aspect {
+  nature: Nature;
+  band: OrbBand;
+  /** "Sun square Pluto" */
+  title: string;
+  /** "Your Sun is at odds with your Pluto." */
+  plain: string;
+  /** What that means in a life. */
+  text: string;
+}
+
+const POINT_ORDER = ["asc", "mc", "node", "chiron", "lilith"] as const;
+type PointName = (typeof POINT_ORDER)[number];
+const isPoint = (k: string): k is PointName => (POINT_ORDER as readonly string[]).includes(k);
+
+function aspectText(aspect: Aspect): string | null {
+  const { a, b, type } = aspect;
+  const trio = NATURE[type];
+  if (isPlanet(a) && isPlanet(b)) {
+    const [first, second] = PLANETS.indexOf(a) < PLANETS.indexOf(b) ? [a, b] : [b, a];
+    const pair = `${first}-${second}`;
+    return (ASPECTS_A[pair] ?? ASPECTS_B[pair])?.[type] ?? null;
+  }
+  if (isPoint(a) && isPlanet(b)) return POINT_ASPECTS[a][b][trio];
+  if (isPoint(b) && isPlanet(a)) return POINT_ASPECTS[b][a][trio];
+  if (isPoint(a) && isPoint(b)) {
+    const [first, second] = POINT_ORDER.indexOf(a) < POINT_ORDER.indexOf(b) ? [a, b] : [b, a];
+    return (POINT_PAIRS as Record<string, { blend: string; ease: string; friction: string }>)[`${first}-${second}`]?.[trio] ?? null;
+  }
+  return null;
+}
+
+export interface HouseReading {
+  house: number;
+  sign: number;
+  signName: string;
+  name: string;
+  area: string;
+  about: string;
+  angular: string;
+  inside: ReadKey[];
+  ruler: Planet;
+  rulerHouse: number;
+  rulerText: string;
+}
+
+export interface PatternReading {
+  type: PatternKey;
+  name: string;
+  planets: Planet[];
+  /** The pieces of text for this shape, already free of anything said earlier. */
+  texts: string[];
+}
+
+export interface BalanceRow<K extends string> {
+  key: K;
+  name: string;
+  weight: number;
+  share: number;
+  verdict: "strong" | "missing" | null;
+  text: string | null;
+}
+
+export interface Portrait {
+  blend: string | null;
+  sunRising: string | null;
+  strongest: (Strength & { text: string }) | null;
+  runnersUp: Strength[];
+  shape: { name: string; about: string; lead: Planet | null };
+  sect: { name: string; about: string } | null;
+  elements: BalanceRow<Element>[];
+  modes: BalanceRow<Mode>[];
+  hemispheres: string[];
+  moonPhase: { name: string; about: string } | null;
+  lifePath: { number: number; title: string; about: string } | null;
+  receptions: { pair: [Planet, Planet]; text: string | null }[];
+  dispositor: { planet: Planet; text: string } | null;
+  stars: { name: string; with: string; text: string | null }[];
+}
+
+export interface ChartReading {
+  points: Reading[];
+  byKey: Map<ReadKey, Reading>;
+  aspects: AspectReading[];
+  portrait: Portrait;
+  houses: HouseReading[] | null;
+  patterns: PatternReading[];
+}
+
+const MOON_PHASE_KEYS = ["new", "crescent", "first_quarter", "gibbous", "full", "disseminating", "last_quarter", "balsamic"] as const;
+
+/** The whole chart in words. */
+export function readChart(chart: StoredChart): ChartReading {
+  const seen = new Set<string>();
+  /** A text, the first time it is asked for; null after that. */
+  const once = (text: string | undefined | null): string | null => {
+    if (!text) return null;
+    const key = text.trim();
+    if (!key || seen.has(key)) return null;
+    seen.add(key);
+    return key;
+  };
+
+  const cusps = cuspsOf(chart);
+  const stars = starsOf(chart);
+  const rulers = houseRulers(chart);
+
+  /* ── Each point ── */
+  const points: Reading[] = [];
+  for (const key of READ_ORDER) {
+    const lon = longitudeFor(chart, key);
+    if (lon == null) continue;
+    const sign = signIndex(lon);
+    const words = POINT_WORDS[key];
+    const house = cusps && key !== "asc" && key !== "mc" ? houseOf(lon, cusps) : null;
+    const either = key === "sun" || key === "moon" ? chart.either?.[key] : undefined;
+    const retro = isPlanet(key) && key !== "sun" && key !== "moon" && chart.points[key].retro;
+    const dignity = isPlanet(key) && !either ? dignityOf(key, sign) : null;
+    const notes: Note[] = [];
+    const note = (kind: NoteKind, label: string, text: string | undefined | null) => {
+      const fresh = once(text);
+      if (fresh) notes.push({ kind, label, text: fresh });
+    };
+
+    const placement = (s: number) => {
+      const k = SIGNS[s];
+      if (key === "asc") return RISING[k];
+      if (key === "mc") return MIDHEAVEN[k];
+      if (isPlanet(key)) return isPersonal(key) ? SIGN_PERSONAL[key][k] : SIGN_OUTER[key as Exclude<Planet, (typeof PERSONAL)[number]>][k];
+      return null;
+    };
+
+    let lead = "";
+    let alt: Reading["alt"];
+    if (either) {
+      lead = `The ${words.name} changed signs on the day you were born, so without a birth time it could be in ${signName(either[0])} or ${signName(either[1])}. ${
+        key === "sun" ? "Read both and see which one sounds like you." : "Both are set out here, and one of them will ring truer than the other."
+      }`;
+      alt = either.map((s) => ({ sign: signName(s), text: once(placement(s)?.core) ?? "" }));
+    } else if (key === "node") {
+      lead = once(NODE_SIGN[SIGNS[sign]].toward) ?? "";
+      note("from", `What you lean on: the South Node in ${signName((sign + 6) % 12)}`, NODE_SIGN[SIGNS[sign]].from);
+    } else if (key === "chiron") {
+      lead = once(CHIRON_SIGN[SIGNS[sign]].wound) ?? "";
+      note("medicine", "What it lets you give", CHIRON_SIGN[SIGNS[sign]].medicine);
+    } else if (key === "lilith") {
+      lead = once(LILITH_SIGN[SIGNS[sign]]) ?? "";
+    } else if (key === "fortune") {
+      lead = once(house ? FORTUNE_HOUSE[house - 1] : null) ?? "";
+    } else {
+      const p = placement(sign)!;
+      lead = once(p.core) ?? "";
+      note("gift", "Its gift", p.gift);
+      note("watch", "Watch for", p.watch);
+      note("practice", "Try this", p.practice);
+    }
+
+    if (house && key !== "fortune") {
+      const label = `In your ${ORDINALS[house - 1]} house: ${HOUSES[house - 1].area}`;
+      if (isPlanet(key)) note("house", label, IN_HOUSE[key][house - 1]);
+      else if (key === "node") note("house", label, NODE_HOUSE[house - 1]);
+      else if (key === "chiron") note("house", label, CHIRON_HOUSE[house - 1]);
+      else if (key === "lilith") note("house", label, LILITH_HOUSE[house - 1]);
+    }
+    if (retro) note("retro", "Retrograde at your birth", RETROGRADE[key as keyof typeof RETROGRADE]);
+
+    if (key === "asc" && rulers) {
+      const r = rulers[0];
+      note(
+        "ruler",
+        `Your chart ruler: ${nameOf(r.ruler)}, in your ${ORDINALS[r.inHouse - 1]} house`,
+        HOUSE_RULER[0][r.inHouse - 1]
+      );
+    }
+    // The finer grain, for the three that carry the most: which third of the sign, and the first or last degree.
+    if (!either && (key === "sun" || key === "moon" || key === "asc")) {
+      const third = decanOf(lon);
+      const borrowed = decanSign(lon);
+      note(
+        "decan",
+        `The ${THIRDS[third]} third of ${signName(sign)}${borrowed !== sign ? `, with a tint of ${signName(borrowed)}` : ""}`,
+        DECANS[SIGNS[sign]][third]
+      );
+    }
+    if (!either && isPlanet(key)) {
+      const edge = degreeNote(lon);
+      if (edge) note("degree", edge === "first" ? "At the very first degree" : "At the very last degree", DEGREES[edge]);
+    }
+    for (const contact of stars.filter((s) => s.point === key)) {
+      const star = STARS[contact.star];
+      if (star) note("star", `Standing with the star ${star.name}`, star.about);
+    }
+
+    const signLabel = either ? `${signName(either[0])} or ${signName(either[1])}` : signName(sign);
+    points.push({
+      key, name: words.name, short: words.short, about: words.about, lon, sign, either,
+      signName: signLabel, degree: formatDegree(lon), house, retro, dignity,
+      title: `${words.name} in ${signLabel}`,
+      lead, alt, notes,
+    });
+  }
+  const byKey = new Map(points.map((p) => [p.key, p]));
+
+  /* ── Aspects ── */
+  const aspects: AspectReading[] = [];
+  for (const aspect of aspectsOf(chart)) {
+    const text = once(aspectText(aspect));
+    if (!text) continue;
+    const kind = ASPECT_KINDS[aspect.type];
+    aspects.push({
+      ...aspect,
+      nature: NATURE[aspect.type],
+      band: bandOf(aspect.orb),
+      title: `${nameOf(aspect.a)} ${kind.name.toLowerCase()} ${nameOf(aspect.b)}`,
+      plain: `Your ${nameOf(aspect.a)} ${kind.plain} your ${nameOf(aspect.b)}.`,
+      text,
+    });
+  }
+
+  /* ── The portrait ── */
+  const sun = byKey.get("sun")!;
+  const moon = byKey.get("moon")!;
+  const rising = byKey.get("asc");
+  const blend = !sun.either && !moon.either && (chart.has_time || !chart.either?.moon)
+    ? once(SUN_MOON[SIGNS[sun.sign]][SIGNS[moon.sign]])
+    : null;
+
+  let sunRising: string | null = null;
+  if (rising && !sun.either) {
+    const gap = (rising.sign - sun.sign + 12) % 12;
+    const relation =
+      gap === 0 ? "same" : gap === 4 || gap === 8 ? "same_element" : gap === 2 || gap === 10 ? "compatible"
+      : gap === 3 || gap === 9 ? "square" : gap === 6 ? "opposite" : gap === 1 || gap === 11 ? "adjacent" : "quincunx";
+    sunRising = once(SUN_RISING[relation]);
+  }
+
+  const ranked = strengthsOf(chart);
+  const top = ranked[0];
+  const strongest = top ? { ...top, text: once(DOMINANT[top.planet]) ?? "" } : null;
+
+  const shape = shapeOf(chart);
+  const sect = sectOf(chart);
+  const balance = balanceOf(chart);
+  const row = <K extends string>(
+    keys: readonly K[], weights: Record<K, number>, words: Record<K, { strong: string; missing: string }>, name: (k: K) => string
+  ): BalanceRow<K>[] => {
+    const total = keys.reduce((sum, k) => sum + weights[k], 0) || 1;
+    const max = Math.max(...keys.map((k) => weights[k]));
+    return keys.map((key) => {
+      const weight = weights[key];
+      const share = weight / total;
+      const verdict = weight === 0 ? "missing" : weight === max && share >= 0.36 ? "strong" : null;
+      return { key, name: name(key), weight, share, verdict, text: verdict ? once(words[key][verdict]) : null };
+    });
+  };
+  const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+  const elements = row(ELEMENTS, balance.elements, ELEMENT_BALANCE, cap);
+  const modes = row(MODES, balance.modes, MODE_BALANCE, cap);
+
+  const halves = hemispheres(chart);
+  const hemisphereTexts: string[] = [];
+  if (halves) {
+    for (const side of ["above", "below", "east", "west"] as const) {
+      if (halves[side] >= 7) {
+        const text = once(HEMISPHERE[side]);
+        if (text) hemisphereTexts.push(text);
+      }
+    }
+  }
+
+  const phase = moonPhaseOf(chart);
+  const phaseWords = phase ? MOON_PHASE[MOON_PHASE_KEYS[Math.floor(((phase.cycle * 360 + 22.5) % 360) / 45)]] : null;
+  const life = LIFE_PATH_WORDS[chart.life_path];
+
+  const receptions = (chart.has_time || !chart.either?.moon ? mutualReceptions(chart) : []).map((pair) => ({
+    pair, text: once(MUTUAL_RECEPTION),
+  }));
+  const final = finalDispositor(chart);
+  const dispositor = final && !(sun.either || moon.either) ? { planet: final, text: once(FINAL_DISPOSITOR[final]) ?? "" } : null;
+
+  const portrait: Portrait = {
+    blend, sunRising, strongest, runnersUp: ranked.slice(1, 3),
+    shape: { ...SHAPES[shape.shape], about: once(SHAPES[shape.shape].about) ?? "", lead: shape.lead ?? null },
+    sect: sect ? { name: SECT[sect].name, about: once(SECT[sect].about) ?? "" } : null,
+    elements, modes, hemispheres: hemisphereTexts,
+    moonPhase: phaseWords ? { name: phaseWords.name, about: once(phaseWords.about) ?? "" } : null,
+    lifePath: life ? { number: chart.life_path, title: life.title, about: once(life.about) ?? "" } : null,
+    receptions, dispositor,
+    stars: stars.map((s) => ({ name: STARS[s.star]?.name ?? s.star, with: nameOf(s.point), text: null })),
+  };
+
+  /* ── Houses ── */
+  const houses: HouseReading[] | null = rulers && cusps
+    ? rulers.map((r) => ({
+        house: r.house, sign: r.sign, signName: signName(r.sign),
+        name: HOUSES[r.house - 1].name, area: HOUSES[r.house - 1].area,
+        about: HOUSES[r.house - 1].about, angular: HOUSES[r.house - 1].angular,
+        inside: points.filter((p) => p.house === r.house).map((p) => p.key),
+        ruler: r.ruler, rulerHouse: r.inHouse,
+        // The first house's ruler is the chart ruler, read with the rising sign.
+        rulerText: once(HOUSE_RULER[r.house - 1][r.inHouse - 1]) ?? "",
+      }))
+    : null;
+
+  /* ── Patterns ── */
+  const patterns: PatternReading[] = patternsOf(chart).map((pattern) => {
+    const texts: string[] = [];
+    const add = (text: string | undefined | null) => {
+      const fresh = once(text);
+      if (fresh) texts.push(fresh);
+    };
+    let name: string;
+    if (pattern.type === "stellium") {
+      if (pattern.sign != null) {
+        name = `Stellium in ${signName(pattern.sign)}`;
+        add(STELLIUM_SIGN[SIGNS[pattern.sign]]);
+      } else {
+        name = `Stellium in your ${ORDINALS[(pattern.house ?? 1) - 1]} house`;
+        add(STELLIUM_HOUSE[(pattern.house ?? 1) - 1]);
+      }
+    } else {
+      const words = PATTERNS[pattern.type];
+      name = words.name;
+      add(words.about);
+      add(words.live);
+      const first = signIndex(chart.points[pattern.planets[0]].lon);
+      if (pattern.type === "grand_trine" || pattern.type === "kite") add(GRAND_TRINE_ELEMENT[elementOf(first)]);
+      if (pattern.type === "t_square" && pattern.apex) add(T_SQUARE_MODE[modeOf(signIndex(chart.points[pattern.apex].lon))]);
+      if (pattern.apex) add(APEX[pattern.apex]);
+    }
+    // A second shape of the same kind, at the same pressure point, has nothing new to say but itself.
+    if (!texts.length) {
+      const names = pattern.planets.map((p) => nameOf(p));
+      texts.push(`The same shape again, this time drawn through ${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}.`);
+    }
+    return { type: pattern.type, name, planets: pattern.planets, texts };
+  });
+
+  return { points, byKey, aspects, portrait, houses, patterns };
 }
 
 /** One point of the chart in words, or null when the chart doesn't have it. */
 export function readPoint(chart: StoredChart, key: ReadKey): Reading | null {
-  const lon = longitudeFor(chart, key);
-  if (lon == null) return null;
-  const sign = signIndex(lon);
-  const signKey = SIGNS[sign];
-  const words = POINT_WORDS[key];
-  const cusps = cuspsOf(chart);
-  const house = cusps && key !== "asc" && key !== "mc" ? houseOf(lon, cusps) : null;
-  const either = key === "sun" || key === "moon" ? chart.either?.[key] : undefined;
-  const retroKey = isPlanet(key) && key !== "sun" && key !== "moon" && chart.points[key].retro ? key : null;
-  const retro = retroKey !== null;
-  const dignity = isPlanet(key) && !either ? dignityOf(key, sign) : null;
-
-  const paragraphs: string[] = [];
-  const inSign = (s: number): string => {
-    const k = SIGNS[s];
-    if (key === "asc") return RISING_IN_SIGN[k];
-    if (key === "mc") return MIDHEAVEN_IN_SIGN[k];
-    if (key === "node") return NODE_IN_SIGN[k];
-    if (key === "chiron") return CHIRON_IN_SIGN[k];
-    if (key === "lilith") return LILITH_IN_SIGN[k];
-    if (key === "fortune") return `${SIGN_WORDS[k].style}`;
-    return PLANET_IN_SIGN[key][k];
-  };
-
-  if (either) {
-    const [a, b] = either;
-    paragraphs.push(
-      `The ${words.name} changed signs on the day you were born, so without a birth time it could be in ${SIGN_WORDS[SIGNS[a]].name} or ${SIGN_WORDS[SIGNS[b]].name}. Read both and see which one sounds like you.`
-    );
-    paragraphs.push(`In ${SIGN_WORDS[SIGNS[a]].name}: ${inSign(a)}`);
-    paragraphs.push(`In ${SIGN_WORDS[SIGNS[b]].name}: ${inSign(b)}`);
-  } else {
-    paragraphs.push(inSign(sign));
-  }
-  if (house && isPlanet(key)) paragraphs.push(PLANET_IN_HOUSE[key][house - 1]);
-  else if (house) paragraphs.push(`It falls in your ${ORDINALS[house - 1]} house, the part of life about ${HOUSE_WORDS[house - 1].area}.`);
-  if (dignity) paragraphs.push(DIGNITY_WORDS[dignity].about);
-  if (retroKey) paragraphs.push(RETROGRADE_WORDS[retroKey]);
-
-  const signName = either
-    ? `${SIGN_WORDS[SIGNS[either[0]]].name} or ${SIGN_WORDS[SIGNS[either[1]]].name}`
-    : SIGN_WORDS[signKey].name;
-
-  return {
-    key, name: words.name, short: words.short, lon, sign, either, signName,
-    degree: formatDegree(lon), house, retro, dignity,
-    title: `${words.name} in ${signName}`,
-    paragraphs,
-  };
+  return readChart(chart).byKey.get(key) ?? null;
 }
 
-const NATURE: Record<AspectKey, "blend" | "ease" | "friction"> = {
-  conjunction: "blend", sextile: "ease", trine: "ease", square: "friction", opposition: "friction", quincunx: "friction",
+/* ───────────── The moving sky ───────────── */
+
+export interface TransitReading extends Transit {
+  /** "Saturn square your Moon" */
+  title: string;
+  text: string;
+  pace: string;
+}
+
+const TRANSIT_VERB: Record<Transit["type"], string> = {
+  conjunction: "on", sextile: "sextile", square: "square", trine: "trine", opposition: "opposite",
 };
 
-export interface AspectReading extends Aspect {
-  nature: "blend" | "ease" | "friction";
-  /** "Sun trine Mars" */
-  title: string;
-  sentence: string;
-  detail: string | null;
+/** What the slow planets are doing to this chart at a given moment. */
+export function readTransits(chart: StoredChart, date: Date): TransitReading[] {
+  const seen = new Set<string>();
+  return transitsAt(chart, date).flatMap((transit) => {
+    const text = TRANSITS[transit.mover][transit.target][transit.nature];
+    if (seen.has(text)) return [];
+    seen.add(text);
+    return [{
+      ...transit,
+      title: `${nameOf(transit.mover)} ${TRANSIT_VERB[transit.type]} your ${nameOf(transit.target)}`,
+      text,
+      pace: TRANSIT_PLANETS[transit.mover].pace,
+    }];
+  });
 }
 
-export function readAspect(aspect: Aspect): AspectReading {
-  const a = POINT_WORDS[aspect.a];
-  const b = POINT_WORDS[aspect.b];
-  const words = ASPECT_WORDS[aspect.type];
-  const nature = NATURE[aspect.type];
-  let detail: string | null = null;
-  if (isPlanet(aspect.a) && isPlanet(aspect.b)) {
-    const [first, second] = PLANETS.indexOf(aspect.a) < PLANETS.indexOf(aspect.b) ? [aspect.a, aspect.b] : [aspect.b, aspect.a];
-    detail = PAIR_WORDS[`${first}-${second}`]?.[nature] ?? null;
+export interface ChapterReading {
+  key: ChapterKey;
+  name: string;
+  ageText: string;
+  about: string;
+  ask: string;
+  /** Each time it comes round in this life. */
+  times: { from: Date; to: Date; age: number; when: "past" | "now" | "next" | "later" }[];
+}
+
+/** The cycles everyone meets, dated for this life, in the order they first arrive. */
+export function readChapters(chart: StoredChart, now: Date): ChapterReading[] | null {
+  const all = chaptersOf(chart);
+  if (!all) return null;
+  const t = now.getTime();
+  const halfYear = 183 * 86400000;
+  const out = new Map<ChapterKey, ChapterReading>();
+  for (const c of all) {
+    const words = CHAPTERS[c.key];
+    const active = t >= c.from.getTime() - halfYear && t <= c.to.getTime() + halfYear;
+    const when = active ? "now" : c.to.getTime() < t ? "past" : "later";
+    let entry = out.get(c.key);
+    if (!entry) {
+      entry = { key: c.key, name: words.name, ageText: words.age, about: words.about, ask: words.ask, times: [] };
+      out.set(c.key, entry);
+    }
+    entry.times.push({ from: c.from, to: c.to, age: c.age, when });
   }
-  return {
-    ...aspect,
-    nature,
-    title: `${a.name} ${words.name.toLowerCase()} ${b.name}`,
-    sentence: `Your ${a.name} ${words.join} your ${b.name}.`,
-    detail,
-  };
-}
-
-export function readAspects(chart: StoredChart): AspectReading[] {
-  return aspectsOf(chart).map(readAspect);
+  // The soonest one still ahead, across everything, is "next".
+  let next: ChapterReading["times"][number] | null = null;
+  for (const entry of out.values()) {
+    for (const time of entry.times) {
+      if (time.when === "later" && (!next || time.from < next.from)) next = time;
+    }
+  }
+  if (next) next.when = "next";
+  return [...out.values()];
 }
