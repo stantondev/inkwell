@@ -475,14 +475,16 @@ export function Scene(props: SceneProps) {
           {has("letters") && <Post />}
           <path d="M562 646 L562 620 Q562 602 580 602 L648 602 Q666 602 666 620 L666 646 Z" fill="#2d4a8a" />
           <path d="M562 646 L562 620 Q562 602 578 602 Q594 602 594 620 L594 646 Z" fill="#3b5ea6" />
-          <g transform="translate(666 638)">
+          {/* The flag is fixed to the side of the box, near the back: up when there's a name on it. */}
+          <g transform="translate(661 630)">
             <g className={`${styles.flag} ${shown ? styles.flagUp : ""}`}>
-              <rect x="-1.5" y="-28" width="3" height="28" fill="#d9433a" />
-              <rect x="1.5" y="-28" width="14" height="10" fill="#d9433a" />
+              <rect x="-1.5" y="-36" width="3" height="36" fill="#d9433a" />
+              <rect x="-15" y="-36" width="14" height="10" fill="#d9433a" />
             </g>
+            <circle r="2.6" fill="#f4dc94" />
           </g>
           {label && (
-            <text key={label} x="630" y="632" textAnchor="middle" className={styles.nameplate} style={{ fontSize: label.length > 8 ? 13 : label.length > 5 ? 16 : 19 }}>
+            <text key={label} x="626" y="632" textAnchor="middle" className={styles.nameplate} style={{ fontSize: label.length > 8 ? 12 : label.length > 5 ? 15 : 19 }}>
               {label}
             </text>
           )}
