@@ -137,6 +137,14 @@ export default async function PrivacyPage() {
               Writers see these totals for their own entries.
             </li>
             <li>
+              <strong>What you tell us during setup:</strong> When you first set up your account you can pick what
+              you&apos;re into and what you came for. Both are optional. We save your picks on your account and use
+              them to suggest writers, to offer a first thing to write, and to point you at parts of Inkwell you might
+              like. Writers who picked the same thing may be suggested to each other, with a line such as
+              &ldquo;Also into books&rdquo;. We also save the furthest screen of setup you reached, so you can carry on
+              where you stopped and so we can see where setup loses people.
+            </li>
+            <li>
               <strong>Which features get used:</strong> So we know which parts of Inkwell people use (and can retire the
               ones nobody does), we count uses of features that don&apos;t otherwise leave a record, like opening the
               Gazette, the Feed, Explore&apos;s tabs, the stamp album, translating a post, or arranging your page. For

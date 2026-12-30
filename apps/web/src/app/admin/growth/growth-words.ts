@@ -25,6 +25,8 @@ export interface Recent {
   fediverse_login: boolean;
   limited: boolean;
   onboarded: boolean;
+  /** The furthest screen of setup they reached, in words. */
+  setup_step?: string | null;
   wrote: boolean;
   trial: boolean;
   paying: boolean;

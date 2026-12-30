@@ -96,9 +96,10 @@ export default function GettingStartedPage() {
             No password needed.
           </p>
           <p>
-            <strong>Complete onboarding.</strong> Choose a username, upload an avatar (or build one
-            with our avatar builder), write a short bio, pick a theme, and read through the
-            community guidelines.
+            <strong>Move in.</strong> Setup takes about two minutes: a name and an address, what
+            you&apos;re into, a picture (a photo, or an alien you can roll), a theme for your page,
+            the house rules, and a first page if you feel like writing one. Most of it can be
+            skipped, and it remembers where you stopped.
           </p>
           <p>
             <strong>Open the editor.</strong> Click <strong>Write</strong> in the sidebar (or tap

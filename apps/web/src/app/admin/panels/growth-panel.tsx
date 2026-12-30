@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { JourneyBars, SignupsChart, SourceBars, type Bucket, type Family, type SourceRow } from "../growth/growth-charts";
+import { JourneyBars, SetupBars, SignupsChart, SourceBars, type Bucket, type Family, type SetupFunnel, type SourceRow } from "../growth/growth-charts";
 import {
   FAMILY_COLOR,
   FAMILY_HELP,
@@ -44,6 +44,7 @@ interface Report {
   by_ref: Row[];
   by_landing: Row[];
   other_answers: string[];
+  setup?: SetupFunnel;
   recent: Recent[];
 }
 
@@ -362,6 +363,13 @@ export default function GrowthPanel() {
             </Card>
           </div>
 
+          <Card title="Where setup loses people"
+            hint="Each screen of setup, how many people reached it, and how many stopped there and haven't come back. Counted since the new setup went live.">
+            {data.setup && data.setup.people > 0
+              ? <SetupBars setup={data.setup} />
+              : <p className="text-sm" style={{ color: "var(--muted)" }}>Nobody in this period has been through the new setup yet.</p>}
+          </Card>
+
           <Card id="gr-recent" title="Recent signups"
             hint={data.recent.length < t.signups ? `The newest ${data.recent.length} of ${t.signups}.` : "Newest first."}>
             <div className="flex flex-wrap items-center gap-1.5 mb-3">
@@ -402,7 +410,7 @@ export default function GrowthPanel() {
                     </div>
                     <p className="text-sm mt-1" style={{ color: "var(--muted)" }} title={rawFields(r)}>{story(r)}</p>
                     <div className="flex flex-wrap gap-3 mt-1.5 text-xs">
-                      <Step done={r.onboarded}>Finished setup</Step>
+                      <Step done={r.onboarded}>{!r.onboarded && r.setup_step ? `Stopped at: ${r.setup_step}` : "Finished setup"}</Step>
                       <Step done={r.wrote}>Wrote something</Step>
                       <Step done={r.trial || r.paying}>{r.paying ? "Paying" : "Tried Plus"}</Step>
                     </div>

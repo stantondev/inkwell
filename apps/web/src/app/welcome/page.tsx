@@ -1,1501 +1,960 @@
 "use client";
 
-import {
-  PLUS_POINTS,
-  foundingPriceNote,
-  billsLine,
-  LEVEL_INFO,
-  plusChoice,
-  plusPriceLabel,
-  plusPricesFrom,
-  type FoundingStatus,
-  type PlusInterval,
-  type PlusLevel,
-  type PlusPrices,
-} from "@/lib/plus-pitch";
-import { MembershipPicker } from "@/components/membership-picker";
-import { SiteLogo } from "@/components/seasonal/site-logo";
-import { AppPlusPanel, type AppPlusStatus } from "@/components/app-plus-panel";
-import { useInApp } from "@/lib/use-in-app";
-import { useState, useEffect, useRef, useCallback } from "react";
+/**
+ * Setup for a new member: moving in.
+ *
+ * A street at dusk with one dark house on it. Each screen asks one light
+ * thing and the house answers: a name goes on the mailbox and the lights come
+ * on, what they're into appears around it, their picture goes in the attic
+ * window, the theme they pick paints it. Then the house rules on one screen,
+ * a first page written right here, people to meet, the one membership ask,
+ * and the door opens onto their own page.
+ *
+ * Why it is built this way (2026-12-30): about half of real signups never
+ * finished the earlier eight-screen form, nothing was saved until its last
+ * screen (so leaving lost everything and nobody could see where people
+ * stopped), and most who finished never wrote. So: every screen saves as you
+ * leave it, the furthest screen reached is recorded
+ * (`settings.onboarding_step`, shown in Admin → Growth), a returning visitor
+ * carries on where they stopped, and the first page is written inside setup.
+ *
+ * Payments are in membership-step.tsx, unchanged in what they call.
+ * `/welcome?again=1` replays setup for a member who has already finished.
+ */
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { resizeImage } from "@/lib/image-utils";
 import { getSite } from "@/lib/site";
-import { PROFILE_THEMES } from "@/lib/profile-themes";
-import { AvatarWithFrame } from "@/components/avatar-with-frame";
-import { GuidelinesBook } from "@/components/guidelines-book";
-import { BioEditor } from "@/components/bio-editor";
-import { FIRST_ENTRY_PROMPTS } from "@/lib/first-entry-prompts";
-import dynamic from "next/dynamic";
+import { useInApp } from "@/lib/use-in-app";
+import { SiteLogo } from "@/components/seasonal/site-logo";
+import { hand } from "@/app/stamp-album/fonts";
+import { pagePattern, type PagePattern, type ProfileHome } from "@/lib/profile-home";
 import type { AvatarConfig } from "@/lib/avatar-builder-config";
-
-const AvatarBuilder = dynamic(
-  () => import("@/components/avatar-builder").then((m) => m.AvatarBuilder),
-  { ssr: false, loading: () => <div style={{ padding: "1rem", color: "var(--muted)", textAlign: "center" }}>Loading builder...</div> }
-);
-const TOTAL_STEPS = 8;
-// "Choose your path" (Free / Plus / Founding). A self-hosted
-// server has no payments and everyone has every feature, so it's skipped.
-const TIER_STEP = 5;
-
-const STEP_SUBTITLES = [
-  "Choose your identity",
-  "Set your avatar and pronouns",
-  "Tell people about yourself",
-  "Pick your vibe",
-  "Our community standards",
-  "Every writer’s journey is different",
-  "Find some writers",
-  "Now, your first page",
-];
-
-type SuggestedUser = {
-  id: string;
-  username: string;
-  display_name: string | null;
-  avatar_url: string | null;
-  bio: string | null;
-  avatar_frame: string | null;
-  avatar_animation?: string | null;
-  subscription_tier: string;
-  entry_count: number;
-  ink_count: number;
-  /** The writer whose shared post brought this person here. */
-  brought_you?: boolean;
-};
+import {
+  aboutToHtml,
+  cleanInterests,
+  cleanReasons,
+  firstPage,
+  firstPagePrivacy,
+  furthest,
+  htmlToAbout,
+  isSetupStep,
+  MAX_INTERESTS,
+  progressOf,
+  SETUP_STEPS,
+  stepAfter,
+  stepBefore,
+  stepsFor,
+  suggestAbout,
+  textToHtml,
+  thingsToTry,
+  validHandle,
+  type FreeArea,
+  type SetupStep,
+} from "@/lib/onboarding";
+import { Scene, type Neighbour } from "./scene";
+import { MembershipStep, type CheckoutReturn } from "./membership-step";
+import {
+  FaceStep,
+  Head,
+  HomeStep,
+  InterestsStep,
+  NameStep,
+  PagePreview,
+  PageStep,
+  PeopleStep,
+  RulesStep,
+  WallsStep,
+  type HandleState,
+  type Posted,
+  type Writer,
+} from "./steps";
+import styles from "./welcome.module.css";
 
 const FOLLOW_COOKIE = "inkwell_follow";
 /** Set by /get-started?for=chart: this person joined to make a birth chart. */
 const FOR_COOKIE = "inkwell_for";
 
-function broughtByUsername(): string | null {
-  const c = document.cookie.split("; ").find((x) => x.startsWith(`${FOLLOW_COOKIE}=`));
-  const v = c ? decodeURIComponent(c.slice(FOLLOW_COOKIE.length + 1)) : "";
-  return /^[A-Za-z0-9_]{1,30}$/.test(v) ? v : null;
+function cookie(name: string): string | null {
+  const c = document.cookie.split("; ").find((x) => x.startsWith(`${name}=`));
+  return c ? decodeURIComponent(c.slice(name.length + 1)) : null;
 }
 
-// "How did you find Inkwell?" (optional). Keys match Inkwell.Growth on the API.
-const HEARD_FROM_OPTIONS: { id: string; label: string }[] = [
-  { id: "friend", label: "A friend" },
-  { id: "fediverse", label: "Mastodon / fediverse" },
-  { id: "writer", label: "A writer's post here" },
-  { id: "switching", label: "Leaving another blog platform" },
-  { id: "search", label: "Search" },
-  { id: "social", label: "Reddit, Bluesky…" },
-  { id: "ai", label: "An AI assistant" },
-  { id: "appstore", label: "App Store / Google Play" },
-  { id: "other", label: "Something else" },
-];
-
-function StepDots({ current, total }: { current: number; total: number }) {
-  return (
-    <div className="flex items-center justify-center gap-2 mb-6">
-      {Array.from({ length: total }, (_, i) => (
-        <div
-          key={i}
-          className="rounded-full transition-all duration-300"
-          style={{
-            width: i === current ? 24 : 8,
-            height: 8,
-            background: i === current ? "var(--accent)" : i < current ? "var(--accent)" : "var(--border)",
-            opacity: i < current ? 0.5 : 1,
-          }}
-        />
-      ))}
-    </div>
-  );
+function clearCookie(name: string) {
+  document.cookie = `${name}=; path=/; max-age=0`;
 }
+
+async function patchMe(body: Record<string, unknown>): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const res = await fetch("/api/me", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (res.ok) return { ok: true };
+    const data = await res.json().catch(() => ({}));
+    return { ok: false, error: typeof data.error === "string" ? data.error : undefined };
+  } catch {
+    return { ok: false };
+  }
+}
+
+const KICKERS: Record<SetupStep, string> = {
+  arrive: "",
+  name: "Moving in",
+  interests: "Unpacking",
+  face: "Who lives here",
+  walls: "Make it yours",
+  rules: "On the door",
+  page: "Your first page",
+  people: "The neighbours",
+  lamps: "One last thing",
+  home: "You're home",
+};
 
 export default function WelcomePage() {
   const router = useRouter();
-  const [step, setStep] = useState(0);
-  // Inside the app Plus is bought through Google Play or the App Store.
   const appMode = useInApp();
+  const site = getSite();
+  const steps = useMemo(() => stepsFor({ selfHosted: site.selfHosted }), [site.selfHosted]);
 
-  // Step 1: Username & Display Name
+  const [loaded, setLoaded] = useState(false);
+  const [step, setStep] = useState<SetupStep>("arrive");
+  const [arrival, setArrival] = useState(0);
+  const reachedRef = useRef<SetupStep | null>(null);
+  const [still, setStill] = useState(false);
+  const [error, setError] = useState("");
+  const [working, setWorking] = useState(false);
+
+  // Who they are
   const [username, setUsername] = useState("");
+  const savedUsernameRef = useRef("");
+  const [handleState, setHandleState] = useState<HandleState>(null);
   const [displayName, setDisplayName] = useState("");
-  const [usernameAvailable, setUsernameAvailable] = useState<boolean | null>(null);
-  const [checkingUsername, setCheckingUsername] = useState(false);
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>(null);
-  const currentUsernameRef = useRef<string>("");  // tracks pre-existing username from DB
   const [heardFrom, setHeardFrom] = useState<string | null>(null);
   const [heardFromDetail, setHeardFromDetail] = useState("");
-  // Set when the person reaches the end of the guidelines book and agrees.
-  // Only then is acceptance recorded — see saveProfile.
-  const [guidelinesAccepted, setGuidelinesAccepted] = useState(false);
-
-  // Step 2: Photo & Pronouns
-  const [avatarDataUri, setAvatarDataUri] = useState<string | null>(null);
-  const [pronouns, setPronouns] = useState("");
-  const [uploading, setUploading] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [avatarMode, setAvatarMode] = useState<"upload" | "build">("upload");
+  const [reasons, setReasons] = useState<string[]>([]);
+  const [interests, setInterests] = useState<string[]>([]);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [avatarConfig, setAvatarConfig] = useState<AvatarConfig | null>(null);
+  const avatarDirtyRef = useRef(false);
+  const [about, setAbout] = useState("");
+  // The line as it was loaded. A bio is only saved from here once it has
+  // been changed, so a longer or formatted one is never flattened by a visit.
+  const savedAboutRef = useRef("");
+  const [pronouns, setPronouns] = useState("");
 
-  // Step 3: Bio & Status
-  const [bioHtml, setBioHtml] = useState("");
-  // Why a pen pal request on the writers page didn't go through (e.g. new
-  // accounts need a bio first). `code` is the API's RequestGate code.
-  const [followNote, setFollowNote] = useState<{ code: string; message: string } | null>(null);
-  const profileSavedForFollowRef = useRef(false);
+  // Their page
+  const [themeId, setThemeId] = useState("default");
+  const [painted, setPainted] = useState(false);
+  const [pattern, setPattern] = useState<PagePattern>("none");
+  const homeRef = useRef<ProfileHome | null>(null);
+  const savedPatternRef = useRef<PagePattern>("none");
   const [status, setStatus] = useState("");
+  const [agreed, setAgreed] = useState(false);
 
-  // Step 4: Theme
-  const [theme, setTheme] = useState("default");
+  // Their first page
+  const [pageTitle, setPageTitle] = useState("Hello, Inkwell");
+  const [pageText, setPageText] = useState("");
+  const [pagePrivacy, setPagePrivacy] = useState<"public" | "private">("public");
+  const privacyTouchedRef = useRef(false);
+  const titleTouchedRef = useRef(false);
+  const [posted, setPosted] = useState<Posted | null>(null);
 
-  // Step 5: Discover writers
-  const [suggestedUsers, setSuggestedUsers] = useState<SuggestedUser[]>([]);
-  const [loadingSuggested, setLoadingSuggested] = useState(false);
-  const [followedIds, setFollowedIds] = useState<Set<string>>(new Set());
-  const [followingIds, setFollowingIds] = useState<Set<string>>(new Set());
+  // People
+  const [writers, setWriters] = useState<Writer[] | null>(null);
+  const [followed, setFollowed] = useState<Set<string>>(new Set());
+  const [followBusy, setFollowBusy] = useState<Set<string>>(new Set());
+  const [followNote, setFollowNote] = useState<{ code: string; message: string } | null>(null);
+  const [exchange, setExchange] = useState<"hidden" | "offer" | "asking" | "waiting" | "introduced">("hidden");
+  const [inviteUrl, setInviteUrl] = useState<string | null>(null);
 
-  // Step 5: Choose your path (tier selection)
-  const [selectedTier, setSelectedTier] = useState<"free" | "plus" | "founding">("free");
-  // Membership: yearly first, Member (today's price) pre-selected.
-  const [plusInterval, setPlusInterval] = useState<PlusInterval>("year");
-  const [plusLevel, setPlusLevel] = useState<PlusLevel>("member");
-  const [billingInfo, setBillingInfo] = useState<{
-    trialEligible: boolean;
-    trialDays: number;
-    prices: PlusPrices;
-    founding: FoundingStatus | null;
-    foundingNumber: number | null;
-  }>({ trialEligible: false, trialDays: 14, prices: plusPricesFrom(null), founding: null, foundingNumber: null });
-  // Inkwell's monthly bills and how much members cover, said beside the ask.
-  const [bills, setBills] = useState<{ cost: number; covered: number } | null>(null);
-  const [selectedDonorAmount, setSelectedDonorAmount] = useState<number | null>(null);
-  const [checkoutLoading, setCheckoutLoading] = useState(false);
-  const [checkoutReturned, setCheckoutReturned] = useState<"success" | "canceled" | null>(null);
-  const [checkoutType, setCheckoutType] = useState<string | null>(null);
-  const [activatingSubscription, setActivatingSubscription] = useState(false);
-  const [currentTier, setCurrentTier] = useState<string>("free");
-  const [currentDonorStatus, setCurrentDonorStatus] = useState<string | null>(null);
-
-  // General
-  const [saving, setSaving] = useState(false);
+  // Membership
+  const [tier, setTier] = useState("free");
+  const [plan, setPlan] = useState<"free" | "plus" | "founding">("free");
+  const [checkout, setCheckout] = useState<CheckoutReturn | null>(null);
   const [cameForChart, setCameForChart] = useState(false);
-  const [error, setError] = useState("");
-  const [loaded, setLoaded] = useState(false);
+  const arrivedRef = useRef<{ again: boolean; plan: "plus" | "founding" | null; returned: CheckoutReturn | null } | null>(null);
 
-  // Pre-fill fields from existing user data (e.g. fediverse-derived username)
+  // ---- Load ---------------------------------------------------------------
+
   useEffect(() => {
-    setCameForChart(document.cookie.split("; ").includes(`${FOR_COOKIE}=chart`));
-    // Read plan cookie (set by get-started page)
-    try {
-      const planCookie = document.cookie.split("; ").find((c) => c.startsWith("inkwell_plan="));
-      if (planCookie) {
-        const plan = planCookie.split("=")[1];
-        if (plan === "plus") setSelectedTier("plus");
-        else if (plan === "founding") setSelectedTier("founding");
-        // Clear cookie after reading
-        document.cookie = "inkwell_plan=; path=/; max-age=0";
-      }
-    } catch { /* ignore */ }
+    setStill(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    setCameForChart(cookie(FOR_COOKIE) === "chart");
 
-    // Handle Stripe checkout return
-    const params = new URLSearchParams(window.location.search);
-    const checkout = params.get("checkout");
-    const type = params.get("type");
-    const returnStep = params.get("step");
-
-    if (checkout && returnStep) {
-      // Guard the parse: a malformed ?step= yielded NaN, which matched no step
-      // block and rendered a blank card with both nav buttons dead.
-      const parsedStep = parseInt(returnStep, 10);
-      if (Number.isInteger(parsedStep) && parsedStep >= 0 && parsedStep < TOTAL_STEPS) {
-        setStep(parsedStep);
-      }
-      setCheckoutReturned(checkout as "success" | "canceled");
-      setCheckoutType(type);
-      // Clean URL params
-      window.history.replaceState({}, "", "/welcome");
-
-      // Restore the fields the session endpoint can't give us back.
-      try {
-        const draft = sessionStorage.getItem("inkwell_onboarding_draft");
-        if (draft) {
-          sessionStorage.removeItem("inkwell_onboarding_draft");
-          const parsed = JSON.parse(draft);
-          if (typeof parsed?.status === "string") setStatus(parsed.status);
-          if (typeof parsed?.theme === "string") setTheme(parsed.theme);
-        }
-      } catch { /* non-fatal */ }
+    // Read the address once. React runs this twice in development, and the
+    // second pass would find the address already tidied and miss a return
+    // from checkout.
+    if (!arrivedRef.current) {
+      const planCookie = cookie("inkwell_plan");
+      if (planCookie) clearCookie("inkwell_plan");
+      const params = new URLSearchParams(window.location.search);
+      const back = params.get("checkout");
+      arrivedRef.current = {
+        again: params.get("again") === "1",
+        plan: planCookie === "plus" || planCookie === "founding" ? planCookie : null,
+        returned: back === "success" || back === "canceled" ? { state: back, type: params.get("type") } : null,
+      };
+      if (arrivedRef.current.returned) window.history.replaceState({}, "", "/welcome");
     }
+    const { again, plan: chosenPlan, returned } = arrivedRef.current;
+    if (chosenPlan) setPlan(chosenPlan);
+    if (returned) setCheckout(returned);
 
-    fetch("/api/transparency")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        const t = d?.data;
-        if (t && typeof t.monthly_cost_cents === "number" && typeof t.monthly_revenue_cents === "number") {
-          setBills({ cost: t.monthly_cost_cents, covered: t.monthly_revenue_cents });
-        }
-      })
-      .catch(() => {});
-
-    fetch("/api/billing/status")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        const b = d?.data;
-        if (!b) return;
-        setBillingInfo({
-          trialEligible: !!b.trial_eligible,
-          trialDays: b.trial_days ?? 14,
-          prices: plusPricesFrom(b),
-          founding: b.founding ?? null,
-          foundingNumber: b.founding_member_number ?? null,
-        });
-      })
-      .catch(() => {});
-
-    fetch("/api/session")
+    fetch("/api/me")
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         const user = data?.data;
         if (!user) return;
+        const settings = (user.settings ?? {}) as Record<string, unknown>;
+
+        // Already moved in: this page has nothing for them.
+        if (settings.onboarded === true && !again && !returned) {
+          router.replace("/feed");
+          return;
+        }
+
         if (user.username) {
           setUsername(user.username);
-          currentUsernameRef.current = user.username;
+          savedUsernameRef.current = user.username;
         }
         if (user.display_name && user.display_name !== user.username) setDisplayName(user.display_name);
-        if (user.avatar_url) setAvatarDataUri(user.avatar_url);
+        if (user.avatar_url) setAvatarUrl(user.avatar_url);
+        if (user.avatar_config) setAvatarConfig(user.avatar_config);
         if (user.pronouns) setPronouns(user.pronouns);
-        if (user.bio_html) setBioHtml(user.bio_html);
-        else if (user.bio) setBioHtml(user.bio);
-        if (user.settings?.guidelines_accepted) setGuidelinesAccepted(true);
-        // Track current subscription state
-        if (user.subscription_tier) setCurrentTier(user.subscription_tier);
-        if (user.ink_donor_status) setCurrentDonorStatus(user.ink_donor_status);
-        if (user.subscription_tier === "plus") setSelectedTier("plus");
+        const line = htmlToAbout(user.bio_html ?? user.bio);
+        setAbout(line);
+        savedAboutRef.current = line;
+        if (user.profile_status) setStatus(user.profile_status);
+        if (user.profile_theme) {
+          setThemeId(user.profile_theme);
+          if (user.profile_theme !== "default") setPainted(true);
+        }
+        if (user.profile_home) {
+          homeRef.current = user.profile_home as ProfileHome;
+          const p = pagePattern(user.profile_home);
+          setPattern(p);
+          savedPatternRef.current = p;
+        }
+        const mine = cleanInterests(settings.interests);
+        const why = cleanReasons(settings.here_for);
+        setInterests(mine);
+        setReasons(why);
+        setPagePrivacy(firstPagePrivacy(why));
+        setPageTitle(firstPage(mine, why).title);
+        if (settings.guidelines_accepted === true) setAgreed(true);
+        if (user.subscription_tier) setTier(user.subscription_tier);
+        if (user.subscription_tier === "plus") setPlan("plus");
+
+        const reached = isSetupStep(settings.onboarding_step) ? settings.onboarding_step : null;
+        reachedRef.current = reached;
+        if (returned && steps.includes("lamps")) {
+          setStep("lamps");
+        } else if (!again && reached && reached !== "arrive" && steps.includes(reached)) {
+          // Come back to where they stopped. "home" is only reached by finishing.
+          setStep(reached === "home" ? stepBefore(steps, "home") : reached);
+          if (SETUP_STEPS.indexOf(reached) > SETUP_STEPS.indexOf("walls")) setPainted(true);
+        }
+        setLoaded(true);
       })
-      .catch(() => {})
-      .finally(() => setLoaded(true));
+      .catch(() => setLoaded(true));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Poll for subscription activation after Stripe checkout return
+  // ---- The opening -------------------------------------------------------
+
   useEffect(() => {
-    if (checkoutReturned !== "success" || !checkoutType) return;
-
-    setActivatingSubscription(true);
-    let attempts = 0;
-
-    const poll = async () => {
-      attempts++;
-      try {
-        if (checkoutType === "founding" || checkoutType === "plus") {
-          await fetch("/api/billing/sync", { method: "POST" }).catch(() => {});
-        }
-        const res = await fetch("/api/session");
-        if (res.ok) {
-          const data = await res.json();
-          const user = data?.data;
-          if (checkoutType === "plus" && user?.subscription_tier === "plus") {
-            setCurrentTier("plus");
-            setSelectedTier("plus");
-            setActivatingSubscription(false);
-            setCheckoutReturned(null);
-            return;
-          }
-          if (checkoutType === "founding" && user?.founding_member_number) {
-            setCurrentTier("plus");
-            setBillingInfo((b) => ({ ...b, foundingNumber: user.founding_member_number, trialEligible: false }));
-            setActivatingSubscription(false);
-            setCheckoutReturned(null);
-            return;
-          }
-          if (checkoutType === "donor" && user?.ink_donor_status === "active") {
-            setCurrentDonorStatus("active");
-            setActivatingSubscription(false);
-            setCheckoutReturned(null);
-            return;
-          }
-        }
-      } catch { /* ignore */ }
-
-      if (attempts < 3) {
-        setTimeout(poll, 2000);
-      } else {
-        // Give up polling but show success anyway — webhook will catch up
-        if (checkoutType === "plus" || checkoutType === "founding") setCurrentTier("plus");
-        if (checkoutType === "donor") setCurrentDonorStatus("active");
-        setActivatingSubscription(false);
-        setCheckoutReturned(null);
-      }
+    if (!loaded || step !== "arrive") return;
+    if (still) {
+      setArrival(2);
+      return;
+    }
+    const a = setTimeout(() => setArrival((n) => Math.max(n, 1)), 900);
+    const b = setTimeout(() => setArrival(2), 5200);
+    return () => {
+      clearTimeout(a);
+      clearTimeout(b);
     };
+  }, [loaded, step, still]);
 
-    // Start polling after a brief delay
-    setTimeout(poll, 1500);
-  }, [checkoutReturned, checkoutType]);
+  // ---- Where the scene is free of the card -------------------------------
 
-  // Fetch suggested writers when entering step 6 (was step 5)
+  const shellRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const [free, setFree] = useState<FreeArea>({ x: 0, y: 0, w: 1, h: 1 });
+
+  const measure = useCallback(() => {
+    const shell = shellRef.current;
+    if (!shell) return;
+    const w = shell.clientWidth;
+    const h = shell.clientHeight;
+    setSize((s) => (s && s.w === w && s.h === h ? s : { w, h }));
+    const card = cardRef.current;
+    let next: FreeArea;
+    if (!card) {
+      next = { x: 0, y: h * 0.06, w, h: h * 0.62 };
+    } else {
+      // The card's settled place, not where an entrance animation has it.
+      const left = card.offsetLeft;
+      const top = card.offsetTop - (w > 860 ? card.offsetHeight / 2 : 0);
+      next = w > 860
+        ? { x: 24, y: 24, w: Math.max(1, left - 48), h: h - 48 }
+        : { x: 8, y: 52, w: w - 16, h: Math.max(1, top - 60) };
+    }
+    setFree((f) => (f.x === next.x && f.y === next.y && f.w === next.w && f.h === next.h ? f : next));
+  }, []);
+
   useEffect(() => {
-    if (step !== 6) return;
-    setLoadingSuggested(true);
-    const first = broughtByUsername();
-    fetch(`/api/discover/writers${first ? `?first=${first}` : ""}`)
-      .then((r) => r.json())
-      .then((data) => setSuggestedUsers(data.data ?? []))
-      .catch(() => setSuggestedUsers([]))
-      .finally(() => setLoadingSuggested(false));
-  }, [step]);
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (shellRef.current) ro.observe(shellRef.current);
+    if (cardRef.current) ro.observe(cardRef.current);
+    return () => ro.disconnect();
+  }, [measure, step, loaded]);
 
-  // Username availability check
+  // ---- Handle check ------------------------------------------------------
+
   useEffect(() => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    if (!username.trim() || username.length < 3) {
-      setUsernameAvailable(null);
+    if (!username) {
+      setHandleState(null);
       return;
     }
-    if (!/^[a-zA-Z0-9_]{3,30}$/.test(username)) {
-      setUsernameAvailable(false);
+    if (!validHandle(username)) {
+      setHandleState("invalid");
       return;
     }
-    // User's current username is always "available" to them
-    if (username === currentUsernameRef.current) {
-      setUsernameAvailable(true);
-      setCheckingUsername(false);
+    if (username === savedUsernameRef.current) {
+      setHandleState("free");
       return;
     }
-    setCheckingUsername(true);
-    // Clear the previous verdict while re-checking. This used to keep the old
-    // value on a failed or non-ok response, so a single network blip after a
-    // "taken" result latched `false` — and canProceedStep0 (usernameAvailable
-    // !== false) then disabled Next with no way forward but a reload.
-    setUsernameAvailable(null);
-    debounceRef.current = setTimeout(async () => {
+    setHandleState("checking");
+    let stale = false;
+    const t = setTimeout(async () => {
       try {
         const res = await fetch(`/api/username-available?username=${encodeURIComponent(username)}`);
+        if (stale) return;
         if (res.ok) {
           const data = await res.json();
-          setUsernameAvailable(data.available);
+          setHandleState(data.available ? "free" : "taken");
+        } else {
+          // The server checks again on save; an unreachable check must not block.
+          setHandleState(null);
         }
-        // Non-ok: leave null. The server validates on submit anyway, so an
-        // unreachable availability check must not block the user.
       } catch {
-        // Same reasoning — stay null rather than falling back to false.
-      } finally {
-        setCheckingUsername(false);
+        if (!stale) setHandleState(null);
       }
-    }, 400);
-    return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
+    }, 350);
+    return () => {
+      stale = true;
+      clearTimeout(t);
+    };
   }, [username]);
 
-  async function handleAvatarSelect(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file || !file.type.startsWith("image/")) return;
+  // ---- Saving ------------------------------------------------------------
 
-    setUploading(true);
+  /** The furthest screen reached, for Admin and for coming back later. */
+  function mark(next: SetupStep): SetupStep {
+    reachedRef.current = furthest(reachedRef.current, next);
+    return reachedRef.current;
+  }
+
+  async function saveName(next: SetupStep): Promise<boolean> {
+    const handle = username.trim();
+    if (handle && handle !== savedUsernameRef.current) {
+      try {
+        const res = await fetch("/api/me/username", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: handle }),
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          setError(data.errors?.username?.[0] ?? data.error ?? "That address didn't save. Try another.");
+          return false;
+        }
+        savedUsernameRef.current = handle;
+      } catch {
+        setError("We couldn't reach Inkwell just now. Please try again.");
+        return false;
+      }
+    }
+    const res = await patchMe({
+      ...(displayName.trim() ? { display_name: displayName.trim() } : {}),
+      settings: { onboarding_step: mark(next) },
+    });
+    if (!res.ok) {
+      setError(res.error ?? "That didn't save. Please try again.");
+      return false;
+    }
+    return true;
+  }
+
+  async function uploadAvatar(): Promise<void> {
+    if (!avatarDirtyRef.current || !avatarUrl || !avatarUrl.startsWith("data:")) return;
+    avatarDirtyRef.current = false;
     try {
-      const dataUri = await resizeImage(file, 400, 0.85);
-      setAvatarDataUri(dataUri);
+      const res = await fetch("/api/me/avatar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: avatarUrl }),
+      });
+      if (!res.ok) avatarDirtyRef.current = true;
     } catch {
-      setError("Failed to process image");
-    } finally {
-      setUploading(false);
-      if (fileInputRef.current) fileInputRef.current.value = "";
+      avatarDirtyRef.current = true;
     }
   }
 
-  async function handleFollowToggle(user: SuggestedUser) {
-    if (followingIds.has(user.id)) return; // in-flight
-    if (followedIds.has(user.id)) return; // already followed
+  async function savePattern(): Promise<void> {
+    const home = homeRef.current;
+    if (!home || pattern === savedPatternRef.current) return;
+    try {
+      const res = await fetch("/api/me/home", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ home: { ...home, pattern } }),
+      });
+      if (res.ok) savedPatternRef.current = pattern;
+    } catch { /* the theme still saved; wallpaper can be set from Arrange */ }
+  }
 
-    setFollowingIds((prev) => new Set(prev).add(user.id));
+  /** Everything setup has gathered. Used before a checkout and at the end. */
+  async function saveAll(opts: { next: SetupStep; onboarded?: boolean }): Promise<boolean> {
+    await uploadAvatar();
+    await savePattern();
+    const res = await patchMe({
+      ...(displayName.trim() ? { display_name: displayName.trim() } : {}),
+      ...(about.trim() && about.trim() !== savedAboutRef.current ? { bio_html: aboutToHtml(about) } : {}),
+      ...(pronouns.trim() ? { pronouns: pronouns.trim() } : {}),
+      ...(status.trim() ? { profile_status: status.trim() } : {}),
+      ...(painted ? { profile_theme: themeId } : {}),
+      ...(avatarConfig ? { avatar_config: avatarConfig } : {}),
+      settings: {
+        onboarding_step: mark(opts.next),
+        interests,
+        here_for: reasons,
+        // Written only once they have agreed on the rules screen.
+        ...(agreed ? { guidelines_accepted: true } : {}),
+        ...(opts.onboarded ? { onboarded: true } : {}),
+      },
+    });
+    return res.ok;
+  }
+
+  /** Saves the screen being left. Quietly: `saveAll` sends it all again later. */
+  function saveLeaving(from: SetupStep, next: SetupStep) {
+    const settings: Record<string, unknown> = { onboarding_step: mark(next) };
+    const body: Record<string, unknown> = { settings };
+    if (from === "interests") {
+      settings.interests = interests;
+      settings.here_for = reasons;
+    } else if (from === "face") {
+      void uploadAvatar();
+      if (about.trim() && about.trim() !== savedAboutRef.current) body.bio_html = aboutToHtml(about);
+      if (pronouns.trim()) body.pronouns = pronouns.trim();
+      if (avatarConfig) body.avatar_config = avatarConfig;
+    } else if (from === "walls") {
+      void savePattern();
+      body.profile_theme = themeId;
+      if (status.trim()) body.profile_status = status.trim();
+    }
+    void patchMe(body);
+  }
+
+  // ---- Moving between screens --------------------------------------------
+
+  function show(next: SetupStep) {
+    setError("");
+    setStep(next);
+  }
+
+  async function forward() {
+    if (working) return;
+    const next = stepAfter(steps, step);
+    setError("");
+
+    if (step === "name") {
+      setWorking(true);
+      const ok = await saveName(next);
+      setWorking(false);
+      if (!ok) return;
+    } else if (step === "rules") {
+      // Agreement is a record: it has to be saved before going on.
+      setWorking(true);
+      const res = await patchMe({ settings: { guidelines_accepted: true, onboarding_step: mark(next) } });
+      setWorking(false);
+      if (!res.ok) {
+        setError(res.error ?? "That didn't save. Please try again.");
+        return;
+      }
+      setAgreed(true);
+    } else if (next === "home") {
+      setWorking(true);
+      const ok = await saveAll({ next, onboarded: true });
+      setWorking(false);
+      if (!ok) {
+        setError("We couldn't save the last of it. Please try again.");
+        return;
+      }
+    } else {
+      saveLeaving(step, next);
+    }
+
+    if (step === "interests") {
+      if (!privacyTouchedRef.current) setPagePrivacy(firstPagePrivacy(reasons));
+      if (!titleTouchedRef.current) setPageTitle(firstPage(interests, reasons).title);
+    }
+    if (step === "walls") setPainted(true);
+    show(next);
+  }
+
+  /** On without doing this screen's thing. Still recorded as reached. */
+  function skip() {
+    const next = stepAfter(steps, step);
+    void patchMe({ settings: { onboarding_step: mark(next) } });
+    show(next);
+  }
+
+  function back() {
+    show(stepBefore(steps, step));
+  }
+
+  // ---- First page --------------------------------------------------------
+
+  async function post(kind: "publish" | "draft") {
+    if (working) return;
+    const html = textToHtml(pageText);
+    if (!html) return;
+    setWorking(true);
+    setError("");
+    try {
+      const res = await fetch("/api/entries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: pageTitle.trim() || prompt.title,
+          body_html: html,
+          privacy: kind === "draft" ? "private" : pagePrivacy,
+          ...(kind === "draft" ? { status: "draft" } : {}),
+          ...(kind === "publish" && pagePrivacy === "public" ? { tags: ["introduction"], category: "personal" } : {}),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const first = data.errors ? Object.values(data.errors as Record<string, string[]>)[0]?.[0] : null;
+        setError(typeof data.error === "string" ? data.error : first ?? "That didn't save. Please try again.");
+        return;
+      }
+      const slug = data?.data?.slug as string | undefined;
+      setPosted({
+        kind: kind === "draft" ? "draft" : pagePrivacy === "public" ? "published" : "private",
+        path: slug ? `/${savedUsernameRef.current}/${slug}` : null,
+      });
+    } catch {
+      setError("We couldn't reach Inkwell just now. Please try again.");
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  // ---- People ------------------------------------------------------------
+
+  useEffect(() => {
+    if (step !== "people") return;
+    let stale = false;
+    const first = cookie(FOLLOW_COOKIE);
+    const query = new URLSearchParams({ limit: "6" });
+    if (interests.length) query.set("interests", interests.join(","));
+    if (first && /^[A-Za-z0-9_]{1,30}$/.test(first)) query.set("first", first);
+    fetch(`/api/discover/writers?${query}`)
+      .then((r) => (r.ok ? r.json() : { data: [] }))
+      .then((d) => !stale && setWriters(Array.isArray(d.data) ? d.data.slice(0, 7) : []))
+      .catch(() => !stale && setWriters([]));
+
+    fetch("/api/pen-pal-exchange")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (stale) return;
+        const s = d?.data;
+        if (!s) return;
+        if (s.state === "waiting") setExchange("waiting");
+        else if (s.state === "introduced") setExchange("introduced");
+        else if (s.can_join) setExchange("offer");
+      })
+      .catch(() => {});
+
+    fetch("/api/invite-code")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => !stale && typeof d?.url === "string" && setInviteUrl(d.url))
+      .catch(() => {});
+    return () => {
+      stale = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
+
+  // The writer they tried to follow before they had a line about themselves.
+  const waitingFollowRef = useRef<Writer | null>(null);
+
+  async function saveAboutThenFollow(line: string) {
+    const clean = line.replace(/\s+/g, " ").trim();
+    if (!clean) return;
+    const res = await patchMe({ bio_html: aboutToHtml(clean) });
+    if (!res.ok) {
+      setFollowNote({ code: "", message: res.error ?? "That didn't save. Please try again." });
+      return;
+    }
+    setAbout(clean);
+    savedAboutRef.current = clean;
+    setFollowNote(null);
+    const w = waitingFollowRef.current;
+    waitingFollowRef.current = null;
+    if (w) await follow(w);
+  }
+
+  async function follow(w: Writer) {
+    if (followed.has(w.id) || followBusy.has(w.id)) return;
+    setFollowBusy((s) => new Set(s).add(w.id));
     setFollowNote(null);
     try {
-      // New accounts need a bio to send pen pal requests, and the bio typed on
-      // an earlier page isn't saved until the end. Save it before the first
-      // request so someone who wrote one isn't told to write one.
-      if (!profileSavedForFollowRef.current && bioHtml.replace(/<[^>]*>/g, "").trim()) {
-        profileSavedForFollowRef.current = await saveProfile({ markOnboarded: false });
-      }
-      const res = await fetch(`/api/follow/${user.username}`, { method: "POST" });
+      const res = await fetch(`/api/follow/${w.username}`, { method: "POST" });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
+        if (data.code === "bio_required") waitingFollowRef.current = w;
         setFollowNote({
           code: typeof data.code === "string" ? data.code : "",
           message: typeof data.error === "string" ? data.error : "That didn't go through. You can follow writers later from Explore.",
         });
         return;
       }
-      setFollowedIds((prev) => new Set(prev).add(user.id));
-      if (user.brought_you) document.cookie = `${FOLLOW_COOKIE}=; path=/; max-age=0`;
+      setFollowed((s) => new Set(s).add(w.id));
+      if (w.brought_you) clearCookie(FOLLOW_COOKIE);
     } catch {
-      // non-fatal, user can follow later
+      setFollowNote({ code: "", message: "That didn't go through. You can follow writers later from Explore." });
     } finally {
-      setFollowingIds((prev) => {
-        const next = new Set(prev);
-        next.delete(user.id);
+      setFollowBusy((s) => {
+        const next = new Set(s);
+        next.delete(w.id);
         return next;
       });
     }
   }
 
-  async function handleTierCheckout({ useTrial = false }: { useTrial?: boolean } = {}) {
-    setCheckoutLoading(true);
-    setError("");
-
-    // Persist steps 0-3 BEFORE the redirect. Square checkout is a full-page
-    // navigation, so anything still sitting in React state is gone when the
-    // user comes back. If saving fails, stop here and show the error rather
-    // than sending them off to pay and losing their profile.
-    const persisted = await saveProfile({ markOnboarded: false });
-    if (!persisted) {
-      setCheckoutLoading(false);
-      return;
-    }
-
-    // The session endpoint doesn't return profile_status/profile_theme, so the
-    // prefill on return can't restore them from the DB even though they were
-    // just saved there. Stash them for the round trip so the UI redisplays
-    // what the user chose. (sessionStorage survives the Square redirect — the
-    // donor-amount handoff below already relies on this.)
+  async function askForPenPal() {
+    setExchange("asking");
     try {
-      sessionStorage.setItem(
-        "inkwell_onboarding_draft",
-        JSON.stringify({ status, theme })
-      );
-    } catch { /* non-fatal */ }
-
-    try {
-      // Free trial: no card. Start it here, then fall through to a donor
-      // checkout if one was also chosen, otherwise continue the wizard.
-      if (selectedTier === "plus" && currentTier !== "plus" && useTrial) {
-        const res = await fetch("/api/billing/start-trial", { method: "POST" });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          setError(data.error || "Couldn't start your trial. Please try again.");
-          setCheckoutLoading(false);
-          return;
-        }
-        setCurrentTier("plus");
-        setBillingInfo((b) => ({ ...b, trialEligible: false }));
-        if (!selectedDonorAmount || currentDonorStatus === "active") {
-          setCheckoutLoading(false);
-          nextStep();
-          return;
-        }
-      } else if (selectedTier === "founding" && !billingInfo.foundingNumber) {
-        const res = await fetch("/api/billing/onboarding-checkout", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ type: "founding" }),
-        });
-        const data = await res.json();
-        if (data.url) {
-          if (selectedDonorAmount) {
-            sessionStorage.setItem("inkwell_donor_amount", String(selectedDonorAmount));
-          }
-          window.location.href = data.url;
-          return;
-        }
-        setError(data.error || "Unable to start checkout. Please try again.");
-        setCheckoutLoading(false);
-        return;
-      } else if (selectedTier === "plus" && currentTier !== "plus") {
-        // Determine what to checkout for
-        // If Plus is selected and not already Plus, checkout Plus first
-        const res = await fetch("/api/billing/onboarding-checkout", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ type: "plus", ...plusChoice(billingInfo.prices, plusLevel, plusInterval) }),
-        });
-        const data = await res.json();
-        if (data.url) {
-          // Save donor selection in sessionStorage so we can offer it after Plus return
-          if (selectedDonorAmount) {
-            sessionStorage.setItem("inkwell_donor_amount", String(selectedDonorAmount));
-          }
-          window.location.href = data.url;
-          return;
-        }
-        setError(data.error || "Unable to start checkout. Please try again.");
-        setCheckoutLoading(false);
-        return;
-      }
-
-      // If donor is selected and not already a donor, checkout donor
-      if (selectedDonorAmount && currentDonorStatus !== "active") {
-        const res = await fetch("/api/billing/onboarding-checkout", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ type: "donor", amount_cents: selectedDonorAmount }),
-        });
-        const data = await res.json();
-        if (data.url) {
-          window.location.href = data.url;
-          return;
-        }
-        setError(data.error || "Unable to start checkout. Please try again.");
-        setCheckoutLoading(false);
-        return;
-      }
-
-      // Nothing to checkout — proceed to next step
-      nextStep();
-    } catch {
-      setError("Could not reach the server. Please try again.");
-    } finally {
-      setCheckoutLoading(false);
-    }
-  }
-
-  // After returning from Plus checkout, check if donor was also selected
-  useEffect(() => {
-    if (currentTier === "plus" && !activatingSubscription && step === 5) {
-      const savedDonor = sessionStorage.getItem("inkwell_donor_amount");
-      if (savedDonor) {
-        sessionStorage.removeItem("inkwell_donor_amount");
-        const amount = parseInt(savedDonor, 10);
-        if ([100, 200, 300].includes(amount) && currentDonorStatus !== "active") {
-          setSelectedDonorAmount(amount);
-        }
-      }
-    }
-  }, [currentTier, activatingSubscription, step, currentDonorStatus]);
-
-  // `markOnboarded: false` persists everything the user has entered so far
-  // WITHOUT completing onboarding. Used before sending them to Square: the
-  // checkout is a full-page navigation, so all of steps 0-3 (username, avatar,
-  // bio, pronouns, status, theme) lived only in React state and was silently
-  // destroyed the moment they paid. They'd come back to an empty wizard with
-  // their handle reverted to the email-derived default.
-  // Saved the moment it's picked (not at the end of the wizard), so the answer
-  // counts even if they leave onboarding early. Failure is silent: it's optional.
-  function saveHeardFrom(answer: string | null, detail: string) {
-    if (!answer) return;
-    fetch("/api/me", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        heard_from: answer,
-        heard_from_detail: answer === "other" ? detail.trim().slice(0, 200) : "",
-      }),
-    }).catch(() => {});
-  }
-
-  async function saveProfile({ markOnboarded = true }: { markOnboarded?: boolean } = {}): Promise<boolean> {
-    setSaving(true);
-    setError("");
-
-    try {
-      // 1. Set username if changed from the pre-filled value
-      if (username.trim() && username.trim() !== currentUsernameRef.current) {
-        const usernameRes = await fetch("/api/me/username", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ username: username.trim() }),
-        });
-        if (!usernameRes.ok) {
-          const data = await usernameRes.json();
-          setError(data.errors?.username?.[0] ?? data.error ?? "Could not set username");
-          setSaving(false);
-          return false;
-        }
-      }
-
-      // 2. Upload avatar if newly selected (data URIs start with "data:", existing URLs don't)
-      if (avatarDataUri && avatarDataUri.startsWith("data:")) {
-        const avatarRes = await fetch("/api/me/avatar", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ image: avatarDataUri }),
-        });
-        if (!avatarRes.ok) {
-          // Non-fatal — continue with other updates
-          console.warn("Avatar upload failed");
-        }
-      }
-
-      // 3. Update profile fields + mark onboarded
-      const profileRes = await fetch("/api/me", {
-        method: "PATCH",
+      const res = await fetch("/api/pen-pal-exchange", {
+        method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...(displayName.trim() ? { display_name: displayName.trim() } : {}),
-          ...(bioHtml.trim() ? { bio_html: bioHtml.trim() } : {}),
-          ...(pronouns.trim() ? { pronouns: pronouns.trim() } : {}),
-          ...(status.trim() ? { profile_status: status.trim() } : {}),
-          ...(theme !== "default" ? { profile_theme: theme } : {}),
-          ...(avatarConfig ? { avatar_config: avatarConfig } : {}),
-          // `settings` is merged server-side, so omitting a key leaves any
-          // existing value untouched rather than clearing it.
-          //
-          // guidelines_accepted is only written once the person has actually
-          // read to the end of the book and agreed. Both skip paths used to
-          // write it unconditionally, so the single record of consent said
-          // "accepted" for people who never saw a word of it.
-          settings: {
-            ...(markOnboarded ? { onboarded: true } : {}),
-            ...(guidelinesAccepted ? { guidelines_accepted: true } : {}),
-          },
-        }),
+        body: JSON.stringify({}),
       });
-
-      if (!profileRes.ok) {
-        const data = await profileRes.json();
-        setError(data.error ?? "Could not save profile");
-        setSaving(false);
-        return false;
-      }
-
-      setSaving(false);
-      return true;
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) setExchange(data.matched ? "introduced" : "waiting");
+      else setExchange(data.code === "waiting" ? "waiting" : "hidden");
     } catch {
-      setError("Network error — please try again");
-      setSaving(false);
-      return false;
+      setExchange("offer");
     }
   }
 
-  async function handleFinishAndProceed() {
-    const saved = await saveProfile();
-    if (saved) {
-      setStep(TOTAL_STEPS - 1); // the first-page screen
-    }
-  }
+  // ---- What the scene shows ----------------------------------------------
 
-  // Skip moves one page forward, never to the end. "Skip for now" and
-  // "Skip all" used to finish onboarding outright from any page, so someone
-  // who only meant "not this question" never saw the guidelines, the ways to
-  // support Inkwell, or the writers to follow. Everything they've entered is
-  // still saved when they finish (or before a checkout).
-  function skipStep() {
-    // On the first page Next is disabled while the username is invalid or
-    // taken; skipping it keeps the one they already have instead of saving a
-    // half-typed name at the end.
-    if (step === 0) setUsername(currentUsernameRef.current);
-    nextStep();
-  }
+  const neighbours: Neighbour[] = useMemo(() => {
+    if (step !== "people" && step !== "lamps" && step !== "home") return [];
+    return (writers ?? []).slice(0, 4).map((w) => ({
+      name: w.display_name ?? w.username,
+      avatarUrl: w.avatar_url,
+      followed: followed.has(w.id),
+    }));
+  }, [writers, followed, step]);
 
-  // Clear any error when moving between steps so e.g. a checkout failure on
-  // the tier screen doesn't keep showing on every later step.
-  const skipTierStep = getSite().selfHosted;
-  function nextStep() {
-    let next = step + 1;
-    if (skipTierStep && next === TIER_STEP) next++;
-    if (next <= TOTAL_STEPS - 1) { setError(""); setStep(next); }
-  }
-  function prevStep() {
-    let prev = step - 1;
-    if (skipTierStep && prev === TIER_STEP) prev--;
-    if (prev >= 0) { setError(""); setStep(prev); }
-  }
+  const order = SETUP_STEPS.indexOf(step);
+  const past = (s: SetupStep) => order > SETUP_STEPS.indexOf(s);
+  const lit = step !== "arrive" && (displayName.trim().length > 0 || past("name"));
+  const prompt = useMemo(() => firstPage(interests, reasons), [interests, reasons]);
+  const pointers = useMemo(
+    () => thingsToTry(interests, reasons, { cameForChart, selfHosted: site.selfHosted }),
+    [interests, reasons, cameForChart, site.selfHosted]
+  );
+  const shownName = displayName.trim() || username;
+  const canName = handleState !== "taken" && handleState !== "invalid" && handleState !== "checking" && !!username;
 
-  const canProceedStep0 = !username.trim() || (username.length >= 3 && usernameAvailable !== false);
+  // ---- Render ------------------------------------------------------------
 
-  const inputClass = "w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent)]";
-  const inputStyle = { borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" };
+  const head = (title: string, lede?: React.ReactNode) => (
+    <Head key={step} kicker={KICKERS[step]} title={title}>{lede}</Head>
+  );
 
-  return (
-    <div className="min-h-screen flex items-center justify-center px-4"
-      style={{ background: "var(--background)", color: "var(--foreground)" }}>
-      <div className={`w-full ${step === 4 ? "max-w-4xl" : step === 5 ? "max-w-2xl" : "max-w-md"}`} style={{ transition: "max-width 0.3s ease" }}>
-        {/* Logo */}
-        <div className="text-center mb-6">
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <SiteLogo className="h-11 w-auto" />
-          </div>
-          <h1 className="text-2xl font-semibold mb-2"
-            style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}>
-            {`Welcome to ${getSite().name}`}
-          </h1>
-          {/* One text node, keyed by step. Nine sibling `{step === n && "..."}`
-              text nodes crashed the page under browser translation. */}
-          <p key={step} className="text-sm" style={{ color: "var(--muted)" }}>
-            {STEP_SUBTITLES[step] ?? ""}
-          </p>
-        </div>
-
-        {step < TOTAL_STEPS - 1 && (
-          skipTierStep
-            ? <StepDots current={step > TIER_STEP ? step - 1 : step} total={TOTAL_STEPS - 2} />
-            : <StepDots current={step} total={TOTAL_STEPS - 1} />
-        )}
-
-        <div className="rounded-2xl border p-6"
-          style={{ borderColor: "var(--border)", background: "var(--surface)" }}>
-
-          {/* Step 1: Username & Display Name */}
-          {step === 0 && (
-            <div className="flex flex-col gap-5">
-              {cameForChart && (
-                <p className="text-sm text-center rounded-xl px-4 py-3" style={{ background: "var(--background)", color: "var(--muted)" }}>
-                  Your birth chart is waiting at the end of setup. This takes a few minutes, and you can skip most of it.
-                </p>
-              )}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium uppercase tracking-wide" style={{ color: "var(--muted)" }}>
-                  Username
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm" style={{ color: "var(--muted)" }}>@</span>
-                  <input
-                    type="text"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))}
-                    placeholder="your_username"
-                    maxLength={30}
-                    className={`${inputClass} pl-7`}
-                    style={inputStyle}
-                  />
-                  {username.length >= 3 && (
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs">
-                      {checkingUsername ? (
-                        <span style={{ color: "var(--muted)" }}>checking...</span>
-                      ) : usernameAvailable === true ? (
-                        <span style={{ color: "var(--success)" }}>available</span>
-                      ) : usernameAvailable === false ? (
-                        <span style={{ color: "var(--danger)" }}>taken</span>
-                      ) : null}
-                    </span>
-                  )}
-                </div>
-                <p className="text-xs" style={{ color: "var(--muted)" }}>
-                  3-30 characters, letters, numbers, and underscores only
-                </p>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium uppercase tracking-wide" style={{ color: "var(--muted)" }}>
-                  Display Name
-                </label>
-                <input
-                  type="text"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="How you want to be known"
-                  maxLength={100}
-                  className={inputClass}
-                  style={inputStyle}
-                />
-              </div>
-
-              <div className="flex flex-col gap-2 pt-1">
-                <label className="text-xs font-medium uppercase tracking-wide" style={{ color: "var(--muted)" }}>
-                  How did you find Inkwell? <span className="normal-case tracking-normal font-normal">(optional)</span>
-                </label>
-                <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="How did you find Inkwell?">
-                  {HEARD_FROM_OPTIONS.map((o) => {
-                    const selected = heardFrom === o.id;
-                    return (
-                      <button
-                        key={o.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={selected}
-                        onClick={() => {
-                          setHeardFrom(o.id);
-                          // Record the choice straight away, "Something else"
-                          // included. The detail box below only saves on blur,
-                          // so an "other" that was picked but never typed into
-                          // — or typed into and submitted without blurring —
-                          // was lost completely.
-                          saveHeardFrom(o.id, o.id === "other" ? heardFromDetail : "");
-                        }}
-                        className="rounded-full border px-3 py-1 text-xs transition-colors"
-                        style={{
-                          borderColor: selected ? "var(--accent)" : "var(--border)",
-                          background: selected ? "var(--accent-light)" : "transparent",
-                          color: selected ? "var(--accent)" : "var(--foreground)",
-                        }}
-                      >
-                        {o.label}
-                      </button>
-                    );
-                  })}
-                </div>
-                {heardFrom === "other" && (
-                  <input
-                    type="text"
-                    value={heardFromDetail}
-                    onChange={(e) => setHeardFromDetail(e.target.value)}
-                    onBlur={() => saveHeardFrom("other", heardFromDetail)}
-                    placeholder="Where? (a podcast, a newsletter, a person…)"
-                    maxLength={200}
-                    className={inputClass}
-                    style={inputStyle}
-                  />
-                )}
-                <p className="text-xs" style={{ color: "var(--muted)" }}>
-                  Helps a small team know where to spend its time. Only admins see it.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Step 2: Photo & Pronouns */}
-          {step === 1 && (
-            <div className="flex flex-col gap-5">
-              <div>
-                <label className="block text-xs font-medium uppercase tracking-wide mb-3" style={{ color: "var(--muted)" }}>
-                  Avatar
-                </label>
-
-                {/* Upload / Build toggle */}
-                <div className="flex justify-center gap-1 mb-4 p-0.5 rounded-lg" style={{ background: "var(--border)" }}>
-                  <button
-                    type="button"
-                    onClick={() => setAvatarMode("upload")}
-                    className="flex-1 text-sm font-medium py-1.5 px-3 rounded-md transition-all"
-                    style={{
-                      background: avatarMode === "upload" ? "var(--surface)" : "transparent",
-                      color: avatarMode === "upload" ? "var(--foreground)" : "var(--muted)",
-                      boxShadow: avatarMode === "upload" ? "0 1px 2px rgba(0,0,0,0.08)" : "none",
-                    }}
-                  >
-                    Upload photo
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAvatarMode("build")}
-                    className="flex-1 text-sm font-medium py-1.5 px-3 rounded-md transition-all"
-                    style={{
-                      background: avatarMode === "build" ? "var(--surface)" : "transparent",
-                      color: avatarMode === "build" ? "var(--foreground)" : "var(--muted)",
-                      boxShadow: avatarMode === "build" ? "0 1px 2px rgba(0,0,0,0.08)" : "none",
-                    }}
-                  >
-                    Build avatar
-                  </button>
-                </div>
-
-                {avatarMode === "upload" && (
-                  <div className="flex flex-col items-center gap-3">
-                    <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
-                      <AvatarWithFrame url={avatarDataUri} name={displayName || username || "?"} size={96} />
-                      <div className="absolute inset-0 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                        style={{ background: "rgba(0,0,0,0.5)" }}>
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white"
-                          strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-                          <circle cx="12" cy="13" r="4"/>
-                        </svg>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      disabled={uploading}
-                      className="text-sm font-medium px-4 py-1.5 rounded-lg border transition-colors disabled:opacity-50"
-                      style={{ borderColor: "var(--accent)", color: "var(--accent)" }}>
-                      {uploading ? "Processing..." : avatarDataUri ? "Change avatar" : "Choose avatar"}
-                    </button>
-                    {avatarDataUri && (
-                      <button
-                        type="button"
-                        onClick={() => setAvatarDataUri(null)}
-                        className="text-xs"
-                        style={{ color: "var(--muted)" }}>
-                        Remove
-                      </button>
-                    )}
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/png,image/jpeg,image/gif,image/webp"
-                      onChange={handleAvatarSelect}
-                      className="hidden"
-                    />
-                    <p className="text-xs text-center" style={{ color: "var(--muted)" }}>
-                      Any size works — it will be cropped and resized automatically
-                    </p>
-                  </div>
-                )}
-
-                {avatarMode === "build" && (
-                  <>
-                    <AvatarBuilder
-                      compact
-                      initialConfig={avatarConfig}
-                      photoUrl={null}
-                      displayName={displayName || username || "?"}
-                      onSave={async (config, renderedDataUri) => {
-                        setAvatarConfig(config);
-                        setAvatarDataUri(renderedDataUri);
-                      }}
-                    />
-                    <p className="avatar-builder-attribution">
-                      Hand-drawn for Inkwell. Pick a head, some eyes and a prop
-                      &mdash; or hit Randomize until one feels like you.
-                    </p>
-                  </>
-                )}
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium uppercase tracking-wide" style={{ color: "var(--muted)" }}>
-                  Pronouns <span className="normal-case font-normal">(optional)</span>
-                </label>
-                <input
-                  type="text"
-                  value={pronouns}
-                  onChange={(e) => setPronouns(e.target.value)}
-                  placeholder="e.g. she/her, they/them, he/him"
-                  maxLength={40}
-                  className={inputClass}
-                  style={inputStyle}
-                />
-              </div>
-            </div>
-          )}
-
-          {/* Step 3: Bio & Status */}
-          {step === 2 && (
-            <div className="flex flex-col gap-5">
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium uppercase tracking-wide" style={{ color: "var(--muted)" }}>
-                  Bio <span className="normal-case font-normal">(optional)</span>
-                </label>
-                <BioEditor
-                  content={bioHtml}
-                  onChange={setBioHtml}
-                  placeholder="Tell people about yourself..."
-                  compact
-                />
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium uppercase tracking-wide" style={{ color: "var(--muted)" }}>
-                  Status <span className="normal-case font-normal">(optional)</span>
-                </label>
-                <input
-                  type="text"
-                  value={status}
-                  onChange={(e) => setStatus(e.target.value)}
-                  placeholder="What are you up to? e.g. reading Dune, listening to Radiohead"
-                  maxLength={280}
-                  className={inputClass}
-                  style={inputStyle}
-                />
-                <p className="text-xs" style={{ color: "var(--muted)" }}>
-                  Shows on your profile like an away message
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Step 4: Theme */}
-          {step === 3 && (
-            <div className="flex flex-col gap-4">
-              <label className="block text-xs font-medium uppercase tracking-wide" style={{ color: "var(--muted)" }}>
-                Choose a theme for your profile
-              </label>
-              <div className="grid grid-cols-2 gap-3">
-                {PROFILE_THEMES.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setTheme(t.id)}
-                    className="rounded-xl border p-3 text-left transition-all"
-                    style={{
-                      borderColor: theme === t.id ? "var(--accent)" : "var(--border)",
-                      borderWidth: theme === t.id ? 2 : 1,
-                      background: "var(--background)",
-                    }}>
-                    <div className="h-8 rounded-lg mb-2" style={{ background: t.preview }} />
-                    <p className="text-sm font-medium">{t.name}</p>
-                    <p className="text-xs" style={{ color: "var(--muted)" }}>{t.description}</p>
-                  </button>
-                ))}
-              </div>
-              <p className="text-xs text-center" style={{ color: "var(--muted)" }}>
-                You can customize colors, fonts, and more in Settings later
-              </p>
-            </div>
-          )}
-
-          {/* Step 5: Community Guidelines Book */}
-          {step === 4 && (
-            <div className="flex flex-col gap-3">
-              <GuidelinesBook
-                onAgree={() => {
-                  setGuidelinesAccepted(true);
-                  nextStep();
-                }}
-              />
-            </div>
-          )}
-
-          {/* Step 5: Choose Your Path — tier selection */}
-          {step === 5 && (
-            <div className="flex flex-col gap-5">
-              <h2 className="text-lg font-semibold text-center" style={{ fontFamily: "var(--font-lora, Georgia, serif)", fontStyle: "italic" }}>
-                Choose your path
-              </h2>
-              <p className="text-sm text-center -mt-3" style={{ color: "var(--muted)" }}>
-                Writing on Inkwell is free. It has no ads and no investors: members pay the monthly bills.
-              </p>
-
-              {/* Inside the app, Plus is bought through Google Play (store rules). */}
-              {appMode && (
-                <>
-                  <AppTierStep />
-                  <div className="flex items-center justify-between gap-4 pt-4 mt-1 border-t" style={{ borderColor: "var(--border)" }}>
-                    <button type="button" onClick={prevStep} className="text-sm transition-colors hover:underline" style={{ color: "var(--muted)" }}>
-                      Back
-                    </button>
-                    <button type="button" onClick={nextStep} className="rounded-full px-6 py-2.5 text-sm font-medium" style={{ background: "var(--accent)", color: "var(--background)" }}>
-                      Continue
-                    </button>
-                  </div>
-                </>
-              )}
-              {!appMode && (<>
-
-              {activatingSubscription && (
-                <div className="flex items-center justify-center gap-2 py-6">
-                  <svg className="animate-spin" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10" stroke="var(--border)" strokeWidth="3" />
-                    <path d="M12 2a10 10 0 0 1 10 10" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" />
-                  </svg>
-                  <p className="text-sm" style={{ color: "var(--muted)" }}>
-                    {checkoutType === "plus" ? "Activating your Plus subscription..." : checkoutType === "founding" ? "Confirming your Founding Membership..." : "Activating your Ink Donor badge..."}
-                  </p>
-                </div>
-              )}
-
-              {checkoutReturned === "canceled" && !activatingSubscription && (
-                <p className="text-sm text-center rounded-lg px-3 py-2" style={{ background: "var(--accent-light)", color: "var(--accent)" }}>
-                  No worries — you can always upgrade later from Settings.
-                </p>
-              )}
-
-              {!activatingSubscription && (
-                <>
-                  {/* Tier cards */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {/* Free tier */}
-                    <button
-                      type="button"
-                      onClick={() => { if (currentTier !== "plus" && !billingInfo.foundingNumber) setSelectedTier("free"); }}
-                      className="onboarding-tier-card rounded-xl border-2 p-4 text-left transition-all"
-                      style={{
-                        borderColor: selectedTier === "free" ? "var(--accent)" : "var(--border)",
-                        background: "var(--background)",
-                        opacity: currentTier === "plus" ? 0.5 : 1,
-                        cursor: currentTier === "plus" ? "default" : "pointer",
-                      }}
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <p className="text-sm font-semibold">Free</p>
-                        {selectedTier === "free" && (
-                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                            <circle cx="12" cy="12" r="10" fill="var(--accent)" />
-                            <path d="M8 12l3 3 5-5" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                          </svg>
-                        )}
-                      </div>
-                      <p className="text-2xl font-bold mb-3">$0<span className="text-xs font-normal" style={{ color: "var(--muted)" }}> /month</span></p>
-                      <ul className="space-y-1.5 text-xs" style={{ color: "var(--muted)" }}>
-                        {["Unlimited entries", "8 profile themes", "Newsletter (500 subs)", "RSS feed", "Per-entry privacy", "100 MB images"].map((item) => (
-                          <li key={item} className="flex gap-1.5 items-start">
-                            <span style={{ color: "var(--success)" }}>&#10003;</span>
-                            {item}
-                          </li>
-                        ))}
-                      </ul>
-                    </button>
-
-                    {/* Plus tier */}
-                    <button
-                      type="button"
-                      onClick={() => setSelectedTier("plus")}
-                      className="onboarding-tier-card rounded-xl border-2 p-4 text-left transition-all relative"
-                      style={{
-                        borderColor: selectedTier === "plus" ? "var(--accent)" : "var(--border)",
-                        background: "var(--background)",
-                      }}
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <p className="text-sm font-semibold" style={{ color: "var(--accent)" }}>
-                          {LEVEL_INFO[plusChoice(billingInfo.prices, plusLevel, plusInterval).level].name}{" "}
-                          <span className="font-normal" style={{ color: "var(--muted)" }}>&middot; Inkwell Plus</span>
-                        </p>
-                        {(selectedTier === "plus" || currentTier === "plus") && (
-                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                            <circle cx="12" cy="12" r="10" fill="var(--accent)" />
-                            <path d="M8 12l3 3 5-5" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                          </svg>
-                        )}
-                      </div>
-                      <p className="text-2xl font-bold mb-1">
-                        {plusPriceLabel(billingInfo.prices, plusLevel, plusInterval).replace(/ a (year|month)$/, "")}
-                        <span className="text-xs font-normal" style={{ color: "var(--muted)" }}>
-                          {plusChoice(billingInfo.prices, plusLevel, plusInterval).interval === "year" ? " /year" : " /month"}
-                        </span>
-                      </p>
-                      <p className="text-xs mb-2" style={{ color: "var(--muted)" }}>Keeps Inkwell running</p>
-                      {currentTier === "plus" && (
-                        <p className="text-xs font-medium mb-2" style={{ color: "var(--accent)" }}>Active</p>
-                      )}
-                      <ul className="space-y-1.5 text-xs" style={{ color: "var(--muted)" }}>
-                        {["Everything in Free", ...PLUS_POINTS.map((p) => p.title)].map((item) => (
-                          <li key={item} className="flex gap-1.5 items-start">
-                            <span style={{ color: "var(--accent)" }}>&#10003;</span>
-                            {item}
-                          </li>
-                        ))}
-                      </ul>
-                    </button>
-                  </div>
-
-                  {/* How often and how much */}
-                  {selectedTier === "plus" && currentTier !== "plus" && (
-                    <div className="flex flex-col gap-2">
-                      <MembershipPicker
-                        prices={billingInfo.prices}
-                        level={plusLevel}
-                        interval={plusInterval}
-                        onLevel={setPlusLevel}
-                        onInterval={setPlusInterval}
-                      />
-                      {bills && billsLine(bills.cost, bills.covered) && (
-                        <p className="membership-bills">{billsLine(bills.cost, bills.covered)}</p>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Founding Member */}
-                  {billingInfo.founding && (billingInfo.founding.remaining > 0 || billingInfo.foundingNumber) && currentTier !== "plus" || billingInfo.foundingNumber ? (
-                    <button
-                      type="button"
-                      onClick={() => { if (!billingInfo.foundingNumber) setSelectedTier("founding"); }}
-                      className="onboarding-tier-card rounded-xl border-2 p-4 text-left transition-all"
-                      style={{
-                        borderColor: selectedTier === "founding" || billingInfo.foundingNumber ? "var(--accent)" : "var(--border)",
-                        background: "var(--background)",
-                      }}
-                    >
-                      <div className="flex items-center justify-between gap-3 mb-1">
-                        <p className="text-sm font-semibold" style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}>
-                          {billingInfo.foundingNumber ? `Founding Member #${billingInfo.foundingNumber}` : "Founding Member"}
-                        </p>
-                        <span className="text-xs whitespace-nowrap" style={{ color: "var(--accent)" }}>
-                          {billingInfo.foundingNumber
-                            ? "Thank you"
-                            : `$${(billingInfo.founding?.price_cents ?? 14900) / 100} once · ${billingInfo.founding?.remaining} of ${billingInfo.founding?.cap} left`}
-                        </span>
-                      </div>
-                      {!billingInfo.foundingNumber && foundingPriceNote(billingInfo.founding) && (
-                        <p className="text-xs font-medium mb-1" style={{ color: "var(--accent)" }}>
-                          {foundingPriceNote(billingInfo.founding)}
-                        </p>
-                      )}
-                      <p className="text-xs" style={{ color: "var(--muted)" }}>
-                        Inkwell is run by one person. Pay once to help fund it and get Plus for as long as Inkwell runs,
-                        plus a numbered badge.
-                      </p>
-                    </button>
-                  ) : null}
-                  {billingInfo.founding && !billingInfo.foundingNumber && currentTier !== "plus" && billingInfo.founding.remaining > 0 && (
-                    <p className="text-xs text-center -mt-2" style={{ color: "var(--muted)" }}>
-                      <a href="/transparency" target="_blank" rel="noopener noreferrer" className="underline">
-                        See what Inkwell costs to run
-                      </a>
-                    </p>
-                  )}
-
-                  {/* Action buttons */}
-                  <div className="flex items-center justify-between gap-4 pt-4 mt-1 border-t" style={{ borderColor: "var(--border)" }}>
-                    <button type="button" onClick={prevStep}
-                      className="text-sm transition-colors hover:underline"
-                      style={{ color: "var(--muted)" }}>
-                      Back
-                    </button>
-
-                    <div className="flex items-center gap-3">
-                      {/* Not now: carry on without choosing, still on the free plan */}
-                      <button type="button" onClick={nextStep}
-                        className="text-xs transition-colors hover:underline"
-                        style={{ color: "var(--muted)" }}>
-                        Not now
-                      </button>
-
-                      {/* If nothing to checkout, just continue */}
-                      {((selectedTier === "free" || currentTier === "plus") && (!selectedDonorAmount || currentDonorStatus === "active")) ? (
-                        <button
-                          type="button"
-                          onClick={nextStep}
-                          className="rounded-full px-6 py-2.5 text-sm font-medium transition-opacity"
-                          style={{ background: "var(--accent)", color: "#fff" }}>
-                          Continue
-                        </button>
-                      ) : selectedTier === "plus" && currentTier !== "plus" ? (
-                        <div className="flex flex-col items-end gap-1">
-                          <button
-                            type="button"
-                            onClick={() => handleTierCheckout()}
-                            disabled={checkoutLoading}
-                            className="rounded-full px-6 py-2.5 text-sm font-medium transition-opacity disabled:opacity-40"
-                            style={{ background: "var(--accent)", color: "#fff" }}>
-                            {checkoutLoading ? "Loading..." : `Become a member — ${plusPriceLabel(billingInfo.prices, plusLevel, plusInterval)}`}
-                          </button>
-                          {billingInfo.trialEligible && (
-                            <button
-                              type="button"
-                              onClick={() => handleTierCheckout({ useTrial: true })}
-                              disabled={checkoutLoading}
-                              className="text-xs hover:underline disabled:opacity-40"
-                              style={{ color: "var(--muted)" }}>
-                              or try Plus free for {billingInfo.trialDays} days first
-                            </button>
-                          )}
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => handleTierCheckout()}
-                          disabled={checkoutLoading}
-                          className="rounded-full px-6 py-2.5 text-sm font-medium transition-opacity disabled:opacity-40"
-                          style={{ background: "var(--accent)", color: "#fff" }}>
-                          {checkoutLoading ? "Loading..." : "Continue to checkout"}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </>
-              )}
-              </>)}
-            </div>
-          )}
-
-          {/* Step 6: Discover writers (was step 5) */}
-          {step === 6 && (
-            <div className="flex flex-col gap-3">
-              {loadingSuggested ? (
-                <div className="flex items-center justify-center py-8">
-                  <p className="text-sm" style={{ color: "var(--muted)" }}>Finding writers…</p>
-                </div>
-              ) : suggestedUsers.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-8 gap-2 text-center">
-                  <p className="text-sm" style={{ color: "var(--muted)" }}>
-                    No writers to suggest yet — you can discover people from the Explore page.
-                  </p>
-                </div>
-              ) : (
-                <>
-                  <p className="text-xs" style={{ color: "var(--muted)" }}>
-                    Follow writers and their public entries arrive in your Feed right away. When they accept, you&apos;re pen pals. You can always find more on Explore.
-                  </p>
-                  {followNote && (
-                    <div
-                      role="alert"
-                      className="rounded-xl border p-3 text-sm flex flex-col gap-2"
-                      style={{ borderColor: "var(--border)", background: "var(--surface)" }}
-                    >
-                      <p>{followNote.message}</p>
-                      {followNote.code === "bio_required" && (
-                        <button
-                          type="button"
-                          onClick={() => { setFollowNote(null); setError(""); setStep(2); }}
-                          className="self-start text-sm font-medium underline"
-                          style={{ color: "var(--accent)" }}
-                        >
-                          Write a few words about yourself
-                        </button>
-                      )}
-                    </div>
-                  )}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {suggestedUsers.map((u) => {
-                      const followed = followedIds.has(u.id);
-                      const inFlight = followingIds.has(u.id);
-                      return (
-                        <div
-                          key={u.id}
-                          className={`flex flex-col items-center gap-2 rounded-xl border p-4 text-center${u.brought_you ? " sm:col-span-2" : ""}`}
-                          style={{ borderColor: u.brought_you ? "var(--accent)" : "var(--border)", background: "var(--background)" }}
-                        >
-                          {u.brought_you && (
-                            <p className="text-xs font-medium" style={{ color: "var(--accent)" }}>
-                              You came here reading {u.display_name ?? u.username}
-                            </p>
-                          )}
-                          <AvatarWithFrame
-                            url={u.avatar_url}
-                            name={u.display_name ?? u.username}
-                            size={56}
-                            frame={u.avatar_frame}
-                            animation={u.avatar_animation}
-                            subscriptionTier={u.subscription_tier}
-                          />
-                          <div className="min-w-0 w-full">
-                            <p className="text-sm font-medium truncate">
-                              {u.display_name ?? u.username}
-                            </p>
-                            <p className="text-xs truncate" style={{ color: "var(--muted)" }}>
-                              @{u.username}
-                            </p>
-                            {u.bio && (
-                              <p className="text-xs mt-1" style={{ color: "var(--muted)", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
-                                {u.bio}
-                              </p>
-                            )}
-                            {u.entry_count > 0 && (
-                              <p className="text-xs mt-1.5" style={{ color: "var(--accent)" }}>
-                                {u.entry_count} {u.entry_count === 1 ? "entry" : "entries"}
-                                {u.ink_count > 0 && <> · {u.ink_count} {u.ink_count === 1 ? "ink" : "inks"}</>}
-                              </p>
-                            )}
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => handleFollowToggle(u)}
-                            disabled={followed || inFlight}
-                            className="rounded-full px-4 py-1.5 text-xs font-medium border transition-all disabled:opacity-60 w-full"
-                            style={
-                              followed
-                                ? { borderColor: "var(--border)", color: "var(--muted)", background: "var(--background)" }
-                                : { borderColor: "var(--accent)", color: "#fff", background: "var(--accent)" }
-                            }
-                          >
-                            {inFlight ? "…" : followed ? "Following ✓" : "Follow"}
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </>
-              )}
-            </div>
-          )}
-
-          {/* Last step: a first page to start on. Setup used to end on a menu
-              that put Explore first and writing second, and most people who
-              finished it never wrote anything (2026-11 production check: of
-              148 who finished in five months, 94 never published, and 52 of
-              the 54 who did published within a week). */}
-          {step === TOTAL_STEPS - 1 && (
-            <div className="flex flex-col gap-4">
-              {cameForChart && (
-                <div className="welcome-first-page">
-                  <p className="text-sm text-center mb-3" style={{ color: "var(--muted)" }}>
-                    You came to make your birth chart, and it is ready for you now.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      document.cookie = `${FOR_COOKIE}=; path=/; max-age=0`;
-                      router.push("/chart");
-                    }}
-                    className="w-full rounded-full px-6 py-2.5 text-sm font-medium"
-                    style={{ background: "var(--accent)", color: "var(--background)" }}
-                  >
-                    Make your birth chart
-                  </button>
-                </div>
-              )}
-              <p className="text-sm text-center" style={{ color: "var(--muted)" }}>
-                {cameForChart
-                  ? "Or begin with your journal. It is ready too, and the only thing missing is something in it."
-                  : "Your journal is ready. The only thing missing is something in it."}
-              </p>
-              <div className="welcome-first-page">
-                <button
-                  type="button"
-                  onClick={() => router.push("/editor")}
-                  className="w-full rounded-full px-6 py-2.5 text-sm font-medium"
-                  style={cameForChart ? { border: "1px solid var(--border)", color: "var(--foreground)" } : { background: "var(--accent)", color: "#fff" }}
-                >
-                  Start with a blank page
-                </button>
-                <p className="text-xs text-center mt-2 mb-4" style={{ color: "var(--muted)" }}>
-                  A few lines is plenty. Only you can see it until you press Publish,
-                  and you choose who can read it.
-                </p>
-                <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--accent)" }}>
-                  Or start from a prompt
-                </p>
-                <div className="flex flex-col gap-2">
-                  {FIRST_ENTRY_PROMPTS.slice(0, 3).map((p, i) => (
-                    <button
-                      key={p.title}
-                      type="button"
-                      className="welcome-prompt"
-                      onClick={() => router.push(`/editor?prompt=welcome&n=${i}`)}
-                    >
-                      <span className="welcome-prompt-title">{p.title}</span>
-                      <span className="welcome-prompt-text">{p.prompt}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <p className="text-xs text-center" style={{ color: "var(--muted)" }}>
-                Not now?{" "}
-                <button type="button" onClick={() => router.push("/explore")} className="underline">Look around Explore</button>
-                {" · "}
-                <button type="button" onClick={() => router.push(`/${username || "feed"}`)} className="underline">See your page</button>
-                {" · "}
-                <button type="button" onClick={() => router.push("/guide")} className="underline">How Inkwell works</button>
-              </p>
-            </div>
-          )}
-
-          {error && (
-            <p className="text-sm mt-4" style={{ color: "var(--danger)" }}>{error}</p>
-          )}
-
-          {/* Navigation — hidden on the guidelines, the tier step and the first-page screen */}
-          {step !== 4 && step !== 5 && step !== TOTAL_STEPS - 1 && (
-            <div className="flex items-center justify-between gap-4 pt-5 mt-5 border-t" style={{ borderColor: "var(--border)" }}>
-              <div>
-                {step === 0 ? (
-                  <span />
-                ) : (
-                  <button type="button" onClick={prevStep}
-                    className="text-sm transition-colors hover:underline"
-                    style={{ color: "var(--muted)" }}>
-                    Back
-                  </button>
-                )}
-              </div>
-
-              <div className="flex items-center gap-3">
-                {step < TOTAL_STEPS - 2 && (
-                  <button type="button" onClick={skipStep}
-                    className="text-xs transition-colors hover:underline"
-                    style={{ color: "var(--muted)" }}>
-                    Skip
-                  </button>
-                )}
-                {step === TOTAL_STEPS - 2 ? (
-                  <button
-                    type="button"
-                    onClick={handleFinishAndProceed}
-                    disabled={saving}
-                    className="rounded-full px-6 py-2.5 text-sm font-medium transition-opacity disabled:opacity-40"
-                    style={{ background: "var(--accent)", color: "#fff" }}>
-                    {saving ? "Saving..." : "Finish setup"}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={nextStep}
-                    disabled={!canProceedStep0 && step === 0}
-                    className="rounded-full px-6 py-2.5 text-sm font-medium transition-opacity disabled:opacity-40"
-                    style={{ background: "var(--accent)", color: "#fff" }}>
-                    Next
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
+  const foot = (opts: { next: string; disabled?: boolean; skip?: string | null; onNext?: () => void; back?: boolean }) => (
+    <div className={styles.foot}>
+      {opts.back === false ? <span /> : <button type="button" className={styles.quiet} onClick={back}>Back</button>}
+      <div className={styles.footRight}>
+        {opts.skip && <button type="button" className={styles.quiet} onClick={skip}>{opts.skip}</button>}
+        <button type="button" className={styles.next} onClick={opts.onNext ?? forward} disabled={opts.disabled || working}>
+          {working ? "Saving…" : opts.next}
+        </button>
       </div>
     </div>
   );
-}
 
-/** Onboarding's Plus choice inside the app: the store's purchase panel (Google Play or the App Store). */
-function AppTierStep() {
-  const [status, setStatus] = useState<AppPlusStatus | null>(null);
-  const load = useCallback(() => {
-    fetch("/api/billing/status")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => d?.data && setStatus(d.data))
-      .catch(() => {});
-  }, []);
-  useEffect(load, [load]);
-  return <AppPlusPanel status={status} onChanged={load} compact />;
+  return (
+    <div ref={shellRef} data-welcome className={`${styles.shell} ${hand.variable} ${step === "arrive" ? styles.slow : ""}`}>
+      {size && (
+        <Scene
+          step={step}
+          arrival={arrival}
+          size={size}
+          free={free}
+          name={step === "arrive" ? "" : shownName}
+          lit={lit}
+          avatarUrl={past("interests") ? avatarUrl : null}
+          interests={step === "arrive" || step === "name" ? [] : interests}
+          themeId={painted || step === "walls" ? themeId : null}
+          rules={agreed && past("rules") ? "agreed" : step === "rules" ? (agreed ? "agreed" : "pinned") : "none"}
+          wrote={!!posted}
+          sent={posted?.kind === "published"}
+          neighbours={neighbours}
+          doorOpen={step === "home"}
+          still={still}
+        />
+      )}
+      <div className={styles.brand}><SiteLogo className={styles.brandLogo} /></div>
+
+      {!loaded && <p className={styles.loading}>Finding your street…</p>}
+
+      {loaded && step === "arrive" && (
+        <div className={styles.arrival} onClick={() => setArrival(2)}>
+          <p key={arrival} className={styles.arrivalLine}>
+            {arrival === 0
+              ? (site.selfHosted ? "Somewhere on the internet, there’s a quiet street." : "Somewhere on the internet, there’s a street with no ads on it.")
+              : arrival === 1
+                ? "People keep journals here, write each other letters, and leave the porch light on."
+                : <>One house is still dark. <em>It&rsquo;s yours.</em></>}
+          </p>
+          <div className={styles.arrivalActions}>
+            {arrival === 2 ? (
+              <>
+                <button type="button" className={styles.enter} onClick={(e) => { e.stopPropagation(); mark("name"); void patchMe({ settings: { onboarding_step: reachedRef.current } }); show("name"); }}>
+                  Move in
+                </button>
+                <p className={styles.arrivalSub} style={{ margin: 0 }}>About two minutes. You can skip most of it.</p>
+              </>
+            ) : (
+              <button type="button" className={styles.skipIntro} onClick={(e) => { e.stopPropagation(); setArrival(2); }}>
+                Skip
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {loaded && step !== "arrive" && (
+        <div ref={cardRef} className={`${styles.card} ${step === "lamps" ? styles.cardWide : ""}`} role="region" aria-label="Setting up your account">
+          <div className={styles.progress} role="progressbar" aria-label="Setup" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progressOf(steps, step) * 100)}>
+            <div className={styles.progressFill} style={{ width: `${progressOf(steps, step) * 100}%` }} />
+          </div>
+
+          {step === "name" && (
+            <>
+              <div key="name" className={styles.body}>
+                {head("First, a name for the mailbox", cameForChart
+                  ? "Your birth chart is waiting at the end. This takes about two minutes."
+                  : "This is how people here will know you. You can change it later.")}
+                <NameStep
+                  displayName={displayName}
+                  onDisplayName={setDisplayName}
+                  username={username}
+                  onUsername={setUsername}
+                  handleState={handleState}
+                  host={site.host}
+                  heardFrom={heardFrom}
+                  heardFromDetail={heardFromDetail}
+                  onHeardFrom={(id, detail) => {
+                    setHeardFrom(id);
+                    setHeardFromDetail(detail);
+                    // Saved the moment it's picked, so it counts even if they leave.
+                    if (id) void patchMe({ heard_from: id, heard_from_detail: id === "other" ? detail.trim().slice(0, 200) : "" });
+                  }}
+                />
+                {error && <p className={styles.error} role="alert">{error}</p>}
+              </div>
+              {foot({ next: "Next", disabled: !canName, back: false })}
+            </>
+          )}
+
+          {step === "interests" && (
+            <>
+              <div key="interests" className={styles.body}>
+                {head(`What should we unpack${displayName.trim() ? `, ${displayName.trim().split(/\s+/)[0]}` : ""}?`, "Tap whatever fits. Watch the house.")}
+                <InterestsStep
+                  reasons={reasons}
+                  interests={interests}
+                  onReason={(id) => setReasons((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]))}
+                  onInterest={(id) =>
+                    setInterests((list) =>
+                      list.includes(id) ? list.filter((x) => x !== id) : list.length >= MAX_INTERESTS ? list : [...list, id]
+                    )
+                  }
+                />
+              </div>
+              {foot({ next: interests.length + reasons.length ? "Next" : "Skip" })}
+            </>
+          )}
+
+          {step === "face" && (
+            <>
+              <div key="face" className={styles.body}>
+                {head("A face for the window", "A photo, or an alien drawn in ink. Roll until one feels like you.")}
+                <FaceStep
+                  name={shownName}
+                  avatarUrl={avatarUrl}
+                  avatarConfig={avatarConfig}
+                  onAvatar={(uri, config) => {
+                    setAvatarUrl(uri);
+                    setAvatarConfig(config);
+                    avatarDirtyRef.current = !!uri;
+                  }}
+                  about={about}
+                  aboutSuggestion={suggestAbout(interests)}
+                  onAbout={setAbout}
+                  pronouns={pronouns}
+                  onPronouns={setPronouns}
+                />
+              </div>
+              {foot({ next: "Next" })}
+            </>
+          )}
+
+          {step === "walls" && (
+            <>
+              <div key="walls" className={styles.body}>
+                {head("Now paint it", "This is your page: the one place here that looks the way you want. There's much more to move around later.")}
+                <WallsStep
+                  preview={
+                    <PagePreview
+                      host={site.host}
+                      username={username}
+                      name={shownName}
+                      avatarUrl={avatarUrl}
+                      status={status}
+                      about={about}
+                      themeId={themeId}
+                      pattern={pattern}
+                    />
+                  }
+                  themeId={themeId}
+                  onTheme={(id) => { setThemeId(id); setPainted(true); }}
+                  pattern={pattern}
+                  onPattern={setPattern}
+                  status={status}
+                  onStatus={setStatus}
+                />
+              </div>
+              {foot({ next: "Next" })}
+            </>
+          )}
+
+          {step === "rules" && (
+            <>
+              <div key="rules" className={styles.body}>
+                {head("The house rules", `${site.name} stays a good place because the people in it agree to a few things.`)}
+                <RulesStep />
+                {error && <p className={styles.error} role="alert">{error}</p>}
+              </div>
+              {foot({ next: agreed ? "Next" : "I agree" })}
+            </>
+          )}
+
+          {step === "page" && (
+            <>
+              <div key="page" className={styles.body}>
+                {head(posted ? "The chimney's going" : "Write the first page", posted ? undefined : "Start right here. A few lines is plenty, and a page with something on it is what makes this place yours.")}
+                <PageStep
+                  prompt={prompt}
+                  title={pageTitle}
+                  onTitle={(v) => { titleTouchedRef.current = true; setPageTitle(v); }}
+                  text={pageText}
+                  onText={setPageText}
+                  privacy={pagePrivacy}
+                  onPrivacy={(p) => { privacyTouchedRef.current = true; setPagePrivacy(p); }}
+                  posted={posted}
+                />
+                {!posted && pageText.trim() && (
+                  <button type="button" className={styles.linkish} onClick={() => post("draft")} disabled={working}>
+                    Keep it as a draft instead
+                  </button>
+                )}
+                {error && <p className={styles.error} role="alert">{error}</p>}
+              </div>
+              {posted
+                ? foot({ next: "Next" })
+                : foot({
+                    next: pagePrivacy === "public" ? "Publish it" : "Save it",
+                    disabled: !pageText.trim(),
+                    onNext: () => post("publish"),
+                    skip: "Not yet",
+                  })}
+            </>
+          )}
+
+          {step === "people" && (
+            <>
+              <div key="people" className={styles.body}>
+                {head("Meet the street", "Follow someone and their public entries come to your Feed. If they follow back, you're pen pals and can write each other letters.")}
+                <PeopleStep
+                  writers={writers}
+                  followed={followed}
+                  busy={followBusy}
+                  onFollow={follow}
+                  followNote={followNote}
+                  aboutSuggestion={about || suggestAbout(interests)}
+                  onAbout={saveAboutThenFollow}
+                  exchange={exchange}
+                  onExchange={askForPenPal}
+                  inviteUrl={inviteUrl}
+                />
+              </div>
+              {foot({ next: "Next" })}
+            </>
+          )}
+
+          {step === "lamps" && (
+            <MembershipStep
+              key="lamps"
+              appMode={appMode}
+              initialTier={plan}
+              currentTier={tier}
+              checkout={checkout}
+              beforeCheckout={() => saveAll({ next: "lamps" })}
+              onBack={back}
+              onDone={forward}
+              head={head("Who keeps the lamps lit", `Writing on ${site.name} is free. It has no ads and no investors: the people who live here pay the bills.`)}
+            />
+          )}
+
+          {step === "home" && (
+            <>
+              <div key="home" className={styles.body}>
+                {head(`Welcome home${displayName.trim() ? `, ${displayName.trim().split(/\s+/)[0]}` : ""}`, `Your page is at ${site.host}/${savedUsernameRef.current || username}. The door's open.`)}
+                <HomeStep pointers={pointers} />
+              </div>
+              <div className={styles.homeFoot}>
+                {cameForChart ? (
+                  <button type="button" className={styles.next} onClick={() => { clearCookie(FOR_COOKIE); window.location.href = "/chart"; }}>
+                    Make your birth chart
+                  </button>
+                ) : (
+                  <button type="button" className={styles.next} onClick={() => { window.location.href = `/${savedUsernameRef.current || username}`; }}>
+                    Go to my page
+                  </button>
+                )}
+                <button type="button" className={styles.nextGhost} onClick={() => { window.location.href = "/feed"; }}>
+                  See what people are writing
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
 }

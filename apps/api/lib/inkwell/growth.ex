@@ -341,9 +341,57 @@ defmodule Inkwell.Growth do
         |> Enum.map(& &1.user.heard_from_detail)
         |> Enum.reject(&is_nil/1)
         |> Enum.take(50),
+      setup: setup_funnel(rows),
       recent: rows |> Enum.take(100) |> Enum.map(&render_recent/1)
     }
   end
+
+  @setup_labels %{
+    "arrive" => "Opened setup",
+    "name" => "Name",
+    "interests" => "Interests",
+    "face" => "Picture and a line about them",
+    "walls" => "Theme",
+    "rules" => "House rules",
+    "page" => "First page",
+    "people" => "People to meet",
+    "lamps" => "Membership",
+    "home" => "Finished"
+  }
+
+  # How far people got through setup: for each screen, how many reached it and
+  # how many stopped there. Only accounts that went through the setup that
+  # records its screens (since it shipped) are counted.
+  defp setup_funnel(rows) do
+    steps = Inkwell.Interests.steps()
+    index = steps |> Enum.with_index() |> Map.new()
+
+    furthest =
+      rows
+      |> Enum.map(fn r -> {index[setup_step(r.user)], r.onboarded} end)
+      |> Enum.reject(fn {i, _} -> is_nil(i) end)
+
+    %{
+      people: length(furthest),
+      steps:
+        Enum.map(steps, fn step ->
+          i = index[step]
+
+          %{
+            step: step,
+            label: Map.get(@setup_labels, step, step),
+            reached: Enum.count(furthest, fn {at, _} -> at >= i end),
+            stopped: Enum.count(furthest, fn {at, done} -> at == i and not done end)
+          }
+        end)
+    }
+  end
+
+  defp setup_step(%User{settings: %{"onboarding_step" => step}}) when is_binary(step), do: step
+  defp setup_step(_), do: nil
+
+  @doc false
+  def setup_label(step), do: Map.get(@setup_labels, step)
 
   defp row(u, wrote) do
     %{
@@ -513,6 +561,7 @@ defmodule Inkwell.Growth do
       fediverse_login: fediverse_login?(u),
       limited: u.moderation_state == "limited",
       onboarded: r.onboarded,
+      setup_step: setup_label(setup_step(u)),
       wrote: r.wrote,
       trial: r.trial,
       paying: r.paying

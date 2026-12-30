@@ -219,6 +219,8 @@ defmodule Inkwell.Usage.Catalog do
       sql: "SELECT user_id AS uid, inserted_at AS at FROM blocked_remote_actors"},
     %{key: "decline_bot_follows", label: "Turning bot accounts away", group: "community", how: :state,
       sql: "SELECT id AS uid FROM users WHERE settings->>'decline_bot_follows' = 'true'"},
+    %{key: "setup_interests", label: "Interests picked during setup", group: "discovery", how: :state,
+      sql: "SELECT id AS uid FROM users WHERE jsonb_typeof(settings->'interests') = 'array' AND settings->'interests' <> '[]'::jsonb"},
     %{key: "birth_chart", label: "Birth chart made", group: "page", how: :state,
       sql: "SELECT user_id AS uid FROM birth_charts"},
     %{key: "birth_chart_shared", label: "Birth chart card shown to others", group: "page", how: :state,
@@ -275,6 +277,7 @@ defmodule Inkwell.Usage.Catalog do
     "calling_cards" => ~D[2026-12-17],
     "calling_cards_off" => ~D[2026-12-17],
     "drawings" => ~D[2026-12-22],
+    "setup_interests" => ~D[2026-12-30],
     "birth_chart" => ~D[2026-12-29],
     "birth_chart_shared" => ~D[2026-12-29],
     "chart_film_share" => ~D[2026-12-29]

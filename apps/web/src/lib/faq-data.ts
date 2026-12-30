@@ -54,7 +54,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: "setup-profile",
     question: "How do I set up my profile?",
     answer:
-      'After signing in, you\'ll go through a short onboarding wizard where you can set your username, upload an avatar, write a bio, and choose a theme. You can always change these later in <a href="/settings">Settings</a>.',
+      'After signing in, you\'ll move in: about two minutes of setup where you choose a name and address, say what you\'re into, pick a picture and a theme, agree to the house rules, and can write a first page. Most of it can be skipped, and you can change all of it later in <a href="/settings">Settings</a>.',
     category: "account",
   },
   {

@@ -18,6 +18,16 @@ export interface WhatsNewItem {
 
 export const WHATS_NEW: WhatsNewItem[] = [
   {
+    id: "2026-12-30-moving-in",
+    date: "2026-12-30",
+    title: "A new welcome for new members",
+    body: "Joining Inkwell is now moving in. There\u2019s a street at dusk with one dark house on it, and it becomes yours as you answer: your name goes on the mailbox, the lights come on, the things you\u2019re into turn up around it, and the theme you pick paints it. New members can write their first page right there, and are shown writers who share their interests. It also remembers where someone stopped, so nobody has to start again.",
+    howTo: "Already a member? You can walk through it too, and pick your interests while you\u2019re there. Nothing changes unless you change it.",
+    href: "/welcome?again=1",
+    cta: "See the new welcome",
+    tag: "Profile",
+  },
+  {
     id: "2026-12-22-page-patterns",
     date: "2026-12-22",
     title: "Background patterns for your page",

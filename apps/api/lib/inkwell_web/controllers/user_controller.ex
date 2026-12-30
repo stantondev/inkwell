@@ -204,7 +204,7 @@ defmodule InkwellWeb.UserController do
         nil -> allowed
         new_settings when is_map(new_settings) ->
           merged = Map.merge(user.settings || %{}, new_settings)
-          merged = merged |> sanitize_redacted_words() |> sanitize_pinned_settings() |> sanitize_mood_theme() |> sanitize_site_look() |> sanitize_feed_seen_at() |> sanitize_listenbrainz_username() |> sanitize_listenbrainz_on_profile() |> sanitize_seasonal_decorations() |> sanitize_calling_cards() |> sanitize_entry_page() |> sanitize_decline_bot_follows() |> sanitize_reading_digest_disabled() |> sanitize_hide_astrology()
+          merged = merged |> sanitize_redacted_words() |> sanitize_pinned_settings() |> sanitize_mood_theme() |> sanitize_site_look() |> sanitize_feed_seen_at() |> sanitize_listenbrainz_username() |> sanitize_listenbrainz_on_profile() |> sanitize_seasonal_decorations() |> sanitize_calling_cards() |> sanitize_entry_page() |> sanitize_decline_bot_follows() |> sanitize_reading_digest_disabled() |> sanitize_hide_astrology() |> sanitize_setup_answers()
           Map.put(allowed, "settings", merged)
         _ -> allowed
       end
@@ -274,9 +274,32 @@ defmodule InkwellWeb.UserController do
   end
 
   # GET /api/discover/writers — recently active public writers (authenticated)
+  #
+  # ?interests=a,b (or the member's saved ones) puts writers who share one
+  # first and says which (`shared`); ?limit= trims the list (setup shows 8).
   def suggested(conn, params) do
     user = conn.assigns.current_user
-    results = Accounts.list_suggested_users(user.id)
+
+    interests =
+      case Inkwell.Interests.parse(params["interests"]) do
+        [] -> Inkwell.Interests.of(user)
+        list -> list
+      end
+
+    limit =
+      case Integer.parse(to_string(params["limit"])) do
+        {n, _} when n in 1..12 -> n
+        _ -> 12
+      end
+
+    # With interests, look at a wider pool so a match further down can rise.
+    pool = if interests == [], do: 12, else: 30
+
+    results =
+      user.id
+      |> Accounts.list_suggested_users(pool)
+      |> Inkwell.Interests.rank(interests)
+      |> Enum.take(limit)
 
     # ?first=<username>: the writer whose shared post brought this person here
     # goes first, marked so onboarding can say so.
@@ -307,7 +330,10 @@ defmodule InkwellWeb.UserController do
       avatar_animation: u.avatar_animation,
       subscription_tier: Inkwell.SelfHosted.effective_tier(u),
       entry_count: ec,
-      ink_count: ic || 0
+      ink_count: ic || 0,
+      # Interests this writer shares with the reader (setup's people screen).
+      shared: Map.get(r, :shared, []),
+      new_here: DateTime.diff(DateTime.utc_now(), u.inserted_at, :day) < 30
     }
   end
 
@@ -821,6 +847,27 @@ defmodule InkwellWeb.UserController do
   # Calling cards when the pointer rests on a name: on unless false.
   defp sanitize_hide_astrology(%{"hide_astrology" => true} = settings), do: settings
   defp sanitize_hide_astrology(settings), do: Map.delete(settings, "hide_astrology")
+
+  # Setup (/welcome): what the member is into, what they came for, and the
+  # furthest screen they reached. Only known ids are kept.
+  defp sanitize_setup_answers(settings) do
+    settings
+    |> clean_setup_list("interests", &Inkwell.Interests.clean/1)
+    |> clean_setup_list("here_for", &Inkwell.Interests.clean_here_for/1)
+    |> then(fn s ->
+      case Map.get(s, "onboarding_step") do
+        nil -> s
+        step -> if Inkwell.Interests.step?(step), do: s, else: Map.delete(s, "onboarding_step")
+      end
+    end)
+  end
+
+  defp clean_setup_list(settings, key, clean) do
+    case Map.get(settings, key) do
+      nil -> settings
+      value -> Map.put(settings, key, clean.(value))
+    end
+  end
 
   defp sanitize_calling_cards(%{"calling_cards" => v} = settings) when is_boolean(v), do: settings
   defp sanitize_calling_cards(settings), do: Map.delete(settings, "calling_cards")

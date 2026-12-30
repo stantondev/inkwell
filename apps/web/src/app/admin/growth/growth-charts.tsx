@@ -308,3 +308,32 @@ export function JourneyBars({ totals }: {
     </ul>
   );
 }
+
+export interface SetupFunnel {
+  people: number;
+  steps: { step: string; label: string; reached: number; stopped: number }[];
+}
+
+/** How far people got through setup, screen by screen, and where they stopped. */
+export function SetupBars({ setup }: { setup: SetupFunnel }) {
+  const max = Math.max(1, setup.people);
+  const worst = Math.max(0, ...setup.steps.filter((s) => s.step !== "home").map((s) => s.stopped));
+  return (
+    <ul className="gr-journey">
+      {setup.steps.map((s) => (
+        <li key={s.step} title={`${s.reached} of ${setup.people} got this far`}>
+          <span className="gr-journey-label">{s.label}</span>
+          <span className="gr-journey-bar" aria-hidden>
+            <span style={{ width: `${(s.reached / max) * 100}%` }} />
+          </span>
+          <span className="gr-journey-num">
+            <strong>{s.reached}</strong>
+            {s.stopped > 0 && s.step !== "home" && (
+              <span style={s.stopped === worst && worst > 1 ? { color: "var(--danger)" } : undefined}> · {s.stopped} stopped here</span>
+            )}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
