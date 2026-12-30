@@ -74,6 +74,8 @@ for path in / /login /get-started /explore /about /help /help/faq /roadmap /road
   check "page $path" 200 "$WEB$path"
 done
 check "signed-out /feed → login"  307 "$WEB/feed"
+check_body "signed-out /chart is the welcome page" "$WEB/chart" "What does your sky say"
+check "chart link preview picture" 200 "$WEB/api/og/chart"
 check "signed-out /settings → login" 307 "$WEB/settings/top-friends"
 check_body "profile /$USER_HANDLE" "$WEB/$USER_HANDLE" "$USER_HANDLE"
 check "unknown profile is 404" 404 "$WEB/this-user-should-not-exist-$RANDOM$RANDOM"

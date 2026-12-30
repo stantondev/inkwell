@@ -55,6 +55,11 @@ export default function GetStartedPage() {
     }
     // "Keep reading <writer> → Join free" on a shared post: onboarding
     // suggests that writer first (see /api/discover/writers?first=).
+    // "Make your birth chart" on the signed-out /chart page: setup ends on the chart instead of a blank page.
+    if (params.get("for") === "chart") {
+      document.cookie = `inkwell_for=chart; path=/; max-age=${30 * 86400}; SameSite=Lax`;
+      setForChart(true);
+    }
     const follow = params.get("follow");
     if (follow && /^[A-Za-z0-9_]{1,30}$/.test(follow)) {
       document.cookie = `inkwell_follow=${follow}; path=/; max-age=${30 * 86400}; SameSite=Lax`;
@@ -62,6 +67,7 @@ export default function GetStartedPage() {
   }, []);
 
   const [step, setStep] = useState<Step>("enter_email");
+  const [forChart, setForChart] = useState(false);
   const [email, setEmail] = useState("");
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [ageConfirmed, setAgeConfirmed] = useState(false);
@@ -197,10 +203,12 @@ export default function GetStartedPage() {
             <div className="mb-6 text-center">
               <h1 className="text-2xl font-semibold mb-1"
                 style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}>
-                Start your journal
+                {forChart ? "Make your birth chart" : "Start your journal"}
               </h1>
               <p className="text-sm" style={{ color: "var(--muted)" }}>
-                Write freely. Customize wildly. Connect openly.
+                {forChart
+                  ? "Your chart lives in a free Inkwell journal. Join with your email, set up in a few minutes, and your chart is waiting at the end."
+                  : "Write freely. Customize wildly. Connect openly."}
               </p>
             </div>
 

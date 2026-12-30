@@ -172,7 +172,11 @@ export class SkyScene {
   /** Where the centre of the view sits down the canvas (0 top, 1 bottom). */
   readonly horizonLine: number;
 
-  constructor(chart: StoredChart, options: { horizonLine?: number } = {}) {
+  /** What the spot in the middle is called: "you", or the place for a sample sky. */
+  readonly here: string;
+
+  constructor(chart: StoredChart, options: { horizonLine?: number; here?: string } = {}) {
+    this.here = options.here ?? "you";
     this.chart = chart;
     this.horizonLine = options.horizonLine ?? 0.52;
     this.hasHorizon = chart.asc != null;
@@ -552,7 +556,7 @@ export class SkyScene {
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
       ctx.fillStyle = "rgba(220, 235, 255, 0.75)";
-      ctx.fillText("you", p.x, p.y + r + 4);
+      ctx.fillText(this.here, p.x, p.y + r + 4);
     }
   }
 

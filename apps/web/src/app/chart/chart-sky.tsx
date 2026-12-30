@@ -45,14 +45,17 @@ interface Props {
   caption: { title: string; sub: string; text: string } | null;
   /** Change this number to open the sky full screen (the film does, when it ends). */
   enterSignal?: number;
+  /** For a sky that isn't the reader's own (the sample on the welcome page): what to call its moment. */
+  sample?: { heading: string; moment: string; start: string; here: string };
 }
 
 const easeOut = (t: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 /** The chart as a sky to turn, step into and run forward through time. */
-export function ChartSky({ chart, selected, onSelect, born, marks, jump, caption, enterSignal = 0 }: Props) {
-  const scene = useMemo(() => new SkyScene(chart), [chart]);
+export function ChartSky({ chart, selected, onSelect, born, marks, jump, caption, enterSignal = 0, sample }: Props) {
+  const here = sample?.here;
+  const scene = useMemo(() => new SkyScene(chart, here ? { here } : {}), [chart, here]);
   const home = useMemo<Camera>(
     () => (scene.hasHorizon ? { yaw: 0.62, pitch: 0.3, dist: 3.7 } : { yaw: 0.2, pitch: 0.72, dist: 3.95 }),
     [scene]
@@ -98,6 +101,8 @@ export function ChartSky({ chart, selected, onSelect, born, marks, jump, caption
   });
 
   const fmt = useMemo(() => new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }), []);
+  const sampleSky = !!sample;
+  const momentWords = sample?.moment ?? "The moment you were born";
 
   const showTime = useCallback(() => {
     const s = st.current;
@@ -105,11 +110,12 @@ export function ChartSky({ chart, selected, onSelect, born, marks, jump, caption
     const t = s.time ?? bornMs;
     if (sliderRef.current) sliderRef.current.value = String(t);
     if (dateRef.current) {
+      const years = Math.max(0, Math.floor((t - bornMs) / YEAR));
       dateRef.current.textContent = s.time == null
-        ? "The moment you were born"
-        : `${fmt.format(new Date(t))} · age ${Math.max(0, Math.floor((t - bornMs) / YEAR))}`;
+        ? momentWords
+        : `${fmt.format(new Date(t))} · ${sampleSky ? `${years} ${years === 1 ? "year" : "years"} on` : `age ${years}`}`;
     }
-  }, [bornMs, fmt]);
+  }, [bornMs, fmt, momentWords, sampleSky]);
 
   const setTime = useCallback((t: number | null) => {
     const s = st.current;
@@ -517,15 +523,15 @@ export function ChartSky({ chart, selected, onSelect, born, marks, jump, caption
         data-inside={immersive ? "1" : "0"}
         tabIndex={0}
         role="img"
-        aria-label="Your birth chart as a sky you can turn. The planets are listed with their readings below."
+        aria-label={sample ? "A sample birth chart as a sky you can turn." : "Your birth chart as a sky you can turn. The planets are listed with their readings below."}
       />
 
       <div className={styles.skyTop}>
         <div className={styles.skyTitle}>
-          <strong>{travelling ? "The sky moving over your chart" : scene.hasHorizon ? "The sky when you were born" : "Your planets around the zodiac"}</strong>
+          <strong>{travelling ? (sample ? "The sky moving over this chart" : "The sky moving over your chart") : sample ? sample.heading : scene.hasHorizon ? "The sky when you were born" : "Your planets around the zodiac"}</strong>
           <span>
             {travelling
-              ? "Ringed planets are where they stand on this date. Beams show where they touch your chart."
+              ? `Ringed planets are where they stand on this date. Beams show where they touch ${sample ? "the" : "your"} chart.`
               : scene.hasHorizon
                 ? "Above the ground is what was overhead. Under it is what was below the horizon."
                 : "Add a birth time to see the horizon and the houses."}
@@ -565,7 +571,7 @@ export function ChartSky({ chart, selected, onSelect, born, marks, jump, caption
             {chips.map((chip) => (
               <li key={`${chip.mover}${chip.type}${chip.target}`} style={{ borderColor: NATURE_COLOR[chip.nature] }}>
                 <i style={{ background: NATURE_COLOR[chip.nature] }} />
-                {NAMES[chip.mover]} {CONTACT[chip.type]} your {NAMES[chip.target]}
+                {NAMES[chip.mover]} {CONTACT[chip.type]} {sample ? "its" : "your"} {NAMES[chip.target]}
                 <small>{chip.orb < 0.25 ? "exact" : `${chip.orb.toFixed(1)}°`}</small>
               </li>
             ))}
@@ -574,7 +580,7 @@ export function ChartSky({ chart, selected, onSelect, born, marks, jump, caption
 
         {bornMs != null && endMs != null && (
           <div className={styles.skyTime}>
-            <button type="button" className={styles.skyPlay} onClick={togglePlay} aria-label={playing ? "Pause" : "Play your life forward"}>
+            <button type="button" className={styles.skyPlay} onClick={togglePlay} aria-label={playing ? "Pause" : sample ? "Play the years forward" : "Play your life forward"}>
               {playing ? (
                 <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor" /></svg>
               ) : (
@@ -606,9 +612,9 @@ export function ChartSky({ chart, selected, onSelect, born, marks, jump, caption
                 onInput={(e) => { stop(); st.current.warp = null; st.current.drift = false; setTouched(true); setTime(Number((e.target as HTMLInputElement).value)); }}
               />
             </div>
-            <span ref={dateRef} className={styles.skyDate}>The moment you were born</span>
+            <span ref={dateRef} className={styles.skyDate}>{momentWords}</span>
             <div className={styles.skyJumps}>
-              <button type="button" onClick={() => travelTo(bornMs)} disabled={!travelling}>Birth</button>
+              <button type="button" onClick={() => travelTo(bornMs)} disabled={!travelling}>{sample?.start ?? "Birth"}</button>
               <button type="button" onClick={() => travelTo(Date.now())}>Today</button>
               <button type="button" onClick={() => setSpeed((v) => (v + 1) % SPEEDS.length)} title={`Speed: ${SPEEDS[speed].label}`}>
                 {SPEEDS[speed].short}

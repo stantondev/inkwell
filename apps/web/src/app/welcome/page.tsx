@@ -64,6 +64,8 @@ type SuggestedUser = {
 };
 
 const FOLLOW_COOKIE = "inkwell_follow";
+/** Set by /get-started?for=chart: this person joined to make a birth chart. */
+const FOR_COOKIE = "inkwell_for";
 
 function broughtByUsername(): string | null {
   const c = document.cookie.split("; ").find((x) => x.startsWith(`${FOLLOW_COOKIE}=`));
@@ -171,11 +173,13 @@ export default function WelcomePage() {
 
   // General
   const [saving, setSaving] = useState(false);
+  const [cameForChart, setCameForChart] = useState(false);
   const [error, setError] = useState("");
   const [loaded, setLoaded] = useState(false);
 
   // Pre-fill fields from existing user data (e.g. fediverse-derived username)
   useEffect(() => {
+    setCameForChart(document.cookie.split("; ").includes(`${FOR_COOKIE}=chart`));
     // Read plan cookie (set by get-started page)
     try {
       const planCookie = document.cookie.split("; ").find((c) => c.startsWith("inkwell_plan="));
@@ -725,6 +729,11 @@ export default function WelcomePage() {
           {/* Step 1: Username & Display Name */}
           {step === 0 && (
             <div className="flex flex-col gap-5">
+              {cameForChart && (
+                <p className="text-sm text-center rounded-xl px-4 py-3" style={{ background: "var(--background)", color: "var(--muted)" }}>
+                  Your birth chart is waiting at the end of setup. This takes a few minutes, and you can skip most of it.
+                </p>
+              )}
               <div className="flex flex-col gap-1.5">
                 <label className="text-xs font-medium uppercase tracking-wide" style={{ color: "var(--muted)" }}>
                   Username
@@ -1369,15 +1378,35 @@ export default function WelcomePage() {
               the 54 who did published within a week). */}
           {step === TOTAL_STEPS - 1 && (
             <div className="flex flex-col gap-4">
+              {cameForChart && (
+                <div className="welcome-first-page">
+                  <p className="text-sm text-center mb-3" style={{ color: "var(--muted)" }}>
+                    You came to make your birth chart, and it is ready for you now.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      document.cookie = `${FOR_COOKIE}=; path=/; max-age=0`;
+                      router.push("/chart");
+                    }}
+                    className="w-full rounded-full px-6 py-2.5 text-sm font-medium"
+                    style={{ background: "var(--accent)", color: "var(--background)" }}
+                  >
+                    Make your birth chart
+                  </button>
+                </div>
+              )}
               <p className="text-sm text-center" style={{ color: "var(--muted)" }}>
-                Your journal is ready. The only thing missing is something in it.
+                {cameForChart
+                  ? "Or begin with your journal. It is ready too, and the only thing missing is something in it."
+                  : "Your journal is ready. The only thing missing is something in it."}
               </p>
               <div className="welcome-first-page">
                 <button
                   type="button"
                   onClick={() => router.push("/editor")}
                   className="w-full rounded-full px-6 py-2.5 text-sm font-medium"
-                  style={{ background: "var(--accent)", color: "#fff" }}
+                  style={cameForChart ? { border: "1px solid var(--border)", color: "var(--foreground)" } : { background: "var(--accent)", color: "#fff" }}
                 >
                   Start with a blank page
                 </button>

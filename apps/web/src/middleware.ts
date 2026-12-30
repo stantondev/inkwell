@@ -14,7 +14,7 @@ import {
 // on it (a bookmark, the back button after signing out, a shared link) got
 // the whole wizard, filled it in, and only found out at "Finish setup" that
 // nothing could be saved.
-const PROTECTED = ["/feed", "/editor", "/drafts", "/admin", "/letters", "/saved", "/settings", "/manage", "/welcome", "/readers", "/preview/", "/stamp-album", "/chart"];
+const PROTECTED = ["/feed", "/editor", "/drafts", "/admin", "/letters", "/saved", "/settings", "/manage", "/welcome", "/readers", "/preview/", "/stamp-album"];
 const TOKEN_MAX_AGE = 60 * 60 * 24 * 90; // 90 days
 
 // ── Custom domain detection ─────────────────────────────────────────────────
