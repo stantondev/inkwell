@@ -27,15 +27,22 @@ export class FilmSound {
   private major = true;
   private chords: Chord[] = [];
 
+  private tap: MediaStreamAudioDestinationNode | null = null;
+
   get on() {
     return this.ctx != null;
+  }
+
+  /** The score as a stream, for recording alongside the picture. Only when started with `record`. */
+  get stream(): MediaStream | null {
+    return this.tap?.stream ?? null;
   }
 
   private hz(semis: number) {
     return this.root * Math.pow(2, semis / 12);
   }
 
-  start(sunSign: number) {
+  start(sunSign: number, options: { record?: boolean } = {}) {
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctor) return;
     const ctx = new Ctor();
@@ -50,11 +57,15 @@ export class FilmSound {
 
     const out = ctx.createGain();
     out.gain.value = 0;
-    out.gain.linearRampToValueAtTime(0.85, ctx.currentTime + 2.5);
+    out.gain.linearRampToValueAtTime(0.85, ctx.currentTime + (options.record ? 1.2 : 2.5));
     const squeeze = ctx.createDynamicsCompressor();
     squeeze.threshold.value = -16;
     squeeze.ratio.value = 3;
     out.connect(squeeze).connect(ctx.destination);
+    if (options.record) {
+      this.tap = ctx.createMediaStreamDestination();
+      squeeze.connect(this.tap);
+    }
     this.out = out;
 
     // The hall: three seconds of fading noise as an impulse response.
@@ -257,8 +268,18 @@ export class FilmSound {
     else void ctx.resume().then(() => { this.nextTime = Math.max(this.nextTime, ctx.currentTime + 0.1); });
   }
 
+  /** Lets the music die away without ending it, for the last second of a recording. */
+  fade(seconds: number) {
+    const { ctx, out } = this;
+    if (!ctx || !out) return;
+    out.gain.cancelScheduledValues(ctx.currentTime);
+    out.gain.setValueAtTime(out.gain.value, ctx.currentTime);
+    out.gain.linearRampToValueAtTime(0, ctx.currentTime + seconds);
+  }
+
   stop() {
     const { ctx, out } = this;
+    this.tap = null;
     window.clearInterval(this.timer);
     if (!ctx || !out) return;
     this.ctx = null;

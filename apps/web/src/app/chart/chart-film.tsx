@@ -18,10 +18,12 @@ interface Props {
   onClose: () => void;
   /** Close the film and open the sky full screen. */
   onExplore: () => void;
+  /** Close the film and make a video of it to share. */
+  onShare: () => void;
 }
 
 /** A short film of the chart: the same sky, a moving camera, and what stands out. */
-export function ChartFilm({ chart, reading, trio, born, onClose, onExplore }: Props) {
+export function ChartFilm({ chart, reading, trio, born, onClose, onExplore, onShare }: Props) {
   const scene = useMemo(() => new SkyScene(chart, { horizonLine: 0.44 }), [chart]);
   const shots = useMemo(() => scriptFor(chart, reading, trio, born), [chart, reading, trio, born]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -289,6 +291,7 @@ export function ChartFilm({ chart, reading, trio, born, onClose, onExplore }: Pr
           <h2 className={styles.filmName}>{trio?.name ?? "your sky"}</h2>
           <div className={styles.filmActions}>
             <button type="button" className={styles.filmPrimary} onClick={() => { sound.current?.stop(); sound.current = null; onExplore(); }}>Explore your sky, full screen</button>
+            <button type="button" className={styles.filmSecondary} onClick={() => { sound.current?.stop(); sound.current = null; onShare(); }}>Share this as a video</button>
             <button type="button" className={styles.filmSecondary} onClick={close}>Back to the chart</button>
             <button type="button" className={styles.filmSecondary} onClick={() => begin(hadSound.current)}>Watch again</button>
           </div>

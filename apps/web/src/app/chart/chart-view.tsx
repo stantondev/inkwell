@@ -16,6 +16,7 @@ import { ASPECT_KINDS, ORB_WORDS } from "@/lib/astro/words/aspects-points";
 import { TRANSIT_INTRO } from "@/lib/astro/words/transits";
 import type { Named } from "@/lib/astro/words/trios/types";
 import { ChartFilm } from "./chart-film";
+import { ChartFilmShare } from "./chart-film-share";
 import { ChartSky, type SkyMark } from "./chart-sky";
 import { ChartWheel } from "./chart-wheel";
 import type { ChartData, SaveBody } from "./chart-room";
@@ -140,6 +141,7 @@ export function ChartView({ data, username, save, remove, onRedo, fresh = false 
   const [chapters, setChapters] = useState<ChapterReading[] | null>(null);
   const [jump, setJump] = useState<{ t: number; n: number } | null>(null);
   const [enterSky, setEnterSky] = useState(0);
+  const [sharing, setSharing] = useState(false);
   const [filter, setFilter] = useState<Nature | "all">("all");
   const [allAspects, setAllAspects] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
@@ -232,6 +234,7 @@ export function ChartView({ data, username, save, remove, onRedo, fresh = false 
             <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4.5 2.5v11l9-5.5z" fill="currentColor" /></svg>
             Play your film
           </button>
+          <button type="button" className={styles.secondary} onClick={() => setSharing(true)}>Share your film</button>
           {hasPlacidus(chart) && (
             <div className={styles.segment} role="group" aria-label="House system">
               {(["placidus", "whole"] as HouseSystem[]).map((system) => (
@@ -749,8 +752,10 @@ export function ChartView({ data, username, save, remove, onRedo, fresh = false 
           born={born}
           onClose={() => setFilm(false)}
           onExplore={() => { setFilm(false); setFlat(false); setEnterSky((n) => n + 1); }}
+          onShare={() => { setFilm(false); setSharing(true); }}
         />
       )}
+      {sharing && <ChartFilmShare chart={chart} reading={reading} trio={trio} onClose={() => setSharing(false)} />}
     </article>
   );
 }

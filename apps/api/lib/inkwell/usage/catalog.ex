@@ -222,7 +222,8 @@ defmodule Inkwell.Usage.Catalog do
     %{key: "birth_chart", label: "Birth chart made", group: "page", how: :state,
       sql: "SELECT user_id AS uid FROM birth_charts"},
     %{key: "birth_chart_shared", label: "Birth chart card shown to others", group: "page", how: :state,
-      sql: "SELECT user_id AS uid FROM birth_charts WHERE visibility <> 'only_me'"}
+      sql: "SELECT user_id AS uid FROM birth_charts WHERE visibility <> 'only_me'"},
+    %{key: "chart_film_share", label: "Birth chart film made into a video to share", group: "page", how: :tracked}
   ]
 
   # `core: true` = never called a retirement candidate: the basics, and the
@@ -275,7 +276,8 @@ defmodule Inkwell.Usage.Catalog do
     "calling_cards_off" => ~D[2026-12-17],
     "drawings" => ~D[2026-12-22],
     "birth_chart" => ~D[2026-12-29],
-    "birth_chart_shared" => ~D[2026-12-29]
+    "birth_chart_shared" => ~D[2026-12-29],
+    "chart_film_share" => ~D[2026-12-29]
   }
 
   # Tracked features start counting when tracking ships; until then they

@@ -46,6 +46,8 @@ export interface Frame {
   /** Time is racing: leave the Moon out, it only flickers. */
   fast: boolean;
   labels: boolean;
+  /** For a picture other people will see: name a lit planet in larger type and leave its degree out. */
+  plain?: boolean;
 }
 
 export interface Hit {
@@ -752,19 +754,21 @@ export class SkyScene {
           ctx.globalAlpha = 1;
         }
         if (lit || (labels && isPlanet && !dim && this.f.w > 720)) {
-          const text = lit
+          const plain = !!this.f.plain;
+          const text = lit && !plain
             ? `${NAMES[body.key]}  ${formatDegree(body.lon)} ${SIGN_NAMES[signIndex(body.lon)]}`
             : NAMES[body.key];
-          ctx.font = `${lit ? 700 : 600} ${lit ? 13 : 10.5}px ui-sans-serif, system-ui, sans-serif`;
+          ctx.font = `${lit ? 700 : 600} ${lit ? (plain ? 22 : 13) : 10.5}px ui-sans-serif, system-ui, sans-serif`;
           ctx.textAlign = "center";
           ctx.textBaseline = "bottom";
           const ty = gy - g * 0.8 - 2;
           if (lit) {
-            const tw = ctx.measureText(text).width + 16;
+            const tw = ctx.measureText(text).width + (plain ? 28 : 16);
+            const th = plain ? 34 : 22;
             ctx.globalAlpha = 0.82;
             ctx.fillStyle = "#070a1e";
             ctx.beginPath();
-            ctx.roundRect(gx - tw / 2, ty - 18, tw, 22, 11);
+            ctx.roundRect(gx - tw / 2, ty - th + 4, tw, th, th / 2);
             ctx.fill();
             ctx.globalAlpha = 1;
             ctx.fillStyle = "#ffffff";

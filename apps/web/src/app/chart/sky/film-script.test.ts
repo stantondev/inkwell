@@ -25,3 +25,27 @@ test("every shot of the film stays up long enough to read", () => {
     console.log(shots.map((s) => `${s.id} ${Math.round(s.seconds)}s`).join(", "), "= total", Math.round(shots.reduce((a, s) => a + s.seconds, 0)), "s");
   }
 });
+
+test("the cut made for sharing is short, readable and says where to make one", async () => {
+  const { shareScript, videoLength } = await import("./film-export");
+  for (const hasTime of [true, false]) {
+    const chart = calcChart({
+      utc: new Date(Date.UTC(1989, 7, 4, 14, 30)), hasTime, year: 1989, month: 8, day: 4,
+      latitude: hasTime ? 39.77 : undefined, longitude: hasTime ? -86.16 : undefined,
+    });
+    const trio = { name: "The Stage Manager", line: "A line about the three of them together, about twenty words long, give or take a few more." };
+    const shots = shareScript(readChart(chart), trio, "example.org");
+    assert.deepEqual(shots.map((s) => s.id), hasTime ? ["open", "sun", "moon", "rising", "name", "end"] : ["open", "sun", "moon", "name", "end"]);
+    const total = videoLength(shots);
+    assert.ok(total >= 25 && total <= 60, `${total}s`);
+    for (const shot of shots) {
+      // The words arrive a second or so in; after that, no faster than four words a second.
+      assert.ok(shot.seconds - 1.5 >= words(shot.text) / 4, `${shot.id}: ${words(shot.text)} words in ${shot.seconds}s`);
+      assert.ok(!/undefined|null|\d+°/.test(shot.title + shot.text), shot.id);
+    }
+    assert.equal(shots.at(-1)!.text, "example.org/chart");
+    assert.equal(shots.find((s) => s.big)!.title, trio.name);
+    // With no name written yet it still has a title.
+    assert.ok(shareScript(readChart(chart), null, "example.org").find((s) => s.big)!.title.length > 3);
+  }
+});
