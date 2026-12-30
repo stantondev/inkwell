@@ -414,7 +414,8 @@ export function ChartView({ data, username, save, remove, onRedo, fresh = false 
             <h3>Fire, earth, air and water <span className={styles.term}>elements</span></h3>
             <p className={styles.meta}>
               Each of the twelve signs belongs to one of four temperaments. Fire signs act, earth signs build, air signs
-              think and talk, water signs feel. The bars show how much of your chart sits in each.
+              think and talk, water signs feel. The bars show how much of your chart sits in each, counting your ten
+              planets, your rising sign and the top of your chart. The Sun, the Moon and the rising sign count double.
             </p>
             {portrait.elements.map((row) => (
               <div key={row.key} className={styles.bar}>

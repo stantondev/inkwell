@@ -439,6 +439,9 @@ export function balanceOf(chart: StoredChart): Balance {
     add(chart.points[key].lon, key === "sun" || key === "moon" ? 2 : 1);
   }
   if (chart.asc != null) add(chart.asc, 2);
+  // The Midheaven counts too, as most chart services count it: a chart whose only fire is a Leo
+  // Midheaven is not a chart with no fire.
+  if (chart.mc != null) add(chart.mc, 1);
   const ranked = [...ELEMENTS].sort((a, b) => elements[b] - elements[a]);
   const dominant = elements[ranked[0]] > elements[ranked[1]] ? ranked[0] : null;
   return { elements, modes, dominant };

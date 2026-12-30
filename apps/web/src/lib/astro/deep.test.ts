@@ -37,6 +37,10 @@ test("sect, shape and rulers", () => {
   assert.equal(shapeOf(parked([0, 10, 20, 30, 40, 180, 190, 200, 210, 220])).shape, "seesaw");
   assert.equal(shapeOf(parked([0, 36, 72, 108, 144, 180, 216, 252, 288, 324])).shape, "splash");
   assert.equal(shapeOf(parked([0, 25, 50, 75, 100, 125, 150, 175, 200, 230])).shape, "locomotive");
+  // One planet out in front, 50° from the rest, with a third of the sky empty behind it: a locomotive, not a bucket.
+  assert.equal(shapeOf(parked([0, 2, 45, 165, 215, 222, 223, 278, 290, 295])).shape, "locomotive");
+  // A third of the sky empty, to within a degree, still counts.
+  assert.equal(shapeOf(parked([0, 30, 60, 90, 120, 150, 180, 200, 220, 240.5])).shape, "locomotive");
   const rulers = houseRulers(chart)!;
   assert.equal(rulers.length, 12);
   assert.equal(rulers[0].ruler, "mercury"); // Virgo rising

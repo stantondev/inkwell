@@ -139,7 +139,7 @@ test("aspects, balance and formatting", () => {
   assert.ok(aspects.length > 3);
   assert.ok(aspects.every((a, i) => i === 0 || aspects[i - 1].orb <= a.orb));
   const balance = balanceOf(chart);
-  assert.equal(Object.values(balance.elements).reduce((a, b) => a + b, 0), 14);
+  assert.equal(Object.values(balance.elements).reduce((a, b) => a + b, 0), 15);
   assert.ok(chart.points.chiron);
   assert.equal(formatDegree(134.999999), "15° 00′");
   assert.equal(formatDegree(29.9999), "29° 59′");

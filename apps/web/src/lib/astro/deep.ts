@@ -47,15 +47,21 @@ export function shapeOf(chart: StoredChart): ShapeResult {
   if (biggest >= 240) return { shape: "bundle" };
   if (biggest >= 170) return { shape: "bowl", lead: leader };
 
-  // Bucket: one planet alone, well away from the rest, and the rest within about half the sky.
+  // Bucket: nine planets within half the sky, and one alone on the far side, a clear sixth of the circle
+  // from either end of them. A loner nearer than that is only the front of a locomotive.
   for (let i = 0; i < n; i++) {
     const before = gap[(i - 1 + n) % n];
     const after = gap[i];
-    if (before < 45 || after < 45) continue;
+    if (before < 60 || after < 60) continue;
     const rest = sorted.filter((_, j) => j !== i).map((s) => s.lon);
     const restGap = Math.max(...rest.map((lon, j) => norm360(rest[(j + 1) % rest.length] - lon)));
-    if (restGap >= 165) return { shape: "bucket", lead: sorted[i].p };
+    if (restGap >= 175) return { shape: "bucket", lead: sorted[i].p };
   }
+
+  // Locomotive: about a third of the sky empty and the planets strung round the rest without another
+  // wide break. Checked before the seesaw, which needs two real gaps.
+  const second = [...gap].sort((a, b) => b - a)[1];
+  if (biggest >= 105 && second <= 75) return { shape: "locomotive", lead: leader };
 
   const wide = gap.map((g, i) => ({ g, i })).filter((x) => x.g >= 60).sort((a, b) => b.g - a.g);
   if (wide.length >= 2) {
@@ -63,7 +69,7 @@ export function shapeOf(chart: StoredChart): ShapeResult {
     const between = Math.min((b.i - a.i + n) % n, (a.i - b.i + n) % n);
     if (between >= 2) return { shape: "seesaw" };
   }
-  if (biggest >= 120) return { shape: "locomotive", lead: leader };
+  if (biggest >= 105) return { shape: "locomotive", lead: leader };
   if (biggest < 65 && gap.filter((g) => g >= 20).length >= 7) return { shape: "splash" };
   return { shape: "splay" };
 }

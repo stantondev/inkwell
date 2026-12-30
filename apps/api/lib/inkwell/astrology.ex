@@ -196,7 +196,7 @@ defmodule Inkwell.Astrology do
   def sign(lon) when is_number(lon), do: Enum.at(@signs, rem(trunc(lon / 30), 12))
 
   # Same weights as the chart page (lib/astro/chart.ts balanceOf): Sun, Moon
-  # and rising sign count double. nil when two elements tie.
+  # and rising sign count double, the Midheaven once. nil when two elements tie.
   defp dominant_element(chart) do
     either = chart["either"] || %{}
 
@@ -206,6 +206,7 @@ defmodule Inkwell.Astrology do
       end
 
     weights = if is_number(chart["asc"]), do: [{chart["asc"], 2} | weights], else: weights
+    weights = if is_number(chart["mc"]), do: [{chart["mc"], 1} | weights], else: weights
 
     totals =
       Enum.reduce(weights, %{}, fn {lon, w}, acc ->
