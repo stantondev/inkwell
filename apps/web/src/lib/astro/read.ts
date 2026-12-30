@@ -145,6 +145,9 @@ export interface PatternReading {
   type: PatternKey;
   name: string;
   planets: Planet[];
+  /** For a stellium: the sign (0 to 11) or the house (1 to 12) the planets crowd into. */
+  sign?: number;
+  house?: number;
   /** The pieces of text for this shape, already free of anything said earlier. */
   texts: string[];
 }
@@ -430,7 +433,7 @@ export function readChart(chart: StoredChart): ChartReading {
       const names = pattern.planets.map((p) => nameOf(p));
       texts.push(`The same shape again, this time drawn through ${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}.`);
     }
-    return { type: pattern.type, name, planets: pattern.planets, texts };
+    return { type: pattern.type, name, planets: pattern.planets, sign: pattern.sign, house: pattern.house, texts };
   });
 
   return { points, byKey, aspects, portrait, houses, patterns };

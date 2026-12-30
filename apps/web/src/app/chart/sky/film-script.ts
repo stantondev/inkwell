@@ -3,8 +3,9 @@
  * stays up. Pure, so it can be tested without a browser.
  */
 import type { StoredChart } from "@/lib/astro/chart";
-import { sectOf } from "@/lib/astro/deep";
+import { sectOf, whyLine } from "@/lib/astro/deep";
 import type { ChartReading, ReadKey } from "@/lib/astro/read";
+import { linkBetween } from "@/lib/astro/standouts";
 import { POINT_WORDS } from "@/lib/astro/words";
 import type { Named } from "@/lib/astro/words/trios/types";
 
@@ -23,10 +24,6 @@ export interface Shot {
 const firstSentence = (text: string) => {
   const cut = text.search(/[.!?](\s|$)/);
   return cut < 0 ? text : text.slice(0, cut + 1);
-};
-const sentence = (words: string[]) => {
-  const joined = words.join(", ");
-  return joined ? `${joined[0].toUpperCase()}${joined.slice(1)}.` : "";
 };
 
 /** The shots, in order, from what this chart actually has. */
@@ -67,16 +64,16 @@ export function scriptFor(chart: StoredChart, reading: ChartReading, trio: Named
       id: "loud", seconds: 7.5, focus: s.planet,
       kicker: "The loudest voice in your chart",
       title: POINT_WORDS[s.planet].name,
-      text: `${sentence(s.reasons.slice(0, 3))} ${firstSentence(s.text)}`.trim(),
+      text: `${whyLine(s.reasons, 2)} ${firstSentence(s.text)}`.trim(),
     });
   }
   if (aspects[0]) {
     const a = aspects[0];
     shots.push({
       id: "tight", seconds: 8, focus: a.a as ReadKey,
-      kicker: `Your tightest aspect, ${a.orb < 0.1 ? "exact" : `${a.orb.toFixed(1)}° from exact`}`,
+      kicker: "The tightest link in your chart",
       title: a.title,
-      text: `${a.plain} ${firstSentence(a.text)}`,
+      text: `Between ${linkBetween(a)}. ${firstSentence(a.text)}`,
     });
   }
   const shape = patterns.find((p) => p.type !== "stellium" && p.texts.length) ?? patterns.find((p) => p.texts.length);

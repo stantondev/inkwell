@@ -5,11 +5,12 @@ import Link from "next/link";
 import { ChartCard } from "@/components/astro/chart-card";
 import { Glyph, type GlyphName } from "@/components/astro/glyph";
 import { PLANETS, SIGNS, hasPlacidus, type AspectKey, type HouseSystem } from "@/lib/astro/chart";
-import { birthMoment } from "@/lib/astro/deep";
+import { birthMoment, whyLine } from "@/lib/astro/deep";
 import {
   ORDINALS, readChapters, readChart, readTransits,
   type AspectReading, type ChapterReading, type Nature, type ReadKey, type Reading,
 } from "@/lib/astro/read";
+import { standoutsOf } from "@/lib/astro/standouts";
 import { loadTrio } from "@/lib/astro/trio";
 import { DIGNITY_WORDS, POINT_WORDS } from "@/lib/astro/words";
 import { ASPECT_KINDS, ORB_WORDS } from "@/lib/astro/words/aspects-points";
@@ -149,6 +150,7 @@ export function ChartView({ data, username, save, remove, onRedo, fresh = false 
   const reading = useMemo(() => readChart(chart), [chart]);
   const born = useMemo(() => birthMoment(chart), [chart]);
   const { points, byKey, aspects, portrait, houses, patterns } = reading;
+  const standouts = useMemo(() => standoutsOf(reading), [reading]);
   const sun = byKey.get("sun")!;
   const moon = byKey.get("moon")!;
   const rising = byKey.get("asc");
@@ -316,21 +318,18 @@ export function ChartView({ data, username, save, remove, onRedo, fresh = false 
               {portrait.blend && <p className={styles.lead}>{portrait.blend}</p>}
               <h3 className={styles.small}>What stands out</h3>
               <ul className={styles.standouts}>
-                {portrait.strongest && (
-                  <li>
-                    <button type="button" className={styles.chip} onClick={() => setSelected(portrait.strongest!.planet)}>
-                      <Glyph name={portrait.strongest.planet} size={14} /> {POINT_WORDS[portrait.strongest.planet].name}
-                    </button>{" "}
-                    is the loudest voice in your chart{portrait.strongest.reasons.length ? `: ${portrait.strongest.reasons.slice(0, 3).join(", ")}` : ""}.
+                {standouts.map((s) => (
+                  <li key={s.kind}>
+                    {s.text}{" "}
+                    {s.planet ? (
+                      <button type="button" className={styles.term} onClick={() => setSelected(s.planet!)}>
+                        <Glyph name={s.planet} size={12} /> {s.term}
+                      </button>
+                    ) : (
+                      <a className={styles.term} href={s.href}>{s.term}</a>
+                    )}
                   </li>
-                )}
-                {aspects[0] && (
-                  <li>
-                    Your tightest aspect is <a href="#aspects">{aspects[0].title}</a>, {aspects[0].orb.toFixed(1)}° from exact. {aspects[0].plain}
-                  </li>
-                )}
-                {patterns[0] && <li>You have a <a href="#patterns">{patterns[0].name.replace(/^Stellium/, "stellium")}</a>.</li>}
-                <li>The planets make a <a href="#portrait">{portrait.shape.name.toLowerCase()}</a> shape.</li>
+                ))}
               </ul>
               <p className={styles.fine}>Pick any planet in the sky to read it, or read on below.</p>
             </>
@@ -362,7 +361,7 @@ export function ChartView({ data, username, save, remove, onRedo, fresh = false 
           {portrait.strongest && (
             <div className={styles.cardBox}>
               <h3><Glyph name={portrait.strongest.planet} size={17} /> The loudest planet: {POINT_WORDS[portrait.strongest.planet].name}</h3>
-              {portrait.strongest.reasons.length > 0 && <p className={styles.meta}>Why: {portrait.strongest.reasons.join(", ")}.</p>}
+              {portrait.strongest.reasons.length > 0 && <p className={styles.meta}>Why this one? {whyLine(portrait.strongest.reasons)}</p>}
               <p>{portrait.strongest.text}</p>
               <p className={styles.fine}>
                 Next loudest:{" "}

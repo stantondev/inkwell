@@ -134,7 +134,16 @@ export function finalDispositor(chart: StoredChart): Planet | null {
 export interface Strength {
   planet: Planet;
   score: number;
+  /** Plain reasons, each written to follow "It": "sits in one of the four strongest places in a chart". */
   reasons: string[];
+}
+
+/** The reasons as one sentence: "It sits in one of the four strongest places in a chart and …". */
+export function whyLine(reasons: string[], most = reasons.length): string {
+  const use = reasons.slice(0, most);
+  if (!use.length) return "";
+  const list = use.length === 1 ? use[0] : `${use.slice(0, -1).join(", ")} and ${use[use.length - 1]}`;
+  return `It ${list}.`;
 }
 
 /** Planets ranked by how much weight they carry in the chart, with plain reasons. */
@@ -150,29 +159,35 @@ export function strengthsOf(chart: StoredChart): Strength[] {
     const reasons: string[] = [];
     const lon = chart.points[planet].lon;
     const dignity = dignityOf(planet, signIndex(lon));
-    if (dignity === "domicile") { score += 5; reasons.push("in its own sign"); }
-    if (dignity === "exaltation") { score += 4; reasons.push("exalted"); }
+    if (dignity === "domicile") { score += 5; reasons.push("is in the sign where it is most itself"); }
+    if (dignity === "exaltation") { score += 4; reasons.push("is in a sign that brings out its best"); }
 
     if (chart.asc != null && chart.mc != null) {
       const angles: [string, number][] = [
-        ["on the rising point", chart.asc], ["at the top of the chart", chart.mc],
-        ["on the setting point", chart.asc + 180], ["at the bottom of the chart", chart.mc + 180],
+        ["was rising on the horizon when you were born", chart.asc], ["was at the top of the sky when you were born", chart.mc],
+        ["was setting on the horizon when you were born", chart.asc + 180], ["was at the lowest point of the sky when you were born", chart.mc + 180],
       ];
       const hit = angles.find(([, a]) => Math.abs(arc(lon, a)) <= 8);
       if (hit) { score += hit[1] === chart.asc || hit[1] === chart.mc ? 7 : 5; reasons.push(hit[0]); }
-      else if (cusps && [1, 4, 7, 10].includes(houseOf(lon, cusps))) { score += 2; reasons.push("in an angular house"); }
+      else if (cusps && [1, 4, 7, 10].includes(houseOf(lon, cusps))) { score += 2; reasons.push("sits in one of the four strongest places in a chart"); }
     }
-    if (planet === ascRuler) { score += 5; reasons.push("rules your rising sign"); }
-    if (planet === sunRuler && planet !== "sun") { score += 3; reasons.push("rules your Sun sign"); }
-    if (planet === moonRuler && planet !== "moon") { score += 2; reasons.push("rules your Moon sign"); }
+    // Each sign has a planet said to be in charge of it; one planet can be in charge of several of yours.
+    const charges: string[] = [];
+    if (planet === ascRuler) { score += 5; charges.push("your rising sign"); }
+    if (planet === sunRuler && planet !== "sun") { score += 3; charges.push("your Sun sign"); }
+    if (planet === moonRuler && planet !== "moon") { score += 2; charges.push("your Moon sign"); }
+    if (charges.length) {
+      const signs = charges.length === 1 ? charges[0] : `${charges.slice(0, -1).join(", ")} and ${charges[charges.length - 1]}`;
+      reasons.push(`is the planet in charge of ${charges.length > 1 ? "both " : ""}${signs}`.replace("both your rising sign, ", "your rising sign, "));
+    }
     if (planet === "sun" || planet === "moon") score += 2;
 
     const mine = aspects.filter((a) => a.a === planet || a.b === planet);
     const weight = mine.reduce((sum, a) => sum + (a.orb <= 1 ? 2 : a.orb <= 3 ? 1.25 : 0.75), 0);
     score += weight;
-    if (mine.length >= 6) reasons.push(`in ${mine.length} aspects`);
+    if (mine.length >= 6) reasons.push(`is linked to ${mine.length} other planets and points`);
     const tight = mine.filter((a) => a.orb <= 1 && (a.a === "sun" || a.b === "sun" || a.a === "moon" || a.b === "moon") && planet !== "sun" && planet !== "moon");
-    if (tight.length) { score += 2; reasons.push("tightly tied to your Sun or Moon"); }
+    if (tight.length) { score += 2; reasons.push("is closely tied to your Sun or Moon"); }
     return { planet, score: Math.round(score * 10) / 10, reasons };
   });
   return out.sort((a, b) => b.score - a.score);

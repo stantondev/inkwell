@@ -19,6 +19,23 @@ interface Props {
   onClose: () => void;
 }
 
+/**
+ * Where people post a video. No website can hand a video file to another website, so on a computer each of
+ * these saves the file, copies the caption and opens the place where that site takes a new post. (On a phone
+ * the Share button does the whole job: every app that takes video is in the phone's own list.)
+ * `how` finishes the sentence "Instagram is opening in a new tab: …".
+ */
+const PLACES: { id: string; label: string; href: (caption: string) => string; how: string }[] = [
+  { id: "instagram", label: "Instagram", href: () => "https://www.instagram.com/", how: "press Create, then Post, and choose the video" },
+  { id: "facebook", label: "Facebook", href: () => "https://www.facebook.com/", how: "start a post, press Photo/video, and choose the video" },
+  { id: "tiktok", label: "TikTok", href: () => "https://www.tiktok.com/upload", how: "choose the video on the upload page" },
+  { id: "youtube", label: "YouTube", href: () => "https://www.youtube.com/upload", how: "choose the video. One this short and upright becomes a Short" },
+  { id: "threads", label: "Threads", href: (c) => `https://www.threads.com/intent/post?text=${encodeURIComponent(c)}`, how: "your caption is already in the post, so attach the video" },
+  { id: "bluesky", label: "Bluesky", href: (c) => `https://bsky.app/intent/compose?text=${encodeURIComponent(c)}`, how: "your caption is already in the post, so attach the video" },
+  { id: "x", label: "X", href: (c) => `https://x.com/intent/tweet?text=${encodeURIComponent(c)}`, how: "your caption is already in the post, so attach the video" },
+  { id: "mastodon", label: "Mastodon", href: (c) => `https://mastodonshare.com/?text=${encodeURIComponent(c)}`, how: "pick your server, then attach the video" },
+];
+
 /** The page's own serif, so the video's words match the site. */
 function videoFonts() {
   const lora = getComputedStyle(document.body).getPropertyValue("--font-lora").trim();
@@ -30,7 +47,7 @@ function videoFonts() {
 
 /** Makes the film into a video file the member can post or send. */
 export function ChartFilmShare({ chart, reading, trio, onClose }: Props) {
-  const host = getSite().host;
+  const { host, url: siteAddress } = getSite();
   const inApp = useInApp();
   const shots = useMemo(() => shareScript(reading, trio, host), [reading, trio, host]);
   const seconds = Math.round(videoLength(shots));
@@ -43,11 +60,16 @@ export function ChartFilmShare({ chart, reading, trio, onClose }: Props) {
   const [video, setVideo] = useState<{ url: string; file: File; ext: string } | null>(null);
   const [copied, setCopied] = useState(false);
   const [why, setWhy] = useState("");
+  /** The place just opened, and whether that press was the one that saved the file. */
+  const [posting, setPosting] = useState<{ label: string; how: string; saved: boolean } | null>(null);
+  const saved = useRef(false);
 
   const supported = typeof window !== "undefined" && videoType() != null;
   // Inside the app there is no way to save a file, so sharing has to be possible or there's no point making one.
   const canShareFiles = typeof navigator !== "undefined" && typeof navigator.canShare === "function";
   const caption = `${trio ? `My sky has a name: ${trio.name}. ` : ""}Find yours at ${host}/chart`;
+  // The same words with the full address, so the sites that take a caption turn it into a link.
+  const captionWithLink = `${trio ? `My sky has a name: ${trio.name}. ` : ""}Find yours at ${siteAddress}/chart`;
 
   useEffect(() => {
     const before = document.body.style.overflow;
@@ -99,6 +121,8 @@ export function ChartFilmShare({ chart, reading, trio, onClose }: Props) {
       const slug = (trio?.name ?? "my sky").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
       const file = new File([blob], `${slug}-inkwell.${ext}`, { type: blob.type });
       setVideo({ url: URL.createObjectURL(blob), file, ext });
+      saved.current = false;
+      setPosting(null);
       setPhase("done");
       trackFeature("chart_film_share");
     } catch (error) {
@@ -114,6 +138,9 @@ export function ChartFilmShare({ chart, reading, trio, onClose }: Props) {
   }
 
   const canSend = !!video && typeof navigator !== "undefined" && !!navigator.canShare?.({ files: [video.file] });
+  // A phone's Share list already holds every app that takes video. A computer's doesn't, so there the places are named.
+  const onPhone = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
+  const namePlaces = !inApp && !(onPhone && canSend);
 
   async function send() {
     if (!video) return;
@@ -122,6 +149,21 @@ export function ChartFilmShare({ chart, reading, trio, onClose }: Props) {
     } catch {
       // Closing the share sheet isn't an error.
     }
+  }
+
+  /** Runs as a place's link is followed: the file goes to Downloads (once) and the caption to the clipboard. */
+  function prepare(place: (typeof PLACES)[number]) {
+    if (!video) return;
+    void navigator.clipboard?.writeText(captionWithLink).catch(() => {});
+    const first = !saved.current;
+    if (first) {
+      const link = document.createElement("a");
+      link.href = video.url;
+      link.download = video.file.name;
+      link.click();
+      saved.current = true;
+    }
+    setPosting({ label: place.label, how: place.how, saved: first });
   }
 
   async function copy() {
@@ -182,7 +224,10 @@ export function ChartFilmShare({ chart, reading, trio, onClose }: Props) {
                   <div className={styles.shareActions}>
                     <button type="button" className={styles.filmPrimary} onClick={make}>Make my video</button>
                   </div>
-                  <p className={styles.shareFine}>It records as it plays, so it takes {seconds} seconds. Keep this window in front.</p>
+                  <p className={styles.shareFine}>
+                It records as it plays, so it takes {seconds} seconds. Keep this window in front. Then post it on Instagram,
+                Facebook, TikTok or anywhere else that takes video.
+              </p>
                 </>
               )}
             </>
@@ -206,6 +251,41 @@ export function ChartFilmShare({ chart, reading, trio, onClose }: Props) {
                 <button type="button" className={styles.filmSecondary} onClick={copy}>{copied ? "Copied" : "Copy a caption"}</button>
               </div>
               <p className={styles.shareCaption}>{caption}</p>
+              {onPhone && canSend && (
+                <p className={styles.shareFine}>
+                  Share opens your phone&apos;s own list. Instagram, Facebook, TikTok, Messages and the rest of your apps are in it.
+                </p>
+              )}
+              {namePlaces && (
+                <>
+                  <h3 className={styles.sharePlacesHead}>Post it on</h3>
+                  <div className={styles.sharePlaces}>
+                    {PLACES.map((place) => (
+                      <a
+                        key={place.id}
+                        href={place.href(captionWithLink)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.sharePlace}
+                        onClick={() => prepare(place)}
+                      >
+                        {place.label}
+                      </a>
+                    ))}
+                  </div>
+                  <p className={posting ? styles.shareNote : styles.shareFine} aria-live="polite">
+                    {posting ? (
+                      <>
+                        {posting.saved ? "The video is saved to your Downloads" : "The video is already in your Downloads"} as{" "}
+                        <strong>{video.file.name}</strong>, and the caption is copied. {posting.label} is opening in a new
+                        tab: {posting.how}.
+                      </>
+                    ) : (
+                      "Each one saves the video, copies the caption and opens that site, ready for you to add the video. No website is allowed to put a video into another site for you."
+                    )}
+                  </p>
+                </>
+              )}
               {video.ext === "webm" && (
                 <p className={styles.shareFine}>
                   This browser saves WebM video, which some apps won&apos;t accept. Safari and recent versions of Chrome save MP4.

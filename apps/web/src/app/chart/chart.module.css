@@ -487,7 +487,16 @@
 .notes .note_practice { border-left-color: var(--ch-air); }
 .notes .note_house, .notes .note_ruler { border-left-color: var(--accent); }
 .notes .note_star, .notes .note_decan, .notes .note_degree { border-left-color: var(--ch-water); }
-.standouts { margin: 0.3rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.45rem; }
+.standouts { margin: 0.3rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.75rem; }
+.standouts li { border-left: 3px solid var(--ch-faint); padding-left: 0.8rem; }
+/* The astrologer's word for it, kept out of the sentence: a small label that leads to where it's explained. */
+.term {
+  font: inherit; font-size: 0.72rem; display: inline-flex; align-items: center; gap: 0.25rem; vertical-align: 0.08em;
+  border: 1px solid var(--border); border-radius: 999px; padding: 0.05rem 0.55rem; margin-left: 0.15rem;
+  background: none; color: var(--muted); cursor: pointer; white-space: nowrap; text-decoration: none;
+}
+.standouts a.term { color: var(--muted); text-decoration: none; }
+.term:hover, .standouts a.term:hover { border-color: var(--accent); color: var(--accent); }
 .standouts a, .block a { color: var(--accent); text-underline-offset: 2px; }
 
 .tabs {
@@ -620,6 +629,13 @@
 .shareActions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.3rem; }
 .shareActions a { text-decoration: none; display: inline-flex; align-items: center; }
 .shareCaption { font-family: var(--font-lora, Georgia, serif); font-style: italic; border: 1px dashed rgba(190, 200, 255, 0.35); border-radius: 10px; padding: 0.6rem 0.8rem; }
+.sharePlacesHead { font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; color: rgba(225, 230, 255, 0.7); margin: 0.5rem 0 0; }
+.sharePlaces { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.sharePlace {
+  font-size: 0.85rem; font-weight: 600; color: #f3f4ff; text-decoration: none; cursor: pointer;
+  background: rgba(20, 26, 66, 0.6); border: 1px solid rgba(190, 200, 255, 0.3); border-radius: 999px; padding: 0.4rem 0.85rem;
+}
+.sharePlace:hover { background: rgba(50, 62, 140, 0.8); border-color: #f3d27a; }
 .shareLink, .shareClose { font: inherit; font-size: 0.85rem; color: #cfd6ff; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; align-self: flex-start; }
 .shareClose { margin-top: 0.6rem; }
 .shareFilm button:focus-visible, .shareFilm a:focus-visible { outline: 2px solid #f3d27a; outline-offset: 2px; }
