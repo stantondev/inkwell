@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   // (copies only the files needed to run into .next/standalone)
   output: "standalone",
 
+  // Turns off Next's image resizer (/_next/image answers 404). Nothing here uses
+  // next/image, and it would let anyone hand pictures to the server to decode.
+  images: { unoptimized: true },
+
   // Allow larger request bodies for avatar uploads (5MB)
   experimental: {
     serverActions: {

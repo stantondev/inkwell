@@ -13,12 +13,12 @@ import { IMAGE_SECURITY_HEADERS } from "@/lib/image-headers";
  * Pages add `?v=STAMP_ART_VERSION`, so a redrawn stamp gets a new URL.
  */
 
-type Sharp = typeof import("sharp");
+type Sharp = typeof import("sharp").default;
 let sharpPromise: Promise<Sharp | null> | null = null;
 function loadSharp(): Promise<Sharp | null> {
   if (!sharpPromise) {
     sharpPromise = import("sharp")
-      .then((m) => (m.default ?? m) as Sharp)
+      .then((m) => m.default)
       .catch(() => null);
   }
   return sharpPromise;

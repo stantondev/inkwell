@@ -9,14 +9,14 @@
  * is unavailable or the file can't be read, so callers can fall back.
  */
 
-type Sharp = typeof import("sharp");
+type Sharp = typeof import("sharp").default;
 let sharpPromise: Promise<Sharp | null> | null = null;
 
 function loadSharp(): Promise<Sharp | null> {
   if (!sharpPromise) {
     sharpPromise = import("sharp")
       .then((m) => {
-        const sharp = (m.default ?? m) as Sharp;
+        const sharp = m.default;
         // One conversion at a time on these small machines.
         sharp.concurrency(1);
         sharp.cache(false);
