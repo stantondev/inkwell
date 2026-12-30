@@ -262,7 +262,7 @@ export function ChartView({ data, username, save, remove, onRedo, fresh = false 
             <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4.5 2.5v11l9-5.5z" fill="currentColor" /></svg>
             Play your film
           </button>
-          <button type="button" className={styles.secondary} onClick={() => setSharing(true)}>Share your film</button>
+          <button type="button" className={styles.secondary} onClick={() => setSharing(true)}>Share your sky</button>
         </div>
       </header>
 
@@ -280,6 +280,7 @@ export function ChartView({ data, username, save, remove, onRedo, fresh = false 
               jump={jump}
               caption={picked ? { title: picked.title, sub: where(picked), text: picked.lead } : null}
               enterSignal={enterSky}
+              resting={sharing}
             />
           )}
           <div className={styles.viewSwitch}>

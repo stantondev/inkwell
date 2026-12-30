@@ -94,92 +94,183 @@ function spaced(ctx: CanvasRenderingContext2D, px: number) {
   (ctx as unknown as { letterSpacing?: string }).letterSpacing = `${px}px`;
 }
 
-/** The words of a shot, drawn into the picture. `t` is seconds into the shot. */
-export function drawWords(
-  ctx: CanvasRenderingContext2D, shot: ShareShot, t: number, w: number, h: number, fonts: { serif: string; sans: string }, host: string
-) {
-  const fadeOut = clamp01((shot.seconds - t) / 0.45);
-  const show = (delay: number) => Math.min(easeOut((t - delay) / 0.8), shot.end ? 1 : fadeOut);
-  const rise = (delay: number) => (1 - easeOut((t - delay) / 0.8)) * 22;
-  const gold = "#f3d27a";
+const FADE_IN = 0.8;
+const FADE_OUT = 0.45;
+const RISE = 22;
+/** A thirtieth of a second: how often the recording loop draws. */
+const FRAME_MS = 1000 / 30;
+/** The longest the recording waits for the planets' pictures before it starts. */
+const WARM_UP_MS = 1500;
 
+/** Which card is showing `t` seconds into the film, and how far into that card we are. */
+export function shotAt(shots: ShareShot[], t: number): { index: number; local: number } {
+  let index = 0;
+  let start = 0;
+  while (index < shots.length - 1 && start + shots[index].seconds <= t) start += shots[index++].seconds;
+  return { index, local: Math.max(0, t - start) };
+}
+
+/** When each part of a card's words comes in, in seconds from the card's start. The opening card is there from the first frame. */
+export function wordDelays(shot: ShareShot): { kicker: number; title: number; text: number } {
+  if (shot.id === "open") return { kicker: -FADE_IN, title: -FADE_IN, text: -FADE_IN };
+  return shot.big ? { kicker: 0.15, title: 1, text: 2.1 } : { kicker: 0.15, title: 0.4, text: 1 };
+}
+
+/**
+ * How strongly one part of a card's words shows, `t` seconds into the card: nothing until its turn, up to full
+ * over 0.8 s, held there, and away over the card's last 0.45 s (the closing card holds to the end). It depends on
+ * nothing but the film's own clock, so each part comes in once and stays, however unevenly the frames arrive.
+ */
+export function wordStrength(shot: ShareShot, delay: number, t: number): number {
+  const arriving = easeOut((t - delay) / FADE_IN);
+  return shot.end ? arriving : Math.min(arriving, clamp01((shot.seconds - t) / FADE_OUT));
+}
+
+/** One part of a card's words (the small line, the title, the lines beneath) as a picture made once. */
+interface WordLayer {
+  image: HTMLCanvasElement;
+  /** Where the picture's top goes on the frame. */
+  top: number;
+  delay: number;
+  strength: number;
+}
+
+/** A card's words, laid out and drawn once. Each frame only stamps these pictures, more or less strongly. */
+export interface CardWords {
+  shot: ShareShot;
+  layers: WordLayer[];
+  /** The site's address at the foot of the frame (not on the last card, which says it large). */
+  foot: WordLayer | null;
+}
+
+/** Room round each picture for the title's soft shadow. */
+const PAD = 44;
+
+function layer(w: number, top: number, height: number, delay: number, strength: number, paint: (ctx: CanvasRenderingContext2D, y: number) => void): WordLayer | null {
+  const image = document.createElement("canvas");
+  image.width = w;
+  image.height = Math.ceil(height) + PAD * 2;
+  const ctx = image.getContext("2d");
+  if (!ctx) return null;
+  ctx.textBaseline = "alphabetic";
+  paint(ctx, PAD);
+  return { image, top: Math.round(top) - PAD, delay, strength };
+}
+
+/**
+ * Lays a card's words out and draws them, once, onto small canvases of their own.
+ *
+ * They are not drawn straight onto the frame because Safari does not fade text that has a shadow: with
+ * `globalAlpha` at 0 it drew a new card's title and lines at full strength for one frame, and it left a title at
+ * full strength while the rest of its card faded out. Stamping a finished picture with `drawImage` fades the same
+ * in every browser, and the layout and the shadow are worked out once a card, not once a frame.
+ */
+export function prepareWords(shot: ShareShot, w: number, h: number, fonts: { serif: string; sans: string }, host: string): CardWords {
+  const measure = document.createElement("canvas").getContext("2d");
+  const layers: WordLayer[] = [];
+  if (!measure) return { shot, layers, foot: null };
+  const gold = "#f3d27a";
+  const margin = 54;
+  const width = w - margin * 2;
+  const centred = !!(shot.big || shot.end);
+  const align: CanvasTextAlign = centred ? "center" : "left";
+  const x = centred ? w / 2 : margin;
+
+  const titleSize = shot.big ? (shot.title.length > 22 ? 78 : 96) : shot.end ? 70 : 72;
+  const titleFont = `600 ${titleSize}px ${fonts.serif}`;
+  measure.font = titleFont;
+  const titleLines = wrap(measure, shot.title, width);
+  const textSize = shot.end ? 44 : 32;
+  const textFont = `${shot.end ? 600 : 400} ${textSize}px ${shot.end ? fonts.serif : fonts.sans}`;
+  measure.font = textFont;
+  const textLines = shot.text ? wrap(measure, shot.text, width) : [];
+  const titleHeight = titleLines.length * titleSize * 1.1;
+  const textHeight = textLines.length * textSize * 1.45;
+  const block = 44 + titleHeight + (textLines.length ? 26 + textHeight : 0);
+  const top = centred ? h * 0.7 - block / 2 : h - 190 - block;
+  const delays = wordDelays(shot);
+  const add = (made: WordLayer | null) => { if (made) layers.push(made); };
+
+  // The small line above.
+  add(layer(w, top - 30, 42, delays.kicker, 1, (ctx, y) => {
+    ctx.textAlign = align;
+    ctx.font = `600 23px ${fonts.sans}`;
+    spaced(ctx, 4.5);
+    ctx.fillStyle = gold;
+    ctx.fillText(shot.kicker.toUpperCase(), x, y + 30);
+  }));
+
+  // The title.
+  add(layer(w, top + 44, titleHeight + titleSize * 0.15, delays.title, 1, (ctx, y) => {
+    ctx.textAlign = align;
+    ctx.font = titleFont;
+    if (shot.big) {
+      const sheen = ctx.createLinearGradient(margin, 0, w - margin, 0);
+      sheen.addColorStop(0, "#fff6d8");
+      sheen.addColorStop(0.45, gold);
+      sheen.addColorStop(0.62, "#ffffff");
+      sheen.addColorStop(1, "#f0b86a");
+      ctx.fillStyle = sheen;
+    } else ctx.fillStyle = "#ffffff";
+    ctx.shadowColor = "rgba(0, 0, 0, 0.7)";
+    ctx.shadowBlur = 24;
+    titleLines.forEach((line, i) => ctx.fillText(line, x, y + (i + 1) * titleSize * 1.1 - titleSize * 0.2));
+  }));
+
+  // The line or two beneath.
+  if (textLines.length) {
+    add(layer(w, top + 44 + titleHeight + 26, textHeight, delays.text, shot.end ? 1 : 0.95, (ctx, y) => {
+      ctx.textAlign = align;
+      ctx.font = textFont;
+      ctx.fillStyle = shot.end ? gold : "#e6e9ff";
+      textLines.forEach((line, i) => ctx.fillText(line, x, y + (i + 1) * textSize * 1.45 - textSize * 0.4));
+    }));
+  }
+
+  // Where it came from, quietly, on every card but the last (which says it large).
+  const foot = shot.end ? null : layer(w, h - 62 - 28, 40, 0, 0.72, (ctx, y) => {
+    ctx.textAlign = "center";
+    ctx.font = `600 24px ${fonts.serif}`;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(host, w / 2, y + 28);
+  });
+  return { shot, layers, foot };
+}
+
+/** Where the dark at the foot of the picture starts, and where it is two thirds of the way to black. */
+function shadeOf(shot: ShareShot): [number, number] {
+  return shot.big || shot.end ? [0.36, 0.3] : [0.42, 0.5];
+}
+
+/**
+ * A card's words, stamped onto the frame. `t` is seconds into the card; `before` is the card it followed, so
+ * the dark behind the words slides from one card's shape to the next and doesn't jump.
+ */
+export function drawWords(ctx: CanvasRenderingContext2D, words: CardWords, t: number, w: number, h: number, before?: ShareShot) {
+  const { shot } = words;
   // Darken the foot of the picture so words read over anything.
-  const shade = ctx.createLinearGradient(0, h * (shot.big || shot.end ? 0.36 : 0.42), 0, h);
+  const [toTop, toMid] = shadeOf(shot);
+  const [fromTop, fromMid] = before ? shadeOf(before) : [toTop, toMid];
+  const settle = easeOut(t / 0.7);
+  const shade = ctx.createLinearGradient(0, h * (fromTop + (toTop - fromTop) * settle), 0, h);
   shade.addColorStop(0, "rgba(4, 5, 13, 0)");
-  shade.addColorStop(shot.big || shot.end ? 0.3 : 0.5, "rgba(4, 5, 13, 0.62)");
+  shade.addColorStop(fromMid + (toMid - fromMid) * settle, "rgba(4, 5, 13, 0.62)");
   shade.addColorStop(1, "rgba(4, 5, 13, 0.94)");
   ctx.globalAlpha = 1;
   ctx.fillStyle = shade;
   ctx.fillRect(0, 0, w, h);
 
-  const margin = 54;
-  const width = w - margin * 2;
-  const centred = !!(shot.big || shot.end);
-  ctx.textBaseline = "alphabetic";
-  ctx.textAlign = centred ? "center" : "left";
-  const x = centred ? w / 2 : margin;
-
-  const titleSize = shot.big ? (shot.title.length > 22 ? 78 : 96) : shot.end ? 70 : 72;
-  ctx.font = `600 ${titleSize}px ${fonts.serif}`;
-  const titleLines = wrap(ctx, shot.title, width);
-  const textSize = shot.end ? 44 : 32;
-  ctx.font = `${shot.end ? 600 : 400} ${textSize}px ${shot.end ? fonts.serif : fonts.sans}`;
-  const textLines = shot.text ? wrap(ctx, shot.text, width) : [];
-  const titleHeight = titleLines.length * titleSize * 1.1;
-  const textHeight = textLines.length * textSize * 1.45;
-  const block = 44 + titleHeight + (textLines.length ? 26 + textHeight : 0);
-  let y = centred ? h * 0.7 - block / 2 : h - 190 - block;
-
-  // The small line above.
-  ctx.font = `600 23px ${fonts.sans}`;
-  spaced(ctx, 4.5);
-  ctx.globalAlpha = show(0.15);
-  ctx.fillStyle = gold;
-  ctx.fillText(shot.kicker.toUpperCase(), x, y + rise(0.15));
-  spaced(ctx, 0);
-  y += 44;
-
-  // The title.
-  ctx.font = `600 ${titleSize}px ${fonts.serif}`;
-  ctx.globalAlpha = show(shot.big ? 1 : 0.4);
-  if (shot.big) {
-    const sheen = ctx.createLinearGradient(margin, 0, w - margin, 0);
-    sheen.addColorStop(0, "#fff6d8");
-    sheen.addColorStop(0.45, gold);
-    sheen.addColorStop(0.62, "#ffffff");
-    sheen.addColorStop(1, "#f0b86a");
-    ctx.fillStyle = sheen;
-  } else ctx.fillStyle = "#ffffff";
-  ctx.shadowColor = "rgba(0, 0, 0, 0.7)";
-  ctx.shadowBlur = 24;
-  for (const line of titleLines) {
-    y += titleSize * 1.1;
-    ctx.fillText(line, x, y - titleSize * 0.2 + rise(shot.big ? 1 : 0.4));
+  for (const part of words.layers) {
+    const strength = wordStrength(shot, part.delay, t) * part.strength;
+    if (strength < 0.004) continue;
+    ctx.globalAlpha = strength;
+    ctx.drawImage(part.image, 0, part.top + Math.round((1 - easeOut((t - part.delay) / FADE_IN)) * RISE));
   }
-  ctx.shadowBlur = 0;
-
-  // The line or two beneath.
-  if (textLines.length) {
-    y += 26;
-    ctx.font = `${shot.end ? 600 : 400} ${textSize}px ${shot.end ? fonts.serif : fonts.sans}`;
-    ctx.globalAlpha = show(shot.big ? 2.1 : 1) * (shot.end ? 1 : 0.95);
-    ctx.fillStyle = shot.end ? gold : "#e6e9ff";
-    for (const line of textLines) {
-      y += textSize * 1.45;
-      ctx.fillText(line, x, y - textSize * 0.4 + rise(shot.big ? 2.1 : 1));
-    }
-  }
-
-  // Where it came from, quietly, on every frame but the last (which says it large).
-  if (!shot.end) {
-    ctx.textAlign = "center";
-    ctx.font = `600 24px ${fonts.serif}`;
-    ctx.globalAlpha = 0.72;
-    ctx.fillStyle = "#ffffff";
-    ctx.fillText(host, w / 2, h - 62);
+  if (words.foot) {
+    ctx.globalAlpha = words.foot.strength;
+    ctx.drawImage(words.foot.image, 0, words.foot.top);
   }
   ctx.globalAlpha = 1;
-  ctx.textAlign = "left";
 }
 
 function cameraFor(scene: SkyScene, shot: ShareShot, index: number, t: number): Camera {
@@ -206,7 +297,7 @@ export function drawPoster(
     w: VIDEO_WIDTH, h: VIDEO_HEIGHT, cam: cameraFor(scene, shot, index, 4), clock: 4, intro: 1,
     selected: null, hover: null, time: null, fast: false, labels: false, plain: true,
   });
-  drawWords(ctx, shot, shot.seconds - 2, VIDEO_WIDTH, VIDEO_HEIGHT, fonts, host);
+  drawWords(ctx, prepareWords(shot, VIDEO_WIDTH, VIDEO_HEIGHT, fonts, host), shot.seconds - 2, VIDEO_WIDTH, VIDEO_HEIGHT);
 }
 
 export interface RecordOptions {
@@ -233,7 +324,8 @@ export function recordFilm({ canvas, chart, shots, host, fonts, sound, onProgres
     canvas.width = VIDEO_WIDTH;
     canvas.height = VIDEO_HEIGHT;
     const scene = new SkyScene(chart, { horizonLine: 0.31 });
-    const stream = canvas.captureStream(30);
+    // No rate given: the recorder takes a frame each time the picture changes, and the loop below draws 30 a second.
+    const stream = canvas.captureStream();
     for (const track of sound?.stream?.getAudioTracks() ?? []) stream.addTrack(track);
 
     let recorder: MediaRecorder;
@@ -248,18 +340,39 @@ export function recordFilm({ canvas, chart, shots, host, fonts, sound, onProgres
     recorder.onerror = () => reject(new Error("failed"));
 
     const total = videoLength(shots);
-    const starts: number[] = [];
-    shots.reduce((at, shot) => { starts.push(at); return at + shot.seconds; }, 0);
+    const cards = shots.map((shot) => prepareWords(shot, VIDEO_WIDTH, VIDEO_HEIGHT, fonts, host));
     let cam: Camera | null = null;
+    /** When the last frame was drawn, when the recording began, and how long the page has spent hidden since. */
     let last = 0;
     let begun = 0;
+    let away = 0;
+    let hiddenAt = 0;
+    let readySince = 0;
     let current = -1;
     let raf = 0;
     let faded = false;
 
+    // If the page is hidden (the phone locks, another app comes forward) nothing can be drawn. The recording and
+    // the music wait, and the film's clock leaves that time out, so it carries on from where it was.
+    const onHide = () => {
+      if (!begun) return;
+      if (document.hidden && !hiddenAt) {
+        hiddenAt = performance.now();
+        if (recorder.state === "recording") recorder.pause();
+        sound?.setPaused(true);
+      } else if (!document.hidden && hiddenAt) {
+        away += performance.now() - hiddenAt;
+        hiddenAt = 0;
+        if (recorder.state === "paused") recorder.resume();
+        sound?.setPaused(false);
+      }
+    };
+    document.addEventListener("visibilitychange", onHide);
+
     const finish = (ok: boolean) => {
       cancelAnimationFrame(raf);
       signal.removeEventListener("abort", onAbort);
+      document.removeEventListener("visibilitychange", onHide);
       recorder.onstop = () => {
         stream.getTracks().forEach((track) => { if (track.kind === "video") track.stop(); });
         if (ok) resolve({ blob: new Blob(chunks, { type: kind.mime.split(";")[0] }), ext: kind.ext });
@@ -271,27 +384,10 @@ export function recordFilm({ canvas, chart, shots, host, fonts, sound, onProgres
     const onAbort = () => finish(false);
     signal.addEventListener("abort", onAbort);
 
-    const frame = (now: number) => {
-      if (!begun) { begun = now; last = now; recorder.start(250); }
-      const t = (now - begun) / 1000;
-      const dt = Math.min(0.1, (now - last) / 1000);
-      last = now;
-      let index = 0;
-      while (index < shots.length - 1 && starts[index + 1] <= t) index++;
+    /** Draws the frame for `t` seconds into the film; `dt` is how long since the frame before. */
+    const paint = (t: number, dt: number) => {
+      const { index, local } = shotAt(shots, t);
       const shot = shots[index];
-      const local = t - starts[index];
-
-      if (index !== current) {
-        current = index;
-        if (sound?.on) {
-          if (shot.big) sound.reveal((["sun", "moon", "asc"] as ReadKey[]).flatMap((k) => longitudeFor(chart, k) ?? []));
-          else if (shot.focus) {
-            const lon = longitudeFor(chart, shot.focus);
-            if (lon != null) sound.note(lon, shot.focus === "sun" ? 1 : 2, 0.4);
-          }
-        }
-      }
-
       const target = cameraFor(scene, shot, index, local);
       if (!cam) cam = { ...target, at: [...(target.at ?? [0, 0, 0])] as [number, number, number], dist: 8, pitch: 1.05 };
       const k = 1 - Math.exp(-dt * 2.1);
@@ -309,7 +405,7 @@ export function recordFilm({ canvas, chart, shots, host, fonts, sound, onProgres
         w: VIDEO_WIDTH, h: VIDEO_HEIGHT, cam, clock: t, intro: Math.min(1, t / 3),
         selected: shot.focus, hover: null, time: null, fast: false, labels: false, plain: true,
       });
-      drawWords(ctx, shot, local, VIDEO_WIDTH, VIDEO_HEIGHT, fonts, host);
+      drawWords(ctx, cards[index], local, VIDEO_WIDTH, VIDEO_HEIGHT, shots[index - 1]);
       // Fade the whole picture out over the last half second.
       if (t > total - 0.5) {
         ctx.globalAlpha = clamp01((t - (total - 0.5)) / 0.5);
@@ -317,10 +413,44 @@ export function recordFilm({ canvas, chart, shots, host, fonts, sound, onProgres
         ctx.fillRect(0, 0, VIDEO_WIDTH, VIDEO_HEIGHT);
         ctx.globalAlpha = 1;
       }
+      return index;
+    };
+
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      if (hiddenAt) return;
+      // Thirty frames a second is all the video holds. Drawing on every refresh of the screen (up to 120 a second
+      // on a phone) only took time away from recording them.
+      if (last && now - last < FRAME_MS - 4) return;
+      if (!begun) {
+        // Before recording: show the opening frame and give the planets' pictures, which are painted in the
+        // background, a moment to finish, so the film doesn't open on a stutter.
+        if (!readySince) readySince = now;
+        paint(0, 0);
+        last = now;
+        if (scene.pending && now - readySince < WARM_UP_MS) return;
+        begun = now;
+        recorder.start(250);
+        return;
+      }
+      const t = (now - begun - away) / 1000;
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      const index = paint(t, dt);
+      if (index !== current) {
+        current = index;
+        const shot = shots[index];
+        if (sound?.on) {
+          if (shot.big) sound.reveal((["sun", "moon", "asc"] as ReadKey[]).flatMap((k) => longitudeFor(chart, k) ?? []));
+          else if (shot.focus) {
+            const lon = longitudeFor(chart, shot.focus);
+            if (lon != null) sound.note(lon, shot.focus === "sun" ? 1 : 2, 0.4);
+          }
+        }
+      }
       if (!faded && t > total - 1.3) { faded = true; sound?.fade(1.2); }
       onProgress(clamp01(t / total));
-      if (t >= total) { finish(true); return; }
-      raf = requestAnimationFrame(frame);
+      if (t >= total) finish(true);
     };
     raf = requestAnimationFrame(frame);
   });

@@ -47,13 +47,17 @@ interface Props {
   enterSignal?: number;
   /** For a sky that isn't the reader's own (the sample on the welcome page): what to call its moment. */
   sample?: { heading: string; moment: string; start: string; here: string };
+  /** Stop drawing for now: something else covers the sky and needs the phone's whole attention (the video being made). */
+  resting?: boolean;
 }
 
 const easeOut = (t: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 /** The chart as a sky to turn, step into and run forward through time. */
-export function ChartSky({ chart, selected, onSelect, born, marks, jump, caption, enterSignal = 0, sample }: Props) {
+export function ChartSky({ chart, selected, onSelect, born, marks, jump, caption, enterSignal = 0, sample, resting = false }: Props) {
+  const restingRef = useRef(resting);
+  useEffect(() => { restingRef.current = resting; }, [resting]);
   const here = sample?.here;
   const scene = useMemo(() => new SkyScene(chart, here ? { here } : {}), [chart, here]);
   const home = useMemo<Camera>(
@@ -202,7 +206,7 @@ export function ChartSky({ chart, selected, onSelect, born, marks, jump, caption
       raf = requestAnimationFrame(loop);
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      if (!s.visible || document.hidden || w < 2) return;
+      if (!s.visible || restingRef.current || document.hidden || w < 2) return;
       let moving = false;
 
       if (s.intro < 1) {

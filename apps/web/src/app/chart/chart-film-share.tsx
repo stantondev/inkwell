@@ -110,7 +110,11 @@ export function ChartFilmShare({ chart, reading, trio, onClose }: Props) {
     setPhase("making");
     setVideo(null);
     const fonts = videoFonts();
-    await document.fonts.load(`600 72px ${fonts.serif}`).catch(() => {});
+    // The words are drawn once, before recording, so the font has to be there first, for every letter used.
+    const letters = shots.map((shot) => `${shot.title} ${shot.text}`).join(" ") + host;
+    await document.fonts.load(`600 72px ${fonts.serif}`, letters).catch(() => {});
+    // A phone left alone dims and locks in less time than the video takes, which would stop the recording.
+    const awake = "wakeLock" in navigator ? await navigator.wakeLock.request("screen").catch(() => null) : null;
     stopper.current = new AbortController();
     try {
       const { blob, ext } = await recordFilm({
@@ -134,6 +138,7 @@ export function ChartFilmShare({ chart, reading, trio, onClose }: Props) {
     } finally {
       sound.current?.stop();
       sound.current = null;
+      void awake?.release().catch(() => {});
     }
   }
 
@@ -179,7 +184,7 @@ export function ChartFilmShare({ chart, reading, trio, onClose }: Props) {
   if (typeof document === "undefined") return null;
 
   return createPortal(
-    <div className={styles.shareFilm} role="dialog" aria-modal="true" aria-label="Share your film">
+    <div className={styles.shareFilm} role="dialog" aria-modal="true" aria-label="Share your sky">
       <div className={styles.shareBox}>
         <div className={styles.shareScreen}>
           <canvas
@@ -197,7 +202,7 @@ export function ChartFilmShare({ chart, reading, trio, onClose }: Props) {
         </div>
 
         <div className={styles.shareSide}>
-          <h2>Share your film</h2>
+          <h2>Share your sky</h2>
           {phase === "ready" && (
             <>
               <p>
