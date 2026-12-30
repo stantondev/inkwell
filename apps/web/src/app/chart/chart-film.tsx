@@ -193,7 +193,7 @@ export function ChartFilm({ chart, reading, trio, born, onClose, onExplore, onSh
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       scene.draw(ctx, {
-        w, h, cam: s.cam, clock: s.clock, intro: s.phase === "ready" ? 0.12 : s.phase === "done" ? 1 : s.intro,
+        w, h, cam: s.cam, clock: s.clock, intro: s.phase === "ready" || s.phase === "done" ? 1 : s.intro,
         selected: playing ? shot.focus : null, hover: null, time: null, fast: false, labels: false, inSign: true,
       });
       // The story bars along the top.

@@ -588,7 +588,9 @@
 .filmTitle, .filmName { font-family: var(--font-lora, Georgia, serif); font-weight: 600; line-height: 1.08; margin: 0; text-shadow: 0 2px 30px rgba(0, 0, 0, 0.7); }
 .filmTitle { font-size: clamp(2.1rem, 7vw, 4.4rem); animation: filmUp 1s 0.45s both cubic-bezier(0.2, 0.7, 0.2, 1); }
 .filmName {
-  font-size: clamp(2.6rem, 10vw, 6.4rem); letter-spacing: -0.01em;
+  /* A long name ("The Hard-to-Read Romantic") wraps onto two lines; it used to run off both sides. */
+  font-size: clamp(2.2rem, 7.6vw, 5.4rem); letter-spacing: -0.01em;
+  white-space: normal; overflow-wrap: anywhere; text-wrap: balance; max-width: min(92vw, 62rem); margin-left: auto; margin-right: auto;
   background: linear-gradient(120deg, #fff6d8 10%, #f3d27a 45%, #ffffff 60%, #f0b86a 90%); background-size: 220% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
   animation: filmName 1.6s 1.5s both cubic-bezier(0.2, 0.7, 0.2, 1), filmShine 6s 3s linear infinite;

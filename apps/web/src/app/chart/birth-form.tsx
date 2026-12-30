@@ -174,6 +174,15 @@ export function BirthForm({ redo, onCancel, onChart }: Props) {
             <input inputMode="numeric" autoComplete="off" maxLength={4} value={year} onChange={(e) => setYear(e.target.value.replace(/\D/g, ""))} placeholder="1989" />
           </label>
         </div>
+        {(() => {
+          // Say the date back in full, so a slip in the year is seen before the chart is made.
+          const y = Number(year), m = Number(month), d = Number(day);
+          if (year.length !== 4 || !m || !d) return null;
+          const date = new Date(Date.UTC(y, m - 1, d));
+          if (date.getUTCMonth() !== m - 1) return null;
+          const said = new Intl.DateTimeFormat("en-US", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(date);
+          return <p className={styles.hint}>Born {said}. Check the year before you go on.</p>;
+        })()}
       </fieldset>
 
       <fieldset className={styles.field}>

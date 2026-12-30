@@ -12,6 +12,7 @@ import {
   norm360, signIndex,
   type Planet, type PointKey, type StoredChart,
 } from "./chart";
+import { SiderealTime } from "astronomy-engine";
 import { dignityOf } from "./insight";
 
 /* ───────────── Sect ───────────── */
@@ -247,6 +248,37 @@ export function birthMoment(chart: StoredChart): Date | null {
     if (Math.abs(f(t)) < 12) t = bisect(f, t - DAY, t + DAY);
   }
   return new Date(t);
+}
+
+/**
+ * The calendar day at the birthplace. `birthMoment` is in UTC, and an evening birth in the Americas is already
+ * "tomorrow" in UTC, so the film once showed the day after the real one, which reads as a wrong chart.
+ * The birthplace's longitude falls out of the chart itself (the Midheaven gives the local star time;
+ * compare it with Greenwich's), and the longitude gives local time. `sureOfDay` is false within 90 minutes of
+ * local midnight, where clock time and sun time can disagree about the day.
+ */
+export function birthDay(chart: StoredChart): { at: Date; sureOfDay: boolean } | null {
+  const born = birthMoment(chart);
+  if (!born) return null;
+  // Without a birth time the chart was worked out for midday, so the day is already right.
+  if (!chart.has_time || chart.mc == null) return { at: born, sureOfDay: true };
+  const rad = Math.PI / 180;
+  const tilt = 23.44 * rad;
+  const mc = chart.mc * rad;
+  const localStarTime = Math.atan2(Math.sin(mc) * Math.cos(tilt), Math.cos(mc)) / rad;
+  const east = ((((localStarTime - SiderealTime(born) * 15) % 360) + 540) % 360) - 180;
+  const at = new Date(born.getTime() + (east / 15) * 3600_000);
+  const hour = at.getUTCHours() + at.getUTCMinutes() / 60;
+  return { at, sureOfDay: hour > 1.5 && hour < 22.5 };
+}
+
+/** "July 4, 1975", or "July 1975" when the day can't be told for sure. */
+export function birthDayText(chart: StoredChart): string | null {
+  const day = birthDay(chart);
+  if (!day) return null;
+  return new Intl.DateTimeFormat("en-US", {
+    ...(day.sureOfDay ? { day: "numeric" as const } : {}), month: "long", year: "numeric", timeZone: "UTC",
+  }).format(day.at);
 }
 
 /* ───────────── Fixed stars ───────────── */

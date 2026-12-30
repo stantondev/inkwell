@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { calcChart, PLANETS, type StoredChart } from "./chart";
 import {
-  birthMoment, chaptersOf, decanOf, decanSign, finalDispositor, houseRulers, mutualReceptions,
+  birthDay, birthDayText, birthMoment, chaptersOf, decanOf, decanSign, finalDispositor, houseRulers, mutualReceptions,
   sectOf, shapeOf, starsOf, strengthsOf, transitsAt,
 } from "./deep";
 
@@ -89,4 +89,21 @@ test("transits and chapters", () => {
   assert.ok(uranus.age > 38 && uranus.age < 44, String(uranus.age));
   assert.equal(ch.filter((c) => c.key === "jupiter_return").length, 7);
   console.log(ch.map((c) => `${c.key} ${c.age} ${c.from.toISOString().slice(0, 7)}→${c.to.toISOString().slice(0, 7)}`).join("\n"));
+});
+
+test("the birth date shown is the day at the birthplace, not the day in UTC", () => {
+  // A made-up evening birth: 9:10 PM on July 4, 1975 in Chicago is already July 5 in UTC.
+  const evening = calcChart({ utc: new Date(Date.UTC(1975, 6, 5, 2, 10)), hasTime: true, year: 1975, month: 7, day: 4, latitude: 41.88, longitude: -87.63 });
+  assert.equal(birthMoment(evening)!.toISOString().slice(0, 10), "1975-07-05");
+  assert.equal(birthDayText(evening), "July 4, 1975");
+  // 5 in the morning of January 2, 1990 in Tokyo is still January 1 in UTC.
+  const morning = calcChart({ utc: new Date(Date.UTC(1990, 0, 1, 20, 0)), hasTime: true, year: 1990, month: 1, day: 2, latitude: 35.68, longitude: 139.69 });
+  assert.equal(birthDayText(morning), "January 2, 1990");
+  // Ten minutes before midnight the day can't be told for sure, so only the month and year are claimed.
+  const late = calcChart({ utc: new Date(Date.UTC(1962, 5, 10, 23, 50)), hasTime: true, year: 1962, month: 6, day: 10, latitude: 51.5, longitude: -0.12 });
+  assert.equal(birthDay(late)!.sureOfDay, false);
+  assert.equal(birthDayText(late), "June 1962");
+  // No birth time: worked out for midday, so the day is the day.
+  const noTime = calcChart({ utc: new Date(Date.UTC(2001, 8, 9, 17, 0)), hasTime: false, year: 2001, month: 9, day: 9, dayStartUtc: new Date(Date.UTC(2001, 8, 9, 5)), dayEndUtc: new Date(Date.UTC(2001, 8, 10, 5)) });
+  assert.equal(birthDayText(noTime), "September 9, 2001");
 });

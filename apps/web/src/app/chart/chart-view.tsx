@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ChartCard } from "@/components/astro/chart-card";
 import { Glyph, type GlyphName } from "@/components/astro/glyph";
 import { PLANETS, SIGNS, hasPlacidus, type AspectKey, type HouseSystem } from "@/lib/astro/chart";
-import { birthMoment, whyLine } from "@/lib/astro/deep";
+import { birthDayText, birthMoment, whyLine } from "@/lib/astro/deep";
 import {
   ORDINALS, readChapters, readChart, readTransits,
   type AspectReading, type ChapterReading, type Nature, type ReadKey, type Reading,
@@ -168,6 +168,7 @@ export function ChartView({ data, username, save, remove, onRedo, fresh = false 
 
   const reading = useMemo(() => readChart(chart), [chart]);
   const born = useMemo(() => birthMoment(chart), [chart]);
+  const bornOn = useMemo(() => birthDayText(chart), [chart]);
   const { points, byKey, aspects, portrait, houses, patterns } = reading;
   const standouts = useMemo(() => standoutsOf(reading), [reading]);
   const sun = byKey.get("sun")!;
@@ -249,6 +250,12 @@ export function ChartView({ data, username, save, remove, onRedo, fresh = false 
             {chart.has_time ? "" : "Made without a birth time, so two things are missing: your rising sign (the sign on the horizon when you were born) and the twelve areas of life, which both depend on the hour. "}
             <a href="#your-page">Choose what your page shows</a>.
           </p>
+          {bornOn && (
+            <p className={styles.sub}>
+              Worked out for a birth on <strong>{bornOn}</strong>.{" "}
+              <button type="button" className={styles.linkButton} onClick={onRedo}>Not right? Enter it again</button>
+            </p>
+          )}
         </div>
         <div className={styles.headActions}>
           <button type="button" className={styles.filmButton} onClick={() => setFilm(true)}>

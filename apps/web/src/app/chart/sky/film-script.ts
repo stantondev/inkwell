@@ -3,7 +3,7 @@
  * stays up. Pure, so it can be tested without a browser.
  */
 import type { StoredChart } from "@/lib/astro/chart";
-import { sectOf, whyLine } from "@/lib/astro/deep";
+import { birthDayText, sectOf, whyLine } from "@/lib/astro/deep";
 import type { ChartReading, ReadKey } from "@/lib/astro/read";
 import { ASPECT_PLAIN } from "@/lib/astro/plain";
 import { LEADS, patternLine, spreadOf } from "@/lib/astro/standouts";
@@ -43,9 +43,8 @@ export function scriptFor(chart: StoredChart, reading: ChartReading, trio: Named
     const r = byKey.get(key)!;
     return r.notes.find((n) => n.kind === "gift")?.text ?? firstSentence(r.lead);
   };
-  const date = born
-    ? new Intl.DateTimeFormat(undefined, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(born)
-    : null;
+  // The day at the birthplace, not the day in UTC: an evening birth in the Americas is already tomorrow there.
+  const date = born ? birthDayText(chart) : null;
 
   shots.push({
     id: "open", seconds: 5.5, focus: null,
