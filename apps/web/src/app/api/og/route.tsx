@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { NextRequest } from "next/server";
-import { PenNibIcon, ogFonts } from "./og-shared";
+import { PenNibIcon, PlainCard, logoDataUri, ogFonts } from "./og-shared";
 import { getSite } from "@/lib/site";
 
 function truncate(str: string, max: number): string {
@@ -229,47 +229,6 @@ function ProfileCard({
   );
 }
 
-function DefaultCard() {
-  return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        width: "100%",
-        height: "100%",
-        backgroundColor: "#faf8f5",
-        fontFamily: "Lora",
-      }}
-    >
-      <PenNibIcon size={72} />
-      <h1
-        style={{
-          fontSize: "56px",
-          fontWeight: 700,
-          color: "#2d4a8a",
-          margin: 0,
-          marginTop: "24px",
-          marginBottom: "12px",
-        }}
-      >
-        Inkwell
-      </h1>
-      <p
-        style={{
-          fontSize: "22px",
-          color: "#666",
-          margin: 0,
-          fontStyle: "italic",
-        }}
-      >
-        Your journal, your pen pals, your space.
-      </p>
-    </div>
-  );
-}
-
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
   const type = searchParams.get("type") ?? "default";
@@ -304,7 +263,7 @@ export async function GET(req: NextRequest) {
       break;
     }
     default:
-      content = <DefaultCard />;
+      content = <PlainCard logo={await logoDataUri()} />;
   }
 
   return new ImageResponse(content, {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { LogoLink } from "@/components/logo-link";
 import Link from "next/link";
 
 interface InviterInfo {
@@ -34,18 +35,7 @@ export function InviteLandingContent({ inviter, code }: { inviter: InviterInfo; 
       <div className="w-full max-w-lg">
         {/* Logo */}
         <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center gap-2">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
-              style={{ color: "var(--accent)" }} aria-hidden="true">
-              <path d="M17.5 2.5L21.5 6.5L10 18H6V14L17.5 2.5Z" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"/>
-              <path d="M14 6L18 10" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round"/>
-              <path d="M6 18L2.5 21.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeOpacity="0.5"/>
-            </svg>
-            <span className="text-xl font-semibold tracking-tight"
-              style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}>
-              inkwell
-            </span>
-          </Link>
+          <LogoLink />
         </div>
 
         {/* Main card with paper texture */}

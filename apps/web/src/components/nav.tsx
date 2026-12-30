@@ -2,21 +2,10 @@ import Link from "next/link";
 import type { SessionUser } from "@/lib/session";
 import { BackButton } from "./back-button";
 import { PublicNavLinks } from "./public-nav-links";
-import { SiteLogo } from "./seasonal/site-logo";
+import { LogoLink } from "./logo-link";
 import { TrickOrTreat } from "./seasonal/trick-or-treat";
 import { AdventCalendar } from "./seasonal/advent-calendar";
 import { QuickSearchButton } from "./quick-search";
-
-// ---------------------------------------------------------------------------
-// InkwellLogo
-// ---------------------------------------------------------------------------
-function InkwellLogo() {
-  return (
-    <Link href="/" className="flex items-center group" aria-label="Inkwell home">
-      <SiteLogo className="h-10 w-auto transition-transform group-hover:-rotate-1" />
-    </Link>
-  );
-}
 
 // ---------------------------------------------------------------------------
 // Nav — server component, receives real user from layout
@@ -33,7 +22,7 @@ export function Nav({ user, hideAuthLinks = false }: { user: SessionUser | null;
         {/* Left: back button (mobile, logged-in) + logo */}
         <div className="flex items-center gap-1">
           {user && <BackButton />}
-          <InkwellLogo />
+          <LogoLink />
           <TrickOrTreat signedIn={!!user} className="nav-tot" />
           <AdventCalendar signedIn={!!user} className="nav-tot" />
         </div>

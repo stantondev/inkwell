@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { NextRequest } from "next/server";
 import { SERVER_API } from "@/lib/api";
 import { decodeEntities } from "@/lib/decode-entities";
-import { PenNibIcon, truncate, ogFonts, fetchImageDataUri, cachedCard } from "../../../og-shared";
+import { PenNibIcon, PlainCard, logoDataUri, truncate, ogFonts, fetchImageDataUri, cachedCard } from "../../../og-shared";
 import { getSite } from "@/lib/site";
 
 /**
@@ -475,29 +475,6 @@ function CoverImage({
   );
 }
 
-function PlainCard() {
-  return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        width: "100%",
-        height: "100%",
-        backgroundColor: "#faf8f5",
-        fontFamily: "Lora",
-      }}
-    >
-      <PenNibIcon size={72} />
-      <div style={{ display: "flex", fontSize: 56, fontWeight: 700, color: "#2d4a8a", marginTop: 24 }}>Inkwell</div>
-      <div style={{ display: "flex", fontSize: 22, color: "#666", marginTop: 12 }}>
-        Your journal, your pen pals, your space.
-      </div>
-    </div>
-  );
-}
-
 export async function GET(req: NextRequest, ctx: { params: Promise<{ username: string; slug: string }> }) {
   return cachedCard(req, () => draw(ctx));
 }
@@ -514,7 +491,7 @@ async function draw({ params }: { params: Promise<{ username: string; slug: stri
   // Only public posts get a picture of their words. Anything else (private,
   // friends-only, deleted, API down) gets the plain card, cached briefly.
   if (!entry || entry.privacy !== "public" || entry.is_paywalled) {
-    return new ImageResponse(<PlainCard />, {
+    return new ImageResponse(<PlainCard logo={await logoDataUri()} />, {
       width: W,
       height: H,
       fonts,

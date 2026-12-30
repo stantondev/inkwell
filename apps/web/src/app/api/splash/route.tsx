@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { NextRequest } from "next/server";
-import { PenNibIcon, ogFonts } from "../og/og-shared";
+import { LOGO_RATIO, logoDataUri } from "../og/og-shared";
 import { SPLASH_SIZES } from "@/lib/splash-screens";
 
 /**
@@ -17,9 +17,8 @@ export async function GET(req: NextRequest) {
   if (!known) return new Response("Unknown size", { status: 404 });
 
   const bg = dark ? "#0c0a09" : "#fafaf9";
-  const ink = dark ? "#93b4f0" : "#2d4a8a";
-  const text = dark ? "#e7e5e4" : "#1c1917";
-  const unit = Math.min(w, h);
+  const logo = await logoDataUri(dark ? "#ffffff" : undefined);
+  const logoWidth = Math.round(Math.min(w, h) * 0.62);
 
   return new ImageResponse(
     (
@@ -32,19 +31,15 @@ export async function GET(req: NextRequest) {
           alignItems: "center",
           justifyContent: "center",
           background: bg,
-          gap: Math.round(unit * 0.04),
         }}
       >
-        <PenNibIcon size={Math.round(unit * 0.22)} color={ink} />
-        <div style={{ fontFamily: "Lora", fontWeight: 700, fontSize: Math.round(unit * 0.09), color: text }}>
-          Inkwell
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={logo} width={logoWidth} height={Math.round(logoWidth / LOGO_RATIO)} alt="" />
       </div>
     ),
     {
       width: w,
       height: h,
-      fonts: await ogFonts(),
       headers: { "Cache-Control": "public, max-age=31536000, immutable" },
     }
   );

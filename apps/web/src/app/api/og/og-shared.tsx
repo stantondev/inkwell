@@ -47,6 +47,59 @@ export function PenNibIcon({ size = 48, color = "#2d4a8a" }: { size?: number; co
   );
 }
 
+let logoCache: Promise<string> | null = null;
+
+/**
+ * The Inkwell logo (public/inkwell-logo.svg) for a drawn image, in one
+ * colour. LOGO_RATIO is its width over its height.
+ */
+export const LOGO_RATIO = 1768 / 470;
+
+export async function logoDataUri(color = "#1A2744"): Promise<string> {
+  if (!logoCache) {
+    logoCache = (async () => {
+      const cwd = process.cwd();
+      for (const dir of [join(cwd, "public"), join(cwd, "apps", "web", "public")]) {
+        try {
+          return await readFile(join(dir, "inkwell-logo.svg"), "utf8");
+        } catch {
+          continue;
+        }
+      }
+      throw new Error("Logo not found");
+    })();
+    logoCache.catch(() => {
+      logoCache = null;
+    });
+  }
+  const svg = (await logoCache).replaceAll("#1A2744", color);
+  return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+}
+
+/** The plain Inkwell card, for links with nothing of their own to show. */
+export function PlainCard({ logo }: { logo: string }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        width: "100%",
+        height: "100%",
+        backgroundColor: "#faf8f5",
+        fontFamily: "Lora",
+      }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={logo} width={Math.round(150 * LOGO_RATIO)} height={150} alt="" />
+      <div style={{ display: "flex", fontSize: 26, color: "#666", marginTop: 32 }}>
+        Your journal, your pen pals, your space.
+      </div>
+    </div>
+  );
+}
+
 export function truncate(str: string, max: number): string {
   if (str.length <= max) return str;
   return str.slice(0, max - 1).replace(/\s+\S*$/, "") + "…";

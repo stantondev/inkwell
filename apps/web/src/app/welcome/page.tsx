@@ -14,6 +14,7 @@ import {
   type PlusPrices,
 } from "@/lib/plus-pitch";
 import { MembershipPicker } from "@/components/membership-picker";
+import { SiteLogo } from "@/components/seasonal/site-logo";
 import { AppPlusPanel, type AppPlusStatus } from "@/components/app-plus-panel";
 import { useInApp } from "@/lib/use-in-app";
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -693,18 +694,7 @@ export default function WelcomePage() {
         {/* Logo */}
         <div className="text-center mb-6">
           <div className="flex items-center justify-center gap-2 mb-4">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none"
-              style={{ color: "var(--accent)" }} aria-hidden="true">
-              <path d="M17.5 2.5L21.5 6.5L10 18H6V14L17.5 2.5Z" stroke="currentColor"
-                strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"/>
-              <path d="M14 6L18 10" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round"/>
-              <path d="M6 18L2.5 21.5" stroke="currentColor" strokeWidth="1.75"
-                strokeLinecap="round" strokeOpacity="0.5"/>
-            </svg>
-            <span className="font-semibold text-xl tracking-tight"
-              style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}>
-              inkwell
-            </span>
+            <SiteLogo className="h-11 w-auto" />
           </div>
           <h1 className="text-2xl font-semibold mb-2"
             style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}>

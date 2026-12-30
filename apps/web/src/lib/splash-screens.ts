@@ -27,7 +27,8 @@ export function splashStartupImages(): { url: string; media: string }[] {
   const out: { url: string; media: string }[] = [];
   for (const s of SPLASH_SIZES) {
     const base = `screen and (device-width: ${s.w}px) and (device-height: ${s.h}px) and (-webkit-device-pixel-ratio: ${s.dpr}) and (orientation: portrait)`;
-    const px = `w=${s.w * s.dpr}&h=${s.h * s.dpr}`;
+    // v: bump when the drawing changes (the images are cached for a year).
+    const px = `v=2&w=${s.w * s.dpr}&h=${s.h * s.dpr}`;
     out.push({ url: `/api/splash?${px}`, media: `${base} and (prefers-color-scheme: light)` });
     out.push({ url: `/api/splash?${px}&dark=1`, media: `${base} and (prefers-color-scheme: dark)` });
   }

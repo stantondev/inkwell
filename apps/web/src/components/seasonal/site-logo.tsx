@@ -8,7 +8,7 @@ import { Pumpkin } from "./pumpkin";
  * The Inkwell logo, dressed for the season. The image stays for its size
  * and alt text; for Halloween it's hidden and the logo is repainted through
  * it as a mask (`.site-logo-ink`, candlelit orange), with decorations laid
- * over it in the logo's own coordinates (viewBox 0 45 1860 470).
+ * over it in the logo's own coordinates (viewBox 0 45 1768 470).
  */
 export function SiteLogo({ className, style }: { className?: string; style?: React.CSSProperties }) {
   const season = useSeason();
@@ -32,26 +32,32 @@ export function SiteLogo({ className, style }: { className?: string; style?: Rea
   );
 }
 
+/** The pen in the logo file is drawn at 80% about its tip, (1443, 464). The
+ *  decorations on it are written in full-size coordinates and follow it. */
+const ON_THE_PEN = "translate(1443 464) scale(0.8) translate(-1443 -464)";
+
 function HalloweenLogo() {
   return (
-    <svg className="site-logo-overlay" viewBox="0 45 1860 470" aria-hidden="true" focusable="false">
-      {/* The nib's breather hole lit like a jack-o'-lantern. */}
-      <circle className="hl-glow" cx="1648.6" cy="259.3" r="23" />
-      <circle className="hl-flame" cx="1648.6" cy="259.3" r="13" />
+    <svg className="site-logo-overlay" viewBox="0 45 1768 470" aria-hidden="true" focusable="false">
+      <g className="site-logo-place" transform={ON_THE_PEN}>
+        {/* The nib's breather hole lit like a jack-o'-lantern. */}
+        <circle className="hl-glow" cx="1648.6" cy="259.3" r="23" />
+        <circle className="hl-flame" cx="1648.6" cy="259.3" r="13" />
 
-      {/* A witch's hat seated on the nib's end cap. The cap (the ink arc at
-          the top right) runs from (1736, 78) to (1830, 133), measured from the
-          logo file: it's cut at about 30°, not square to the nib's 45° body,
-          so the hat is turned to sit flush on the cap, centred on its middle. */}
-      <g transform="translate(1797 106) rotate(31) scale(1.4)">
-        <g className="hl-hat">
-          <path
-            className="hl-hat-cone"
-            d="M-38 -4C-30 -40-16 -86-6 -122C-2 -136 10 -146 22 -150C12 -138 8 -126 8 -110C14 -72 26 -36 38 -4Z"
-          />
-          <path className="hl-hat-band" d="M-36 -10L36 -10L32 -28L-32 -28Z" />
-          <rect className="hl-hat-buckle" x="-8" y="-27" width="16" height="16" rx="2" />
-          <ellipse className="hl-hat-brim" cx="0" cy="-2" rx="70" ry="13" />
+        {/* A witch's hat seated on the nib's end cap. The cap (the ink arc at
+            the top right) runs from (1736, 78) to (1830, 133), measured from the
+            logo file: it's cut at about 30°, not square to the nib's 45° body,
+            so the hat is turned to sit flush on the cap, centred on its middle. */}
+        <g transform="translate(1797 106) rotate(31) scale(1.4)">
+          <g className="hl-hat">
+            <path
+              className="hl-hat-cone"
+              d="M-38 -4C-30 -40-16 -86-6 -122C-2 -136 10 -146 22 -150C12 -138 8 -126 8 -110C14 -72 26 -36 38 -4Z"
+            />
+            <path className="hl-hat-band" d="M-36 -10L36 -10L32 -28L-32 -28Z" />
+            <rect className="hl-hat-buckle" x="-8" y="-27" width="16" height="16" rx="2" />
+            <ellipse className="hl-hat-brim" cx="0" cy="-2" rx="70" ry="13" />
+          </g>
         </g>
       </g>
 
@@ -75,20 +81,22 @@ const FLAKE_D = Array.from({ length: 6 }, (_, i) => {
 
 function HolidayLogo() {
   return (
-    <svg className="site-logo-overlay" viewBox="0 45 1860 470" aria-hidden="true" focusable="false">
-      {/* The nib's breather hole lit like a candle in a window. */}
-      <circle className="hl-glow" cx="1648.6" cy="259.3" r="23" />
-      <circle className="hl-flame" cx="1648.6" cy="259.3" r="13" />
+    <svg className="site-logo-overlay" viewBox="0 45 1768 470" aria-hidden="true" focusable="false">
+      <g className="site-logo-place" transform={ON_THE_PEN}>
+        {/* The nib's breather hole lit like a candle in a window. */}
+        <circle className="hl-glow" cx="1648.6" cy="259.3" r="23" />
+        <circle className="hl-flame" cx="1648.6" cy="259.3" r="13" />
 
-      {/* A knitted bobble hat pulled down over the nib's end cap. The cap runs
-          from (1736, 78) to (1830, 133): its middle is (1783, 106) and it leans
-          30°. `site-logo-place` makes the transform mean what it says (see CSS). */}
-      <g className="site-logo-place" transform="translate(1783 106) rotate(30) scale(1.4)">
-        <g className="hl-hat">
-          <path className="xm-hat-knit" d="M-42 -6C-44 -52-24 -84 0 -84C24 -84 44 -52 42 -6Z" />
-          <path className="xm-hat-rib" d="M-22 -72C-28 -52-30 -34-30 -18M0 -84V-18M22 -72C28 -52 30 -34 30 -18" />
-          <rect className="xm-hat-band" x="-50" y="-22" width="100" height="26" rx="12" />
-          <circle className="xm-hat-pom" cx="0" cy="-94" r="19" />
+        {/* A knitted bobble hat pulled down over the nib's end cap. The cap runs
+            from (1736, 78) to (1830, 133): its middle is (1783, 106) and it leans
+            30°. `site-logo-place` makes the transform mean what it says (see CSS). */}
+        <g className="site-logo-place" transform="translate(1783 106) rotate(30) scale(1.4)">
+          <g className="hl-hat">
+            <path className="xm-hat-knit" d="M-42 -6C-44 -52-24 -84 0 -84C24 -84 44 -52 42 -6Z" />
+            <path className="xm-hat-rib" d="M-22 -72C-28 -52-30 -34-30 -18M0 -84V-18M22 -72C28 -52 30 -34 30 -18" />
+            <rect className="xm-hat-band" x="-50" y="-22" width="100" height="26" rx="12" />
+            <circle className="xm-hat-pom" cx="0" cy="-94" r="19" />
+          </g>
         </g>
       </g>
 
