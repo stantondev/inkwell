@@ -720,6 +720,8 @@ export default function WelcomePage() {
           lit={lit}
           avatarUrl={past("interests") ? avatarUrl : null}
           interests={step === "arrive" || step === "name" ? [] : interests}
+          reasons={step === "arrive" || step === "name" ? [] : reasons}
+          pattern={painted || step === "walls" ? pattern : "none"}
           themeId={painted || step === "walls" ? themeId : null}
           rules={agreed && past("rules") ? "agreed" : step === "rules" ? (agreed ? "agreed" : "pinned") : "none"}
           wrote={!!posted}

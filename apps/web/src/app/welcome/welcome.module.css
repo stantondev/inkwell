@@ -151,6 +151,45 @@
   50% { transform: rotate(-9deg); }
 }
 
+.signal { opacity: 0; animation: wl-signal 2.4s ease-out infinite; }
+@keyframes wl-signal {
+  0%, 12% { opacity: 0; }
+  30%, 55% { opacity: 0.95; }
+  80%, 100% { opacity: 0; }
+}
+.tail { transform-box: fill-box; transform-origin: 0% 0%; animation: wl-tail 3.2s ease-in-out infinite; }
+@keyframes wl-tail {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(9deg); }
+}
+.wonder { transform-box: fill-box; transform-origin: 50% 100%; animation: wl-wonder 4.4s ease-in-out infinite; }
+@keyframes wl-wonder {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+.tvGlow { opacity: 0.4; animation: wl-tv 5.3s steps(1) infinite; }
+@keyframes wl-tv {
+  0% { opacity: 0.42; } 9% { opacity: 0.2; } 17% { opacity: 0.5; } 31% { opacity: 0.3; }
+  44% { opacity: 0.55; } 52% { opacity: 0.25; } 68% { opacity: 0.45; } 83% { opacity: 0.18; } 91% { opacity: 0.5; }
+}
+.tvScreen { opacity: 0.5; animation: wl-tv 5.3s steps(1) infinite reverse; }
+.sway { transform-box: fill-box; transform-origin: 50% 0%; animation: wl-sway 4.2s ease-in-out infinite; }
+@keyframes wl-sway {
+  0%, 100% { transform: rotate(4deg); }
+  50% { transform: rotate(-4deg); }
+}
+.bob { transform-box: fill-box; transform-origin: 50% 100%; animation: wl-bob 1.9s ease-in-out infinite; }
+@keyframes wl-bob {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-3px) rotate(5deg); }
+}
+.drift { animation: wl-drift 7s ease-in-out infinite; }
+@keyframes wl-drift {
+  0% { transform: translate(-10px, 14px) rotate(-10deg); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(44px, -54px) rotate(40deg); opacity: 0; }
+}
+
 .plane { animation: wl-plane 4.2s cubic-bezier(0.3, 0.1, 0.4, 1) both; }
 @keyframes wl-plane {
   0% { transform: translate(0, 0) rotate(0deg) scale(0.4); opacity: 0; }
@@ -181,11 +220,23 @@
 .still .swing,
 .still .firefly,
 .still .plane,
+.still .signal,
+.still .tail,
+.still .wonder,
+.still .tvGlow,
+.still .tvScreen,
+.still .sway,
+.still .bob,
+.still .drift,
 .still .pop,
 .still .fadeIn,
 .still .nameplate { animation: none; }
 .still .smoke { opacity: 0.4; }
 .still .plane { opacity: 0; }
+.still .signal { opacity: 0.8; }
+.still .note { opacity: 0.9; }
+.still .tvScreen { opacity: 0.35; }
+.still .drift { opacity: 0; }
 .still .flag,
 .still .doorLeaf,
 .still .painted,

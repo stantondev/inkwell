@@ -18,6 +18,11 @@ import { useMemo } from "react";
 import { cameraFor, type FreeArea, type SetupStep, type Shot } from "@/lib/onboarding";
 import { PROFILE_THEMES } from "@/lib/profile-themes";
 import styles from "./welcome.module.css";
+import {
+  Aerial, Bicycle, BookPile, Boxes, Camera, Cat, Climber, Constellation, Counter, DeskLamp, Diary, Dice, Doormat, Easel,
+  Fence, Inkwell, JackInTheBox, Newspaper, Notes, Owl, PaintSamples, Pie, Post, Pots, ReadersSign, Suitcase, SwingTree,
+  Telescope, Television, Typewriter, WallpaperDefs,
+} from "./scene-things";
 
 export const GROUND = 700;
 const HOUSE_X = 800;
@@ -28,7 +33,7 @@ export const SHOTS: Record<string, Shot> = {
   neighbours: { cx: 800, cy: 520, w: 1280, h: 470 },
   house: { cx: 800, cy: 500, w: 620, h: 500 },
   mailbox: { cx: 700, cy: 585, w: 400, h: 290 },
-  yard: { cx: 815, cy: 520, w: 730, h: 480 },
+  yard: { cx: 842, cy: 470, w: 770, h: 600 },
   attic: { cx: 800, cy: 430, w: 380, h: 300 },
   door: { cx: 800, cy: 630, w: 300, h: 220 },
   chimney: { cx: 820, cy: 420, w: 600, h: 560 },
@@ -100,6 +105,10 @@ export interface SceneProps {
   lit: boolean;
   avatarUrl: string | null;
   interests: string[];
+  /** Why they came: each reason leaves a small mark too. */
+  reasons: string[];
+  /** The wallpaper they chose, seen through the lit windows. */
+  pattern: string;
   themeId: string | null;
   /** The house rules on the door: not up yet, pinned, or agreed. */
   rules: "none" | "pinned" | "agreed";
@@ -110,7 +119,17 @@ export interface SceneProps {
   neighbours: Neighbour[];
   doorOpen: boolean;
   still: boolean;
+  /** Look here instead of where the step would. */
+  shot?: Shot;
 }
+
+// Two up, two down. Upstairs has four panes; downstairs is one big pane under a transom.
+const WINDOWS = [
+  { id: "ul", x: 712, y: 478, d: 0.15, up: true },
+  { id: "ur", x: 840, y: 478, d: 0.4, up: true },
+  { id: "ll", x: 712, y: 590, d: 0.65, up: false },
+  { id: "lr", x: 840, y: 590, d: 0.9, up: false },
+];
 
 // A small fixed sky: the same stars every visit.
 function makeStars(count: number) {
@@ -130,19 +149,21 @@ function makeStars(count: number) {
 
 const NEIGHBOUR_HOUSES = [
   { x: 110, w: 170, h: 150, roof: 80, wall: "#2a3366", roofFill: "#1c2350", door: "#3d4a86" },
-  { x: 392, w: 190, h: 185, roof: 95, wall: "#35305f", roofFill: "#231f47", door: "#51467f" },
-  { x: 1232, w: 180, h: 170, roof: 110, wall: "#263a5e", roofFill: "#192848", door: "#3a5584" },
+  { x: 356, w: 190, h: 185, roof: 95, wall: "#35305f", roofFill: "#231f47", door: "#51467f" },
+  { x: 1312, w: 180, h: 170, roof: 110, wall: "#263a5e", roofFill: "#192848", door: "#3a5584" },
   { x: 1500, w: 170, h: 140, roof: 78, wall: "#3a2f55", roofFill: "#281f3f", door: "#574677" },
 ];
 
-const LAMPS = [246, 520, 1090, 1368];
+const LAMPS = [246, 468, 1214, 1410];
 
 export function Scene(props: SceneProps) {
-  const { step, arrival, size, free, name, lit, avatarUrl, interests, themeId, rules, wrote, sent, neighbours, doorOpen, still } = props;
+  const { step, arrival, size, free, name, lit, avatarUrl, interests, reasons, pattern, themeId, rules, wrote, sent, neighbours, doorOpen, still } = props;
   const stars = useMemo(() => makeStars(110), []);
-  const cam = cameraFor(shotFor(step, arrival), free);
+  const cam = cameraFor(props.shot ?? shotFor(step, arrival), free);
   const paint = paintFor(themeId);
   const has = (id: string) => interests.includes(id);
+  const here = (id: string) => reasons.includes(id);
+  const papered = lit && pattern !== "none";
   const bright = step === "lamps" || step === "home";
   const shown = (name || "").trim();
   // The mailbox is small: a long name goes on it as the first name.
@@ -172,6 +193,7 @@ export function Scene(props: SceneProps) {
           <stop offset="0.45" stopColor="#ffd27a" stopOpacity="0.22" />
           <stop offset="1" stopColor="#ffd27a" stopOpacity="0" />
         </radialGradient>
+        <WallpaperDefs />
         <clipPath id="wl-attic">
           <circle cx={HOUSE_X} cy="398" r="29" />
         </clipPath>
@@ -207,14 +229,7 @@ export function Scene(props: SceneProps) {
           <circle cx="16" cy="-10" r="36" fill="#1a2152" />
         </g>
         {/* A constellation over the house, for people who follow the stars */}
-        {has("stars") && (
-          <g className={styles.fadeIn}>
-            <polyline points="915,205 960,150 1020,170 1052,118 1010,70 955,95 960,150" fill="none" stroke="#fff6dc" strokeWidth="1.2" opacity="0.55" />
-            {[[915, 205], [960, 150], [1020, 170], [1052, 118], [1010, 70], [955, 95]].map(([x, y], i) => (
-              <circle key={i} cx={x} cy={y} r="3.4" fill="#fff6dc" />
-            ))}
-          </g>
-        )}
+        {has("stars") && <Constellation />}
 
         {/* Hills */}
         <path d="M-6000 640 L-800 640 Q-380 500 60 600 Q420 470 760 590 Q1100 480 1500 600 Q1900 500 2500 640 L8000 640 L8000 760 L-6000 760 Z" fill="#1a2150" />
@@ -312,6 +327,8 @@ export function Scene(props: SceneProps) {
           );
         })}
 
+        <Fence />
+
         {/* ---- Your house ---- */}
         <g>
           {/* Chimney and its smoke */}
@@ -326,16 +343,6 @@ export function Scene(props: SceneProps) {
               ))}
             </g>
           )}
-          {/* Aerial, for people who like the wires */}
-          {has("tech") && (
-            <g transform="translate(746 372)">
-              <g className={styles.pop}>
-                <path d="M0 0 L0 -58 M-16 -46 L16 -46 M-11 -34 L11 -34 M-7 -22 L7 -22" stroke="#cfd5f2" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-                <circle cy="-60" r="3.2" fill="#ff8f7a" className={styles.blink} />
-              </g>
-            </g>
-          )}
-
           {/* Walls */}
           <rect x="680" y="450" width="240" height="250" fill={paint.wall} className={styles.painted} />
           <rect x="680" y="450" width="240" height="250" fill="#141a40" opacity={lit ? 0.1 : 0.5} className={styles.dusk} />
@@ -361,39 +368,16 @@ export function Scene(props: SceneProps) {
             />
           )}
 
-          {/* Owl on the ridge, for the big questions */}
-          {has("ideas") && (
-            <g transform="translate(726 392)">
-              <g className={styles.pop}>
-                <ellipse cx="0" cy="-12" rx="10" ry="13" fill="#b9a183" />
-                <path d="M-9 -22 L-5 -27 L-2 -22 M9 -22 L5 -27 L2 -22" fill="#b9a183" />
-                <circle cx="-4" cy="-16" r="3.4" fill="#fff6dc" />
-                <circle cx="4" cy="-16" r="3.4" fill="#fff6dc" />
-                <circle cx="-4" cy="-16" r="1.4" fill="#1a2144" className={styles.blink} />
-                <circle cx="4" cy="-16" r="1.4" fill="#1a2144" className={styles.blink} />
-                <path d="M-1.5 -12 L1.5 -12 L0 -9 Z" fill="#e0a23c" />
-              </g>
-            </g>
-          )}
-          {/* Telescope on the roof, for the stars */}
-          {has("stars") && (
-            <g transform="translate(884 408)">
-              <g className={styles.pop}>
-                <path d="M0 0 L-9 22 M0 0 L9 22 M0 0 L0 20" stroke="#cfd5f2" strokeWidth="2" strokeLinecap="round" />
-                <path d="M-18 6 L20 -22 L25 -15 L-14 12 Z" fill="#e7c46a" />
-                <path d="M17 -24 L27 -31 L33 -22 L23 -15 Z" fill="#f4dc94" />
-              </g>
-            </g>
-          )}
+          {/* On the roof */}
+          {has("ideas") && <Owl />}
+          {has("stars") && <Telescope />}
+          {has("tech") && <Aerial />}
+          {here("looking") && <Cat />}
+          {has("nature") && <Climber />}
 
-          {/* Windows: two up, two down */}
-          {[
-            { x: 712, y: 478, d: 0.15 },
-            { x: 840, y: 478, d: 0.4 },
-            { x: 712, y: 590, d: 0.65 },
-            { x: 840, y: 590, d: 0.9 },
-          ].map((w) => (
-            <g key={`${w.x}-${w.y}`}>
+          {/* Windows */}
+          {WINDOWS.map((w) => (
+            <g key={w.id}>
               <rect x={w.x - 4} y={w.y - 4} width="56" height="68" fill={paint.trim} className={styles.painted} />
               <rect
                 x={w.x}
@@ -404,80 +388,42 @@ export function Scene(props: SceneProps) {
                 className={styles.light}
                 style={{ transitionDelay: `${w.d}s` }}
               />
-              <rect x={w.x + 23} y={w.y} width="2.4" height="60" fill={paint.trim} className={styles.painted} />
-              <rect x={w.x} y={w.y + 28} width="48" height="2.4" fill={paint.trim} className={styles.painted} />
+              {papered && (
+                <rect key={pattern} x={w.x} y={w.y} width="48" height="60" fill={`url(#wl-wp-${pattern})`} opacity="0.55" className={styles.fadeIn} />
+              )}
+              {lit && <rect x={w.x} y={w.y + 45} width="48" height="15" fill="#a8692a" opacity="0.3" />}
+              {lit && <rect x={w.x} y={w.y + 44} width="48" height="1.6" fill="#a8692a" opacity="0.5" />}
+              <g transform={`translate(${w.x} ${w.y})`}>
+                {w.id === "ul" && here("diary") && <DeskLamp />}
+                {w.id === "ll" && has("film") && <Television />}
+                {lit && (
+                  <g fill={paint.door} className={styles.painted} opacity="0.92">
+                    <path d="M0 0 L15 0 Q13 15 0 23 Z" />
+                    <path d="M48 0 L33 0 Q35 15 48 23 Z" />
+                  </g>
+                )}
+              </g>
+              {w.up && <rect x={w.x + 23} y={w.y} width="2.4" height="60" fill={paint.trim} className={styles.painted} />}
+              <rect x={w.x} y={w.y + (w.up ? 28 : 16)} width="48" height="2.4" fill={paint.trim} className={styles.painted} />
               <rect x={w.x - 8} y={w.y + 60} width="64" height="6" fill={paint.trim} className={styles.painted} />
             </g>
           ))}
 
-          {/* On the sills */}
-          {has("books") && (
-            <g transform="translate(736 538)">
-              <g className={styles.pop}>
-                <rect x="-20" y="-8" width="34" height="8" fill="#b5482f" />
-                <rect x="-16" y="-15" width="30" height="7" fill="#3f6b5a" />
-                <rect x="-19" y="-22" width="26" height="7" fill="#e7c46a" />
-                <rect x="10" y="-30" width="7" height="30" fill="#5b6fb8" transform="rotate(12 13 0)" />
-              </g>
-            </g>
-          )}
-          {has("poetry") && (
-            <g transform="translate(866 538)">
-              <g className={styles.pop}>
-                <path d="M-12 0 L-12 -11 Q-12 -15 -7 -15 L5 -15 Q10 -15 10 -11 L10 0 Z" fill="#1a2144" />
-                <rect x="-8" y="-19" width="14" height="5" fill="#2d4a8a" />
-                <path d="M2 -16 Q14 -44 30 -52 Q24 -34 8 -14 Z" fill="#fdf6e3" />
-                <path d="M3 -15 L28 -50" stroke="#b9a988" strokeWidth="1" />
-              </g>
-            </g>
-          )}
-          {has("diary") && (
-            <g transform="translate(736 650)">
-              <g className={styles.pop}>
-                <path d="M-20 0 L-20 -14 Q-10 -18 0 -13 Q10 -18 20 -14 L20 0 Q10 -4 0 1 Q-10 -4 -20 0 Z" fill="#fdf6e3" />
-                <path d="M0 -13 L0 1" stroke="#b9a988" strokeWidth="1.2" />
-                <path d="M-15 -9 L-5 -8 M-15 -5 L-5 -4 M5 -8 L15 -9 M5 -4 L15 -5" stroke="#9aa3c8" strokeWidth="1" />
-                <path d="M0 -13 L0 4 L4 1 L0 -2" fill="#b5482f" />
-              </g>
-            </g>
-          )}
-          {has("food") && (
-            <g transform="translate(866 650)">
-              <g className={styles.pop}>
-                <path d="M-18 0 L-15 -8 L15 -8 L18 0 Z" fill="#c98b4a" />
-                <path d="M-15 -8 Q0 -19 15 -8 Z" fill="#e8b873" />
-                <path d="M-6 -11 L-3 -14 M0 -12 L3 -15 M6 -11 L9 -14" stroke="#a8682c" strokeWidth="1.4" strokeLinecap="round" />
-                <path d="M-5 -20 Q-8 -26 -4 -31 M4 -21 Q1 -27 5 -33" stroke="#d8dcf2" strokeWidth="1.6" fill="none" strokeLinecap="round" className={styles.steam} />
-              </g>
-            </g>
-          )}
-          {/* Music drifting out of the upstairs window */}
-          {has("music") && (
-            <g transform="translate(900 470)">
-              {[0, 1, 2].map((i) => (
-                <g key={i} transform={`translate(${i * 16} 0)`}>
-                  <g className={styles.note} style={{ animationDelay: `${i * 1.1}s` }}>
-                    <ellipse cx="0" cy="0" rx="5" ry="3.8" fill="#ffe2a0" transform="rotate(-20)" />
-                    <path d="M4.4 -1 L4.4 -19 L11 -15" stroke="#ffe2a0" strokeWidth="2" fill="none" />
-                  </g>
-                </g>
-              ))}
-            </g>
-          )}
+          {/* On the sills and the walls */}
+          {has("diary") && <Diary />}
+          {has("poetry") && <Inkwell />}
+          {has("food") && <Pie />}
+          {has("music") && <Notes />}
+          {here("page") && <PaintSamples />}
+          {here("readers") && <ReadersSign />}
 
           {/* A visitor counter over the door, the way pages used to have */}
-          {has("oldweb") && (
-            <g transform="translate(800 578)">
-              <g className={styles.pop}>
-                <rect x="-33" y="-10" width="66" height="18" rx="2" fill="#0d1126" stroke="#3a4478" strokeWidth="1.2" />
-                <text x="0" y="4" textAnchor="middle" className={styles.counter}>000001</text>
-              </g>
-            </g>
-          )}
+          {has("oldweb") && <Counter />}
 
           {/* Door */}
           <rect x="770" y="604" width="60" height="96" fill={paint.trim} className={styles.painted} />
           <rect x="776" y="610" width="48" height="90" fill="#ffe9b0" />
+          {papered && <rect key={pattern} x="776" y="610" width="48" height="90" fill={`url(#wl-wp-${pattern})`} opacity="0.5" />}
           <g className={`${styles.doorLeaf} ${doorOpen ? styles.doorOpen : ""}`}>
             <rect x="776" y="610" width="48" height="90" fill={paint.door} className={styles.painted} />
             <rect x="776" y="610" width="48" height="90" fill="#141a40" opacity="0.18" />
@@ -504,67 +450,24 @@ export function Scene(props: SceneProps) {
           <path d="M776 700 L824 700 L880 760 L720 760 Z" fill="#ffe9b0" className={styles.spill} style={{ opacity: doorOpen ? 0.5 : 0 }} />
           <rect x="762" y="700" width="76" height="7" fill={paint.trim} className={styles.painted} />
           {/* Porch lamp */}
-          <circle cx="842" cy="604" r="26" fill="url(#wl-glow)" className={styles.lampGlow} style={{ opacity: lit ? 0.9 : 0 }} />
-          <rect x="838" y="598" width="8" height="12" rx="2" fill={lit ? "#ffe2a0" : "#39406f"} className={styles.light} />
+          <circle cx="833.5" cy="598" r="26" fill="url(#wl-glow)" className={styles.lampGlow} style={{ opacity: lit ? 0.9 : 0 }} />
+          <rect x="830.5" y="592" width="6" height="11" rx="2" fill={lit ? "#ffe2a0" : "#39406f"} className={styles.light} />
 
           {/* On the step and by the door */}
-          {has("news") && (
-            <g transform="translate(794 707)">
-              <g className={styles.pop}>
-                <rect x="-16" y="-7" width="32" height="8" rx="3" fill="#e9e4d4" />
-                <path d="M-10 -5 L10 -5 M-10 -2 L4 -2" stroke="#8b8fa8" strokeWidth="1" />
-                <path d="M0 -7 L0 1" stroke="#b5482f" strokeWidth="2" />
-              </g>
-            </g>
-          )}
-          {has("nature") && (
-            <>
-              {[752, 852].map((x, i) => (
-                <g key={x} transform={`translate(${x} 700)`}>
-                  <g className={styles.pop} style={{ animationDelay: `${i * 0.12}s` }}>
-                    <path d="M-9 0 L-7 -14 L7 -14 L9 0 Z" fill="#b5694a" />
-                    <path d="M0 -14 Q-14 -24 -10 -38 Q-2 -30 0 -14 Q2 -32 12 -36 Q14 -22 0 -14 Q-3 -40 2 -48 Q7 -38 0 -14" fill="#5f9a6a" />
-                    <circle cx={i ? 9 : -8} cy="-33" r="3" fill="#f2a5b8" />
-                  </g>
-                </g>
-              ))}
-            </>
-          )}
-          {has("humor") && (
-            <g transform="translate(700 700)">
-              <g className={styles.pop}>
-                <path d="M-7 0 L-7 -12 Q0 -16 7 -12 L7 0 Z" fill="#4f7fbf" />
-                <circle cx="0" cy="-17" r="6" fill="#f0c8a0" />
-                <path d="M-6.5 -19 L0 -38 L6.5 -19 Z" fill="#d9433a" />
-                <path d="M-5 -13 Q0 -4 5 -13 Z" fill="#fdf6e3" />
-              </g>
-            </g>
-          )}
-          {has("travel") && (
-            <g transform="translate(888 700)">
-              <g className={styles.pop}>
-                <rect x="-15" y="-24" width="30" height="24" rx="3" fill="#a8693c" />
-                <path d="M-6 -24 L-6 -30 L6 -30 L6 -24" stroke="#6e4322" strokeWidth="2.4" fill="none" />
-                <rect x="-15" y="-15" width="30" height="3" fill="#6e4322" />
-                <rect x="4" y="-11" width="8" height="6" fill="#fdf6e3" transform="rotate(-8 8 -8)" />
-              </g>
-            </g>
-          )}
+          {here("penpals") && <Doormat />}
+          {has("news") && <Newspaper />}
+          {has("nature") && <Pots />}
+          {has("humor") && <JackInTheBox />}
+          {has("books") && <BookPile />}
+          {has("travel") && <Suitcase />}
+          {has("games") && <Dice />}
         </g>
 
         {/* ---- The yard ---- */}
         {/* The mailbox */}
         <g>
           <rect x="611" y="644" width="6" height="56" fill="#0b0f26" />
-          {has("letters") && (
-            <g transform="translate(628 602)">
-              <g className={styles.pop}>
-                <rect x="-10" y="-13" width="22" height="15" fill="#fdf6e3" transform="rotate(-14)" />
-                <rect x="-2" y="-16" width="22" height="15" fill="#f3e3c2" transform="rotate(8)" />
-                <path d="M-1 -15 L9 -7 L20 -12" stroke="#b9a988" strokeWidth="1.2" fill="none" transform="rotate(8)" />
-              </g>
-            </g>
-          )}
+          {has("letters") && <Post />}
           <path d="M562 646 L562 620 Q562 602 580 602 L648 602 Q666 602 666 620 L666 646 Z" fill="#2d4a8a" />
           <path d="M562 646 L562 620 Q562 602 578 602 Q594 602 594 620 L594 646 Z" fill="#3b5ea6" />
           <g transform="translate(666 638)">
@@ -579,93 +482,12 @@ export function Scene(props: SceneProps) {
             </text>
           )}
         </g>
-        {/* Typewriter on a garden table, for the storytellers */}
-        {has("fiction") && (
-          <g transform="translate(486 700)">
-            <g className={styles.pop}>
-              <path d="M-26 -26 L26 -26 M-20 -26 L-24 0 M20 -26 L24 0" stroke="#8a93bd" strokeWidth="3" strokeLinecap="round" />
-              <rect x="-17" y="-40" width="34" height="14" rx="3" fill="#2b3160" />
-              <rect x="-11" y="-58" width="22" height="20" fill="#fdf6e3" />
-              <path d="M-7 -53 L7 -53 M-7 -49 L7 -49 M-7 -45 L2 -45" stroke="#9aa3c8" strokeWidth="1" />
-              <path d="M-12 -31 L12 -31" stroke="#8a93bd" strokeWidth="2" strokeDasharray="2 2" />
-            </g>
-          </g>
-        )}
-        {/* Easel */}
-        {has("art") && (
-          <g transform="translate(558 700)">
-            <g className={styles.pop}>
-              <path d="M-16 0 L0 -62 L16 0 M0 -62 L0 -6" stroke="#b08a5c" strokeWidth="3" strokeLinecap="round" fill="none" />
-              <rect x="-19" y="-56" width="38" height="32" fill="#fdf6e3" />
-              <circle cx="-6" cy="-42" r="7" fill="#f2a5b8" />
-              <circle cx="6" cy="-37" r="6" fill="#7fb6e8" />
-              <path d="M-14 -29 Q0 -40 14 -30" stroke="#5f9a6a" strokeWidth="3" fill="none" />
-            </g>
-          </g>
-        )}
-        {/* Clapperboard */}
-        {has("film") && (
-          <g transform="translate(948 700)">
-            <g className={styles.pop}>
-              <rect x="-17" y="-22" width="34" height="22" fill="#151a3a" />
-              <path d="M-17 -22 L17 -31 L17 -24 L-17 -22 Z" fill="#fdf6e3" />
-              <path d="M-9 -24 L-4 -30 M2 -26 L7 -31" stroke="#151a3a" strokeWidth="3" />
-              <path d="M-12 -14 L12 -14 M-12 -8 L4 -8" stroke="#8a93bd" strokeWidth="1.4" />
-            </g>
-          </g>
-        )}
-        {/* Camera on a tripod */}
-        {has("photos") && (
-          <g transform="translate(1004 700)">
-            <g className={styles.pop}>
-              <path d="M0 -40 L-13 0 M0 -40 L13 0 M0 -40 L0 -2" stroke="#8a93bd" strokeWidth="2.4" strokeLinecap="round" />
-              <rect x="-15" y="-58" width="30" height="20" rx="3" fill="#2b3160" />
-              <rect x="-8" y="-63" width="10" height="6" fill="#2b3160" />
-              <circle cx="2" cy="-48" r="6.5" fill="#7fb6e8" stroke="#cfd5f2" strokeWidth="1.6" />
-              <circle cx="2" cy="-48" r="13" fill="#fff" className={styles.flash} />
-            </g>
-          </g>
-        )}
-        {/* Bicycle */}
-        {has("wellbeing") && (
-          <g transform="translate(1068 700)">
-            <g className={styles.pop}>
-              <circle cx="-17" cy="-13" r="12" fill="none" stroke="#cfd5f2" strokeWidth="2.2" />
-              <circle cx="17" cy="-13" r="12" fill="none" stroke="#cfd5f2" strokeWidth="2.2" />
-              <path d="M-17 -13 L-5 -32 L11 -32 L17 -13 M-5 -32 L2 -13 L11 -32 M-9 -36 L0 -36 M11 -32 L9 -39 L15 -40" stroke="#e7c46a" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-            </g>
-          </g>
-        )}
-        {/* Dice on the grass */}
-        {has("games") && (
-          <g transform="translate(1122 716)">
-            <g className={styles.pop}>
-              <rect x="-15" y="-15" width="15" height="15" rx="3" fill="#fdf6e3" transform="rotate(-12 -7 -7)" />
-              <rect x="2" y="-13" width="13" height="13" rx="3" fill="#f2a5b8" transform="rotate(14 8 -6)" />
-              <circle cx="-8" cy="-8" r="1.6" fill="#1a2144" />
-              <circle cx="-11" cy="-4" r="1.3" fill="#1a2144" />
-              <circle cx="-4.5" cy="-11" r="1.3" fill="#1a2144" />
-              <circle cx="8.5" cy="-6.5" r="1.5" fill="#1a2144" />
-            </g>
-          </g>
-        )}
-        {/* A tree with a swing */}
-        {has("family") && (
-          <g transform="translate(1148 700)">
-            <g className={styles.pop}>
-              <rect x="-5" y="-70" width="10" height="70" fill="#4a3a52" />
-              <circle cx="0" cy="-88" r="34" fill="#2f5a55" />
-              <circle cx="-24" cy="-70" r="20" fill="#2f5a55" />
-              <circle cx="24" cy="-72" r="22" fill="#356660" />
-              <g transform="translate(-30 -60)">
-                <g className={styles.swing}>
-                  <path d="M-7 0 L-7 38 M7 0 L7 38" stroke="#cfd5f2" strokeWidth="1.2" />
-                  <rect x="-10" y="38" width="20" height="4" fill="#b08a5c" />
-                </g>
-              </g>
-            </g>
-          </g>
-        )}
+        {has("fiction") && <Typewriter />}
+        {has("family") && <SwingTree />}
+        {has("wellbeing") && <Bicycle />}
+        {has("art") && <Easel />}
+        {has("photos") && <Camera />}
+        {here("moving") && <Boxes />}
 
         {/* A paper plane leaves when the first page goes out */}
         {sent && (
@@ -678,7 +500,7 @@ export function Scene(props: SceneProps) {
         )}
 
         {/* Fireflies */}
-        {[[540, 660], [690, 640], [960, 650], [1050, 668], [430, 672], [1170, 646]].map(([x, y], i) => (
+        {[[556, 640], [676, 622], [960, 630], [1060, 612], [430, 672], [1236, 646]].map(([x, y], i) => (
           <g key={i} transform={`translate(${x} ${y})`}>
             <circle r="2.2" fill="#ffe9a0" className={styles.firefly} style={{ animationDelay: `${i * 1.7}s` }} />
           </g>
