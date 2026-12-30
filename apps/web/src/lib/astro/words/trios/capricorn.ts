@@ -143,7 +143,7 @@ export const TRIOS: TrioFile = {
       aries: { name: "The Ridge Runner", line: "Abrupt and vigorous on the approach, you take the steep way up, a serious climber whose private self is simply happy to be outdoors and moving." },
       taurus: { name: "The Alpine Herder", line: "Sturdy and slow-spoken in the valley, you keep to a strict seasonal round, yet each summer your restless inner self drives the flock higher for the view." },
       gemini: { name: "The Visiting Professor", line: "Animated and full of asides at the lectern, you hold tenure back home, and take these appointments abroad because a caged curiosity makes you poor company." },
-      cancer: { name: "The Hut Keeper", line: "Kindly and a little anxious at the door, you keep the stove lit and the logbook current by rule, and envy every climber who heads out at dawn." },
+      cancer: { name: "The Hut Keeper", line: "Welcoming and a little anxious at the door, you keep the stove lit and the logbook current by rule, and envy every climber who heads out at dawn." },
       leo: { name: "The Commencement Speaker", line: "Imposing in the robes and generous with applause lines, you earned the platform the slow way, and privately still believe each hopeful word you tell the graduates." },
       virgo: { name: "The Logistics Officer", line: "Sensible and quietly spoken in the planning tent, you count every crate for a venture you believe in with a private, almost childlike excitement." },
       libra: { name: "The Honorary Consul", line: "Urbane and obliging at receptions, you take the post seriously, though what you privately love is the passport stamps and the long talks with strangers." },

@@ -30,7 +30,7 @@ export default async function PrivacyPage() {
         Privacy Policy
       </h1>
       <p className="text-sm mb-10" style={{ color: "var(--muted)" }}>
-        Last Updated: December 1, 2026
+        Last Updated: December 29, 2026
       </p>
 
       <div className="prose-legal flex flex-col gap-8 text-base leading-relaxed">
@@ -148,6 +148,17 @@ export default async function PrivacyPage() {
               has already reported today so it reports each only once. Only Inkwell&apos;s administrators see these
               numbers, including which members used a feature, so we can ask the people who use something what they
               think of it. The per-member record is deleted with your account.
+            </li>
+            <li>
+              <strong>Birth chart:</strong> If you make a birth chart, it is worked out in your browser. The birth
+              date, time and place you type are not sent to Inkwell. What we save is the result: where the Sun, Moon
+              and planets stood, and the rising point and houses if you gave a time. Those positions belong to one
+              moment, so someone holding them could work back to your birth date and time and roughly where you were
+              born, and we treat them as personal information. Only you can see your chart. If you choose to show a
+              card on your page, it carries sign names and a Life Path number, never positions. The film, the time bar
+              and the dated cycles on the chart page are worked out on your own device from the saved positions. You
+              can delete your chart from its page at any time, it is included in your data export, and it is deleted
+              with your account.
             </li>
           </ul>
 

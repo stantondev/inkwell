@@ -59,6 +59,7 @@ Expected rating: Teen / 12+ to 16+ depending on region, because users can talk t
 | Personal info → **Name** (display name) | Optional | App functionality, Account management |
 | Personal info → **Email address** | Required | App functionality, Account management, Developer communications |
 | Personal info → **User IDs** (username) | Required | App functionality, Account management |
+| Personal info → **Other info** (birth chart: planet positions that can be worked back to a birth date and time; added 2026-12-29) | Optional | App functionality |
 | Financial info → **Purchase history** (Plus subscription) | Optional | App functionality |
 | Photos and videos → **Photos** (pictures in posts, profile photo) | Optional | App functionality |
 | Messages → **Other in-app messages** (letters, footnotes) | Optional | App functionality |

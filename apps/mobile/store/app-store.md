@@ -179,6 +179,7 @@ All "Linked to the user", none used for tracking:
 | User Content → Photos or Videos | App Functionality |
 | User Content → Emails or Text Messages (letters) | App Functionality |
 | User Content → Other User Content (entries, footnotes, profile) | App Functionality |
+| Other Data → Other Data Types (birth chart: planet positions that can be worked back to a birth date and time; added 2026-12-29; Linked to the user, not used for tracking) | App Functionality |
 | Identifiers → User ID | App Functionality |
 | Identifiers → Device ID (notification token) | App Functionality |
 | Purchases → Purchase History | App Functionality |
