@@ -94,7 +94,7 @@ export const TRIOS: TrioFile = {
       },
       scorpio: {
         name: "The Curtained Booth",
-        line: "Drawn curtains and a magnetic stillness keep most people out, and those invited in find easy charm, long suppers, and a private self that does not share its people."
+        line: "Drawn curtains and a magnetic stillness keep most people out, and those you invite in find easy charm, long suppers, and a private self that never shares its people."
       },
       sagittarius: {
         name: "The Beer Garden",
@@ -146,7 +146,7 @@ export const TRIOS: TrioFile = {
       },
       libra: {
         name: "The Dance Card",
-        line: "Every line is filled with a different name, since you are agreeable in manner and in purpose but privately run on novelty, and nobody gets two songs."
+        line: "Every line fills with a different name, since you aim to please at first sight and at the core but privately run on novelty, so nobody gets two songs."
       },
       scorpio: {
         name: "The Discreet Go-Between",
@@ -202,7 +202,7 @@ export const TRIOS: TrioFile = {
       },
       libra: {
         name: "The Loveseat",
-        line: "Built for two and upholstered in sympathy, you are pleasant in manner and in purpose, privately soft enough that both sides of a quarrel sink in and stay."
+        line: "Built for two and upholstered in sympathy, you are pleasant on the surface and pleasant at the core, privately soft enough that both sides of a quarrel sink in."
       },
       scorpio: {
         name: "The Hedge Maze",
@@ -218,11 +218,11 @@ export const TRIOS: TrioFile = {
       },
       aquarius: {
         name: "The Extra Plate",
-        line: "Friendly in a general, hands-off way, you still set one more place than the count requires, because you crave togetherness and privately need a household around you."
+        line: "Friendly in a general, hands-off way, you still set one more place than the count requires, since togetherness is what you crave and a full house your private comfort."
       },
       pisces: {
         name: "The Hothouse Flower",
-        line: "Kept warm, you bloom extravagantly, and one cold draft undoes you, since a dreamy manner, a wish to please and a tender private self offer no protection."
+        line: "Kept warm, you bloom extravagantly, and one cold draft undoes you, since a dreamy manner, an eagerness to be liked and a tender private self offer no protection."
       }
     }
   },
@@ -278,7 +278,7 @@ export const TRIOS: TrioFile = {
       },
       pisces: {
         name: "The Music Box",
-        line: "Lift your lid and a small sweet tune begins, wistful in manner and graceful by nature, played by a private pride that hopes somebody stops to listen."
+        line: "Lift your lid and a small sweet tune begins, shy and faraway at first, charming throughout, and played in the secret hope that somebody stops to treasure it."
       }
     }
   },
@@ -582,7 +582,7 @@ export const TRIOS: TrioFile = {
       },
       cancer: {
         name: "The Doorstep Gift",
-        line: "Something thoughtful appears on the porch and you are already gone, caring in manner and gracious by habit, yet privately uneasy when thanks turn into clinging."
+        line: "Something thoughtful appears on the porch and you are already gone, caring at first glance and gracious by habit, yet privately uneasy when thanks turn into clinging."
       },
       leo: {
         name: "The Charismatic Reformer",
@@ -642,7 +642,7 @@ export const TRIOS: TrioFile = {
       },
       leo: {
         name: "The Mirror Ball",
-        line: "Turning slowly above the dancing, you scatter light on everyone, dazzling in manner, sweet at the core, and privately too adrift in romance to settle on anyone."
+        line: "Turning slowly above the dancing, you scatter light on everyone, dazzling at first sight, sweet at the core, and privately too adrift in romance to settle on anyone."
       },
       virgo: {
         name: "The Hand Embroiderer",
@@ -670,7 +670,7 @@ export const TRIOS: TrioFile = {
       },
       pisces: {
         name: "The Dandelion Seed",
-        line: "Carried wherever other people's feelings blow, you are gentle in manner and gentler in private, with a peacemaker in between who lands softly and offends nobody."
+        line: "Carried wherever other people's feelings blow, you are gentle to meet and gentler alone, and the peacemaker at your center lands softly and offends nobody."
       }
     }
   }

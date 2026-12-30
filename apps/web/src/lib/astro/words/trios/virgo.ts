@@ -86,11 +86,11 @@ export const TRIOS: TrioFile = {
       },
       virgo: {
         name: "The Bonsai Keeper",
-        line: "A thousand tiny trims are how you show devotion, plain in manner and plainer in ambition, soothed privately by soil, bark and the slow shape of a living thing."
+        line: "A thousand tiny trims are how you show devotion, plain to look at and plainer in ambition, soothed privately by soil, bark and the slow shape of a living thing."
       },
       libra: {
         name: "The Milliner",
-        line: "What looks like effortless style is hours of hidden stitching, done because you care about exactness and privately need calm rooms and fine materials under your hands."
+        line: "What looks like effortless style is hours of hidden stitching, done because you care about exactness and are privately soothed by quiet rooms and fine materials under your hands."
       },
       scorpio: {
         name: "The Cellar Master",
@@ -177,7 +177,7 @@ export const TRIOS: TrioFile = {
     },
     rising: {
       aries: {
-        name: "The First Aid Kit",
+        name: "The Emergency Kit",
         line: "You snap open at the first sign of trouble, brusque about it and thoroughly prepared, because privately you feel every scrape and cannot stand waiting beside a worry."
       },
       taurus: {
@@ -190,7 +190,7 @@ export const TRIOS: TrioFile = {
       },
       cancer: {
         name: "The Hot Water Bottle",
-        line: "Comfort from you is practical, warm and placed exactly where it is wanted, the sensible middle of someone who is tender at first meeting and tenderer in private."
+        line: "Comfort from you is practical, warm and placed exactly where it is wanted, the sensible middle of a person tender at first meeting and tenderer still in private."
       },
       leo: {
         name: "The Kindergarten Teacher",
@@ -198,7 +198,7 @@ export const TRIOS: TrioFile = {
       },
       virgo: {
         name: "The Apron Pocket",
-        line: "Thread, a bandage, a spare key: you already carry what anyone might need, neat in manner and purpose, and privately full of feeling that comes out as fuss."
+        line: "Thread, a bandage, a spare key: you already carry what anyone might need, neat by habit and by nature, and privately full of feeling that comes out as fuss."
       },
       libra: {
         name: "The Bed and Breakfast",
@@ -242,7 +242,7 @@ export const TRIOS: TrioFile = {
       },
       gemini: {
         name: "The Backup Singer",
-        line: "Chatty charm lands you the job and flawless harmony keeps it, though privately you want the solo, a wish you deny while singing your part slightly louder."
+        line: "Chatty charm lands you the job and flawless harmony keeps it, though the solo is what you privately crave, a wish you deny while singing your part slightly louder."
       },
       cancer: {
         name: "The Cake Decorator",
@@ -414,7 +414,7 @@ export const TRIOS: TrioFile = {
       },
       cancer: {
         name: "The Light Sleeper",
-        line: "Gentle as you seem with the people you look after, part of you never fully rests, alert to the smallest change and privately fierce about what it might mean."
+        line: "Gentle as you seem with those you look after, part of you never fully rests, alert to any small shift in the house and privately fierce about its meaning."
       },
       leo: {
         name: "The Illusion Designer",
@@ -646,7 +646,7 @@ export const TRIOS: TrioFile = {
       },
       virgo: {
         name: "The Eyedropper",
-        line: "One careful drop at a time is how you release a private ocean of sympathy, tidy in manner and tidy in purpose because the supply itself has no bottom."
+        line: "One careful drop at a time is how you release a private ocean of sympathy, tidy on the surface and tidy underneath because the supply itself has no bottom."
       },
       libra: {
         name: "The Art Therapist",

@@ -14,7 +14,7 @@ export const TRIOS: TrioFile = {
       },
       taurus: {
         name: "The Glassblower",
-        line: "Steady hands turn the pipe so calmly that nobody guesses the furnace behind them, a quick private temper feeding a pride that wants the finished piece displayed."
+        line: "Steady hands turn the pipe so calmly that nobody guesses at your furnace, a quick private temper feeding a pride that wants the finished piece displayed."
       },
       gemini: {
         name: "The Fight Promoter",
@@ -218,7 +218,7 @@ export const TRIOS: TrioFile = {
       },
       aquarius: {
         name: "The Clubhouse",
-        line: "From a distance you seem breezily open to all comers, yet you want to be the adored center of the gang and sulk privately whenever attendance drops."
+        line: "From a distance you seem breezily open to all comers, but pride insists the gang gather around you, and privately every empty seat feels like a slight."
       },
       pisces: {
         name: "The Lullaby Singer",
@@ -234,7 +234,7 @@ export const TRIOS: TrioFile = {
     rising: {
       aries: {
         name: "The Grand Entrance",
-        line: "Doors open fast when you come through them, since you want applause in public and need more of it at home, and every welcome gets measured."
+        line: "Doors open fast when you come through them, because the cheering you seek outside is the same thing you privately need at home, and every welcome gets measured."
       },
       taurus: {
         name: "The Opera House",
@@ -374,7 +374,7 @@ export const TRIOS: TrioFile = {
       },
       scorpio: {
         name: "The Inner Circle",
-        line: "Outsiders meet a guarded, magnetic face and guess at the rest, while the few you admit find lavish loyalty, scrupulous fairness, and someone who needs their devotion returned."
+        line: "Outsiders meet a guarded, magnetic face and guess at the rest, while the few you admit find lavish loyalty, scrupulous fairness, and a host who needs their devotion returned."
       },
       sagittarius: {
         name: "The Cruise Director",
@@ -465,8 +465,8 @@ export const TRIOS: TrioFile = {
         line: "You travel well and eat better, a settled, comfort-loving figure who is prouder and far more restless than that, and always wants one more horizon."
       },
       gemini: {
-        name: "The Book Tour",
-        line: "Questions and quick answers fly from you on arrival, pride loves the packed signing table, and privately you are already restless for the next city and its ideas."
+        name: "The Lecture Circuit",
+        line: "Questions and quick answers fly from you on arrival, pride loves a full hall, and privately you are already restless for the next city and its ideas."
       },
       cancer: {
         name: "The Food Truck",
@@ -525,8 +525,8 @@ export const TRIOS: TrioFile = {
         line: "Jokes and quick asides are your manner in any meeting, yet the final decision is proudly yours, and privately you weigh each word as if printing it forever."
       },
       cancer: {
-        name: "The Family Name",
-        line: "Protective warmth is what greets people, a proud provider stands behind it, and privately you treat love as a reputation to uphold, earned by carrying everyone without complaint."
+        name: "The Mainstay",
+        line: "Protective warmth is what greets people, a proud provider stands behind it, and privately you treat love as work to be done, holding everyone up without complaint."
       },
       leo: {
         name: "The Flagship",

@@ -202,7 +202,7 @@ export const TRIOS: TrioFile = {
       },
       libra: {
         name: "The Foyer",
-        line: "Coats are taken and compliments exchanged just inside your door, which is as far as most callers get, the fierce attachment and private tenderness being family only."
+        line: "Coats are taken and compliments exchanged just inside your door, and there the visit usually ends, the fierce attachment and private tenderness being family only."
       },
       scorpio: {
         name: "The Sea Cave",
@@ -254,7 +254,7 @@ export const TRIOS: TrioFile = {
       },
       virgo: {
         name: "The Labor of Love",
-        line: "Years vanish into the thing you are making, modest in manner and ferocious in commitment, while privately you rehearse the day it is unveiled to applause."
+        line: "Years vanish into the thing you are making, modest to look at and ferocious in commitment, while privately you rehearse the day it is unveiled to applause."
       },
       libra: {
         name: "The Charismatic Enigma",
@@ -518,7 +518,7 @@ export const TRIOS: TrioFile = {
       },
       taurus: {
         name: "The Compound Interest",
-        line: "Little happens in any single year, which is your method: placid in manner, controlling at the core, privately set on standing, and steadily gaining while others lose patience."
+        line: "Little happens in any single year, which is your method: placid on the surface, controlling at the core, privately set on standing, and steadily gaining while others lose patience."
       },
       gemini: {
         name: "The Backroom Tactician",
