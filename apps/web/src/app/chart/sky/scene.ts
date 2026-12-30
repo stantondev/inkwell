@@ -18,6 +18,7 @@ import {
 import { transitsAt, type Transit } from "@/lib/astro/deep";
 import { GLYPH_SHAPES, type GlyphName } from "@/lib/astro/glyph-shapes";
 import { partOfFortune } from "@/lib/astro/insight";
+import { haloSprite, planetSprite } from "./planets";
 
 export type BodyKey = Planet | "node" | "chiron" | "lilith" | "fortune";
 
@@ -170,6 +171,8 @@ export class SkyScene {
   private up: V3 = [0, 1, 0];
   private fwd: V3 = [0, 0, -1];
   private focal = 1;
+  private px = 1;
+  private grow = 1;
 
   /** Where the centre of the view sits down the canvas (0 top, 1 bottom). */
   readonly horizonLine: number;
@@ -262,6 +265,11 @@ export class SkyScene {
     this.up = [-sy * sp, cp, -cy * sp];
     this.fwd = [-sy * cp, -sp, -cy * cp];
     this.focal = Math.min(w, h * 1.25) * 1.18;
+    // How many canvas pixels one unit is here (2 on a sharp screen), so planets are stamped from a picture that is big enough.
+    const matrix = ctx.getTransform?.();
+    this.px = matrix && matrix.a > 0 ? Math.hypot(matrix.a, matrix.b) : 1;
+    // On a phone the whole sky is small, so the planets are drawn up to a third larger there: big enough to tell apart.
+    this.grow = clamp(190 / (this.focal / Math.max(cam.dist, 0.05)), 1, 1.35);
 
     this.background();
     this.starfield();
@@ -564,6 +572,23 @@ export class SkyScene {
 
   /* ───────────── The birth planets ───────────── */
 
+  /** A planet as its own picture (see planets.ts), with its glow behind it. A plain ball where pictures can't be made. */
+  private planet(key: Planet, x: number, y: number, r: number, alpha: number, glow = 1) {
+    const { ctx } = this;
+    const sprite = planetSprite(key, r * this.px);
+    const halo = sprite && haloSprite(BODY_COLOR[key]);
+    if (!sprite || !halo) return this.orb(x, y, r, BODY_COLOR[key], alpha, glow);
+    const far = r * 4.2;
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = Math.min(1, 0.42 * alpha * glow);
+    ctx.drawImage(halo, x - far, y - far, far * 2, far * 2);
+    ctx.globalCompositeOperation = "source-over";
+    const half = r * sprite.reach;
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(sprite.image, x - half, y - half, half * 2, half * 2);
+    ctx.globalAlpha = 1;
+  }
+
   private orb(x: number, y: number, r: number, color: string, alpha: number, glow = 1) {
     const { ctx } = this;
     ctx.globalCompositeOperation = "lighter";
@@ -604,7 +629,7 @@ export class SkyScene {
       .sort((a, b) => a.p.depth - b.p.depth);
     for (const { body, p } of nearestFirst) {
       const g = clamp(p.scale * 0.062, 12, 20);
-      const r = Math.max(body.index < 10 ? 3.6 : 2.6, SIZE[body.key] * p.scale);
+      const r = Math.max(body.index < 10 ? 3.6 : 2.6, SIZE[body.key] * p.scale * (body.index < 10 ? this.grow : 1));
       let lift = 0;
       let y = p.y - r - g * 0.78 - 3;
       while (lift < 7 && taken.some((o) => Math.abs(o.x - p.x) < (o.g + g) * 0.72 && Math.abs(o.y - y) < (o.g + g) * 0.72)) {
@@ -628,7 +653,7 @@ export class SkyScene {
       const alpha = (dim ? 0.38 : 1) * (time != null ? 0.82 : 1) * born;
       const p = this.project(body.pos);
       const pop = born < 1 ? 1 + (1 - born) * 1.6 : 1;
-      const r = Math.max(isPlanet ? 3.6 : 2.6, SIZE[body.key] * p.scale) * pop;
+      const r = Math.max(isPlanet ? 3.6 : 2.6, SIZE[body.key] * p.scale * (isPlanet ? this.grow : 1)) * pop;
       hits.push({ key: body.key, x: p.x, y: p.y, r: Math.max(r + 8, 16) });
 
       // The plumb line to the ground and the mark where it lands.
@@ -684,15 +709,7 @@ export class SkyScene {
       push(body.pos, () => {
         const q = this.project(body.pos);
         if (isPlanet) {
-          this.orb(q.x, q.y, r, color, alpha, lit ? 1.7 : 1);
-          if (body.key === "saturn") {
-            ctx.globalAlpha = alpha * 0.85;
-            ctx.strokeStyle = "#f1e2b4";
-            ctx.lineWidth = Math.max(1, r * 0.22);
-            ctx.beginPath();
-            ctx.ellipse(q.x, q.y, r * 1.9, r * 0.55, -0.35, 0, Math.PI * 2);
-            ctx.stroke();
-          }
+          this.planet(body.key as Planet, q.x, q.y, r, alpha, lit ? 1.7 : 1);
           if (body.key === "sun") {
             ctx.globalCompositeOperation = "lighter";
             ctx.globalAlpha = 0.16 * alpha;
@@ -910,25 +927,13 @@ export class SkyScene {
 
       push(pos, () => {
         const q = this.project(pos);
-        const r = Math.max(3, SIZE[key] * q.scale * 0.8);
-        const color = BODY_COLOR[key];
-        ctx.globalCompositeOperation = "lighter";
-        const halo = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, r * 3.4);
-        halo.addColorStop(0, color);
-        halo.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.globalAlpha = 0.5;
-        ctx.fillStyle = halo;
-        ctx.beginPath();
-        ctx.arc(q.x, q.y, r * 3.4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalCompositeOperation = "source-over";
-        ctx.globalAlpha = 1;
+        const r = Math.max(3, SIZE[key] * q.scale * 0.8 * this.grow);
+        // The same picture as the birth planet, ringed in white to say "this one is moving".
+        this.planet(key, q.x, q.y, r, 1, 1.2);
         ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = 1.5;
-        ctx.fillStyle = color;
         ctx.beginPath();
-        ctx.arc(q.x, q.y, r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.arc(q.x, q.y, r + 1.5, 0, Math.PI * 2);
         ctx.stroke();
         if (slow || !fast) {
           const g = clamp(q.scale * 0.05, 10, 16);
