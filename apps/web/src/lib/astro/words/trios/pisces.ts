@@ -4,7 +4,7 @@ import type { TrioFile } from "./types";
 export const TRIOS: TrioFile = {
   aries: {
     duo: {
-      name: "The Rapids",
+      name: "The Gentle Competitor",
       line: "Gentleness is real in you and so is the sudden drop ahead, a private urge to push first and win that startles anyone drifting along on your kindness."
     },
     rising: {
@@ -13,7 +13,7 @@ export const TRIOS: TrioFile = {
         line: "Headstrong and fast in look and in appetite, you still steer by feel, a sensitive reader of currents who happens to prefer the roughest stretch of river."
       },
       taurus: {
-        name: "The Sauna",
+        name: "The Quiet Comforter",
         line: "Quiet, solid and restful to step into, you ease whoever comes through the door, and few ask what kind of fire it takes to keep the room this warm."
       },
       gemini: {
@@ -21,11 +21,11 @@ export const TRIOS: TrioFile = {
         line: "Rapid and funny at the open mic, you turn other people's pain into verses, driven privately by a temper that wants the last line to land like a punch."
       },
       cancer: {
-        name: "The Sheepdog",
+        name: "The Watchful Shepherd",
         line: "Gentle and attentive at the edge of the flock, you look like pure patience, yet you sense who is in trouble before they do and privately itch to bolt."
       },
       leo: {
-        name: "The Power Ballad",
+        name: "The Soft-Hearted Rock Star",
         line: "Big and glowing in front of a crowd, you sing from a soft, drifting center, and it is a private hothead who insists on the key change and the flames."
       },
       virgo: {
@@ -37,7 +37,7 @@ export const TRIOS: TrioFile = {
         line: "Elegant and attentive in the embrace, you follow the music like water, while a private will to lead keeps sharpening the steps and testing your partner."
       },
       scorpio: {
-        name: "The Storm Surge",
+        name: "The Silent Game-Changer",
         line: "Silent and shadowed when people first meet you, you take on every feeling nearby, then privately lose patience and move the whole shoreline somewhere new overnight."
       },
       sagittarius: {
@@ -49,18 +49,18 @@ export const TRIOS: TrioFile = {
         line: "Firm and correct in uniform, you have given your tenderness a chain of command, and saved your private daring for the nights the weather turns."
       },
       aquarius: {
-        name: "The Water Dowser",
+        name: "The Stubborn Seeker",
         line: "Detached and a little strange with your forked stick, you walk the dry field on faith alone, and a private stubborn fighter refuses to leave until water shows."
       },
       pisces: {
-        name: "The Geyser",
+        name: "The Dreamy Hothead",
         line: "Vague and mild on the surface and all the way through, you lull observers for hours, then release a private pressure straight upward with no warning."
       }
     }
   },
   taurus: {
     duo: {
-      name: "The Rice Paddy",
+      name: "The Down-to-Earth Dreamer",
       line: "Feeling runs through you all day and a private love of solid, pleasant things gives it banks, so the flood settles into something that actually feeds people."
     },
     rising: {
@@ -69,7 +69,7 @@ export const TRIOS: TrioFile = {
         line: "Determined and pushy against the current, you look like a fighter, though what you seek is simply the old home water and a slow, well-fed rest."
       },
       taurus: {
-        name: "The Old Millpond",
+        name: "The Unhurried Daydreamer",
         line: "Placid to look at and placid in your habits, you let a deep imagination drift under still water, among lilies you planted and will not be hurried into moving."
       },
       gemini: {
@@ -77,23 +77,23 @@ export const TRIOS: TrioFile = {
         line: "Playful and quick between songs, you charm the passing crowd, an artist at bottom who privately wants a full hat, a good lunch and the same corner tomorrow."
       },
       cancer: {
-        name: "The Wool Spinner",
+        name: "The Comfort Maker",
         line: "A warm kitchen-door welcome meets every visitor, pity for the whole cold world sits behind it, and privately you answer both by spinning something soft and durable."
       },
       leo: {
-        name: "The Sugar Sculptor",
+        name: "The Tender Show-Off",
         line: "Showy and proud of the display, you build small marvels for other people's celebrations, having poured real tenderness into each and privately eaten the offcuts with great satisfaction."
       },
       virgo: {
-        name: "The Tea Blender",
+        name: "The Hands-On Healer",
         line: "Unassuming and exact with the scoop and scale, you wish you could soothe everyone who walks in, and privately trust only leaves you have grown, smelled and tasted."
       },
       libra: {
-        name: "The Wreath Maker",
+        name: "The Dreamy Arranger",
         line: "Gracious and tasteful with every customer, you sense what the occasion is asking for, then lose yourself happily in the stems, the scent and the slow work of arranging."
       },
       scorpio: {
-        name: "The Rose Distiller",
+        name: "The Hard-to-Read Romantic",
         line: "Reserved and hard to read behind the counter, you work in memory and longing, steadied by patient method and by materials that took a whole summer to grow."
       },
       sagittarius: {
@@ -105,7 +105,7 @@ export const TRIOS: TrioFile = {
         line: "Serious and spare in the studio, you give formless clay a lasting shape, your imagination disciplined by a private love of weight, texture and usefulness."
       },
       aquarius: {
-        name: "The Aquarium Keeper",
+        name: "The Contented Observer",
         line: "Detached and curious at the glass, you tend a small sealed world of drifting lives, contented privately by routine feeding times and nothing ever changing much."
       },
       pisces: {
@@ -116,7 +116,7 @@ export const TRIOS: TrioFile = {
   },
   gemini: {
     duo: {
-      name: "The Fabulist",
+      name: "The Natural Storyteller",
       line: "Imagination is your element and talk is your comfort, which makes a natural spinner of stories whose facts wander a little and whose feelings are always true."
     },
     rising: {
@@ -129,7 +129,7 @@ export const TRIOS: TrioFile = {
         line: "Mellow and steady in the booth, you soothe a listener for hours, while privately inhabiting nine characters and wondering about a tenth."
       },
       gemini: {
-        name: "The Voice Thrower",
+        name: "The Witty Impersonator",
         line: "Witty and restless in voice and in thought, you can speak for anyone in the room except yourself, while the tender dreamer at your center stays politely out of sight."
       },
       cancer: {
@@ -137,7 +137,7 @@ export const TRIOS: TrioFile = {
         line: "Protective and soft with a young audience, you build whole worlds to shelter them, kept lively by a private fondness for jokes, riddles and silly names."
       },
       leo: {
-        name: "The Radio Play",
+        name: "The Storytime Performer",
         line: "Bold and expressive at the microphone, you disappear gladly into every part, and the chatterbox you are at home is thrilled to be doing all the voices."
       },
       virgo: {
@@ -149,7 +149,7 @@ export const TRIOS: TrioFile = {
         line: "Charming and considerate with every client, you put longing into words for those who cannot, a romantic by nature and privately a collector of good phrases."
       },
       scorpio: {
-        name: "The Whodunit",
+        name: "The Clue Planter",
         line: "Intense and unreadable at the signing table, you know guilt and sorrow from the inside, and you plant every clue with a quick, gleeful mind nobody suspects."
       },
       sagittarius: {
@@ -165,36 +165,36 @@ export const TRIOS: TrioFile = {
         line: "Quirky and friendly from a distance, you build a grammar for people who do not exist, moved by their imagined lives and privately tickled by the wordplay."
       },
       pisces: {
-        name: "The Starling",
+        name: "The Many-Voiced Dreamer",
         line: "Elusive in person and boundless underneath, you pick up every tune you hear, with only a quick, curious mind to tell you which song was yours to begin with."
       }
     }
   },
   cancer: {
     duo: {
-      name: "The Rock Pool",
+      name: "The Tender Keeper",
       line: "The tide brings everything to you and a good deal of it stays, because a nature without walls meets a deep need to hold, feed and remember whatever you love."
     },
     rising: {
       aries: {
-        name: "The Nesting Swan",
+        name: "The Fierce-Looking Softie",
         line: "Fierce and startling to anyone who comes too close, you are all softness behind the hiss, a tender dreamer whose private world is the family nest."
       },
       taurus: {
-        name: "The Soup Pot",
+        name: "The Quiet Feeder",
         line: "Plain and comforting to have around, you simmer away steadily, taking in whatever the household brings and privately making sure nobody leaves the table hungry."
       },
       gemini: {
-        name: "The Nursery Rhyme",
+        name: "The Story-Making Parent",
         line: "Lively and full of voices at the bedside, you make up whatever the child needs to hear, then stand in the doorway long after the light goes out."
       },
       cancer: {
-        name: "The Spiral Shell",
+        name: "The Unforgettable Introvert",
         line: "Guarded on the outside and tender within, you curl around a self that is mostly ocean, and anyone who listens closely goes on hearing it for years."
       },
       leo: {
-        name: "The Painted Horse",
-        line: "Bright, generous and a little grand, you give the children a ride to remember, turned from inside by wistful imagination and an ache for how things used to be."
+        name: "The Grand Sentimentalist",
+        line: "Bright, generous and a little grand, you give the children a day to remember, moved from inside by wistful imagination and an ache for how things used to be."
       },
       virgo: {
         name: "The School Librarian",
@@ -209,11 +209,11 @@ export const TRIOS: TrioFile = {
         line: "Silent and deep-eyed at every gathering, you take in the whole room's undercurrents, and you keep each kindness and each slight in careful order for decades."
       },
       sagittarius: {
-        name: "The Returning Swallow",
+        name: "The Homeward Dreamer",
         line: "Breezy and footloose by reputation, you really do fly far on imagination alone, yet something in you keeps turning back toward one particular roof."
       },
       capricorn: {
-        name: "The Old Boathouse",
+        name: "The Dutiful Softie",
         line: "Weathered and dutiful on the shoreline, you look built for work alone, though inside is soft water, shelter and a private store of family summers."
       },
       aquarius: {
@@ -221,7 +221,7 @@ export const TRIOS: TrioFile = {
         line: "Matter-of-fact and friendly at the handover, you seem almost detached, while an open nature and a fiercely private attachment form within the first week."
       },
       pisces: {
-        name: "The Warm Shallows",
+        name: "The Small-Circle Friend",
         line: "Calm and hazy in look and in essence, you are warmer and more protected than the open sea, kept that way by a small circle of people you love."
       }
     }
@@ -245,15 +245,15 @@ export const TRIOS: TrioFile = {
         line: "Sharp and playful in front of a crowd, you become anyone they ask for, a born shape-shifter who secretly hopes someone will request your own voice."
       },
       cancer: {
-        name: "The Puppet Booth",
+        name: "The Shy Puppeteer",
         line: "Shy and protective behind the striped curtain, you pour real feeling into the figures on your hands, and glow when the children shout for one more."
       },
       leo: {
-        name: "The Spotlight",
+        name: "The Star Maker",
         line: "Radiant in bearing and hungry for warmth in private, you illuminate whoever stands near, the self at your center being oddly content to stay unseen."
       },
       virgo: {
-        name: "The Second Cast",
+        name: "The Ready Understudy",
         line: "Diligent and unassuming in the wings, you know every part by empathy alone, and at home you rehearse the night the lead falls ill and they send for you."
       },
       libra: {
@@ -277,14 +277,14 @@ export const TRIOS: TrioFile = {
         line: "Strange and cerebral to the audience, you stage something nobody understands, sincerely felt beneath the concept and privately hoping to be loved for it anyway."
       },
       pisces: {
-        name: "The Water Ballet",
+        name: "The Dreamy Dancer",
         line: "Fluid and hard to follow in presence and in nature, you seem to ask for nothing, yet a private self glitters whenever someone stops to watch."
       }
     }
   },
   virgo: {
     duo: {
-      name: "The Sock Darner",
+      name: "The Tireless Helper",
       line: "Compassion without limit meets a need to be useful in small, exact ways, so you serve without stopping and scold yourself over the one hole left unmended."
     },
     rising: {
@@ -297,7 +297,7 @@ export const TRIOS: TrioFile = {
         line: "Tranquil and rhythmic at the loom, you seem untroubled, while imagination supplies the pattern and a private fussiness unpicks any row that went slightly wrong."
       },
       gemini: {
-        name: "The Red Pencil",
+        name: "The Devoted Editor",
         line: "Chatty and amusing across the desk, you love the writer's dream as if it were your own, and you cannot sleep while one comma sits in the wrong place."
       },
       cancer: {
@@ -333,14 +333,14 @@ export const TRIOS: TrioFile = {
         line: "Analytical and a bit distant in consultation, you are moved by loss more than you show, answering it privately with millimeters, fittings and patient revision."
       },
       pisces: {
-        name: "The Net Mender",
+        name: "The Patient Mender",
         line: "Soft and wandering in look and in nature, you sit on the quay for hours, your private satisfaction being simply that each hole is closed properly."
       }
     }
   },
   libra: {
     duo: {
-      name: "The Two-Part Harmony",
+      name: "The Duet Partner",
       line: "Merging is your instinct and partnership is your deepest requirement, so you are happiest singing alongside one other voice and lost when asked to choose alone."
     },
     rising: {
@@ -365,38 +365,38 @@ export const TRIOS: TrioFile = {
         line: "Glamorous and assured on entrance, you play devotion convincingly because you mean every word, while your peace of mind hangs on whether your co-star is pleased."
       },
       virgo: {
-        name: "The Wedding Scribe",
+        name: "The Careful Calligrapher",
         line: "Quiet and precise with the pen, you give other people's vows a beautiful form, moved by the words themselves and soothed by perfectly even spacing."
       },
       libra: {
-        name: "The Viennese Waltz",
+        name: "The Hopeless Romantic",
         line: "Graceful in manner and in what you need, you turn with whoever holds you, the boundless romantic at your center asking only that the music never stop."
       },
       scorpio: {
-        name: "The Unsigned Valentine",
+        name: "The Silent Admirer",
         line: "Smoldering and silent across the room, you feel far more than you would ever sign your name to, forever composing the perfect, fair letter you will never send."
       },
       sagittarius: {
-        name: "The Trip for Two",
+        name: "The Never-Solo Traveler",
         line: "Carefree and expansive at the departure gate, you treat life as a journey booked for two, an idealist who wilts when there is nobody beside you to share the view."
       },
       capricorn: {
-        name: "The Ring Setter",
+        name: "The Exacting Jeweler",
         line: "Reserved and exacting at the bench, you set other people's promises in metal, your imagination well disciplined and your eye offended by anything even slightly lopsided."
       },
       aquarius: {
-        name: "The Platonic Ideal",
+        name: "The Secret Romantic",
         line: "Cool and friendly to everyone alike, you seem above romance, a pose that hides a yielding nature and a private wish to be somebody's other half."
       },
       pisces: {
-        name: "The Running Colors",
+        name: "The Instinctive Artist",
         line: "Blurred at the edges in look and in essence, you let the colors run together on purpose, trusting a quiet sense of proportion to keep it a picture."
       }
     }
   },
   scorpio: {
     duo: {
-      name: "The Deep Current",
+      name: "The Inner-Circle Loyalist",
       line: "Sympathy flows out of you in every direction while a private intensity runs one way only, toward the few you trust, and it does not forgive easily."
     },
     rising: {
@@ -405,7 +405,7 @@ export const TRIOS: TrioFile = {
         line: "Brash and decisive at the edge, you plunge where others hesitate, guided by faith in the water and a private attraction to whatever lies at the bottom."
       },
       taurus: {
-        name: "The Sunken Garden",
+        name: "The Invitation-Only Dreamer",
         line: "Peaceful and pleasant from the path, you reveal little, though beneath the lawn level lies a lush imagination and a private self nobody visits uninvited."
       },
       gemini: {
@@ -417,7 +417,7 @@ export const TRIOS: TrioFile = {
         line: "Plain-spoken and unobtrusive in the sickroom, you simply stay through the worst nights, absorbing the sorrow and privately refusing to leave the bedside."
       },
       leo: {
-        name: "The Tragedian",
+        name: "The Commanding Actor",
         line: "Magnificent and commanding in the final act, you draw on real compassion for the fallen, and on private depths of feeling the role barely exhausts."
       },
       virgo: {
@@ -425,11 +425,11 @@ export const TRIOS: TrioFile = {
         line: "Discreet and clinical with the sample, you sense the writer's whole inner state, and privately pursue the one hidden thing the letters give away."
       },
       libra: {
-        name: "The Silk Knot",
+        name: "The Tenacious Sweetheart",
         line: "Soft and lovely to the touch, you disarm everyone you meet, a truly yielding nature tied around a will that tightens when pulled and does not let go."
       },
       scorpio: {
-        name: "The Sunless Deep",
+        name: "The Gentle Survivor",
         line: "Unfathomable in presence and in feeling, you hold enormous pressure without a sound, while the gentle, self-forgetting creature at your center drifts through the dark unharmed."
       },
       sagittarius: {
@@ -437,15 +437,15 @@ export const TRIOS: TrioFile = {
         line: "Grinning and talkative on the dive boat, you go down for the romance of lost things, privately drawn to what happened in the last hour aboard."
       },
       capricorn: {
-        name: "The Sluice Gate",
+        name: "The Disciplined Sympathizer",
         line: "Stern and regular in your habits, you control how deep water moves from one level to the next, your sympathy vast and your inner life tightly sealed."
       },
       aquarius: {
-        name: "The Whale Listener",
+        name: "The Intuitive Listener",
         line: "Impersonal and alert at the console, you listen into the deep for a living, sensing shapes by feel and quite certain that something very large is down there."
       },
       pisces: {
-        name: "The Underground River",
+        name: "The Underestimated Dreamer",
         line: "Faint and unassuming where you surface, twice over, you run strongest out of sight, carving through rock with a private persistence nobody credits."
       }
     }
@@ -489,7 +489,7 @@ export const TRIOS: TrioFile = {
         line: "Taciturn and self-reliant at the helm, you look grim, when truly you are at peace out there, dissolved in the weather and privately exultant."
       },
       sagittarius: {
-        name: "The Dolphin",
+        name: "The Playful Companion",
         line: "Playful and friendly at the bow and just as buoyant in private, you follow the ship for joy, with oceanic feeling underneath that few people suspect."
       },
       capricorn: {
@@ -497,18 +497,18 @@ export const TRIOS: TrioFile = {
         line: "Responsible and weathered on the bridge, you make the same crossing daily for others' sake, and privately imagine turning the wheel toward open sea."
       },
       aquarius: {
-        name: "The Flying Fish",
+        name: "The Curious Risk-Taker",
         line: "Unusual and unattached at first sight, you leave your own element whenever curiosity strikes, borne up by a private conviction that the air will hold."
       },
       pisces: {
-        name: "The Driftwood",
+        name: "The Go-with-the-Flow Traveler",
         line: "Smoothed and aimless to look at, as you are by nature, you have in fact crossed oceans, carried by a private cheerfulness about wherever the tide decides."
       }
     }
   },
   capricorn: {
     duo: {
-      name: "The Rose Window",
+      name: "The Structured Dreamer",
       line: "Light and feeling pour through you freely, and a deep need for order supplies the lead between the panes, so your gentleness always arrives with a spine."
     },
     rising: {
@@ -517,7 +517,7 @@ export const TRIOS: TrioFile = {
         line: "Aggressive and quick at the base, you attack a frozen waterfall for the beauty of it, kept alive by a private discipline about every single placement."
       },
       taurus: {
-        name: "The Stone Fountain",
+        name: "The Prudent Giver",
         line: "Solid and pleasing in the square, you give without running out, an endless inner spring contained by a private sense of exactly how much is prudent."
       },
       gemini: {
@@ -549,7 +549,7 @@ export const TRIOS: TrioFile = {
         line: "Game and good-humored on the trail, you sketch what moves you along the way, sustained privately by routine, rationed supplies and a daily quota of pages."
       },
       capricorn: {
-        name: "The Valley Carver",
+        name: "The Soft-Hearted Changemaker",
         line: "Cold and immovable to the eye and disciplined underneath, you are made entirely of soft water, moving slowly and reshaping everything that lies in your path."
       },
       aquarius: {
@@ -557,7 +557,7 @@ export const TRIOS: TrioFile = {
         line: "Technical and removed behind the glass, you catch feeling at the very moment it happens, a perfectionist who keeps nudging faders until the take is right."
       },
       pisces: {
-        name: "The Iceberg",
+        name: "The Strong-Willed Dreamer",
         line: "Drifting and dreamlike above the waterline, twice over, you keep nine-tenths below, where a private, solid will does the steering."
       }
     }
@@ -609,67 +609,67 @@ export const TRIOS: TrioFile = {
         line: "Brisk and guarded at the board meeting, you run the charity like a business, a bleeding idealist inside with a private, impersonal devotion to the mission."
       },
       aquarius: {
-        name: "The Weather Balloon",
+        name: "The Tender Observer",
         line: "Remote and odd in outline and in private, you float above the fuss collecting readings, while a tender, borderless sympathy fills the whole thing."
       },
       pisces: {
-        name: "The Aurora",
+        name: "The Elusive Charmer",
         line: "Shimmering and impossible to hold, twice over, you appear when conditions are right, your private self being cooler and farther off than the glow suggests."
       }
     }
   },
   pisces: {
     duo: {
-      name: "The Open Sea",
+      name: "The Boundless Dreamer",
       line: "Nothing in you has an edge: what you are and what you need are the same boundless water, generous, imaginative, easily overwhelmed and happiest left to drift."
     },
     rising: {
       aries: {
-        name: "The Breaking Wave",
+        name: "The Brash Softie",
         line: "Sudden and forceful at the shoreline, you arrive with a crash, then draw back into a self and a private life that are entirely soft water."
       },
       taurus: {
-        name: "The River Mouth",
+        name: "The Earthy Romantic",
         line: "Slow and fertile where people first meet you, you seem like solid ground, until they notice the tide moving through everything you feel and everything you are."
       },
       gemini: {
-        name: "The Babbling Brook",
+        name: "The Bubbly Talker",
         line: "Bright and never silent on the surface, you chatter over the stones, fed from a doubly deep source that has no words for itself."
       },
       cancer: {
-        name: "The Sheltered Cove",
+        name: "The Sheltering Friend",
         line: "Protective and curved around your own, you offer calm anchorage, though the water inside is the same limitless stuff and privately longs to go out."
       },
       leo: {
-        name: "The Grand Fountain",
+        name: "The Joyful Performer",
         line: "Showy and joyful in the plaza, you throw yourself into the air for an audience, while inwardly and privately you ask for nothing and simply overflow."
       },
       virgo: {
-        name: "The Rain Gauge",
+        name: "The Tidy Dreamer",
         line: "Small, exact and easily overlooked, you try to measure what falls through you, a tidy instrument holding a self and a need that are both pure weather."
       },
       libra: {
-        name: "The Reflecting Pool",
+        name: "The Gracious Encourager",
         line: "Smooth and flattering to whoever leans over, you show people themselves at their best, your own depths and private wishes staying politely out of view."
       },
       scorpio: {
-        name: "The Whirlpool",
+        name: "The Magnetic Softie",
         line: "Compelling and dangerous-looking from the rail, you pull hard at the surface, yet the center and the private floor of you are oddly still and kind."
       },
       sagittarius: {
-        name: "The Waterfall",
+        name: "The Quiet-Hearted Daredevil",
         line: "Exuberant and loud at the lip, you leap without looking, then settle below into the wide, quiet, private pool that is your actual character."
       },
       capricorn: {
-        name: "The Frozen Lake",
-        line: "Hard and composed enough to walk across, you bear a great deal of weight, while underneath the ice a soft, private, sleeping world goes on."
+        name: "The Unshakable Daydreamer",
+        line: "Composed enough to lean on, you bear a great deal of weight, while underneath the calm a soft, private, dreaming world goes on."
       },
       aquarius: {
-        name: "The Cloud Bank",
+        name: "The Faraway Sympathizer",
         line: "High and impersonal to observers, you drift at a remove, though you are the same water as everyone's tears and privately heavy with all of it."
       },
       pisces: {
-        name: "The Deep End",
+        name: "The Merciful Dreamer",
         line: "Face, feeling and essence all dissolve into one another here, leaving you wholly imaginative, wholly merciful, and in honest need of a wall to swim back toward."
       }
     }

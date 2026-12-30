@@ -87,7 +87,7 @@ export const SAMPLE_CHART = {
 export const SAMPLE_BORN_MS = -2084084700000;
 
 export const SAMPLE_NAME = {
-  "name": "The Wide-Angle Lens",
+  "name": "The Big-Picture Explorer",
   "line": "Friendly from a slight remove, you step back until the whole landscape fits the frame, doubly in love with open country and happier seeing everything than holding anything."
 };
 

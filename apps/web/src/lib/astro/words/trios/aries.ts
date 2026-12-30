@@ -4,16 +4,16 @@ import type { TrioFile } from "./types";
 export const TRIOS: TrioFile = {
   aries: {
     duo: {
-      name: "The Struck Match",
+      name: "The First Mover",
       line: "You want to go first and you need to go first, so nothing inside you argues for waiting, which makes you fast, honest, and tired of everyone else's caution."
     },
     rising: {
       aries: {
-        name: "The Starting Pistol",
+        name: "The Born Racer",
         line: "Drive, appetite and first impression all point the same way in you, so people meet a person already moving and learn quickly that patience is not on offer."
       },
       taurus: {
-        name: "The Slow Fuse",
+        name: "The Quiet Hothead",
         line: "A calm, unhurried face covers a temper and a will that both run hot, and people are startled when the placid one in the room moves first."
       },
       gemini: {
@@ -37,7 +37,7 @@ export const TRIOS: TrioFile = {
         line: "Manners and an easy smile get you through the door, then the blunt, restless core shows up, and you work hard keeping the peace you keep disturbing."
       },
       scorpio: {
-        name: "The Siege Engine",
+        name: "The Watchful Warrior",
         line: "Nothing about you is halfway: the will is hot, the feelings are hotter, and the face you show is controlled and watchful enough to make people slightly nervous."
       },
       sagittarius: {
@@ -60,7 +60,7 @@ export const TRIOS: TrioFile = {
   },
   taurus: {
     duo: {
-      name: "The Plow Horse",
+      name: "The Strong Finisher",
       line: "Your will says go and your feelings say stay comfortable, so you start things at a run and then, unusually for your kind, actually finish them."
     },
     rising: {
@@ -69,7 +69,7 @@ export const TRIOS: TrioFile = {
         line: "First through the gate and loud about it, you look like pure impulse, yet what you are racing toward is a calm kitchen, a full pantry and no surprises."
       },
       taurus: {
-        name: "The Stone Wall",
+        name: "The Restless Builder",
         line: "Twice over, people meet someone steady, sensual and immovable, and they miss the restless starter inside who gets bored the moment the building is done."
       },
       gemini: {
@@ -93,7 +93,7 @@ export const TRIOS: TrioFile = {
         line: "Grace is what people notice first, and taste, and beneath that sits someone who wants to win and someone who wants to be comfortable, bargaining hourly."
       },
       scorpio: {
-        name: "The Vault Door",
+        name: "The Fierce Peacekeeper",
         line: "An intense, private manner guards a person who simply wants peace and plenty, and who will fight harder than anyone expects for the right to keep them."
       },
       sagittarius: {
@@ -105,7 +105,7 @@ export const TRIOS: TrioFile = {
         line: "Ambition and discipline are what show, so people assume you are patient, which is half true, since you start like a sprinter and only afterward settle into the long haul."
       },
       aquarius: {
-        name: "The Seed Banker",
+        name: "The Steady Trailblazer",
         line: "Ask what you want and the answer sounds like independence and new ideas, though privately it is routine, good bread, and being first at something that lasts."
       },
       pisces: {
@@ -116,7 +116,7 @@ export const TRIOS: TrioFile = {
   },
   gemini: {
     duo: {
-      name: "The Live Wire",
+      name: "The Lively Talker",
       line: "Wanting action and needing conversation, you think by doing and feel by talking, which keeps you quick, funny, and prone to leaving a room mid-sentence."
     },
     rising: {
@@ -129,7 +129,7 @@ export const TRIOS: TrioFile = {
         line: "Solid and slow to rise from the chair, you look settled, but your head is restless and your will is restless, and the news always reaches you first."
       },
       gemini: {
-        name: "The Switchboard",
+        name: "The Curious Multitasker",
         line: "Three parts of you hate being bored, so you show up curious and fast-talking, start four things before lunch, and need a friend who can keep up."
       },
       cancer: {
@@ -165,19 +165,19 @@ export const TRIOS: TrioFile = {
         line: "Most take you for a cool-headed original with friends everywhere, and they are right, though a hotter, more competitive person is the one sending the signals."
       },
       pisces: {
-        name: "The Dream Courier",
+        name: "The Dreamy Straight Shooter",
         line: "Drifting in looking mild and vague, you then say something sharp and exact, because a fast mind and a pushy will are working behind that sleepy tide."
       }
     }
   },
   cancer: {
     duo: {
-      name: "The Guard Dog",
+      name: "The Loyal Defender",
       line: "Bold in the open and tender at home, you charge out to win and then need to be held, and you defend your own people before yourself."
     },
     rising: {
       aries: {
-        name: "The Snapping Turtle",
+        name: "The Sensitive Fighter",
         line: "Head-first and outspoken, you look like you fear nothing, which is good cover for someone whose feelings bruise easily and who remembers every slight."
       },
       taurus: {
@@ -185,7 +185,7 @@ export const TRIOS: TrioFile = {
         line: "Unhurried and solid to meet, you feed people as a way of loving them, then startle the table by being the first to leap up and act."
       },
       gemini: {
-        name: "The Family Telegraph",
+        name: "The Mood Reader",
         line: "Light, quick and full of questions, you seem to skim, yet you are soaking up every mood nearby while a blunt will waits for its opening."
       },
       cancer: {
@@ -213,7 +213,7 @@ export const TRIOS: TrioFile = {
         line: "Jolly and frank and up for anything, you look footloose, though you carry home with you, fuss over your friends, and sulk when nobody fusses back."
       },
       capricorn: {
-        name: "The Family Firm",
+        name: "The Homesick Achiever",
         line: "Duty, reserve and a firm handshake are what others get, while you swing between wanting to conquer something and wanting to go home, and you manage both."
       },
       aquarius: {
@@ -221,7 +221,7 @@ export const TRIOS: TrioFile = {
         line: "Belonging completely to a few people is the hunger you hide, along with a quick temper, behind a friendly detachment that seems to need no one."
       },
       pisces: {
-        name: "The Tide Pool",
+        name: "The Soft-Spoken Leader",
         line: "Everything about your manner says soft and yielding, and you do absorb every feeling in reach, but the will underneath is plain, quick, and not for bending."
       }
     }
@@ -233,11 +233,11 @@ export const TRIOS: TrioFile = {
     },
     rising: {
       aries: {
-        name: "The Opening Act",
+        name: "The Applause Seeker",
         line: "Bursting in ahead of everyone, you look like you need no audience, though privately you are listening hard for the clapping and remember exactly who stayed silent."
       },
       taurus: {
-        name: "The Bronze Statue",
+        name: "The Patient Show-Off",
         line: "Slow, steady and hard to rattle in manner, you hide a hot will and a proud, playful nature that wants to be admired and will wait for it."
       },
       gemini: {
@@ -245,7 +245,7 @@ export const TRIOS: TrioFile = {
         line: "Three conversations at once is your normal, every one of them witty, and every one aimed, underneath, at being the bravest and best-loved person present."
       },
       cancer: {
-        name: "The Stage Parent",
+        name: "The Bashful Star",
         line: "Shy at the threshold and protective of your own, you surprise people with a bold streak and a craving for the spotlight you pretend to avoid."
       },
       leo: {
@@ -257,7 +257,7 @@ export const TRIOS: TrioFile = {
         line: "You present as careful, helpful and unshowy, which makes the competitive fire and the wish for a standing ovation a secret you keep rather badly."
       },
       libra: {
-        name: "The Charm Offensive",
+        name: "The Gracious Competitor",
         line: "Lovely manners and a gift for flattery open every door, and behind them stand a fighter and a show-off who both expect to be liked for winning."
       },
       scorpio: {
@@ -284,7 +284,7 @@ export const TRIOS: TrioFile = {
   },
   virgo: {
     duo: {
-      name: "The Sharpened Blade",
+      name: "The Careful Daredevil",
       line: "Acting fast is your instinct and checking twice is your comfort, so you leap, then lie awake auditing the leap, and end up both bold and exact."
     },
     rising: {
@@ -349,7 +349,7 @@ export const TRIOS: TrioFile = {
         line: "Direct and impatient on first meeting, you look entirely self-sufficient, though alone you feel off balance and you measure your day by how things stand with someone."
       },
       taurus: {
-        name: "The Peace Offering",
+        name: "The Gentle Troublemaker",
         line: "Comfort seems to be what you were made for, calm and attractive as you are, apart from the part that keeps provoking the people you need."
       },
       gemini: {
@@ -361,7 +361,7 @@ export const TRIOS: TrioFile = {
         line: "Tender and self-protective in manner, you fuss over other people's happiness, need harmony at home, and still cannot resist saying the one blunt thing."
       },
       leo: {
-        name: "The Power Couple",
+        name: "The Devoted Co-Star",
         line: "Radiant and sure of your welcome, you want to lead and want to be adored for it, and you feel only half lit without a partner beside you."
       },
       virgo: {
@@ -373,7 +373,7 @@ export const TRIOS: TrioFile = {
         line: "Courtesy comes twice over in you, on your face and in your needs, so the blunt will underneath has to pick its fights through charm and timing."
       },
       scorpio: {
-        name: "The Silk Rope",
+        name: "The Loyalty Tester",
         line: "Closeness is what you want badly and test hard, with a reserved, magnetic manner, switching between sweet reason and open challenge faster than partners can follow."
       },
       sagittarius: {
@@ -396,16 +396,16 @@ export const TRIOS: TrioFile = {
   },
   scorpio: {
     duo: {
-      name: "The Loaded Spring",
+      name: "The Private Warrior",
       line: "Twice driven, once in the open and once underground, you attack problems directly while feeling everything in secret, and you forgive slowly if at all."
     },
     rising: {
       aries: {
-        name: "The Open Flame",
+        name: "The Plainspoken Spy",
         line: "Blunt and quick on the surface, you look uncomplicated, which misleads people, since beneath the plain speech you are tracking loyalties and storing what you learn."
       },
       taurus: {
-        name: "The Buried Engine",
+        name: "The Unruffled Fighter",
         line: "Little is given away by your placid, comfortable manner, while below it a hot will and hotter feelings grind against each other and against your own stillness."
       },
       gemini: {
@@ -425,7 +425,7 @@ export const TRIOS: TrioFile = {
         line: "Straight to what is wrong is where you cut, composed and exact, feeling it more than you show and trusting very few with your own wounds."
       },
       libra: {
-        name: "The Silver Dagger",
+        name: "The Sharp Charmer",
         line: "Charm with an edge is your specialty, gracious and easy in conversation, with a hot will and a suspicious, passionate core kept carefully out of sight."
       },
       scorpio: {
@@ -452,7 +452,7 @@ export const TRIOS: TrioFile = {
   },
   sagittarius: {
     duo: {
-      name: "The Loose Arrow",
+      name: "The Impulsive Adventurer",
       line: "Wanting to act and needing room, you commit in a flash, speak before the thought has cooled, and keep one eye on the exit even when happy."
     },
     rising: {
@@ -465,7 +465,7 @@ export const TRIOS: TrioFile = {
         line: "Easygoing and fond of comfort outwardly, you look like a homebody, but your will and your restlessness outvote the couch and you are gone by Friday."
       },
       gemini: {
-        name: "The Tall Tale",
+        name: "The Restless Storyteller",
         line: "Everything becomes a story in your quick-tongued telling, and beneath the chatter two parts of you are scanning the horizon for the next big thing."
       },
       cancer: {
@@ -569,7 +569,7 @@ export const TRIOS: TrioFile = {
     },
     rising: {
       aries: {
-        name: "The Lone Vanguard",
+        name: "The Cool-Headed Leader",
         line: "Abrupt and forceful outwardly, you look hot-headed, while your feelings stay oddly level and you soothe yourself by stepping back to see the pattern."
       },
       taurus: {
@@ -601,7 +601,7 @@ export const TRIOS: TrioFile = {
         line: "Puzzles get your will's full, direct attention, and though your wary face suggests secrets, what you want inwardly is airy freedom and plain facts."
       },
       sagittarius: {
-        name: "The Barnstormer",
+        name: "The Restless Enthusiast",
         line: "Crowds and causes delight you, open and exuberant as you are, and you get itchy the minute a commitment starts to feel like a fence."
       },
       capricorn: {
@@ -609,11 +609,11 @@ export const TRIOS: TrioFile = {
         line: "The establishment is what you resemble, serious and correct, which is useful, since your will and your feelings both intend to rebuild it."
       },
       aquarius: {
-        name: "The Signal Tower",
+        name: "The Aloof Go-Getter",
         line: "Cool on the outside and cool within, you watch from a slight height, and only the sudden heat of your will shows how much you want to matter."
       },
       pisces: {
-        name: "The Kindly Alien",
+        name: "The Detached Helper",
         line: "Before either mood can settle, your will has acted, which surprises those who see only the hazy sympathy and miss the private stepping back from feeling."
       }
     }
@@ -629,7 +629,7 @@ export const TRIOS: TrioFile = {
         line: "Brisk and combative at first sight, you look thick-skinned, yet you cry at films, sense what nobody says, and fight hardest for those who cannot."
       },
       taurus: {
-        name: "The Riverbank",
+        name: "The Secret Softie",
         line: "Far more moves you than your placid, earthy manner reveals, since inside it a quick will and a tide of sympathy are both running high."
       },
       gemini: {
@@ -653,7 +653,7 @@ export const TRIOS: TrioFile = {
         line: "Pleasing everyone would dissolve you, graceful and accommodating as you are inside and out, if a forceful will did not keep stepping in to say no."
       },
       scorpio: {
-        name: "The Undertow",
+        name: "The Bold Mind Reader",
         line: "Hidden things announce themselves to you, magnetic and guarded as you seem, and you act on what you perceive with a certainty others find uncanny."
       },
       sagittarius: {
@@ -661,7 +661,7 @@ export const TRIOS: TrioFile = {
         line: "Belief comes easily to you, and so does pity, merry and expansive as you are, and you set off impulsively toward whatever seems to promise meaning."
       },
       capricorn: {
-        name: "The Night Watch",
+        name: "The Guarded Dreamer",
         line: "Being seen feeling is what you avoid, so you look stern and self-possessed, guarding a tender, permeable inner life with a will that prefers action."
       },
       aquarius: {
@@ -669,7 +669,7 @@ export const TRIOS: TrioFile = {
         line: "Now and then you do something rash to mend the world, which is the only clue, behind an offbeat and remote manner, to how much you ache for it."
       },
       pisces: {
-        name: "The Sea Lantern",
+        name: "The Decisive Dreamer",
         line: "Soft outside and soft within, you look like someone who drifts, which makes the sudden, clean decisiveness of your will the surprise of every room."
       }
     }
