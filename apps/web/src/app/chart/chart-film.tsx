@@ -194,7 +194,7 @@ export function ChartFilm({ chart, reading, trio, born, onClose, onExplore, onSh
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       scene.draw(ctx, {
         w, h, cam: s.cam, clock: s.clock, intro: s.phase === "ready" ? 0.12 : s.phase === "done" ? 1 : s.intro,
-        selected: playing ? shot.focus : null, hover: null, time: null, fast: false, labels: false,
+        selected: playing ? shot.focus : null, hover: null, time: null, fast: false, labels: false, inSign: true,
       });
       // The story bars along the top.
       const bars = barsRef.current?.children;
@@ -279,6 +279,7 @@ export function ChartFilm({ chart, reading, trio, born, onClose, onExplore, onSh
           <p className={styles.filmKicker}>{shot.kicker}</p>
           <h2 className={shot.big ? styles.filmName : styles.filmTitle}>{shot.title}</h2>
           {shot.text && <p className={styles.filmText}>{shot.text}</p>}
+          {shot.term && <p className={styles.filmTerm}>{shot.term}</p>}
         </div>
       )}
       {phase === "playing" && (

@@ -177,12 +177,13 @@
 .row { border-top: 1px solid var(--ch-faint); }
 .row:first-child { border-top: 0; }
 .row summary {
-  display: grid; grid-template-columns: 9.5rem 9rem 5rem 6rem 1fr; gap: 0.6rem; align-items: center;
+  display: grid; grid-template-columns: 13rem 8rem 5rem 6rem 1fr; gap: 0.6rem; align-items: center;
   padding: 0.6rem 0.2rem; cursor: pointer; list-style: none; min-height: 44px;
 }
 .row summary::-webkit-details-marker { display: none; }
 .row summary:hover { background: var(--ch-faint); }
-.rowName { font-weight: 600; display: flex; align-items: center; gap: 0.5rem; }
+.rowName { font-weight: 600; display: flex; flex-direction: column; align-items: flex-start; gap: 0.05rem; min-width: 0; }
+.rowNameTop { display: flex; align-items: center; gap: 0.5rem; }
 .rowSign { display: flex; align-items: center; gap: 0.35rem; }
 .rowDeg, .rowHouse { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.88rem; }
 .rowTags { display: flex; gap: 0.3rem; flex-wrap: wrap; justify-content: flex-end; }
@@ -671,3 +672,19 @@
 .welcome .block .welcomeActions { justify-content: flex-start; }
 .welcomeAbout { max-width: 44rem; margin: 0 auto 1rem; text-align: center; color: var(--muted); }
 .welcomeAbout a { color: var(--accent); text-underline-offset: 2px; }
+
+/* ── Plain words first: the astrologer's term rides along, small ── */
+h2 > .term, h3 > .term, dt > .term, li > .term, strong + .term { font-weight: 400; font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif); letter-spacing: 0; text-transform: none; cursor: default; }
+h2 > .term:hover, h3 > .term:hover, dt > .term:hover, li > .term:hover { border-color: var(--border); color: var(--muted); }
+dt > .term { margin-left: 0.45rem; }
+.termLine { font-size: 0.74rem; color: var(--muted); opacity: 0.85; }
+.noteWhy { font-size: 0.76rem; color: var(--muted); margin-top: 0.3rem; }
+.noteWhy summary { cursor: pointer; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 2px; list-style: none; }
+.noteWhy summary::-webkit-details-marker { display: none; }
+.noteWhy details[open] summary { margin-bottom: 0.25rem; }
+.noteWhy details { max-width: 40rem; }
+.rowShort { font-size: 0.76rem; color: var(--muted); font-weight: 400; margin-left: 1.75rem; line-height: 1.3; }
+.systemPick { display: grid; gap: 0.3rem; margin: 0 0 1.2rem; max-width: 46rem; }
+.systemPick .segment { justify-self: start; }
+.filmTerm { font-size: clamp(0.74rem, 1.7vw, 0.9rem); margin: 0.8rem 0 0; color: rgba(225, 230, 255, 0.72); letter-spacing: 0.02em; animation: filmUp 1.1s 2s both cubic-bezier(0.2, 0.7, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) { .filmTerm { animation: none !important; } }

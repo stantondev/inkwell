@@ -1,6 +1,7 @@
 import { SIGNS, type Planet } from "./chart";
 import { whyLine } from "./deep";
 import type { PatternKey } from "./insight";
+import { STANDS_FOR } from "./plain";
 import type { AspectReading, ChartReading, PatternReading } from "./read";
 import { POINT_WORDS, SIGN_WORDS } from "./words";
 import { HOUSES } from "./words/houses";
@@ -23,7 +24,7 @@ export interface Standout {
 }
 
 /** What it is like to have this planet lead. Short, and worded apart from the longer text in the portrait. */
-const LEADS: Record<Planet, string> = {
+export const LEADS: Record<Planet, string> = {
   sun: "Being yourself, and being seen as yourself, matters more to you than almost anything.",
   moon: "Moods, memories and the people you belong to steer your days more than plans do.",
   mercury: "You meet life through words: noticing, asking, explaining and passing things on.",
@@ -36,27 +37,8 @@ const LEADS: Record<Planet, string> = {
   pluto: "You live intensely and privately, and you are willing to tear something down to make it true.",
 };
 
-/** What each planet or point stands for, as a thing you have: "your drive", "the way you love". */
-const STANDS_FOR: Record<string, string> = {
-  sun: "your sense of who you are",
-  moon: "your feelings and what makes you feel safe",
-  mercury: "the way you think and talk",
-  venus: "the way you love",
-  mars: "your drive",
-  jupiter: "your hope and appetite for more",
-  saturn: "your sense of duty",
-  uranus: "your need to break free",
-  neptune: "your imagination",
-  pluto: "your intensity",
-  asc: "the way you come across",
-  mc: "your work and public life",
-  node: "the direction you are growing in",
-  chiron: "an old tender spot",
-  lilith: "the part of you that won't be tamed",
-};
-
 /** What the angle between two planets does, said of "they". */
-const LINKS: Record<AspectReading["type"], string> = {
+export const LINKS: Record<AspectReading["type"], string> = {
   conjunction: "They sit in the same spot, so they act as one and you rarely get one without the other.",
   sextile: "They get along, and help each other whenever you make the effort to use them.",
   trine: "They flow together without effort, a gift so natural that you may not notice it.",
@@ -102,6 +84,25 @@ const SPREADS: Record<string, (lead: string | null) => string> = {
   splash: () => "Your planets are scattered all around the sky. Your interests are wide, and you can turn your hand to almost anything.",
 };
 
+/** A short name for each spread, for the film's title card. */
+const SPREAD_TITLES: Record<string, string> = {
+  bundle: "All in one place",
+  bowl: "Half the sky",
+  bucket: "One planet stands alone",
+  locomotive: "Two thirds of the sky",
+  seesaw: "Two sides facing",
+  splay: "A few strong clumps",
+  splash: "All around the sky",
+};
+
+/** How the whole chart is spread, as a title, a plain sentence and the astrologer's name for it. */
+export function spreadOf(shape: { name: string; lead: Planet | null }): { title: string; text: string; term: string } | null {
+  const key = shape.name.toLowerCase();
+  const line = SPREADS[key];
+  if (!line) return null;
+  return { title: SPREAD_TITLES[key], text: line(shape.lead ? nameOf(shape.lead) : null), term: `${shape.name} shape` };
+}
+
 const COUNTS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 const nameOf = (key: string) => POINT_WORDS[key as keyof typeof POINT_WORDS]?.name ?? key;
 const list = (names: string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
@@ -114,7 +115,7 @@ export function linkBetween(aspect: AspectReading): string {
 
 const closeness = (orb: number) => (orb < 0.1 ? ", exact to the degree," : orb < 1 ? ", almost exact," : "");
 
-function patternLine(pattern: PatternReading): string {
+export function patternLine(pattern: PatternReading): string {
   const who = `${COUNTS[pattern.planets.length] ?? "Several"} of your planets (${list(pattern.planets.map(nameOf))})`;
   if (pattern.type !== "stellium") return `${who} ${FIGURES[pattern.type]}`;
   if (pattern.sign != null) {
@@ -155,14 +156,7 @@ export function standoutsOf(reading: ChartReading): Standout[] {
     out.push({ kind: "pattern", text: patternLine(patterns[0]), term: patterns[0].name, href: "#patterns" });
   }
 
-  const spread = SPREADS[portrait.shape.name.toLowerCase()];
-  if (spread) {
-    out.push({
-      kind: "shape",
-      text: spread(portrait.shape.lead ? nameOf(portrait.shape.lead) : null),
-      term: `${portrait.shape.name} shape`,
-      href: "#portrait",
-    });
-  }
+  const spread = spreadOf(portrait.shape);
+  if (spread) out.push({ kind: "shape", text: spread.text, term: spread.term, href: "#portrait" });
   return out;
 }

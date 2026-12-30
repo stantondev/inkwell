@@ -18,6 +18,7 @@ import {
   type ChapterKey, type Strength, type Transit,
 } from "./deep";
 import { dignityOf, hemispheres, moonPhaseOf, partOfFortune, patternsOf, type Dignity, type PatternKey } from "./insight";
+import { CHAPTER_PLAIN, MOON_PLAIN, PATTERN_PLAIN, SECT_PLAIN, STANDS_FOR, TRANSIT_PLAIN, cap } from "./plain";
 import { LIFE_PATH_WORDS, POINT_WORDS, SIGN_WORDS } from "./words";
 import { ASPECTS_A } from "./words/aspects-a";
 import { ASPECTS_B } from "./words/aspects-b";
@@ -61,7 +62,12 @@ export type NoteKind =
 
 export interface Note {
   kind: NoteKind;
+  /** In plain words: "Where it shows up: home, family and roots". */
   label: string;
+  /** The astrologer's name for it, shown small beside the label: "4th house". */
+  term?: string;
+  /** One line saying what this kind of note is, for a reader who has never met it. */
+  hint?: string;
   text: string;
 }
 
@@ -98,9 +104,9 @@ const bandOf = (orb: number): OrbBand => (orb < 1 ? "exact" : orb < 3 ? "close" 
 export interface AspectReading extends Aspect {
   nature: Nature;
   band: OrbBand;
-  /** "Sun square Pluto" */
+  /** The astrologer's name for it: "Sun square Pluto". A label, never the headline. */
   title: string;
-  /** "Your Sun is at odds with your Pluto." */
+  /** "Your sense of who you are (Sun) is at odds with your intensity (Pluto)." */
   plain: string;
   /** What that means in a life. */
   text: string;
@@ -143,7 +149,10 @@ export interface HouseReading {
 
 export interface PatternReading {
   type: PatternKey;
+  /** The astrologer's name for it: "Grand Trine", "Stellium in Capricorn". A label, never the headline. */
   name: string;
+  /** What the page calls it: "An easy triangle", "A crowd of planets in Capricorn". */
+  plain: string;
   planets: Planet[];
   /** For a stellium: the sign (0 to 11) or the house (1 to 12) the planets crowd into. */
   sign?: number;
@@ -167,7 +176,8 @@ export interface Portrait {
   strongest: (Strength & { text: string }) | null;
   runnersUp: Strength[];
   shape: { name: string; about: string; lead: Planet | null };
-  sect: { name: string; about: string } | null;
+  /** `name` is the astrologer's term ("Night chart"); `plain` is what the page calls it ("Born at night"). */
+  sect: { name: string; plain: string; about: string } | null;
   elements: BalanceRow<Element>[];
   modes: BalanceRow<Mode>[];
   hemispheres: string[];
@@ -175,7 +185,7 @@ export interface Portrait {
   lifePath: { number: number; title: string; about: string } | null;
   receptions: { pair: [Planet, Planet]; text: string | null }[];
   dispositor: { planet: Planet; text: string } | null;
-  stars: { name: string; with: string; text: string | null }[];
+  stars: { name: string; with: string; key: ReadKey; text: string | null }[];
 }
 
 export interface ChartReading {
@@ -217,9 +227,9 @@ export function readChart(chart: StoredChart): ChartReading {
     const retro = isPlanet(key) && key !== "sun" && key !== "moon" && chart.points[key].retro;
     const dignity = isPlanet(key) && !either ? dignityOf(key, sign) : null;
     const notes: Note[] = [];
-    const note = (kind: NoteKind, label: string, text: string | undefined | null) => {
+    const note = (kind: NoteKind, label: string, text: string | undefined | null, more: { term?: string; hint?: string } = {}) => {
       const fresh = once(text);
-      if (fresh) notes.push({ kind, label, text: fresh });
+      if (fresh) notes.push({ kind, label, ...more, text: fresh });
     };
 
     const placement = (s: number) => {
@@ -239,7 +249,10 @@ export function readChart(chart: StoredChart): ChartReading {
       alt = either.map((s) => ({ sign: signName(s), text: once(placement(s)?.core) ?? "" }));
     } else if (key === "node") {
       lead = once(NODE_SIGN[SIGNS[sign]].toward) ?? "";
-      note("from", `What you lean on: the South Node in ${signName((sign + 6) % 12)}`, NODE_SIGN[SIGNS[sign]].from);
+      note("from", "What you already lean on", NODE_SIGN[SIGNS[sign]].from, {
+        term: `South Node in ${signName((sign + 6) % 12)}`,
+        hint: "The South Node sits exactly opposite the North Node. It stands for what comes easily because it is familiar.",
+      });
     } else if (key === "chiron") {
       lead = once(CHIRON_SIGN[SIGNS[sign]].wound) ?? "";
       note("medicine", "What it lets you give", CHIRON_SIGN[SIGNS[sign]].medicine);
@@ -256,20 +269,33 @@ export function readChart(chart: StoredChart): ChartReading {
     }
 
     if (house && key !== "fortune") {
-      const label = `In your ${ORDINALS[house - 1]} house: ${HOUSES[house - 1].area}`;
-      if (isPlanet(key)) note("house", label, IN_HOUSE[key][house - 1]);
-      else if (key === "node") note("house", label, NODE_HOUSE[house - 1]);
-      else if (key === "chiron") note("house", label, CHIRON_HOUSE[house - 1]);
-      else if (key === "lilith") note("house", label, LILITH_HOUSE[house - 1]);
+      const label = `Where in life it shows up: ${HOUSES[house - 1].area}`;
+      const more = {
+        term: `${ORDINALS[house - 1]} house`,
+        hint: "The sky around your birthplace is divided into twelve parts, called houses, each tied to one area of life. This is the one it was in.",
+      };
+      if (isPlanet(key)) note("house", label, IN_HOUSE[key][house - 1], more);
+      else if (key === "node") note("house", label, NODE_HOUSE[house - 1], more);
+      else if (key === "chiron") note("house", label, CHIRON_HOUSE[house - 1], more);
+      else if (key === "lilith") note("house", label, LILITH_HOUSE[house - 1], more);
     }
-    if (retro) note("retro", "Retrograde at your birth", RETROGRADE[key as keyof typeof RETROGRADE]);
+    if (retro) {
+      note("retro", "It seemed to be moving backward when you were born", RETROGRADE[key as keyof typeof RETROGRADE], {
+        term: "retrograde",
+        hint: "A few times a year the Earth overtakes a planet, and for some weeks the planet appears to drift backward across the sky. Astrologers read a planet caught doing this as turned inward.",
+      });
+    }
 
     if (key === "asc" && rulers) {
       const r = rulers[0];
       note(
         "ruler",
-        `Your chart ruler: ${nameOf(r.ruler)}, in your ${ORDINALS[r.inHouse - 1]} house`,
-        HOUSE_RULER[0][r.inHouse - 1]
+        `The planet in charge of your whole chart: ${nameOf(r.ruler)}`,
+        HOUSE_RULER[0][r.inHouse - 1],
+        {
+          term: `chart ruler, in your ${ORDINALS[r.inHouse - 1]} house`,
+          hint: `Every sign has a planet in charge of it. The one in charge of your rising sign speaks for the whole chart, and the area of life it sits in (${HOUSES[r.inHouse - 1].area}) shows where your life tends to point.`,
+        }
       );
     }
     // The finer grain, for the three that carry the most: which third of the sign, and the first or last degree.
@@ -279,16 +305,29 @@ export function readChart(chart: StoredChart): ChartReading {
       note(
         "decan",
         `The ${THIRDS[third]} third of ${signName(sign)}${borrowed !== sign ? `, with a tint of ${signName(borrowed)}` : ""}`,
-        DECANS[SIGNS[sign]][third]
+        DECANS[SIGNS[sign]][third],
+        {
+          term: "decan",
+          hint: "Each sign is split into three equal parts, and each part takes a second flavor from another sign and its planet. This is the part yours fell in.",
+        }
       );
     }
     if (!either && isPlanet(key)) {
       const edge = degreeNote(lon);
-      if (edge) note("degree", edge === "first" ? "At the very first degree" : "At the very last degree", DEGREES[edge]);
+      if (edge) {
+        note("degree", edge === "first" ? "Right at the start of its sign" : "Right at the end of its sign", DEGREES[edge], {
+          term: edge === "first" ? "first degree" : "last degree",
+        });
+      }
     }
     for (const contact of stars.filter((s) => s.point === key)) {
       const star = STARS[contact.star];
-      if (star) note("star", `Standing with the star ${star.name}`, star.about);
+      if (star) {
+        note("star", `Beside the bright star ${star.name}`, star.about, {
+          term: "fixed star",
+          hint: "A few of the brightest stars have carried meanings since Babylon. This one stood within a degree of this point when you were born, so astrologers read its story into it.",
+        });
+      }
     }
 
     const signLabel = either ? `${signName(either[0])} or ${signName(either[1])}` : signName(sign);
@@ -312,7 +351,7 @@ export function readChart(chart: StoredChart): ChartReading {
       nature: NATURE[aspect.type],
       band: bandOf(aspect.orb),
       title: `${nameOf(aspect.a)} ${kind.name.toLowerCase()} ${nameOf(aspect.b)}`,
-      plain: `Your ${nameOf(aspect.a)} ${kind.plain} your ${nameOf(aspect.b)}.`,
+      plain: `${cap(STANDS_FOR[aspect.a] ?? `your ${nameOf(aspect.a)}`)} (${nameOf(aspect.a)}) ${kind.plain} ${STANDS_FOR[aspect.b] ?? `your ${nameOf(aspect.b)}`} (${nameOf(aspect.b)}).`,
       text,
     });
   }
@@ -353,7 +392,6 @@ export function readChart(chart: StoredChart): ChartReading {
       return { key, name: name(key), weight, share, verdict, text: verdict ? once(words[key][verdict]) : null };
     });
   };
-  const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
   const elements = row(ELEMENTS, balance.elements, ELEMENT_BALANCE, cap);
   const modes = row(MODES, balance.modes, MODE_BALANCE, cap);
 
@@ -381,12 +419,12 @@ export function readChart(chart: StoredChart): ChartReading {
   const portrait: Portrait = {
     blend, sunRising, strongest, runnersUp: ranked.slice(1, 3),
     shape: { ...SHAPES[shape.shape], about: once(SHAPES[shape.shape].about) ?? "", lead: shape.lead ?? null },
-    sect: sect ? { name: SECT[sect].name, about: once(SECT[sect].about) ?? "" } : null,
+    sect: sect ? { name: SECT[sect].name, plain: SECT_PLAIN[SECT[sect].name] ?? SECT[sect].name, about: once(SECT[sect].about) ?? "" } : null,
     elements, modes, hemispheres: hemisphereTexts,
-    moonPhase: phaseWords ? { name: phaseWords.name, about: once(phaseWords.about) ?? "" } : null,
+    moonPhase: phaseWords ? { name: MOON_PLAIN[phaseWords.name] ?? phaseWords.name, about: once(phaseWords.about) ?? "" } : null,
     lifePath: life ? { number: chart.life_path, title: life.title, about: once(life.about) ?? "" } : null,
     receptions, dispositor,
-    stars: stars.map((s) => ({ name: STARS[s.star]?.name ?? s.star, with: nameOf(s.point), text: null })),
+    stars: stars.map((s) => ({ name: STARS[s.star]?.name ?? s.star, with: nameOf(s.point), key: s.point as ReadKey, text: null })),
   };
 
   /* ── Houses ── */
@@ -410,17 +448,21 @@ export function readChart(chart: StoredChart): ChartReading {
       if (fresh) texts.push(fresh);
     };
     let name: string;
+    let plain: string;
     if (pattern.type === "stellium") {
       if (pattern.sign != null) {
         name = `Stellium in ${signName(pattern.sign)}`;
+        plain = `A crowd of planets in ${signName(pattern.sign)}`;
         add(STELLIUM_SIGN[SIGNS[pattern.sign]]);
       } else {
         name = `Stellium in your ${ORDINALS[(pattern.house ?? 1) - 1]} house`;
+        plain = `A crowd of planets in one area of life: ${HOUSES[(pattern.house ?? 1) - 1].area}`;
         add(STELLIUM_HOUSE[(pattern.house ?? 1) - 1]);
       }
     } else {
       const words = PATTERNS[pattern.type];
       name = words.name;
+      plain = PATTERN_PLAIN[pattern.type];
       add(words.about);
       add(words.live);
       const first = signIndex(chart.points[pattern.planets[0]].lon);
@@ -433,7 +475,7 @@ export function readChart(chart: StoredChart): ChartReading {
       const names = pattern.planets.map((p) => nameOf(p));
       texts.push(`The same shape again, this time drawn through ${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}.`);
     }
-    return { type: pattern.type, name, planets: pattern.planets, sign: pattern.sign, house: pattern.house, texts };
+    return { type: pattern.type, name, plain, planets: pattern.planets, sign: pattern.sign, house: pattern.house, texts };
   });
 
   return { points, byKey, aspects, portrait, houses, patterns };
@@ -447,14 +489,16 @@ export function readPoint(chart: StoredChart, key: ReadKey): Reading | null {
 /* ───────────── The moving sky ───────────── */
 
 export interface TransitReading extends Transit {
-  /** "Saturn square your Moon" */
+  /** "Saturn is pushing against your Moon" */
   title: string;
+  /** The astrologer's name for it: "Saturn square Moon". */
+  term: string;
   text: string;
   pace: string;
 }
 
-const TRANSIT_VERB: Record<Transit["type"], string> = {
-  conjunction: "on", sextile: "sextile", square: "square", trine: "trine", opposition: "opposite",
+const TRANSIT_TERM: Record<Transit["type"], string> = {
+  conjunction: "conjunct", sextile: "sextile", square: "square", trine: "trine", opposition: "opposite",
 };
 
 /** What the slow planets are doing to this chart at a given moment. */
@@ -466,7 +510,8 @@ export function readTransits(chart: StoredChart, date: Date): TransitReading[] {
     seen.add(text);
     return [{
       ...transit,
-      title: `${nameOf(transit.mover)} ${TRANSIT_VERB[transit.type]} your ${nameOf(transit.target)}`,
+      title: `${nameOf(transit.mover)} ${TRANSIT_PLAIN[transit.type]} your ${nameOf(transit.target)}`,
+      term: `${nameOf(transit.mover)} ${TRANSIT_TERM[transit.type]} ${nameOf(transit.target)}`,
       text,
       pace: TRANSIT_PLANETS[transit.mover].pace,
     }];
@@ -475,7 +520,10 @@ export function readTransits(chart: StoredChart, date: Date): TransitReading[] {
 
 export interface ChapterReading {
   key: ChapterKey;
+  /** The astrologer's name for it: "Saturn return". A label, never the headline. */
   name: string;
+  /** What the page calls it: "Saturn comes back to where it started". */
+  plain: string;
   ageText: string;
   about: string;
   ask: string;
@@ -496,7 +544,7 @@ export function readChapters(chart: StoredChart, now: Date): ChapterReading[] | 
     const when = active ? "now" : c.to.getTime() < t ? "past" : "later";
     let entry = out.get(c.key);
     if (!entry) {
-      entry = { key: c.key, name: words.name, ageText: words.age, about: words.about, ask: words.ask, times: [] };
+      entry = { key: c.key, name: words.name, plain: CHAPTER_PLAIN[c.key] ?? words.name, ageText: words.age, about: words.about, ask: words.ask, times: [] };
       out.set(c.key, entry);
     }
     entry.times.push({ from: c.from, to: c.to, age: c.age, when });

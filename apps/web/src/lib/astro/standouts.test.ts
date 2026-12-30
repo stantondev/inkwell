@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { calcChart, type StoredChart } from "./chart";
 import { readChart } from "./read";
+import { JARGON } from "./plain";
 import { standoutsOf } from "./standouts";
 
 /** A repeatable spread of charts, some without a birth time (the same spread read.test.ts uses). */
@@ -27,9 +28,6 @@ function charts(count: number): StoredChart[] {
     });
   });
 }
-
-/** Words an astrologer uses that a newcomer wouldn't know. They belong in the label, never in the sentence. */
-const JARGON = /\b(aspects?|angular|cadent|succedent|quincunx|sextile|trine|conjunct\w*|opposition|stellium|orb|cusp|rul(es|er|ership)|dignit\w+|exalt\w+|domicile|detriment|retrograde|houses?|ascendant|descendant|natal|transit\w*)\b|°/i;
 
 test("what stands out is said in plain words, with the astrologer's term kept to the label", () => {
   const seen = new Set<string>();

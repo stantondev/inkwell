@@ -17,7 +17,7 @@
     "test:cards": "tsx --test src/lib/calling-card.test.ts",
     "test:sketch": "tsx --test src/lib/sketch-ink.test.ts",
     "test:crawler": "tsx --test src/lib/crawler-ua.test.ts",
-    "test:chart": "tsx --test src/lib/astro/chart.test.ts src/lib/astro/insight.test.ts src/lib/astro/time.test.ts src/lib/astro/wheel.test.ts src/lib/astro/deep.test.ts src/lib/astro/read.test.ts src/lib/astro/standouts.test.ts src/lib/astro/words.test.ts src/app/chart/sky/scene.test.ts src/app/chart/sky/film-script.test.ts src/app/chart/sample-chart.test.ts"
+    "test:chart": "tsx --test src/lib/astro/chart.test.ts src/lib/astro/insight.test.ts src/lib/astro/time.test.ts src/lib/astro/wheel.test.ts src/lib/astro/deep.test.ts src/lib/astro/read.test.ts src/lib/astro/plain.test.ts src/lib/astro/standouts.test.ts src/lib/astro/words.test.ts src/app/chart/sky/scene.test.ts src/app/chart/sky/film-script.test.ts src/app/chart/sample-chart.test.ts"
   },
   "dependencies": {
     "@apache-annotator/dom": "^0.2.0",

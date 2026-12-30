@@ -48,6 +48,8 @@ export interface Frame {
   labels: boolean;
   /** For a picture other people will see: name a lit planet in larger type and leave its degree out. */
   plain?: boolean;
+  /** For the film: name a lit planet with its sign and no numbers, "Moon in Virgo". */
+  inSign?: boolean;
 }
 
 export interface Hit {
@@ -760,7 +762,9 @@ export class SkyScene {
         if (lit || (labels && isPlanet && !dim && this.f.w > 720)) {
           const plain = !!this.f.plain;
           const text = lit && !plain
-            ? `${NAMES[body.key]}  ${formatDegree(body.lon)} ${SIGN_NAMES[signIndex(body.lon)]}`
+            ? this.f.inSign
+              ? `${NAMES[body.key]} in ${SIGN_NAMES[signIndex(body.lon)]}`
+              : `${NAMES[body.key]}  ${formatDegree(body.lon)} ${SIGN_NAMES[signIndex(body.lon)]}`
             : NAMES[body.key];
           ctx.font = `${lit ? 700 : 600} ${lit ? (plain ? 22 : 13) : 10.5}px ui-sans-serif, system-ui, sans-serif`;
           ctx.textAlign = "center";

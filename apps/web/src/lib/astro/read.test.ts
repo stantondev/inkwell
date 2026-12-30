@@ -64,7 +64,8 @@ test("every point and every aspect says what it means", () => {
     }
     for (const a of r.aspects) {
       assert.ok(a.text.split(/\s+/).length >= 12, `${a.title} has no meaning: ${a.text}`);
-      assert.ok(/^Your .+ your .+\.$/.test(a.plain), a.plain);
+      // Plain words first, with each planet's name in brackets: "Your drive (Mars) is at odds with your sense of duty (Saturn)."
+      assert.ok(/^[A-Z][^()]+ \([A-Z][^()]+\) [^()]+ \([A-Z][^()]+\)\.$/.test(a.plain), a.plain);
     }
     if (r.houses) for (const h of r.houses) assert.ok(h.house === 1 || h.rulerText.length > 40, `house ${h.house} ruler in ${h.rulerHouse} has no text: "${h.rulerText}"`);
     for (const pattern of r.patterns) assert.ok(pattern.name.length >= 3 && pattern.texts.length >= 1, pattern.name);

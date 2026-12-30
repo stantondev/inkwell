@@ -107,7 +107,7 @@ export function BirthForm({ redo, onCancel, onChart }: Props) {
       }
     }
     if (hasTime && !timeZone) {
-      setError("Choose where you were born from the list, so the rising sign and houses can be worked out.");
+      setError("Choose where you were born from the list. The place is needed to work out which sign was rising and how the sky was laid out above you.");
       return;
     }
 
@@ -147,8 +147,9 @@ export function BirthForm({ redo, onCancel, onChart }: Props) {
         <p className={styles.kicker}>Birth chart</p>
         <h1 className={styles.formTitle}>{redo ? "Work out your chart again" : "The sky when you were born"}</h1>
         <p className={styles.formLead}>
-          A full chart: Sun, Moon and rising sign, every planet by sign and house, the aspects between them, and what
-          each one means in plain words. It stays private unless you choose to show part of it on your page.
+          A map of the sky at the minute you were born, and what it is said to mean: where the Sun, the Moon and every
+          planet stood, how they get along with each other, and what each one says about you, all in plain words. It
+          stays private unless you choose to show part of it on your page.
         </p>
       </header>
 
@@ -186,8 +187,8 @@ export function BirthForm({ redo, onCancel, onChart }: Props) {
         </div>
         <p className={styles.hint}>
           {noTime
-            ? "You'll still get every planet's sign. The rising sign and houses need a time, so they're left out."
-            : "The time on your birth certificate, as the clock read where you were born. A few minutes can change the rising sign."}
+            ? "You'll still get every planet's sign. Two things need the hour and are left out: your rising sign (the sign coming up over the horizon) and the twelve areas of life the sky is divided into."
+            : "The time on your birth certificate, as the clock read where you were born. A few minutes can change your rising sign, the sign that was coming up over the horizon."}
         </p>
       </fieldset>
 

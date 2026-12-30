@@ -92,32 +92,32 @@ export const POINT_WORDS: Record<
   node: {
     name: "North Node",
     short: "the direction you grow in",
-    about: "The North Node points to qualities that feel unfamiliar at first and rewarding to develop.",
+    about: "The North Node is a point, not a planet: one of the two places where the Moon's path crosses the Sun's. Astrologers read it as a direction, toward qualities that feel unfamiliar at first and rewarding to grow into.",
   },
   chiron: {
     name: "Chiron",
     short: "a tender spot turned insight",
-    about: "Chiron marks a lasting sensitivity that, once understood, becomes a source of insight and empathy.",
+    about: "Chiron is a small icy body that circles between Saturn and Uranus, found in 1977 and named for the wounded healer of Greek myth. It marks a lasting sore spot that, once understood, becomes a source of insight and empathy.",
   },
   lilith: {
     name: "Lilith",
     short: "where you refuse to be tamed",
-    about: "Lilith, the Black Moon, shows a raw and independent part of you that refuses to be shaped by other people's expectations.",
+    about: "Lilith, the Black Moon, is the far point of the Moon's orbit, where it swings farthest from the Earth. It shows a raw and independent part of you that refuses to be shaped by other people's expectations.",
   },
   asc: {
     name: "Rising sign",
     short: "how you meet the world",
-    about: "The Rising sign, or Ascendant, is your outward manner and the first impression you make.",
+    about: "Your rising sign is the sign that was coming up over the eastern horizon at the minute you were born, which is why it needs a birth time. It describes your outward manner and the first impression you make. Astrologers also call it the Ascendant.",
   },
   mc: {
     name: "Midheaven",
     short: "your public role and calling",
-    about: "The Midheaven is the top of the chart, describing your aspirations and the role you grow toward in public.",
+    about: "The Midheaven is the part of the zodiac that was highest in the sky when you were born, the top of your chart. It describes what you aim for and the role you grow toward in public.",
   },
   fortune: {
     name: "Part of Fortune",
     short: "where things feel natural",
-    about: "The Part of Fortune is a calculated point showing where you tend to feel most in step with yourself.",
+    about: "The Part of Fortune is a point worked out from your Sun, Moon and rising sign, used since ancient Greece. It shows where you tend to feel most in step with yourself.",
   },
 };
 
@@ -247,23 +247,27 @@ export const SIGN_WORDS: Record<
 /** Dignities. */
 export const DIGNITY_WORDS: Record<
   "domicile" | "exaltation" | "detriment" | "fall",
-  { name: string; about: string }
+  { name: string; term: string; about: string }
 > = {
   domicile: {
-    name: "Domicile",
-    about: "The planet is in the sign it rules, where it works in its most natural and uncomplicated way.",
+    name: "At home",
+    term: "domicile",
+    about: "Every planet has a sign of its own, and this planet is in it. It works here in its most natural and uncomplicated way.",
   },
   exaltation: {
-    name: "Exaltation",
-    about: "The planet is an honored guest in this sign and expresses its best qualities with ease.",
+    name: "At its best",
+    term: "exaltation",
+    about: "Besides its own sign, each planet has one sign where tradition says it shines. This planet is in that sign, and its best qualities come easily.",
   },
   detriment: {
-    name: "Detriment",
-    about: "The planet is opposite its home sign, so it works in an unfamiliar style and finds less obvious ways to do its job.",
+    name: "Far from home",
+    term: "detriment",
+    about: "The planet is in the sign opposite its own, so it works in an unfamiliar style and finds less obvious ways to do its job. It is a different route, not a flaw.",
   },
   fall: {
-    name: "Fall",
-    about: "The planet is opposite its sign of exaltation, so it operates quietly and its strengths take more effort to bring out.",
+    name: "Working uphill",
+    term: "fall",
+    about: "The planet is in the sign opposite the one where it shines, so it works quietly and its strengths take more effort to bring out.",
   },
 };
 

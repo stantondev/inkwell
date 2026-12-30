@@ -333,7 +333,7 @@ export const TRANSITS: Record<"jupiter" | "saturn" | "uranus" | "neptune" | "plu
 
 export const TRANSIT_PLANETS: Record<"jupiter" | "saturn" | "uranus" | "neptune" | "pluto", { pace: string; about: string }> = {
   jupiter: {
-    pace: "A few weeks per contact, stretching to months when a retrograde brings it back twice more.",
+    pace: "A few weeks per contact, stretching to months when it doubles back and passes twice more.",
     about: "Jupiter widens whatever it touches. Confidence, appetite, and opportunity grow, and so does the temptation to overdo. These are the easy passages to miss, because nothing forces you to make use of them.",
   },
   saturn: {
@@ -422,13 +422,13 @@ export const CHAPTERS: Record<
   neptune_square: {
     name: "Neptune square",
     age: "about 41",
-    about: "Neptune moves so slowly that it covers only a quarter of its circle by about forty-one, when it squares its birth position. It arrives in the same years as the Uranus opposition and adds a softer note: disenchantment. Dreams you set out with at twenty are held up against what happened, and some turn out to have been fantasies. Astrologers see a spiritual task here. People often feel adrift, nostalgic, or unsure what they believe. Letting an illusion go makes room for an ideal you would actually live by.",
+    about: "Neptune moves so slowly that it covers only a quarter of its circle by about forty-one, when it stands at a right angle to where it was at your birth. It arrives in the same years as Uranus's halfway mark and adds a softer note: disenchantment. Dreams you set out with at twenty are held up against what happened, and some turn out to have been fantasies. Astrologers see a spiritual task here. People often feel adrift, nostalgic, or unsure what they believe. Letting an illusion go makes room for an ideal you would actually live by.",
     ask: "Which early dream still deserves your faith, and which have you been keeping out of habit?",
   },
   pluto_square: {
     name: "Pluto square",
     age: "between about 36 and 48 for people born 1950 to 1995, in the fifties for those born later",
-    about: "Pluto's orbit is lopsided, so the age at which it squares its birth position depends on your generation: the late thirties for people born from the mid-1950s to about 1980, the forties for those born just before or after, the fifties for anyone born near 2000 or since. Astrologers count it among the midlife passages and give it the heaviest work: a confrontation with power, with limits, and with whatever you have kept buried. People describe intensity, a stripping away of pretense, and a hard-won honesty.",
+    about: "Pluto's orbit is lopsided, so the age at which it reaches a right angle to where it was at your birth depends on your generation: the late thirties for people born from the mid-1950s to about 1980, the forties for those born just before or after, the fifties for anyone born near 2000 or since. Astrologers count it among the midlife passages and give it the heaviest work: a confrontation with power, with limits, and with whatever you have kept buried. People describe intensity, a stripping away of pretense, and a hard-won honesty.",
     ask: "Where are you holding on through sheer control, and what would loosening your grip make possible?",
   },
   chiron_return: {

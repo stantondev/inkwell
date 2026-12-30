@@ -5,7 +5,8 @@
 import type { StoredChart } from "@/lib/astro/chart";
 import { sectOf, whyLine } from "@/lib/astro/deep";
 import type { ChartReading, ReadKey } from "@/lib/astro/read";
-import { linkBetween } from "@/lib/astro/standouts";
+import { ASPECT_PLAIN } from "@/lib/astro/plain";
+import { LEADS, patternLine, spreadOf } from "@/lib/astro/standouts";
 import { POINT_WORDS } from "@/lib/astro/words";
 import type { Named } from "@/lib/astro/words/trios/types";
 
@@ -17,10 +18,15 @@ export interface Shot {
   kicker: string;
   title: string;
   text: string;
+  /** The astrologer's name for what the card shows, set small under the words: "Astrologers call this a Grand Trine." */
+  term?: string;
   /** The name card: set large, in the middle. */
   big?: boolean;
 }
 
+/** Sentences `from` to `from + count - 1` of a text, counting from 1. */
+const sentences = (text: string, from: number, count: number) =>
+  text.split(/(?<=[.!?])\s+/).slice(from - 1, from - 1 + count).join(" ");
 const firstSentence = (text: string) => {
   const cut = text.search(/[.!?](\s|$)/);
   return cut < 0 ? text : text.slice(0, cut + 1);
@@ -62,18 +68,19 @@ export function scriptFor(chart: StoredChart, reading: ChartReading, trio: Named
     const s = portrait.strongest;
     shots.push({
       id: "loud", seconds: 7.5, focus: s.planet,
-      kicker: "The loudest voice in your chart",
+      kicker: "The planet that shapes you most",
       title: POINT_WORDS[s.planet].name,
-      text: `${whyLine(s.reasons, 2)} ${firstSentence(s.text)}`.trim(),
+      text: `${LEADS[s.planet]} ${whyLine(s.reasons, 2)}`.trim(),
     });
   }
   if (aspects[0]) {
     const a = aspects[0];
     shots.push({
       id: "tight", seconds: 8, focus: a.a as ReadKey,
-      kicker: "The tightest link in your chart",
-      title: a.title,
-      text: `Between ${linkBetween(a)}. ${firstSentence(a.text)}`,
+      kicker: "The strongest link between two parts of you",
+      title: ASPECT_PLAIN[a.type].name,
+      text: `${a.plain} ${firstSentence(a.text)}`,
+      term: `Astrologers call this ${a.title}.`,
     });
   }
   const shape = patterns.find((p) => p.type !== "stellium" && p.texts.length) ?? patterns.find((p) => p.texts.length);
@@ -81,24 +88,28 @@ export function scriptFor(chart: StoredChart, reading: ChartReading, trio: Named
     shots.push({
       id: "pattern", seconds: 7.5, focus: shape.planets[0],
       kicker: shape.type === "stellium" ? "Where your planets crowd together" : "A shape your planets make",
-      title: shape.name,
-      text: `${shape.planets.map((p) => POINT_WORDS[p].name).join(", ")}. ${firstSentence(shape.texts[0])}`,
+      title: shape.type === "stellium" && shape.sign == null ? "A crowd in one area of life" : shape.plain,
+      text: `${patternLine(shape)}${shape.type !== "stellium" && shape.texts[1] ? ` ${firstSentence(shape.texts[1])}` : ""}`,
+      term: `Astrologers call this a ${shape.name}.`,
     });
   } else if (portrait.stars[0]) {
     const star = portrait.stars[0];
     const note = [...byKey.values()].flatMap((r) => r.notes).find((n) => n.kind === "star");
     shots.push({
       id: "star", seconds: 7.5, focus: null,
-      kicker: "A star you were born with",
+      kicker: "A bright star beside one of your planets",
       title: star.name,
-      text: `${star.with} stood within a degree of it. ${note ? firstSentence(note.text) : ""}`.trim(),
+      text: `Your ${star.with} stood within a degree of this star when you were born. ${note ? sentences(note.text, 1, 2) : "People have read meaning into it for thousands of years."}`.trim(),
+      term: "Astrologers call these the fixed stars.",
     });
   } else {
+    const spread = spreadOf(portrait.shape);
     shots.push({
       id: "shape", seconds: 7, focus: null,
-      kicker: "The shape of the whole chart",
-      title: portrait.shape.name,
-      text: firstSentence(portrait.shape.about),
+      kicker: "How your planets are spread across the sky",
+      title: spread?.title ?? portrait.shape.name,
+      text: spread?.text ?? firstSentence(portrait.shape.about),
+      term: `Astrologers call this a ${portrait.shape.name.toLowerCase()} shape.`,
     });
   }
   const sect = sectOf(chart);
@@ -108,7 +119,9 @@ export function scriptFor(chart: StoredChart, reading: ChartReading, trio: Named
       id: "sect", seconds: 7, focus: null,
       kicker: `${above} of your ten planets were above the horizon`,
       title: sect === "day" ? "Born by day" : "Born by night",
-      text: firstSentence(portrait.sect.about),
+      // The first sentence only says which it is, and the title has said that; the next two say what it means.
+      text: sentences(portrait.sect.about, 2, 2) || firstSentence(portrait.sect.about),
+      term: `Astrologers call this a ${sect} chart, and read day and night births differently.`,
     });
   }
   shots.push({
@@ -122,7 +135,7 @@ export function scriptFor(chart: StoredChart, reading: ChartReading, trio: Named
   const count = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
   return shots.map((shot) => ({
     ...shot,
-    seconds: Math.min(50, Math.max(10, (shot.big ? 7.5 : 5) + 0.7 * (count(shot.kicker) + count(shot.title) + count(shot.text)))),
+    seconds: Math.min(50, Math.max(10, (shot.big ? 7.5 : 5) + 0.7 * (count(shot.kicker) + count(shot.title) + count(shot.text) + count(shot.term ?? "")))),
   }));
 }
 

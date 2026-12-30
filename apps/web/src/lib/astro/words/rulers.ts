@@ -464,11 +464,11 @@ export const GRAND_TRINE_ELEMENT: Record<"fire" | "earth" | "air" | "water", str
 /** How a T-square differs by mode. */
 export const T_SQUARE_MODE: Record<"cardinal" | "fixed" | "mutable", string> = {
   cardinal:
-    "In cardinal signs, the pressure pushes outward into action. You respond to tension by doing something, immediately, and your life has a rhythm of crisis and initiative. Much gets started. The pattern eases when you pause to ask whether this fire is yours to fight.",
+    "In cardinal signs, the four that open the seasons, the pressure pushes outward into action. You respond to tension by doing something, immediately, and your life has a rhythm of crisis and initiative. Much gets started. The pattern eases when you pause to ask whether this fire is yours to fight.",
   fixed:
-    "Held in fixed signs, the tension builds slowly and stays. You resist, endure, dig in, and bring enormous willpower to anything you decide matters. Results are lasting. So are standoffs, since yielding even an inch feels to you like losing the whole field.",
+    "Held in fixed signs, the four in the middle of each season, the tension builds slowly and stays. You resist, endure, dig in, and bring enormous willpower to anything you decide matters. Results are lasting. So are standoffs, since yielding even an inch feels to you like losing the whole field.",
   mutable:
-    "Across mutable signs, the stress turns nervous and mental. You adapt, rethink, juggle and worry, solving problems by changing shape around them. You are resourceful under pressure. The strain shows as scattered effort and indecision, with many answers tried and few kept long.",
+    "Across mutable signs, the four that close each season, the stress turns nervous and mental. You adapt, rethink, juggle and worry, solving problems by changing shape around them. You are resourceful under pressure. The strain shows as scattered effort and indecision, with many answers tried and few kept long.",
 };
 
 /** The planet at the pressure point of a T-square or yod. */

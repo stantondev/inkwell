@@ -173,7 +173,7 @@ export const ASPECTS_B: Record<string, AspectText> = {
     conjunction:
       "Everyone born within months of you shares this, because growth and limits meet only once in twenty years: 1961, 1981, 2000, 2020. In one life it reads as serious ambition, hope that insists on a plan, and a feeling of arriving as the times turn. It gets personal if your Sun, Moon, or an angle sits close by.",
     sextile:
-      "This one belongs to everybody born in your season, a cooperative link between expansion and caution. For you it is practical optimism that has to be switched on: an adventure with a budget, a goal with dates. Close to the Sun, Moon, or rising degree, it becomes a personal talent for steady progress.",
+      "This one belongs to everybody born in your season, a cooperative link between expansion and caution. For you it is practical optimism that has to be switched on: an adventure with a budget, a goal with dates. Close to your Sun, Moon, or rising sign, it becomes a personal talent for steady progress.",
     square:
       "Your birth fell about five years to either side of the twenty-year meeting of growth and restraint, so your whole class shares the strain. You feel it as hope and doubt arguing: expand, no, wait. Realistic timing is the craft it builds. Tied to your Sun, Moon, or an angle, it shapes your working life directly.",
     trine:
@@ -187,7 +187,7 @@ export const ASPECTS_B: Record<string, AspectText> = {
     conjunction:
       "Roughly every fourteen years (1969, 1983, 1997, 2010, 2024) expansion meets sudden change, and everyone born that year carries the mark. In you it is a restless appetite for breakthroughs, lucky leaps, and ideas ahead of their time. With the Sun, Moon, or an angle nearby, you are the one who jumps first.",
     sextile:
-      "Children born across the same few months share this friendly link between opportunity and invention. Your portion is an openness to the new that pays when acted on: the odd course, the unusual contact. It turns into a personal signature only where it meets your Sun, Moon, rising sign, or midheaven.",
+      "Children born across the same few months share this friendly link between opportunity and invention. Your portion is an openness to the new that pays when acted on: the odd course, the unusual contact. It turns into a personal signature only where it meets your Sun, Moon, rising sign, or the top of your chart.",
     square:
       "A couple of times in each fourteen-year cycle, growth and upheaval collide, and those born under it share an itch for freedom at any price. You may overreach, quit on impulse, or stake everything on the untested, and gain judgment from the fallout. The pattern bites hardest when your Sun, Moon, or an angle is caught in it.",
     trine:
@@ -203,7 +203,7 @@ export const ASPECTS_B: Record<string, AspectText> = {
     sextile:
       "Your classmates share this mild, helpful tie between hope and compassion. In your own life it works when used: volunteering, a contemplative practice, art with meaning. Otherwise it is a soft spot for good causes. Near the Sun, Moon, or an angle, it grows into inspiration you are able to rely on.",
     square:
-      "Babies of the same stretch of months share inflated hopes pulling against clear sight. You are prone to believing the beautiful story, overextending kindness, or drifting toward escape, and disappointment does the correcting. Discernment is what it builds. The effect is strongest if your Sun or Moon, or one of the angles, is part of the picture.",
+      "Babies of the same stretch of months share inflated hopes pulling against clear sight. You are prone to believing the beautiful story, overextending kindness, or drifting toward escape, and disappointment does the correcting. Discernment is what it builds. The effect is strongest if your Sun or Moon, or the rising or highest point of your chart, is part of the picture.",
     trine:
       "Faith and imagination agree here, a gentle gift spread across everyone your age. You find meaning easily, give people the benefit of the doubt, and feel carried by something kind. It demands nothing, so it may stay a pleasant mood. Linked to your Sun, Moon, or an angle, it shows as real vision or a quiet spiritual ease.",
     opposition:
@@ -215,7 +215,7 @@ export const ASPECTS_B: Record<string, AspectText> = {
     conjunction:
       "About every twelve or thirteen years (1968, 1981, 1994, 2007, 2020) growth meets raw power, and everyone born in that year shares a hunger to make a large mark. In you it is ambition with depth, faith that survives ruin, and a risk of zeal. It turns personal when it stands beside your Sun, Moon, or an angle.",
     sextile:
-      "Your age group shares a constructive link between confidence and deep resolve. You reach it through effort: research, reform, rebuilding something that failed. Left unused it is only a hunch that you could do more. Contact with your Sun, Moon, rising sign, or midheaven makes it a working strength.",
+      "Your age group shares a constructive link between confidence and deep resolve. You reach it through effort: research, reform, rebuilding something that failed. Left unused it is only a hunch that you could do more. Contact with your Sun, Moon, rising sign, or the top of your chart makes it a working strength.",
     square:
       "Expansion strained against the drive for control when you were born, and your peers share the resulting all-or-nothing ambition. You push beliefs hard, resist being told the limits, and learn the ethics of influence by overstepping. It is felt most by those whose Sun, Moon, or chart angles are pulled into it.",
     trine:
@@ -229,7 +229,7 @@ export const ASPECTS_B: Record<string, AspectText> = {
     conjunction:
       "Order and revolt met in 1942 and in 1988, the second opening a run of meetings among Saturn, Uranus and Neptune lasting to 1993. Born near either date, you belong to a group that rebuilds structures instead of obeying or smashing them. Privately it is duty straining against freedom, sharpest if your Sun, Moon, or an angle is close.",
     sextile:
-      "Whoever was born in the same year or so (1996 and 2025 to 2026 are recent cases) shares this workable truce between tradition and innovation. You are able to modernize something without wrecking it, once you make the effort. It becomes a marked personal skill only in contact with your Sun, Moon, or one of the angles.",
+      "Whoever was born in the same year or so (1996 and 2025 to 2026 are recent cases) shares this workable truce between tradition and innovation. You are able to modernize something without wrecking it, once you make the effort. It becomes a marked personal skill only in contact with your Sun, Moon, or the rising or highest point of your chart.",
     square:
       "Twice in each forty-five-year cycle (1952, 1976, 1999 to 2000, 2021) the old order and the new grind together. Coming from one of those years, you feel rules as a provocation and freedom as a risk, and break and rebuild until both get their due. Your Sun, Moon, or an angle in the mix makes it a daily struggle.",
     trine:
@@ -237,7 +237,7 @@ export const ASPECTS_B: Record<string, AspectText> = {
     opposition:
       "In 1965 to 1967 and in 2008 to 2010, authority and rebellion stood face to face. You meet the conflict in other people: the rigid boss, the reckless friend, each holding half of you. Integration means being both reliable and free. It presses hardest where your Sun, Moon, or an angle falls on the line.",
     quincunx:
-      "Structure and change sit at an uneasy angle for everyone born in your short window. You tighten up when you ought to experiment and experiment when you ought to commit, then readjust. For most it is faint. A link to the Sun, the Moon, or an angle of the chart brings it into everyday choices.",
+      "Structure and change sit at an uneasy angle for everyone born in your short window. You tighten up when you ought to experiment and experiment when you ought to commit, then readjust. For most it is faint. A link to the Sun, the Moon, or the rising or highest point of the chart brings it into everyday choices.",
   },
   "saturn-neptune": {
     conjunction:
@@ -265,7 +265,7 @@ export const ASPECTS_B: Record<string, AspectText> = {
     opposition:
       "The wish for security faced forces that tear things down in 1931, 1965 to 1966, and 2001 to 2002. Carrying this, you meet power struggles through institutions and strong-willed people, and learn where to yield and where to stand. Laid over your Sun, Moon, or an angle, the confrontation happens in your own house.",
     quincunx:
-      "Caution and obsession sit at an awkward slant for those born within the same brief stretch. You clamp down on things that needed release and let go of things that needed guarding. Adjust in small steps. It stays faint unless the Sun, Moon, or one of the angles is a party to it.",
+      "Caution and obsession sit at an awkward slant for those born within the same brief stretch. You clamp down on things that needed release and let go of things that needed guarding. Adjust in small steps. It stays faint unless the Sun, Moon, or the rising or highest point of your chart is a party to it.",
   },
   "uranus-neptune": {
     conjunction:
@@ -275,7 +275,7 @@ export const ASPECTS_B: Record<string, AspectText> = {
     square:
       "The mid 1950s set the urge to break free against the urge to believe, and everyone of that age carries it. Many questioned inherited faiths and invented their own. In you it shows as ideals repeatedly overturned and rebuilt. Your Sun, Moon, or an angle has to touch it before it describes you and not just your decade.",
     trine:
-      "From the late 1930s to the mid 1940s, change and vision ran in step, even as the world was at war. That cohort got an instinctive faith in progress and in rebuilding. As an individual you hold it lightly, unless it meets your Sun, Moon, or one of the angles, where it becomes inspired adaptability.",
+      "From the late 1930s to the mid 1940s, change and vision ran in step, even as the world was at war. That cohort got an instinctive faith in progress and in rebuilding. As an individual you hold it lightly, unless it meets your Sun, Moon, or the rising or highest point of your chart, where it becomes inspired adaptability.",
     opposition:
       "Last exact around 1908, this face-off between upheaval and dream belongs to almost nobody living and returns about 2080. It describes an era torn between revolution and nostalgia.",
     quincunx:
@@ -289,7 +289,7 @@ export const ASPECTS_B: Record<string, AspectText> = {
     square:
       "Births in the early 1930s have this, as do children born from 2010 to 2017 (exact seven times between 2012 and 2015). It marks people formed while systems broke and were remade. In you it is a stubborn impatience with stale authority, and it reads as temperament only if your Sun, Moon, or an angle is struck by it.",
     trine:
-      "Reinvention and deep renewal flowed together in the early 1920s and do so again from 2026 to 2028. Those born under it adapt to sweeping change as if it were ordinary weather. For one person it is resilience in transitions, most visible in charts where the Sun, Moon, or an angle shares the pattern.",
+      "Reinvention and deep renewal flowed together in the early 1920s and do so again from 2026 to 2028. Those born under it adapt to sweeping change as if it were ordinary weather. For one person it is resilience in transitions, most visible in charts where the Sun, Moon, or the rising or highest point shares the pattern.",
     opposition:
       "Exact in 1901 and 1902, this standoff between rebellion and buried power has no living carriers. It returns in the late 2040s, for children born amid contests over control.",
     quincunx:

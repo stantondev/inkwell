@@ -219,83 +219,83 @@ export const HOUSES: { name: string; area: string; about: string; angular: strin
     area: "self, body and first impressions",
     about:
       "The first house starts at the eastern horizon, the exact point where the sky was rising as you took your first breath. Because it marks your arrival, it describes you: your body, your manner, your instincts, and the way you walk into any new situation.",
-    angular: "Angular, one of the four strongest houses. Planets here are loud and color your whole manner.",
+    angular: "One of the four strongest areas of a chart. Planets here are loud and color your whole manner.",
   },
   {
     name: "Second house",
     area: "money, possessions and self-worth",
     about:
       "The second house rises just after the first, so it stands for whatever supports the body once it has arrived: food, income, belongings, the skills you live by. Astrologers also read in it your sense of what you are worth and what you value.",
-    angular: "Succedent, meaning it follows an angular house. Whatever sits here acts steadily and builds slowly over time.",
+    angular: "A steady area, coming right after one of the strong four. Whatever sits here acts steadily and builds slowly over time.",
   },
   {
     name: "Third house",
     area: "siblings, neighbors and everyday talk",
     about:
       "The third house sits opposite the ninth house of distant places, so it covers what is near and familiar: brothers and sisters, neighbors, short trips, daily messages and early schooling. The ancients gave it to the Moon, whose quick monthly round suits these comings and goings.",
-    angular: "Cadent, meaning it falls away from an angle. Its planets are quieter and work through thought and talk.",
+    angular: "One of the four quieter areas. Its planets work through thought and talk.",
   },
   {
     name: "Fourth house",
     area: "home, family and roots",
     about:
       "The fourth house begins at the lowest point of the sky, directly beneath your feet at birth and on the far side of the earth. What lies under you is what holds you up: home, parents, ancestors, land, private life, and the past you grew from.",
-    angular: "An angular house. A planet here is strong but private, shaping you from the foundations up.",
+    angular: "Another of the strong four. A planet here is powerful but private, shaping you from the foundations up.",
   },
   {
     name: "Fifth house",
     area: "play, romance, children, creative work",
     about:
       "The fifth house follows the fourth, as children follow from a home, and it looks toward the rising point from a friendly angle. The ancients named it Good Fortune. It covers what you do for joy: making things, courtship, games, celebration and children.",
-    angular: "A succedent house, following an angle. Anything placed here is stable and pours itself steadily into pleasure and creation.",
+    angular: "A steady area. Anything placed here is stable and pours itself into pleasure and creation.",
   },
   {
     name: "Sixth house",
     area: "daily work, routines and service",
     about:
       "The sixth house sits just below the western horizon, in a part of the sky with no direct line of sight to the rising point. Unable to see the self, it became the place of labor: daily work, duties, service, tools, small animals and the upkeep of the body.",
-    angular: "A cadent house. Planets in it keep a low profile and show themselves through effort, habit and usefulness.",
+    angular: "A quieter area. Planets in it keep a low profile and show themselves through effort, habit and usefulness.",
   },
   {
     name: "Seventh house",
     area: "partners and open rivals",
     about:
       "The seventh house starts at the western horizon, where the sky was setting as you were born, directly across from the first house of self. Whatever stands opposite you is the other: spouses, business partners, close clients, and also opponents who face you openly.",
-    angular: "Angular and prominent, though you usually meet planets placed here first in other people.",
+    angular: "One of the strong four and prominent, though you usually meet planets placed here first in other people.",
   },
   {
     name: "Eighth house",
     area: "intimacy, shared money and loss",
     about:
       "The eighth house comes next after the seventh, so it holds what belongs to your partner and to others: shared money, debts, inheritances. Sinking toward the horizon and out of the rising point's sight, it also took on endings, fears, secrets and deep intimacy.",
-    angular: "Succedent and fixed in feeling. Its planets act below the surface and hold on for a long while.",
+    angular: "A steady area with a fixed feeling. Its planets act below the surface and hold on for a long while.",
   },
   {
     name: "Ninth house",
     area: "travel, belief and higher learning",
     about:
       "The ninth house lies just past the top of the sky, still high and bright, and the ancients called it the house of God, the Sun's favorite place. It covers whatever lifts the mind beyond the familiar: long trips, foreign lands, religion, philosophy and universities.",
-    angular: "Cadent, yet favored by tradition. What sits here shapes your outlook more than your day-to-day actions.",
+    angular: "A quieter area, yet favored by tradition. What sits here shapes your outlook more than your day-to-day actions.",
   },
   {
     name: "Tenth house",
     area: "career, reputation and authority",
     about:
       "The tenth house begins at the top of the sky, the highest point a planet reaches, where everything is in plain view. What stands overhead is what everyone sees, so this is your public life: vocation, achievements, reputation, and your dealings with bosses and authority.",
-    angular: "The most visible angular house. A planet here often defines what you are known for.",
+    angular: "The most visible of the strong four. A planet here often defines what you are known for.",
   },
   {
     name: "Eleventh house",
     area: "friends, groups and hopes",
     about:
       "The eleventh house is climbing toward the top of the sky, so it speaks of what is on the rise: hopes, plans and the people who help you reach them. Named the Good Spirit and given to Jupiter, it covers friends, allies, patrons, teams and communities.",
-    angular: "Another succedent house. Its occupants work over years, building alliances and carrying long-range plans forward.",
+    angular: "Another steady area. Its occupants work over years, building alliances and carrying long-range plans forward.",
   },
   {
     name: "Twelfth house",
     area: "solitude, retreat and the unconscious",
     about:
       "The twelfth house holds the stretch of sky that has just risen and is slipping away from the horizon, out of the rising point's sight. Hidden from the self, it stands for what is hidden: solitude, retreat, secrets, old sorrows, the unconscious, and places apart like monasteries and hospitals.",
-    angular: "The most hidden cadent house. Planets work in the background here and are hard for you to see directly.",
+    angular: "The most hidden of the quieter areas. Planets work in the background here and are hard for you to see directly.",
   },
 ];
