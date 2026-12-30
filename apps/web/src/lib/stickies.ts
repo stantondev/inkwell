@@ -36,3 +36,18 @@ export function openJotWithText(text: string) {
     window.dispatchEvent(new CustomEvent(OPEN_JOT_EVENT, { detail: { text } }));
   }
 }
+
+/** What a sticky is being jotted about: shown above the note as a hint, never part of its text. */
+export interface JotAbout {
+  /** Kept on the sticky as its writing prompt, so its writer can find it again. */
+  id: string;
+  label: string;
+  text: string;
+}
+
+/** Opens the Jot composer for a short thought about something (a part of your birth chart). */
+export function openJotAbout(about: JotAbout) {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(OPEN_JOT_EVENT, { detail: { about } }));
+  }
+}

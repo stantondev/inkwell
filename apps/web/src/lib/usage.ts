@@ -43,6 +43,8 @@ export const FEATURES = [
   "writing_prompts",
   "calling_cards",
   "chart_film_share",
+  "chart_chapters",
+  "chart_write",
 ] as const;
 
 export type Feature = (typeof FEATURES)[number];

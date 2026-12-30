@@ -416,6 +416,137 @@ defmodule Inkwell.ProfileHome do
     for s <- sections, c <- s["columns"], b <- c["blocks"], do: b["id"]
   end
 
+  # ── One block on or off, without the Arrange editor ───────────────────────
+  #
+  # For switches elsewhere on the site ("Show my chart on my page"). They work
+  # on the page as it is stored now, so they can't overwrite an arrangement
+  # with an older copy the way a client sending its whole page could.
+
+  @doc "Whether the page holds a block of this type."
+  def has_block?(%{"sections" => sections}, type) when is_list(sections) do
+    Enum.any?(sections, fn s ->
+      Enum.any?(List.wrap(s["columns"]), fn c -> Enum.any?(List.wrap(c["blocks"]), &(&1["type"] == type)) end)
+    end)
+  end
+
+  def has_block?(_, _), do: false
+
+  @doc """
+  The page with one block of a single-copy type added, somewhere sensible:
+  at the top of the page's side column if it has one, else in its band of
+  cards, else in a row of its own under the profile card. A page that already
+  has the block comes back unchanged.
+  """
+  def put_block(%{"sections" => sections} = home, type) when type in @singletons do
+    if has_block?(home, type) do
+      home
+    else
+      taken = home |> all_ids() |> MapSet.new()
+      plain = "b-" <> String.replace(type, "_", "-")
+      new = block(type, if(MapSet.member?(taken, plain), do: unique_id("b", taken), else: plain))
+
+      sections =
+        cond do
+          at = side_column(sections) -> insert_block(sections, at, new, :top)
+          at = band_column(sections) -> insert_block(sections, at, new, :bottom)
+          true -> insert_row(sections, new, taken)
+        end
+
+      %{home | "sections" => sections}
+    end
+  end
+
+  @doc "The page without any block of this type. Rows and columns left empty go too."
+  def drop_block(%{"sections" => sections} = home, type) when is_list(sections) do
+    sections =
+      for s <- sections do
+        cols = for c <- s["columns"], do: %{c | "blocks" => Enum.reject(c["blocks"], &(&1["type"] == type))}
+        %{s | "columns" => cols}
+      end
+
+    sections =
+      sections
+      |> Enum.map(&prune_emptied(&1, home))
+      |> Enum.reject(&(&1["columns"] == [] or Enum.all?(&1["columns"], fn c -> c["blocks"] == [] end)))
+
+    %{home | "sections" => sections}
+  end
+
+  def drop_block(home, _type), do: home
+
+  # A column this change emptied goes, and what's left takes the row's width.
+  # Columns that were already empty (a deliberate gap) stay.
+  defp prune_emptied(section, before) do
+    was = before["sections"] |> Enum.find(%{"columns" => []}, &(&1["id"] == section["id"])) |> Map.get("columns")
+    had_blocks = for c <- was, c["blocks"] != [], into: MapSet.new(), do: c["id"]
+    kept = Enum.reject(section["columns"], &(&1["blocks"] == [] and MapSet.member?(had_blocks, &1["id"])))
+
+    if length(kept) == length(section["columns"]) or kept == [] do
+      %{section | "columns" => kept}
+    else
+      spare = 12 - Enum.sum(Enum.map(kept, & &1["span"]))
+      [first | rest] = kept
+      %{section | "columns" => [%{first | "span" => first["span"] + max(spare, 0)} | rest]}
+    end
+  end
+
+  # The narrow column beside the entries or the profile card: {section id, column id}.
+  defp side_column(sections) do
+    Enum.find_value(sections, fn s ->
+      cols = s["columns"]
+
+      if s["style"] == "columns" and length(cols) > 1 do
+        cols
+        |> Enum.filter(fn c -> c["span"] <= 5 and not Enum.any?(c["blocks"], &(&1["type"] in ~w[profile_card entries])) end)
+        |> Enum.max_by(&length(&1["blocks"]), fn -> nil end)
+        |> case do
+          nil -> nil
+          c -> {s["id"], c["id"]}
+        end
+      end
+    end)
+  end
+
+  defp band_column(sections) do
+    Enum.find_value(sections, fn s ->
+      case s do
+        %{"style" => "flow", "columns" => [c | _]} -> {s["id"], c["id"]}
+        _ -> nil
+      end
+    end)
+  end
+
+  defp insert_block(sections, {sid, cid}, new, place) do
+    for s <- sections do
+      if s["id"] == sid do
+        cols =
+          for c <- s["columns"] do
+            cond do
+              c["id"] != cid -> c
+              place == :top -> %{c | "blocks" => [new | c["blocks"]]}
+              true -> %{c | "blocks" => c["blocks"] ++ [new]}
+            end
+          end
+
+        %{s | "columns" => cols}
+      else
+        s
+      end
+    end
+  end
+
+  # A row of its own, straight after the row that holds the profile card.
+  defp insert_row(sections, new, taken) do
+    sid = unique_id("s", taken)
+    row = %{"id" => sid, "style" => "columns", "columns" => [column(unique_id("c", MapSet.put(taken, sid)), 12, [new])]}
+    at = Enum.find_index(sections, fn s -> Enum.any?(s["columns"], fn c -> Enum.any?(c["blocks"], &(&1["type"] == "profile_card")) end) end)
+    List.insert_at(sections, if(at, do: at + 1, else: 0), row)
+  end
+
+  defp all_ids(%{"sections" => sections}) do
+    Enum.flat_map(sections, fn s -> [s["id"] | Enum.flat_map(s["columns"], fn c -> [c["id"] | Enum.map(c["blocks"], & &1["id"])] end)] end)
+  end
+
   @doc """
   Writes a home for every account that doesn't have one yet, from its old
   layout settings. Safe to run repeatedly. Returns the number written.

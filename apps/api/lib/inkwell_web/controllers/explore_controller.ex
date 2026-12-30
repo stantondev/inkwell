@@ -18,7 +18,10 @@ defmodule InkwellWeb.ExploreController do
     source_filter = params["source"]
     viewer = conn.assigns[:current_user]
     # Entries written from one writing prompt: Inkwell entries only.
-    prompt = if Inkwell.Journals.Entry.writing_prompt_id?(params["prompt"]), do: params["prompt"]
+    # (The birth chart's prompts mark an entry for its writer alone: nobody lists by them.)
+    prompt =
+      if Inkwell.Journals.Entry.writing_prompt_id?(params["prompt"]) and not Inkwell.Astrology.sky_prompt?(params["prompt"]),
+        do: params["prompt"]
     source_filter = if prompt, do: "inkwell", else: source_filter
 
     # Check if the viewer has opted in to see sensitive content
@@ -283,7 +286,7 @@ defmodule InkwellWeb.ExploreController do
   # writing prompt (the prompts themselves live in the web app). The entries
   # are GET /api/explore?prompt=:id.
   def writing_prompt(conn, %{"id" => id}) do
-    if Inkwell.Journals.Entry.writing_prompt_id?(id) do
+    if Inkwell.Journals.Entry.writing_prompt_id?(id) and not Inkwell.Astrology.sky_prompt?(id) do
       viewer = conn.assigns[:current_user]
       blocked_ids = if viewer, do: Social.get_blocked_user_ids(viewer.id), else: []
 

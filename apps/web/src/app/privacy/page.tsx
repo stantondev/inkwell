@@ -163,7 +163,10 @@ export default async function PrivacyPage() {
               and planets stood, and the rising point and houses if you gave a time. Those positions belong to one
               moment, so someone holding them could work back to your birth date and time and roughly where you were
               born, and we treat them as personal information. Only you can see your chart. If you choose to show a
-              card on your page, it carries sign names and a Life Path number, never positions. The film, the time bar
+              card on your page, it carries sign names and a Life Path number, never positions. If you start an entry or a
+              sticky from your chart, it remembers which part of the chart it was about (Mars, say, or a chapter), so
+              you can find it again on the chart page; it does not record a sign, a position or a date, and nobody
+              else can list entries that way. The film, the time bar
               and the dated cycles on the chart page are worked out on your own device from the saved positions. You
               can delete your chart from its page at any time, it is included in your data export, and it is deleted
               with your account.

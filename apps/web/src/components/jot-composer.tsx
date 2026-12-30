@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useMentionAutocomplete } from "@/hooks/use-mention-autocomplete";
 import { MentionDropdown } from "@/components/mention-dropdown";
 import { useCloseOnOutsideClick, useMovableBox } from "@/hooks/use-movable-box";
-import { OPEN_JOT_EVENT, STICKY_COLORS, STICKY_MAX_CHARS, type StickyColor } from "@/lib/stickies";
+import { OPEN_JOT_EVENT, STICKY_COLORS, STICKY_MAX_CHARS, type JotAbout, type StickyColor } from "@/lib/stickies";
 
 /** Sent with OPEN_JOT_EVENT to edit an existing sticky instead of writing a new one. */
 export interface JotEditDetail {
@@ -15,6 +15,8 @@ export interface JotEditDetail {
   body_html?: string;
   /** Start a new sticky with this text instead (shared into Inkwell). */
   text?: string;
+  /** Start a new sticky about this (a part of the writer's birth chart): a hint above the note. */
+  about?: JotAbout;
   sticky_color?: string | null;
   privacy?: string;
   /** The sticky's photo (the entry's cover image) and its description. */
@@ -74,6 +76,8 @@ export function JotComposer() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [posted, setPosted] = useState<{ href: string; edited: boolean } | null>(null);
+  // What this sticky is about, when it was opened from somewhere that says (the birth chart page).
+  const [about, setAbout] = useState<JotAbout | null>(null);
   const [mounted, setMounted] = useState(false);
   const [photo, setPhoto] = useState<JotPhoto | null>(null);
   const [alt, setAlt] = useState("");
@@ -139,7 +143,12 @@ export function JotComposer() {
       const detail = (e as CustomEvent<JotEditDetail | undefined>).detail;
       setError("");
       setPosted(null);
-      if (detail?.id) {
+      setAbout(detail?.about ?? null);
+      if (detail?.about && editing) {
+        setEditing(null);
+        setText("");
+        clearPhoto();
+      } else if (detail?.id) {
         setEditing(detail.id);
         setText(htmlToText(detail.body_html ?? ""));
         setColor((STICKY_COLORS.find((c) => c.id === detail.sticky_color)?.id ?? "yellow") as StickyColor);
@@ -218,6 +227,7 @@ export function JotComposer() {
           body: text,
           color,
           privacy,
+          ...(about && !editing ? { writing_prompt: about.id } : {}),
           // An edit always says what the picture is now (null takes it off).
           ...(photo?.id ? { image_id: photo.id, image_alt: alt.trim() } : editing ? { image_id: null } : {}),
         }),
@@ -232,6 +242,7 @@ export function JotComposer() {
       setPosted({ href: `/${entry.author.username}/${entry.slug}`, edited: !!editing });
       setText("");
       setEditing(null);
+      setAbout(null);
       clearPhoto();
       setOpen(false);
       router.refresh();
@@ -322,6 +333,15 @@ export function JotComposer() {
               <div className={`sticky-note sticky-note--${color}`}>
                 <span className="sticky-note-tape" aria-hidden="true" />
                 <div className="sticky-note-inner">
+                  {about && !editing && (
+                    <p className="jot-about">
+                      <span className="jot-about-label">{about.label}</span>
+                      {about.text}
+                      <button type="button" className="jot-about-close" onClick={() => setAbout(null)} aria-label="Put the prompt away" title="Put the prompt away">
+                        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+                      </button>
+                    </p>
+                  )}
                   <div className="relative">
                     <textarea
                       ref={textareaRef}

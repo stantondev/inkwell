@@ -61,6 +61,8 @@ import { FIRST_ENTRY_PROMPTS, firstEntryPrompt } from "@/lib/first-entry-prompts
 import { openPrompt, promptById, weeklyPrompt } from "@/lib/writing-prompts";
 import { trackFeature } from "@/lib/usage";
 import { PromptCard, PromptInvite } from "@/app/editor/prompt-card";
+import { SkyPromptCard } from "@/app/editor/sky-prompt-card";
+import { isSkyPrompt } from "@/lib/astro/sky-prompts";
 
 type Privacy = "public" | "friends_only" | "private" | "custom" | "paid" | "circle";
 
@@ -1622,7 +1624,8 @@ export function EditorClient() {
     // "This week's prompt" from the Write menu (?prompt=week), or "Write
     // from this prompt" on a prompt's page (?prompt=<id>): the card is out
     // from the start and the page stays empty.
-    writingPrompt: editId ? null : promptParam === "week" ? weeklyPrompt().id : (openPrompt(promptParam)?.id ?? null),
+    // "Write about this" on the birth chart page (?prompt=sky-mars) works the same way.
+    writingPrompt: editId ? null : promptParam === "week" ? weeklyPrompt().id : (openPrompt(promptParam)?.id ?? (isSkyPrompt(promptParam) ? promptParam : null)),
   });
   const [myCircles, setMyCircles] = useState<MyCircle[] | null>(null);
   // "Make this the circle's prompt" (owners and moderators). Pre-ticked by
@@ -2684,6 +2687,12 @@ export function EditorClient() {
       // A writing prompt: the card is already out (see the initial state).
       promptApplied.current = true;
       trackFeature("writing_prompts");
+      return;
+    }
+    if (isSkyPrompt(promptParam)) {
+      // From the birth chart page: its card is out too.
+      promptApplied.current = true;
+      trackFeature("chart_write");
       return;
     }
     if (promptParam !== "welcome") return;
@@ -3822,6 +3831,13 @@ export function EditorClient() {
         lines.push({ icon: "↗", text: <>Also posted to <strong>@{account.remote_acct}</strong>.</> });
       }
     }
+    if (isSkyPrompt(state.writingPrompt)) {
+      lines.push({
+        icon: "✎",
+        text: <>Kept with what you&rsquo;ve written about your birth chart, a list only you see. The prompt card isn&rsquo;t part of the entry.</>,
+        tone: "muted",
+      });
+    }
     const fromPrompt = promptById(state.writingPrompt);
     if (fromPrompt) {
       lines.push({
@@ -4127,6 +4143,16 @@ export function EditorClient() {
                 onUseTitle={(title) => update({ title })}
                 canUseTitle={isDraft && !state.title.trim()}
                 quiet={hasContent}
+                compact={!isDraft}
+              />
+            )}
+
+            {isSkyPrompt(state.writingPrompt) && !state.circlePromptId && !focusMode && (
+              <SkyPromptCard
+                promptId={state.writingPrompt}
+                onClose={() => setWritingPrompt(null)}
+                onUseTitle={(title) => update({ title })}
+                canUseTitle={isDraft && !state.title.trim()}
                 compact={!isDraft}
               />
             )}

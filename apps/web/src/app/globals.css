@@ -24432,3 +24432,44 @@ body:has([data-welcome]) .site-footer {
   display: none !important;
 }
 body:has([data-welcome]) { overflow: hidden; }
+
+/* A sticky jotted about something (a part of the birth chart): the prompt sits above the note, not in it. */
+.jot-about {
+  position: relative;
+  margin: 0 0 0.6rem;
+  padding: 0 1.4rem 0.55rem 0;
+  border-bottom: 1px dashed color-mix(in srgb, var(--sticky-ink, #3b2f1c) 28%, transparent);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--sticky-ink-muted);
+}
+.jot-about-label {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.jot-about-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 1.4rem;
+  height: 1.4rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.jot-about-close:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+
+/* The prompt card for an entry started from the writer's birth chart (app/editor/sky-prompt-card.tsx). */
+.prompt-card--sky .prompt-card-actions a {
+  color: var(--pc-accent);
+  font-size: 0.8125rem;
+  text-decoration: none;
+}
+.prompt-card--sky .prompt-card-actions a:hover { text-decoration: underline; }

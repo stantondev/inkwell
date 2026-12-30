@@ -25,6 +25,10 @@ defmodule InkwellWeb.BirthChartTest do
   defp save(user, body), do: build_conn() |> log_in_user(user) |> put("/api/me/birth-chart", Jason.encode!(body))
   defp mine(user), do: build_conn() |> log_in_user(user) |> get("/api/me/birth-chart") |> json_response(200) |> Map.get("data")
 
+  # Others only ever get a card that is on the owner's page.
+  defp on_page(user, body \\ %{on: true}),
+    do: build_conn() |> log_in_user(user) |> put("/api/me/birth-chart/page", Jason.encode!(body)) |> json_response(200)
+
   defp profile(owner, viewer) do
     conn = if viewer, do: build_conn() |> log_in_user(viewer), else: build_conn()
     conn |> get("/api/users/#{owner.username}") |> json_response(200) |> get_in(["meta", "birth_chart_card"])
@@ -88,6 +92,8 @@ defmodule InkwellWeb.BirthChartTest do
     assert profile(owner, nil) == nil
 
     save(owner, %{visibility: "pen_pals"}) |> json_response(200)
+    assert profile(owner, pal) == nil
+    on_page(owner)
     assert profile(owner, pal)["rising"] == ["aries"]
     assert profile(owner, stranger) == nil
     assert profile(owner, nil) == nil
@@ -100,6 +106,7 @@ defmodule InkwellWeb.BirthChartTest do
   test "the card never carries degrees or houses, and shows only the chosen parts" do
     owner = create_user()
     save(owner, %{chart: chart(), visibility: "everyone", show: ~w[sun planets nonsense]}) |> json_response(200)
+    on_page(owner)
 
     card = profile(owner, nil)
     assert Map.keys(card) |> Enum.sort() == ~w[planets sun visibility]
@@ -115,6 +122,8 @@ defmodule InkwellWeb.BirthChartTest do
     reader = create_user()
     save(owner, %{chart: chart(), visibility: "everyone"}) |> json_response(200)
     save(reader, %{chart: chart(), visibility: "everyone"}) |> json_response(200)
+    on_page(owner)
+    on_page(reader)
 
     build_conn() |> log_in_user(reader) |> patch("/api/me", Jason.encode!(%{settings: %{hide_astrology: true}})) |> json_response(200)
 
@@ -126,10 +135,13 @@ defmodule InkwellWeb.BirthChartTest do
   test "deleting the chart removes it and its card, and deleting the account takes the chart with it" do
     owner = create_user()
     save(owner, %{chart: chart(), visibility: "everyone"}) |> json_response(200)
+    on_page(owner)
+    assert profile(owner, nil)["sun"] == ["leo"]
 
     build_conn() |> log_in_user(owner) |> delete("/api/me/birth-chart") |> json_response(200)
     assert mine(owner) == nil
     assert profile(owner, nil) == nil
+    refute Inkwell.ProfileHome.has_block?(Repo.get!(Inkwell.Accounts.User, owner.id).profile_home, "chart")
 
     save(owner, %{chart: chart()}) |> json_response(200)
     Repo.delete!(Repo.get!(Inkwell.Accounts.User, owner.id))

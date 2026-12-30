@@ -266,6 +266,8 @@ defmodule InkwellWeb.Router do
     get "/me/birth-chart", BirthChartController, :show
     put "/me/birth-chart", BirthChartController, :update
     delete "/me/birth-chart", BirthChartController, :delete
+    put "/me/birth-chart/page", BirthChartController, :page
+    get "/me/birth-chart/writing", BirthChartController, :writing
     get "/me/stamps", StampController, :album
     get "/me/stamp-album", StampController, :album_book
     put "/me/stamp-album", StampController, :save_album_book

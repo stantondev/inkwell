@@ -22,7 +22,7 @@ defmodule InkwellWeb.StickyController do
 
   @max_tags 10
 
-  # POST /api/stickies — {body, privacy?, custom_filter_id?, color?, image_id?, image_alt?, sensitive?, content_warning?}
+  # POST /api/stickies — {body, privacy?, custom_filter_id?, color?, image_id?, image_alt?, sensitive?, content_warning?, writing_prompt?}
   def create(conn, params) do
     user = conn.assigns.current_user
     tier = user.subscription_tier || "free"
@@ -30,7 +30,8 @@ defmodule InkwellWeb.StickyController do
 
     attrs =
       params
-      |> Map.take(["privacy", "custom_filter_id", "sensitive", "content_warning"])
+      # writing_prompt: a sticky jotted from the birth chart page, so its writer can find it there again.
+      |> Map.take(["privacy", "custom_filter_id", "sensitive", "content_warning", "writing_prompt"])
       |> Map.put_new("privacy", "public")
       |> Map.merge(%{
         "kind" => "sticky",

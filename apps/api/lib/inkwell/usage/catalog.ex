@@ -67,7 +67,7 @@ defmodule Inkwell.Usage.Catalog do
     %{key: "newsletter_sends", label: "Newsletter sends", group: "writing", how: :db,
       sql: "SELECT writer_id AS uid, inserted_at AS at FROM newsletter_sends"},
     %{key: "prompt_entries", label: "Entries written from a writing prompt", group: "writing", how: :db,
-      sql: "SELECT user_id AS uid, published_at AS at #{@own_entries} AND writing_prompt IS NOT NULL"},
+      sql: "SELECT user_id AS uid, published_at AS at #{@own_entries} AND writing_prompt IS NOT NULL AND writing_prompt NOT LIKE 'sky-%'"},
     %{key: "writing_prompts", label: "Writing prompt opened in the editor", group: "writing", how: :tracked},
     %{key: "drawings", label: "Drawing sheet opened in the editor", group: "writing", how: :tracked},
     %{key: "scheduled_posts", label: "Scheduled posts", group: "writing", how: :tracked},
@@ -223,9 +223,15 @@ defmodule Inkwell.Usage.Catalog do
       sql: "SELECT id AS uid FROM users WHERE jsonb_typeof(settings->'interests') = 'array' AND settings->'interests' <> '[]'::jsonb"},
     %{key: "birth_chart", label: "Birth chart made", group: "page", how: :state,
       sql: "SELECT user_id AS uid FROM birth_charts"},
-    %{key: "birth_chart_shared", label: "Birth chart card shown to others", group: "page", how: :state,
-      sql: "SELECT user_id AS uid FROM birth_charts WHERE visibility <> 'only_me'"},
-    %{key: "chart_film_share", label: "Birth chart film made into a video to share", group: "page", how: :tracked}
+    %{key: "birth_chart_shared", label: "Birth chart card on their page for others", group: "page", how: :state,
+      sql:
+        "SELECT c.user_id AS uid FROM birth_charts c JOIN users u ON u.id = c.user_id WHERE c.visibility <> 'only_me' " <>
+          "AND jsonb_path_exists(u.profile_home, '$.sections[*].columns[*].blocks[*] ? (@.type == \"chart\")')"},
+    %{key: "chart_film_share", label: "Birth chart film made into a video to share", group: "page", how: :tracked},
+    %{key: "chart_chapters", label: "Birth chart chapter read", group: "page", how: :tracked},
+    %{key: "chart_write", label: "Write about this, from the birth chart", group: "writing", how: :tracked},
+    %{key: "chart_entries", label: "Entries and stickies written from the birth chart", group: "writing", how: :db,
+      sql: "SELECT user_id AS uid, inserted_at AS at FROM entries WHERE writing_prompt LIKE 'sky-%'"}
   ]
 
   # `core: true` = never called a retirement candidate: the basics, and the
@@ -280,7 +286,10 @@ defmodule Inkwell.Usage.Catalog do
     "setup_interests" => ~D[2026-12-30],
     "birth_chart" => ~D[2026-12-29],
     "birth_chart_shared" => ~D[2026-12-29],
-    "chart_film_share" => ~D[2026-12-29]
+    "chart_film_share" => ~D[2026-12-29],
+    "chart_chapters" => ~D[2026-12-30],
+    "chart_write" => ~D[2026-12-30],
+    "chart_entries" => ~D[2026-12-30]
   }
 
   # Tracked features start counting when tracking ships; until then they

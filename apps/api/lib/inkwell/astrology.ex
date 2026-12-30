@@ -10,9 +10,10 @@ defmodule Inkwell.Astrology do
   """
   import Ecto.Query
 
-  alias Inkwell.{Repo, Social}
+  alias Inkwell.{ProfileHome, Repo, Social}
   alias Inkwell.Accounts.User
   alias Inkwell.Astrology.Chart
+  alias Inkwell.Journals.Entry
 
   @signs ~w[aries taurus gemini cancer leo virgo libra scorpio sagittarius capricorn aquarius pisces]
   @planets ~w[sun moon mercury venus mars jupiter saturn uranus neptune pluto]
@@ -47,9 +48,86 @@ defmodule Inkwell.Astrology do
     end
   end
 
-  def delete(%User{id: user_id}) do
+  def delete(%User{id: user_id} = user) do
     from(c in Chart, where: c.user_id == ^user_id) |> Repo.delete_all()
+    # The card goes with the chart, so its place on the page goes too.
+    put_on_page(user, false)
     :ok
+  end
+
+  # ── On the member's page ──
+
+  @doc "Whether the member's page has the chart card on it (the `chart` block of Inkwell.ProfileHome)."
+  def on_page?(%User{} = user), do: ProfileHome.has_block?(ProfileHome.for_user(user), "chart")
+
+  @doc """
+  Puts the chart card on the member's page, or takes it off. Turning it on
+  needs someone to show it to: pass `visibility`, or have one saved already
+  that isn't "only_me" (`{:error, :choose_who}` otherwise). Turning it off
+  leaves who-may-see as it was, so turning it on again doesn't ask twice.
+  """
+  def set_on_page(%User{} = user, on?, visibility \\ nil) do
+    row = get(user.id)
+    wanted = visibility || (row && row.visibility)
+
+    cond do
+      row == nil -> {:error, :no_chart}
+      not on? -> put_on_page(user, false) && {:ok, row}
+      wanted not in @visibilities -> {:error, :invalid_visibility}
+      wanted == "only_me" -> {:error, :choose_who}
+      true ->
+        with {:ok, row} <- row |> Chart.changeset(%{visibility: wanted}) |> Repo.update() do
+          put_on_page(user, true)
+          {:ok, row}
+        end
+    end
+  end
+
+  # Works on the page as stored at this moment, under a row lock, so the rest
+  # of a member's arrangement is never replaced by an older copy.
+  defp put_on_page(%User{id: user_id}, on?) do
+    Repo.transaction(fn ->
+      case Repo.one(from(u in User, where: u.id == ^user_id, lock: "FOR UPDATE")) do
+        nil ->
+          :ok
+
+        user ->
+          home = ProfileHome.for_user(user)
+          changed = if on?, do: ProfileHome.put_block(home, "chart"), else: ProfileHome.drop_block(home, "chart")
+
+          if changed != home do
+            {:ok, clean} = ProfileHome.normalize(changed)
+            user |> User.home_changeset(clean) |> Repo.update!()
+          end
+
+          :ok
+      end
+    end)
+
+    true
+  end
+
+  # ── What the member wrote from their chart ──
+
+  @sky_prompt "sky-"
+
+  @doc "The prefix of the writing-prompt ids the chart page hands the editor (`entries.writing_prompt`)."
+  def sky_prompt_prefix, do: @sky_prompt
+
+  @doc """
+  Whether a writing-prompt id is one of the chart's. These mark an entry for
+  its writer only: they are never a way for anyone else to list entries.
+  """
+  def sky_prompt?(id), do: is_binary(id) and String.starts_with?(id, @sky_prompt)
+
+  @doc "The member's own entries and stickies started from their chart, drafts included, newest first."
+  def writing(user_id, limit \\ 60) do
+    from(e in Entry,
+      where: e.user_id == ^user_id and like(e.writing_prompt, "sky-%") and e.status in [:draft, :published],
+      order_by: [desc: e.updated_at],
+      limit: ^limit
+    )
+    |> Repo.all()
   end
 
   defp chart_from(%{"chart" => chart}, _existing), do: normalize(chart)
@@ -153,13 +231,17 @@ defmodule Inkwell.Astrology do
   defp may_see?(_row, %User{id: id}, %User{id: id}), do: true
 
   defp may_see?(row, owner, viewer) do
-    cond do
-      hides_astrology?(viewer) -> false
-      row.visibility == "everyone" -> true
-      row.visibility == "pen_pals" and match?(%User{}, viewer) ->
-        Social.is_friend?(viewer.id, owner.id) or Social.is_friend?(owner.id, viewer.id)
-      true -> false
-    end
+    allowed =
+      cond do
+        hides_astrology?(viewer) -> false
+        row.visibility == "everyone" -> true
+        row.visibility == "pen_pals" and match?(%User{}, viewer) ->
+          Social.is_friend?(viewer.id, owner.id) or Social.is_friend?(owner.id, viewer.id)
+        true -> false
+      end
+
+    # A card that isn't on the page isn't given out either, whatever was chosen.
+    allowed and on_page?(owner)
   end
 
   defp hides_astrology?(%User{settings: %{"hide_astrology" => true}}), do: true
