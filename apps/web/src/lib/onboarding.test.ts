@@ -6,6 +6,9 @@ import {
   HOUSE_RULES,
   INTERESTS,
   REASONS,
+  THING_BOXES,
+  THINGS_TOGETHER,
+  thingShot,
   SETUP_STEPS,
   aboutToHtml,
   cameraFor,
@@ -156,4 +159,37 @@ test("each opening line stays up long enough to read", () => {
   }
   assert.equal(readingMs("Hi"), 3200);
   assert.equal(readingMs("word ".repeat(80)), 8000);
+});
+
+test("every interest and reason draws something, in a place of its own, inside the yard's frame", () => {
+  const scene = readFileSync(join(__dirname, "../app/welcome/scene.tsx"), "utf8");
+  for (const i of INTERESTS) {
+    assert.ok(scene.includes(`has("${i.id}")`), `${i.id} is never drawn`);
+    assert.ok(thingShot(i.id), `${i.id} has no place to look at`);
+  }
+  for (const r of REASONS) {
+    assert.ok(scene.includes(`here("${r.id}")`), `the reason ${r.id} is never drawn`);
+    assert.ok(thingShot(`reason:${r.id}`), `the reason ${r.id} has no place to look at`);
+  }
+  // The yard shot: { cx: 842, cy: 470, w: 770, h: 600 }.
+  assert.ok(scene.includes("yard: { cx: 842, cy: 470, w: 770, h: 600 }"));
+  const keys = Object.keys(THING_BOXES);
+  const owner = (k: string) => k.split("#")[0];
+  for (const k of keys) {
+    const [l, t, r, b] = THING_BOXES[k];
+    assert.ok(l >= 457 && r <= 1227 && t >= 170 && b <= 770, `${k} is outside the yard's frame`);
+  }
+  const allowed = new Set(THINGS_TOGETHER.flatMap(([a, b]) => [`${a}|${b}`, `${b}|${a}`]));
+  const SLACK = 3;
+  for (let i = 0; i < keys.length; i++) {
+    for (let j = i + 1; j < keys.length; j++) {
+      const [a, b] = [keys[i], keys[j]];
+      if (owner(a) === owner(b) || allowed.has(`${owner(a)}|${owner(b)}`)) continue;
+      const [al, at, ar, ab] = THING_BOXES[a];
+      const [bl, bt, br, bb] = THING_BOXES[b];
+      const overlapX = Math.min(ar, br) - Math.max(al, bl);
+      const overlapY = Math.min(ab, bb) - Math.max(at, bt);
+      assert.ok(overlapX <= SLACK || overlapY <= SLACK, `${a} and ${b} overlap`);
+    }
+  }
 });

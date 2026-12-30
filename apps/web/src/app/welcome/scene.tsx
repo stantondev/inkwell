@@ -34,6 +34,8 @@ export const SHOTS: Record<string, Shot> = {
   house: { cx: 800, cy: 500, w: 620, h: 500 },
   mailbox: { cx: 700, cy: 585, w: 400, h: 290 },
   yard: { cx: 842, cy: 470, w: 770, h: 600 },
+  // Where there is little height (a phone, above the sheet): the yard without the sky over it.
+  yardLow: { cx: 842, cy: 520, w: 770, h: 470 },
   attic: { cx: 800, cy: 430, w: 380, h: 300 },
   door: { cx: 800, cy: 630, w: 300, h: 220 },
   chimney: { cx: 820, cy: 420, w: 600, h: 560 },
@@ -121,6 +123,8 @@ export interface SceneProps {
   still: boolean;
   /** Look here instead of where the step would. */
   shot?: Shot;
+  /** Get there quickly: a glance, not a move. */
+  quick?: boolean;
 }
 
 // Two up, two down. Upstairs has four panes; downstairs is one big pane under a transom.
@@ -159,7 +163,8 @@ const LAMPS = [246, 468, 1214, 1410];
 export function Scene(props: SceneProps) {
   const { step, arrival, size, free, name, lit, avatarUrl, interests, reasons, pattern, themeId, rules, wrote, sent, neighbours, doorOpen, still } = props;
   const stars = useMemo(() => makeStars(110), []);
-  const cam = cameraFor(props.shot ?? shotFor(step, arrival), free);
+  const short = step === "interests" && free.w / Math.max(1, free.h) > 1.45;
+  const cam = cameraFor(props.shot ?? (short ? SHOTS.yardLow : shotFor(step, arrival)), free);
   const paint = paintFor(themeId);
   const has = (id: string) => interests.includes(id);
   const here = (id: string) => reasons.includes(id);
@@ -173,7 +178,7 @@ export function Scene(props: SceneProps) {
 
   return (
     <svg
-      className={`${styles.scene} ${still ? styles.still : ""}`}
+      className={`${styles.scene} ${still ? styles.still : ""} ${props.quick ? styles.quick : ""}`}
       width={size.w}
       height={size.h}
       viewBox={`0 0 ${size.w} ${size.h}`}

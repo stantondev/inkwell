@@ -2,7 +2,8 @@
  * The things that appear around the house as a new member says what they're
  * into and why they came. Each has one fixed place, on the house or inside
  * the yard, chosen so that every one of them can be out at once without
- * touching another (a test checks the boxes below).
+ * touching another (`THING_BOXES` in lib/onboarding.ts says where each is,
+ * and a test checks none of them touch).
  *
  * Drawn in scene units with the origin where the thing stands.
  */
@@ -360,7 +361,7 @@ export function Climber() {
 export function Pots() {
   return (
     <>
-      {[761, 839].map((x, i) => (
+      {[763, 837].map((x, i) => (
         <Stand key={x} x={x} y={700} delay={i * 0.12}>
           <path d="M0 -15 Q-3 -30 -9 -36 M0 -15 Q1 -34 0 -46 M0 -15 Q4 -28 10 -33" fill="none" stroke="#3f7a52" strokeWidth="1.8" strokeLinecap="round" />
           <path d="M-3 -24 Q-10 -24 -11 -30 Q-5 -30 -3 -24 Z M3 -22 Q10 -21 12 -27 Q6 -28 3 -22 Z" fill={GREEN} />
@@ -381,7 +382,8 @@ export function Pots() {
 /** Humor: a jack-in-the-box by the door. */
 export function JackInTheBox() {
   return (
-    <Stand x={706} y={700}>
+    <Stand x={704} y={700}>
+      <g transform="scale(0.85)">
       <rect x="-11" y="-18" width="22" height="18" rx="1.5" fill="#4a6fc0" />
       <path d={`${sparkle(0, -9, 6)}`} fill={GOLD} />
       <rect x="-11" y="-18" width="22" height="2.6" fill="#c9463a" />
@@ -402,6 +404,7 @@ export function JackInTheBox() {
         <circle cx="0" cy="-41.8" r="1.9" fill={RED} />
         <path d="M-4.4 -39.6 Q0 -35 4.4 -39.6" fill="none" stroke={NAVY} strokeWidth="1.2" strokeLinecap="round" />
       </g>
+      </g>
     </Stand>
   );
 }
@@ -413,7 +416,7 @@ export function BookPile() {
   ];
   let y = 0;
   return (
-    <Stand x={738} y={700}>
+    <Stand x={735} y={700}>
       {books.map(([x, w, h, fill], i) => {
         y -= h;
         return (
@@ -470,8 +473,8 @@ export function Suitcase() {
       <path d={sparkle(-1, -16, 3.2)} fill={CREAM} />
       <rect x="-5" y="-9.4" width="9.4" height="6" rx="0.8" fill="#7fb6e8" transform="rotate(-10 0 -6)" />
       <path d="M1.4 -22 L5.4 -16 L-0.6 -16.6 Z" fill={GOLD} transform="translate(2.4 9)" />
-      <path d="M12 -27 L18 -19" stroke={PALE} strokeWidth="0.9" />
-      <rect x="15" y="-21" width="6.4" height="9" rx="1" fill={CREAM} transform="rotate(18 18 -17)" />
+      <path d="M-12 -27 L-18 -19" stroke={PALE} strokeWidth="0.9" />
+      <rect x="-21.4" y="-21" width="6.4" height="9" rx="1" fill={CREAM} transform="rotate(-18 -18 -17)" />
     </Stand>
   );
 }
@@ -479,7 +482,7 @@ export function Suitcase() {
 /** Games: dice and a playing piece by the door. */
 export function Dice() {
   return (
-    <Stand x={903} y={700}>
+    <Stand x={905} y={700}>
       <g transform="rotate(-8 -5 -9)">
         <rect x="-14" y="-18" width="18" height="18" rx="3.5" fill={CREAM} />
         {[[-10, -14], [0, -14], [-5, -9], [-10, -4], [0, -4]].map(([x, y], i) => (
@@ -720,35 +723,3 @@ export function WallpaperDefs() {
     </>
   );
 }
-
-/** Where each thing sits, for the test that none of them touch. */
-export const THING_BOXES: Record<string, [number, number, number, number]> = {
-  // [left, top, right, bottom]
-  stars: [770, 268, 838, 336],
-  ideas: [686, 332, 734, 400],
-  tech: [864, 262, 925, 404],
-  "reason:looking": [900, 394, 936, 446],
-  "reason:diary": [712, 508, 740, 538],
-  diary: [730, 500, 772, 546],
-  poetry: [848, 478, 904, 538],
-  film: [712, 590, 760, 650],
-  food: [842, 612, 888, 660],
-  "reason:page": [774, 490, 824, 542],
-  oldweb: [766, 565, 834, 598],
-  "reason:readers": [920, 544, 964, 586],
-  naturePots: [749, 648, 773, 700],
-  naturePots2: [827, 648, 853, 700],
-  humor: [685, 636, 724, 700],
-  books: [723, 651, 753, 700],
-  news: [772, 670, 804, 700],
-  "reason:penpals": [770, 708, 830, 720],
-  travel: [857, 668, 897, 700],
-  games: [888, 668, 922, 700],
-  "reason:moving": [630, 660, 665, 700],
-  letters: [604, 578, 654, 604],
-  fiction: [494, 618, 552, 700],
-  wellbeing: [948, 652, 1012, 700],
-  art: [1014, 634, 1066, 700],
-  photos: [1076, 630, 1112, 700],
-  family: [1112, 558, 1190, 700],
-};

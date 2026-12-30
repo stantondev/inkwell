@@ -32,6 +32,7 @@ import { pagePattern, type PagePattern, type ProfileHome } from "@/lib/profile-h
 import type { AvatarConfig } from "@/lib/avatar-builder-config";
 import {
   aboutToHtml,
+  cameraFor,
   cleanInterests,
   cleanReasons,
   firstPage,
@@ -49,12 +50,13 @@ import {
   stepsFor,
   suggestAbout,
   textToHtml,
+  thingShot,
   thingsToTry,
   validHandle,
   type FreeArea,
   type SetupStep,
 } from "@/lib/onboarding";
-import { Scene, type Neighbour } from "./scene";
+import { Scene, SHOTS, type Neighbour } from "./scene";
 import { MembershipStep, type CheckoutReturn } from "./membership-step";
 import {
   FaceStep,
@@ -295,6 +297,17 @@ export default function WelcomePage() {
   const cardRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const [free, setFree] = useState<FreeArea>({ x: 0, y: 0, w: 1, h: 1 });
+  // On a small screen the whole yard is too small to see what a tap added,
+  // so the camera goes to the new thing for a moment and comes back.
+  const [look, setLook] = useState<string | null>(null);
+  const lookTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  function lookAt(key: string) {
+    if (still || cameraFor(SHOTS.yard, free).z >= 0.85) return;
+    if (lookTimer.current) clearTimeout(lookTimer.current);
+    setLook(key);
+    lookTimer.current = setTimeout(() => setLook(null), 2100);
+  }
+  useEffect(() => () => { if (lookTimer.current) clearTimeout(lookTimer.current); }, []);
 
   const measure = useCallback(() => {
     const shell = shellRef.current;
@@ -729,6 +742,8 @@ export default function WelcomePage() {
           neighbours={neighbours}
           doorOpen={step === "home"}
           still={still}
+          shot={step === "interests" && look ? thingShot(look) ?? undefined : undefined}
+          quick={step === "interests" && !!look}
         />
       )}
       <div className={styles.brand}><SiteLogo className={styles.brandLogo} /></div>
@@ -799,12 +814,16 @@ export default function WelcomePage() {
                 <InterestsStep
                   reasons={reasons}
                   interests={interests}
-                  onReason={(id) => setReasons((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]))}
-                  onInterest={(id) =>
+                  onReason={(id) => {
+                    if (!reasons.includes(id)) lookAt(`reason:${id}`);
+                    setReasons((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]));
+                  }}
+                  onInterest={(id) => {
+                    if (!interests.includes(id) && interests.length < MAX_INTERESTS) lookAt(id);
                     setInterests((list) =>
                       list.includes(id) ? list.filter((x) => x !== id) : list.length >= MAX_INTERESTS ? list : [...list, id]
-                    )
-                  }
+                    );
+                  }}
                 />
               </div>
               {foot({ next: interests.length + reasons.length ? "Next" : "Skip" })}

@@ -356,3 +356,65 @@ export function cameraFor(shot: Shot, free: FreeArea): { x: number; y: number; z
     z: Math.round(z * 10000) / 10000,
   };
 }
+
+// ---------------------------------------------------------------------------
+// Where the things around the house sit
+// ---------------------------------------------------------------------------
+
+/**
+ * The space each thing takes in the scene, as [left, top, right, bottom].
+ * Interests go by their id, reasons by "reason:<id>". Keep in step with the
+ * drawings in app/welcome/scene-things.tsx: a test checks that none of
+ * these touch, so every one can be out at once.
+ */
+export const THING_BOXES: Record<string, [number, number, number, number]> = {
+  stars: [770, 268, 838, 336],
+  ideas: [686, 332, 734, 400],
+  tech: [876, 262, 922, 330],
+  "tech#2": [864, 330, 898, 404],
+  "reason:looking": [904, 394, 938, 446],
+  "reason:diary": [712, 508, 740, 538],
+  diary: [735, 504, 777, 546],
+  poetry: [848, 480, 904, 538],
+  film: [716, 600, 760, 650],
+  food: [844, 607, 888, 657],
+  "reason:page": [775, 490, 826, 542],
+  oldweb: [766, 565, 834, 598],
+  "reason:readers": [920, 544, 964, 586],
+  nature: [749, 656, 775, 700],
+  "nature#2": [823, 656, 852, 700],
+  humor: [683, 647, 719, 700],
+  books: [720, 651, 750, 700],
+  news: [775, 670, 804, 700],
+  "reason:penpals": [770, 709, 830, 720],
+  travel: [852, 669, 890, 700],
+  games: [890, 668, 927, 700],
+  "reason:moving": [630, 660, 665, 700],
+  letters: [604, 578, 654, 604],
+  fiction: [494, 618, 552, 700],
+  wellbeing: [948, 652, 1016, 700],
+  art: [1023, 634, 1077, 700],
+  photos: [1076, 630, 1112, 700],
+  family: [1104, 560, 1201, 632],
+  "family#2": [1143, 632, 1192, 700],
+};
+
+/** Pairs that are meant to share a spot: the desk lamp is inside the window the diary sits in. */
+export const THINGS_TOGETHER: [string, string][] = [["reason:diary", "diary"]];
+
+/** Things with no fixed box (they drift), or better seen with what's around them. */
+const WIDE_SHOTS: Record<string, Shot> = {
+  // The telescope and what it's aimed at.
+  stars: { cx: 930, cy: 262, w: 440, h: 330 },
+  nature: { cx: 770, cy: 610, w: 330, h: 250 },
+  music: { cx: 876, cy: 440, w: 230, h: 180 },
+};
+
+/** A close look at one thing, for screens too small to show it in the whole yard. */
+export function thingShot(key: string): Shot | null {
+  if (WIDE_SHOTS[key]) return WIDE_SHOTS[key];
+  const box = THING_BOXES[key];
+  if (!box) return null;
+  const [l, t, r, b] = box;
+  return { cx: (l + r) / 2, cy: (t + b) / 2, w: Math.max(250, (r - l) * 2.6), h: Math.max(190, (b - t) * 2.2) };
+}
