@@ -14,7 +14,7 @@ import {
 } from "@/lib/notification-format";
 import {
   FeedIcon, ExploreIcon, GazetteIcon, CirclesIcon, NotificationsIcon, LettersIcon,
-  PenPalsIcon, DraftsIcon, PostsIcon, SavedIcon, ReadersIcon, StampAlbumIcon, PollsIcon, RoadmapIcon,
+  PenPalsIcon, DraftsIcon, PostsIcon, SavedIcon, ReadersIcon, StampAlbumIcon, BirthChartIcon, PollsIcon, RoadmapIcon,
   ProfileIcon,
 } from "./nav-icons";
 
@@ -186,7 +186,7 @@ export function IndexTabs({
     is("/editor") ? "write"
     : ["/feed", "/explore", "/gazette", "/circles"].some(is) ? "read"
     : ["/notifications", "/letters", "/pen-pals"].some(is) ? "post"
-    : pathname === journalPage || ["/drafts", "/manage", "/saved", "/readers", "/stamp-album"].some(is) ? "journal"
+    : pathname === journalPage || ["/drafts", "/manage", "/saved", "/readers", "/stamp-album", "/chart"].some(is) ? "journal"
     : ["/polls", "/roadmap"].some(is) || pathname === "/roadmap/new" ? "community"
     : null;
 
@@ -287,6 +287,7 @@ export function IndexTabs({
               <LeafLink href="/saved" icon={<SavedIcon />} label="Bookmarks" active={is("/saved")} />
               <LeafLink href="/readers" icon={<ReadersIcon />} label="Readers" active={is("/readers")} />
               <LeafLink href="/stamp-album" icon={<StampAlbumIcon />} label="Stamp album" active={is("/stamp-album")} />
+              <LeafLink href="/chart" icon={<BirthChartIcon />} label="Birth chart" active={is("/chart")} />
             </>
           ),
         })}

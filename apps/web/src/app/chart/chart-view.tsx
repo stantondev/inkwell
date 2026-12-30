@@ -71,7 +71,12 @@ function AspectMark({ type, size = 14 }: { type: AspectKey; size?: number }) {
 
 function PointGlyph({ k, size = 18 }: { k: ReadKey; size?: number }) {
   return k === "asc" || k === "mc"
-    ? <span className={styles.angleTag}>{k === "asc" ? "AC" : "MC"}</span>
+    ? (
+      // The rising sign (an arrow coming up over the horizon) and the top of the sky (an arrow up to a line).
+      <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden style={{ display: "inline-block", flex: "none", verticalAlign: "-0.15em" }}>
+        {k === "asc" ? <path d="M3 18h18M12 14V5M8 9l4-4 4 4" /> : <path d="M5 5h14M12 20V9M8 13l4-4 4 4" />}
+      </svg>
+    )
     : <Glyph name={k as GlyphName} size={size} />;
 }
 
@@ -236,7 +241,7 @@ export function ChartView({ data, username, save, remove, onRedo, fresh = false 
           <p className={styles.trioSigns}>
             <span><Glyph name="sun" size={15} /> {sun.signName} Sun</span>
             <span><Glyph name="moon" size={15} /> {moon.signName} Moon</span>
-            {rising && <span><span className={styles.angleTag}>AC</span> {rising.signName} rising</span>}
+            {rising && <span><PointGlyph k="asc" size={15} /> {rising.signName} rising</span>}
           </p>
           {trio && <p className={styles.trioLine}>{trio.line}</p>}
           <p className={styles.sub}>
@@ -408,7 +413,7 @@ export function ChartView({ data, username, save, remove, onRedo, fresh = false 
               <div key={row.key} className={styles.bar}>
                 <span>{row.name}</span>
                 <span className={styles.barTrack}><span className={`${styles.barFill} ${styles[`fill_${row.key}`]}`} style={{ width: `${Math.round(row.share * 100)}%` }} /></span>
-                <span className={styles.barNum}>{row.weight}</span>
+                <span className={styles.barNum}>{Math.round(row.share * 100)}%</span>
               </div>
             ))}
             {portrait.elements.filter((row) => row.text).map((row) => (
@@ -425,7 +430,7 @@ export function ChartView({ data, username, save, remove, onRedo, fresh = false 
               <div key={row.key} className={styles.bar}>
                 <span title={MODE_PLAIN[row.key]?.term}>{MODE_PLAIN[row.key]?.name ?? row.name}</span>
                 <span className={styles.barTrack}><span className={styles.barFill} style={{ width: `${Math.round(row.share * 100)}%` }} /></span>
-                <span className={styles.barNum}>{row.weight}</span>
+                <span className={styles.barNum}>{Math.round(row.share * 100)}%</span>
               </div>
             ))}
             {portrait.modes.filter((row) => row.text).map((row) => (

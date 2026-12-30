@@ -259,7 +259,7 @@ export function ChartSky({ chart, selected, onSelect, born, marks, jump, caption
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       s.hits = scene.draw(ctx, {
         w, h, cam, clock: s.clock, intro: s.intro, selected: s.selected, hover: s.hover,
-        time: s.time, fast, labels: s.labels,
+        time: s.time, fast, labels: s.labels, inSign: true,
       });
 
       if (s.time != null && now - s.chipAt > 240) {

@@ -18,6 +18,16 @@ export interface WhatsNewItem {
 
 export const WHATS_NEW: WhatsNewItem[] = [
   {
+    id: "2026-12-30-birth-chart",
+    date: "2026-12-30",
+    title: "Your birth chart, as a sky you can step into",
+    body: "Tell Inkwell when and where you were born and it draws the sky as it stood at that minute: a sky you can turn, step inside, and run forward through the years of your life. It reads it to you in plain words, about six thousand of them, with every astrology term explained. Your chart also gets a name of its own and a short film with music, which you can save as a video and share.",
+    howTo: "It\u2019s free, and only you can see it unless you add the Birth chart card to your page. Your chart is worked out on your own device. Find it under Your journal in the sidebar, or in the You menu on a phone.",
+    href: "/chart",
+    cta: "Make your birth chart",
+    tag: "Profile",
+  },
+  {
     id: "2026-12-30-moving-in",
     date: "2026-12-30",
     title: "A new welcome for new members",

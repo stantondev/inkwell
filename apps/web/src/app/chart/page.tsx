@@ -23,8 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: "/chart" },
-    // Not in search engines until the feature is announced; link previews don't need it.
-    robots: { index: false, follow: true },
+    robots: { index: true, follow: true },
     openGraph: {
       type: "website",
       siteName: site.name,

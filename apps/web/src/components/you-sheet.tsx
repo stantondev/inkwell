@@ -11,7 +11,7 @@ import { usePwaInstall } from "@/lib/pwa";
 import { inApp } from "@/lib/native-app";
 import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/app-stores";
 import {
-  DraftsIcon, PostsIcon, SavedIcon, ReadersIcon, PenPalsIcon, LettersIcon, StampAlbumIcon,
+  DraftsIcon, PostsIcon, SavedIcon, ReadersIcon, PenPalsIcon, LettersIcon, StampAlbumIcon, BirthChartIcon,
   GazetteIcon, CirclesIcon, PollsIcon, RoadmapIcon,
   SettingsIcon, InviteIcon, HelpIcon, AdminIcon, SignOutIcon, WelcomeLetterIcon,
 } from "./nav-icons";
@@ -181,6 +181,7 @@ export function YouMenuBody({
       <Tile href="/letters" label="Letters" badge={unreadLetterCount} icon={<LettersIcon size={20} />} />
       <Tile href="/readers" label="Readers" icon={<ReadersIcon size={20} />} />
       <Tile href="/stamp-album" label="Stamp album" icon={<StampAlbumIcon size={20} />} />
+      <Tile href="/chart" label="Birth chart" icon={<BirthChartIcon size={20} />} />
     </div>
 
     <div className="you-sheet-label">Community</div>

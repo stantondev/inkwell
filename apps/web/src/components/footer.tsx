@@ -12,6 +12,7 @@ const SECTIONS: { title: string; links: { href: string; label: string }[] }[] = 
     links: [
       { href: "/about", label: "About" },
       { href: "/letter", label: "Welcome Letter" },
+      { href: "/chart", label: "Birth Chart" },
       { href: APP_STORE_URL, label: "iPhone app" },
       { href: PLAY_STORE_URL, label: "Android app" },
       { href: "/transparency", label: "Transparency" },

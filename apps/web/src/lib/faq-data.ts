@@ -230,6 +230,13 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: "social",
   },
   {
+    id: "birth-chart",
+    question: "What is the birth chart, and who can see mine?",
+    answer:
+      'A birth chart is a map of the sky at the minute you were born. Open Birth chart (under Your journal in the sidebar, or in the You menu on a phone), enter your birth date, the time if you know it, and the town. Inkwell draws that sky so you can turn it and step inside, reads it to you in plain words with every astrology term explained, gives your chart a name, and makes a short film of it that you can save as a video. It is free. The chart is worked out on your own device, and Inkwell saves only where the planets stood, which only you can see. Nothing appears on your page unless you add the Birth chart card in Arrange my page, and that card shows sign names only. You can delete your chart at any time from the bottom of the chart page.',
+    category: "social",
+  },
+  {
     id: "stamps",
     question: "How do stamps work?",
     answer:

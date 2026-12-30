@@ -19,7 +19,7 @@ import { useWhatsNewUnread } from "./whats-new-state";
 import { IndexTabs } from "./index-tabs";
 import {
   FeedIcon, ExploreIcon, GazetteIcon, CirclesIcon, NotificationsIcon, LettersIcon,
-  PenPalsIcon, DraftsIcon, PostsIcon, SavedIcon, ReadersIcon, StampAlbumIcon, PollsIcon, RoadmapIcon,
+  PenPalsIcon, DraftsIcon, PostsIcon, SavedIcon, ReadersIcon, StampAlbumIcon, BirthChartIcon, PollsIcon, RoadmapIcon,
   ProfileIcon, SettingsIcon, HelpIcon, InviteIcon, AdminIcon, SignOutIcon, WelcomeLetterIcon,
 } from "./nav-icons";
 
@@ -342,6 +342,7 @@ export function SidebarNav({
           <NavItem href="/saved" icon={<SavedIcon />} label="Bookmarks" active={isActive("/saved")} />
           <NavItem href="/readers" icon={<ReadersIcon />} label="Readers" active={isActive("/readers")} />
           <NavItem href="/stamp-album" icon={<StampAlbumIcon />} label="Stamp album" active={isActive("/stamp-album")} />
+          <NavItem href="/chart" icon={<BirthChartIcon />} label="Birth chart" active={isActive("/chart")} />
         </Section>
 
         <Section

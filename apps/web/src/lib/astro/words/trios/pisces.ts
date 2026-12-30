@@ -205,7 +205,7 @@ export const TRIOS: TrioFile = {
         line: "Pleasant and tactful behind the camera, you catch the feeling nobody posed for, then go home privately moved by other people's weddings and babies."
       },
       scorpio: {
-        name: "The Reliquary",
+        name: "The Quiet Observer",
         line: "Silent and deep-eyed at every gathering, you take in the whole room's undercurrents, and you keep each kindness and each slight in careful order for decades."
       },
       sagittarius: {

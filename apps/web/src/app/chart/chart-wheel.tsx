@@ -104,10 +104,10 @@ export function ChartWheel({ chart, selected, onSelect }: Props) {
         <g className={styles.angleLabels}>
           {(
             [
-              ["AC", chart.asc],
-              ["DC", chart.asc + 180],
-              ["MC", chart.mc],
-              ["IC", chart.mc + 180],
+              ["Rising", chart.asc],
+              ["Setting", chart.asc + 180],
+              ["Top", chart.mc],
+              ["Bottom", chart.mc + 180],
             ] as const
           ).map(([label, lon]) => {
             const [x, y] = at(R_INNER - 16, lon + 5.5);
