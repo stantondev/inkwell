@@ -533,7 +533,7 @@ export function ChartSky({ chart, selected, onSelect, born, marks, jump, caption
           <strong>{travelling ? (sample ? "The sky moving over this chart" : "The sky moving over your chart") : sample ? sample.heading : scene.hasHorizon ? "The sky when you were born" : "Your planets around the zodiac"}</strong>
           <span>
             {travelling
-              ? `Ringed planets are where they stand on this date. Beams show where they touch ${sample ? "the" : "your"} chart.`
+              ? `The planets are where they stand on this date. Dotted circles mark where each stood ${sample ? "at the start" : "when you were born"}, and beams show where the two meet.`
               : scene.hasHorizon
                 ? "Above the ground is what was overhead. Under it is what was below the horizon."
                 : "Add a birth time to see the horizon and the houses."}

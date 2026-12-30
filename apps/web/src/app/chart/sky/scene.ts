@@ -658,8 +658,10 @@ export class SkyScene {
       const dim = selected != null && !lit && !this.aspects.some(
         (a) => (a.a === selected && a.b === body.key) || (a.b === selected && a.a === body.key)
       );
-      // While time is moving the birth planets step back a little, so the moving ones read.
-      const alpha = (dim ? 0.38 : 1) * (time != null ? 0.82 : 1) * born;
+      // While time is moving, the sky shows the planets of that date. A birth planet is then only a dotted
+      // circle marking where it stood: two full Suns in one sky read as a mistake.
+      const ghost = isPlanet && time != null && !lit;
+      const alpha = (dim ? 0.38 : 1) * (ghost ? 0.7 : 1) * born;
       const p = this.project(body.pos);
       const pop = born < 1 ? 1 + (1 - born) * 1.6 : 1;
       const r = Math.max(isPlanet ? 3.6 : 2.6, SIZE[body.key] * p.scale * (isPlanet ? this.grow : 1)) * pop;
@@ -717,7 +719,22 @@ export class SkyScene {
 
       push(body.pos, () => {
         const q = this.project(body.pos);
-        if (isPlanet) {
+        if (ghost) {
+          const rr = Math.max(4, r * 0.85);
+          ctx.globalAlpha = 0.1 * alpha;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(q.x, q.y, rr, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 0.8 * alpha;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([2.5, 3]);
+          ctx.beginPath();
+          ctx.arc(q.x, q.y, rr, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else if (isPlanet) {
           this.planet(body.key as Planet, q.x, q.y, r, alpha, lit ? 1.7 : 1);
           if (body.key === "sun") {
             ctx.globalCompositeOperation = "lighter";
@@ -785,7 +802,7 @@ export class SkyScene {
           ctx.fillText("R", gx + g * 0.62, gy + g * 0.3);
           ctx.globalAlpha = 1;
         }
-        if (lit || (labels && isPlanet && !dim && this.f.w > 720)) {
+        if (lit || (labels && isPlanet && !dim && !ghost && this.f.w > 720)) {
           const plain = !!this.f.plain;
           const text = lit && !plain
             ? this.f.inSign
@@ -936,14 +953,10 @@ export class SkyScene {
 
       push(pos, () => {
         const q = this.project(pos);
-        const r = Math.max(3, SIZE[key] * q.scale * 0.8 * this.grow);
-        // The same picture as the birth planet, ringed in white to say "this one is moving".
+        const r = Math.max(3.6, SIZE[key] * q.scale * this.grow);
+        // The planet where it stands on this date, drawn in full. The birth planets have stepped back to
+        // dotted circles, so nothing needs a ring to tell the two apart.
         this.planet(key, q.x, q.y, r, 1, 1.2);
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(q.x, q.y, r + 1.5, 0, Math.PI * 2);
-        ctx.stroke();
         if (slow || !fast) {
           const g = clamp(q.scale * 0.05, 10, 16);
           drawGlyph(ctx, key, q.x + r + g * 0.7, q.y - r - g * 0.3, g, "#ffffff", 0.95, 2);
