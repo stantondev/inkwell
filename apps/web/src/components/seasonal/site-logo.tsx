@@ -32,9 +32,9 @@ export function SiteLogo({ className, style }: { className?: string; style?: Rea
   );
 }
 
-/** The pen in the logo file is drawn at 80% about its tip, (1443, 464). The
- *  decorations on it are written in full-size coordinates and follow it. */
-const ON_THE_PEN = "translate(1443 464) scale(0.8) translate(-1443 -464)";
+/** The pen in the logo file is drawn at 80%, its tip level with the full
+ *  stop. The decorations on it are written in full-size coordinates and follow it. */
+const ON_THE_PEN = "translate(1443 493) scale(0.8) translate(-1443 -464)";
 
 function HalloweenLogo() {
   return (
