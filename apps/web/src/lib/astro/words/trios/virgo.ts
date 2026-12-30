@@ -1,209 +1,677 @@
 import type { TrioFile } from "./types";
 
-/** Sun in Virgo with every Moon sign (top-level key) and rising sign. */
+/** Names for a Virgo Sun, by Moon sign and then rising sign. */
 export const TRIOS: TrioFile = {
   aries: {
-    duo: { name: "The Troubleshooter", line: "Your core wants things done properly and your private self wants them done now, so you fix fast, snap at delays, and regret the tone afterward." },
-    rising: {
-      aries: { name: "The Triage Nurse", line: "Speed is the first thing anyone notices, then the competence, since a brisk face and an impatient gut both report to a mind that sorts problems by urgency." },
-      taurus: { name: "The Farrier", line: "Outwardly placid and slow to move, you hide a fussy craftsman and a private hothead, steady hands doing exact work while the temper waits its turn." },
-      gemini: { name: "The Fact Checker", line: "Chatter and curiosity lead, precision follows, and privately you itch for a fight, which is why your corrections land quickly and with noticeable relish." },
-      cancer: { name: "The Short Order Cook", line: "People meet a caring, slightly anxious helper, and only later the private fuse, lit whenever your careful service is rushed, wasted or taken for granted." },
-      leo: { name: "The Head Chef", line: "A commanding entrance promises drama, but the real you is the exacting worker underneath, privately quick to anger when the kitchen falls below standard." },
-      virgo: { name: "The Scalpel", line: "Neat outside and neat at the core, you keep one hot coal in private, an impatience that makes your careful work fast and your criticism cut clean." },
-      libra: { name: "The Line Judge", line: "Good manners and a wish for fairness greet the world, while your working self checks the facts and your private self wants to blow the whistle immediately." },
-      scorpio: { name: "The Bomb Technician", line: "Calm, unreadable intensity is the surface, and beneath it sits a meticulous mind with a private appetite for danger, which keeps you exact when stakes are highest." },
-      sagittarius: { name: "The Wilderness Medic", line: "Big laughs and loose plans are the introduction to someone surprisingly careful, whose private restlessness needs a crisis now and then to feel properly useful." },
-      capricorn: { name: "The Quartermaster", line: "Authority shows before you speak, method runs the middle, and privately you burn to act, so you plan like a veteran and still hate every minute of waiting." },
-      aquarius: { name: "The Crash Tester", line: "Detached and inventive in manner, you are a careful analyst at the core with a private love of impact, so you break things on purpose to learn." },
-      pisces: { name: "The Lifeboat Mechanic", line: "Soft-spoken and easy to overlook at first, you turn out to be the practical one with private nerve, repairing what matters while others are still deciding." },
+    duo: {
+      name: "The Fire Drill",
+      line: "Getting it right is what drives you and privately you cannot bear to wait, so every task runs like an emergency rehearsal, efficient, loud about delays, apologetic afterward."
     },
+    rising: {
+      aries: {
+        name: "The Line Cook",
+        line: "Heat and hurry suit you, in your manner and in private alike, yet the mind running the station wants each plate exact and lets no mistake leave the kitchen."
+      },
+      taurus: {
+        name: "The Farrier",
+        line: "The hands stay slow and exact whatever happens, which is lucky, because behind that calm sit very high standards and a temper that wants everything finished yesterday."
+      },
+      gemini: {
+        name: "The Lightning Round",
+        line: "Any conversation with you turns into a quiz, light and quick on the surface, exact underneath, and privately scored, because being right first is your favorite way to win."
+      },
+      cancer: {
+        name: "The Short Order Cook",
+        line: "People meet a caring, slightly anxious helper, and only later the private fuse, lit whenever your careful service is rushed, wasted or taken for granted."
+      },
+      leo: {
+        name: "The Lead Violin",
+        line: "People expect a soloist from the way you walk on, and find a tireless technician leading the section, whose private temper snaps at the first careless note."
+      },
+      virgo: {
+        name: "The Scalpel",
+        line: "One hot coal sits under all that neatness, an impatience that makes your careful work fast, your criticism clean, and your apologies fairly frequent."
+      },
+      libra: {
+        name: "The Line Judge",
+        line: "Good manners and a wish for fairness greet the world, while your working self checks the facts and your private self wants to blow the whistle immediately."
+      },
+      scorpio: {
+        name: "The High Wire",
+        line: "Nothing shows on your still, unreadable face, yet a meticulous mind measures every step and a private taste for risk is glad there is no net."
+      },
+      sagittarius: {
+        name: "The Wilderness Medic",
+        line: "Big laughs and loose plans are the introduction to someone surprisingly careful, whose private restlessness needs a crisis now and then to feel properly useful."
+      },
+      capricorn: {
+        name: "The Quartermaster",
+        line: "Authority shows before you speak, method runs the middle, and privately you burn to act, so you plan like a veteran and still hate every minute of waiting."
+      },
+      aquarius: {
+        name: "The Crash Tester",
+        line: "You break things on purpose, calmly, to see how they fail, which suits a careful analyst with a cool manner and a hidden love of the moment of impact."
+      },
+      pisces: {
+        name: "The Lifeboat Mechanic",
+        line: "While everyone else is still deciding how they feel, the soft-spoken one, you, has already found the fault, lost patience, and fixed what the whole boat depends on."
+      }
+    }
   },
   taurus: {
-    duo: { name: "The Kitchen Garden", line: "Usefulness is your pride and comfort is your private need, so you build a well-run, well-stocked life and get anxious only when someone moves the furniture." },
-    rising: {
-      aries: { name: "The Homesteader", line: "Pushy and quick off the mark at first meeting, you soon reveal a patient worker who privately wants nothing more than good bread and a paid-off house." },
-      taurus: { name: "The Cheesemaker", line: "Slow is how you look and slow is how you like it, with a precise working mind in between, perfecting simple things over years until they are unmatched." },
-      gemini: { name: "The Recipe Tester", line: "Talkative and quick on the surface, you are a careful improver underneath, privately soothed by repetition, trying one small change at a time and tasting." },
-      cancer: { name: "The Pantry Keeper", line: "Nurturing shows first, practical skill runs the operation, and privately you need abundance within reach, so nobody leaves your house hungry or without leftovers." },
-      leo: { name: "The Proud Potter", line: "A warm, showy front wins attention for someone whose real joy is making useful things by hand and whose private self refuses to be hurried." },
-      virgo: { name: "The Herbalist", line: "Modest in face and modest in aim, you rest on a private love of the physical world, which turns your endless small corrections into something like tending." },
-      libra: { name: "The Florist", line: "Pleasant and tasteful when you arrive, you do the careful labor behind beauty and privately need calm, arranging things so well that the effort disappears." },
-      scorpio: { name: "The Cellar Master", line: "That closed, intense front conceals someone practical and privately content, patient enough to let good things age and stubborn enough never to open them early." },
-      sagittarius: { name: "The Farm Veterinarian", line: "Hearty and outspoken at the gate, you are more careful than you sound and privately devoted to routine, happiest when useful to something that cannot argue." },
-      capricorn: { name: "The Land Surveyor", line: "Reserve and competence are the first impression and the second, resting on a private need for solid ground, so you measure everything and build to last." },
-      aquarius: { name: "The Seed Librarian", line: "Cool and a bit eccentric on top, you are a meticulous worker underneath with a private love of the tangible, preserving old useful things for the future." },
-      pisces: { name: "The Beekeeper", line: "Dreamy and yielding to meet, you are steadier than you seem, careful in your work and privately rooted in the senses, calm enough that nothing stings." },
+    duo: {
+      name: "The Kitchen Garden",
+      line: "Usefulness is your pride and comfort is your private need, so you build a well-run, well-stocked life and get anxious only when someone moves the furniture."
     },
+    rising: {
+      aries: {
+        name: "The First Furrow",
+        line: "Up before anyone and already impatient, you cut the opening row fast, then work the rest with steady care, privately wanting only a full barn and settled ground."
+      },
+      taurus: {
+        name: "The Cheesemaker",
+        line: "Slow is how you look and slow is how you like it, with a precise working mind in between, perfecting simple things over years until they are unmatched."
+      },
+      gemini: {
+        name: "The Recipe Tester",
+        line: "Repetition soothes you more than your quick talk lets on, so you improve things the slow way, changing one small ingredient at a time and tasting carefully."
+      },
+      cancer: {
+        name: "The Pantry Keeper",
+        line: "Nurturing shows first, practical skill runs the operation, and privately you need abundance within reach, so nobody leaves your house hungry or without leftovers."
+      },
+      leo: {
+        name: "The Proud Potter",
+        line: "A warm, showy front wins attention for someone whose real joy is making useful things by hand and whose private self refuses to be hurried."
+      },
+      virgo: {
+        name: "The Bonsai Keeper",
+        line: "A thousand tiny trims are how you show devotion, plain in manner and plainer in ambition, soothed privately by soil, bark and the slow shape of a living thing."
+      },
+      libra: {
+        name: "The Milliner",
+        line: "What looks like effortless style is hours of hidden stitching, done because you care about exactness and privately need calm rooms and fine materials under your hands."
+      },
+      scorpio: {
+        name: "The Cellar Master",
+        line: "That closed, intense front conceals someone practical and privately content, patient enough to let good things age and stubborn enough never to open them early."
+      },
+      sagittarius: {
+        name: "The Farm Veterinarian",
+        line: "For all the loud opinions at the gate, you are happiest being carefully useful to something that cannot argue, on a routine that never changes."
+      },
+      capricorn: {
+        name: "The Land Surveyor",
+        line: "Reserve and competence are the first impression and the second, resting on a private need for solid ground, so you measure everything and build to last."
+      },
+      aquarius: {
+        name: "The Seed Librarian",
+        line: "Old, useful, touchable things matter to you more than your cool, slightly odd manner suggests, and you catalog them carefully so the future can borrow them."
+      },
+      pisces: {
+        name: "The Beekeeper",
+        line: "You move so calmly around what you tend that nothing stings, a dreamy-looking person with exact habits and both feet planted in the world of the senses."
+      }
+    }
   },
   gemini: {
-    duo: { name: "The Annotator", line: "Your core sorts and corrects while your private self chatters and wonders, so your mind rarely rests, and you talk through worries until they shrink." },
-    rising: {
-      aries: { name: "The Debate Coach", line: "Directness is the face you lead with, analysis is the method, and privately you need words flying, which makes you formidable in argument and restless in silence." },
-      taurus: { name: "The Reference Librarian", line: "A soothing, patient presence covers a mind that never stops cross-referencing, exact in its work and privately delighted by any new and useless fact." },
-      gemini: { name: "The Simultaneous Interpreter", line: "Quick in face and quick in private, you put a careful craftsman between two talkers, catching every nuance and wearing your nerves thin doing it." },
-      cancer: { name: "The Advice Columnist", line: "Kind concern is what people meet, followed by practical precision and a private love of conversation, so you answer worries with tidy, readable solutions." },
-      leo: { name: "The Front Page Editor", line: "You make a bold entrance, then get down to the detail work you actually love, privately chattering through every angle before anything carries your name." },
-      virgo: { name: "The Proofreader", line: "Exact outside and exact at the core, you keep a playful talker hidden in private, the one who makes jokes about the errors you so soberly remove." },
-      libra: { name: "The Speechwriter", line: "Charm and tact come first, craft does the real work, and privately you live on words, so you make other people sound better than they are." },
-      scorpio: { name: "The Code Breaker", line: "Guarded and intense in manner, you house an exacting analyst and a private chatterbox, cracking puzzles in silence and then explaining them with unexpected glee." },
-      sagittarius: { name: "The Field Linguist", line: "Open, funny and fond of big claims, you check the small facts afterward with real care, privately hungry for whatever word or idea comes next." },
-      capricorn: { name: "The Technical Writer", line: "Serious and efficient at first glance, you pair careful thinking with a private restlessness of mind, turning complicated things into steps anyone can follow." },
-      aquarius: { name: "The Encyclopedist", line: "Cerebral and a little remote to meet, you are precise at the core and privately curious about everything, filing the world's knowledge under headings of your own." },
-      pisces: { name: "The Subtitle Writer", line: "Vague and soft on the surface, you are sharper than you appear, careful with meaning and privately quick, slipping between other people's voices unnoticed." },
+    duo: {
+      name: "The Annotator",
+      line: "Your core sorts and corrects while your private self chatters and wonders, so your mind rarely rests, and you talk through worries until they shrink."
     },
+    rising: {
+      aries: {
+        name: "The Debate Coach",
+        line: "Directness is the face you lead with, analysis is the method, and privately you need words flying, which makes you formidable in argument and restless in silence."
+      },
+      taurus: {
+        name: "The Field Guide",
+        line: "Ask you anything on a slow walk and out comes the exact name for it, since behind that placid manner a restless private mind collects every stray fact."
+      },
+      gemini: {
+        name: "The Simultaneous Interpreter",
+        line: "Two talkers and one perfectionist share your head, so you catch every nuance in a conversation and wear your nerves thin doing it."
+      },
+      cancer: {
+        name: "The Care Label",
+        line: "Tenderness comes stitched with instructions when it comes from you, a soft manner, a precise mind, and a private habit of talking every worry into numbered steps."
+      },
+      leo: {
+        name: "The Front Page Editor",
+        line: "You make a bold entrance, then get down to the detail work you actually love, privately chattering through every angle before anything carries your name."
+      },
+      virgo: {
+        name: "The Footnote",
+        line: "The main text of you is sober and correct twice over, and the fun is down in small print, where a quick private wit comments on everything."
+      },
+      libra: {
+        name: "The Accompanist",
+        line: "Somebody else takes the bow while you follow their every breath, graceful in manner, precise in skill, and privately delighted by the quick give and take between you."
+      },
+      scorpio: {
+        name: "The Anagram",
+        line: "Whatever people hide from your steady stare gets shuffled letter by letter in a tidy, talkative private mind, until the real word appears and you cannot resist announcing it."
+      },
+      sagittarius: {
+        name: "The Field Linguist",
+        line: "Big claims come first and the fact-checking comes after, done with real care, while some hungry part of you is already listening for the next new word."
+      },
+      capricorn: {
+        name: "The Flow Chart",
+        line: "Privately your thoughts fork in ten directions at once, but a careful worker and a sober, efficient front arrange them into boxes and arrows the whole office trusts."
+      },
+      aquarius: {
+        name: "The Encyclopedist",
+        line: "Everything interests you, at a slight distance, and all of it gets filed precisely under headings of your own invention that nobody else quite understands."
+      },
+      pisces: {
+        name: "The Subtitle Writer",
+        line: "Other people's voices pass through you easily, and you set them down with care, sharper and quicker than your vague, soft surface ever lets anyone suspect."
+      }
+    }
   },
   cancer: {
-    duo: { name: "The Good Neighbor", line: "Helping is how you show love and home is where you privately refill, so you fuss over details on behalf of people you would never say you adore." },
-    rising: {
-      aries: { name: "The First Responder", line: "Brisk and unsentimental on arrival, you work with real care and privately feel everything, hurrying toward trouble because sitting with worry is far harder." },
-      taurus: { name: "The Village Baker", line: "Solid and unhurried to look at, you serve through careful daily work and privately need your people fed, so your affection rises early and smells of bread." },
-      gemini: { name: "The Pen Pal", line: "Light, quick talk is the surface, careful attention is the substance, and privately you are sentimental, remembering every birthday and keeping every letter in a labeled box." },
-      cancer: { name: "The Family Doctor", line: "Soft at the door and soft in private, you put a clear, practical mind between, so your care arrives as good questions, sound advice and a follow-up call." },
-      leo: { name: "The Kindergarten Teacher", line: "Bright and commanding when you walk in, you are humbler in your work and privately tender, spending that big presence on making small people feel safe." },
-      virgo: { name: "The Caretaker", line: "Careful in manner and careful by nature, you run on a private well of feeling, so your tidy helpfulness is really devotion wearing an apron." },
-      libra: { name: "The Bed and Breakfast", line: "Graciousness greets every visitor, careful work keeps the sheets crisp, and privately you need people to feel at home, sometimes more than you do yourself." },
-      scorpio: { name: "The Locksmith", line: "Suspicion and depth are what strangers sense, missing the conscientious helper and the private softness you protect so carefully that few ever find the key." },
-      sagittarius: { name: "The Scout Leader", line: "Jovial and outdoorsy on first meeting, you are more careful than carefree and privately a homebody, teaching everyone knots so they get back safely." },
-      capricorn: { name: "The Family Accountant", line: "Formality and reserve come first, accuracy does the daily work, and privately you carry the whole family's welfare, balanced to the penny and never mentioned." },
-      aquarius: { name: "The Community Pharmacist", line: "Friendly but hard to know, you work precisely and privately care more than your cool manner admits, remembering what each neighbor takes and why." },
-      pisces: { name: "The Soup Kitchen", line: "Absorbent and mild on the surface, you are practical underneath and privately maternal toward everyone, turning sympathy into something hot, measured and served on time." },
+    duo: {
+      name: "The Covered Dish",
+      line: "Affection leaves your kitchen wrapped in foil with reheating instructions, because being useful is what drives you and privately you believe nobody should face trouble unfed."
     },
+    rising: {
+      aries: {
+        name: "The First Aid Kit",
+        line: "You snap open at the first sign of trouble, brusque about it and thoroughly prepared, because privately you feel every scrape and cannot stand waiting beside a worry."
+      },
+      taurus: {
+        name: "The Village Baker",
+        line: "Affection, in your hands, rises early and smells of bread: steady daily work done carefully for people you need to see fed."
+      },
+      gemini: {
+        name: "The Address Book",
+        line: "Chatting is how you collect people, and care is how you keep them, each name, street and birthday filed neatly by a private sentimentalist who loses nobody."
+      },
+      cancer: {
+        name: "The Hot Water Bottle",
+        line: "Comfort from you is practical, warm and placed exactly where it is wanted, the sensible middle of someone who is tender at first meeting and tenderer in private."
+      },
+      leo: {
+        name: "The Kindergarten Teacher",
+        line: "All that big, bright presence gets spent on making small people feel safe, which tells you how humble the work is and how tender the motive."
+      },
+      virgo: {
+        name: "The Apron Pocket",
+        line: "Thread, a bandage, a spare key: you already carry what anyone might need, neat in manner and purpose, and privately full of feeling that comes out as fuss."
+      },
+      libra: {
+        name: "The Bed and Breakfast",
+        line: "Graciousness greets every visitor, careful work keeps the sheets crisp, and privately you need people to feel at home, sometimes more than you do yourself."
+      },
+      scorpio: {
+        name: "The Locksmith",
+        line: "Suspicion and depth are what strangers sense, missing the conscientious helper and the private softness you protect so carefully that few ever find the key."
+      },
+      sagittarius: {
+        name: "The Compass",
+        line: "For all the hearty talk of trails and distance, you are careful by nature, and privately every route you plan is judged by how surely it leads home."
+      },
+      capricorn: {
+        name: "The Family Accountant",
+        line: "Formality and reserve come first, accuracy does the daily work, and privately you carry the whole family's welfare, balanced to the penny and never mentioned."
+      },
+      aquarius: {
+        name: "The Community Pharmacist",
+        line: "That cool manner undersells how much you care, which shows instead in precision: you remember what each neighbor takes, and why, and when to ask about it."
+      },
+      pisces: {
+        name: "The Canteen",
+        line: "Sympathy soaks into you from every direction, and what comes back out is organized: hot plates, fair portions and an open door, from someone privately protective of every stray."
+      }
+    }
   },
   leo: {
-    duo: { name: "The Understudy", line: "Your working self says stay humble and get it right, yet privately you long to be applauded, so you polish in the wings and ache when credit goes elsewhere." },
-    rising: {
-      aries: { name: "The Pit Crew Chief", line: "Fast and forceful up front, you are exacting in the work and privately proud, changing the tires in seconds and secretly wanting your name on the trophy." },
-      taurus: { name: "The Gem Cutter", line: "Patient and solid to meet, you labor over details and privately want to dazzle, so your pride comes out as one flawless facet at a time." },
-      gemini: { name: "The Ghostwriter", line: "Bright chatter gets you in the room, careful craft does the job, and privately you want the byline, which you will deny while quoting your best lines." },
-      cancer: { name: "The Cake Decorator", line: "Caring and a little shy at first, you work precisely and privately crave a fuss, so you make someone else's celebration perfect and hope they notice the roses." },
-      leo: { name: "The Encore", line: "Confidence walks in ahead of you and pride waits at home, with a modest perfectionist between them wondering whether the performance was actually good enough." },
-      virgo: { name: "The Session Musician", line: "Composed and self-effacing in face and in aim, you keep a private hunger for the spotlight, playing flawlessly on other people's records and knowing every note was yours." },
-      libra: { name: "The Calligrapher", line: "Grace and tact make the first impression, exactness makes the work, and privately you want to be admired, so even your handwriting is a small performance." },
-      scorpio: { name: "The Prop Master", line: "Intense and private at the door, you serve the work with obsessive care and nurse a hidden pride, knowing the whole illusion depends on what you built." },
-      sagittarius: { name: "The Stunt Coordinator", line: "Loud good humor announces you, careful planning backs it up, and privately you want glory, so you choreograph the daring thing and make sure it is safe." },
-      capricorn: { name: "The Orchestra Conductor", line: "Dignified and controlled to meet, you are a detail worker at the core with a private love of the podium, earning every ovation bar by rehearsed bar." },
-      aquarius: { name: "The Sound Engineer", line: "Cool and technical in manner, you perfect things other people get famous for, and privately keep count, wanting the warmth of thanks more than you let on." },
-      pisces: { name: "The Backstage Poet", line: "Shy, misty and easily moved on the surface, you work with care and privately burn to be seen, slipping your signature into corners only the devoted will find." },
+    duo: {
+      name: "The Understudy",
+      line: "Your working self says stay humble and get it right, yet privately you long to be applauded, so you polish in the wings and ache when credit goes elsewhere."
     },
+    rising: {
+      aries: {
+        name: "The Pit Crew Chief",
+        line: "Tires get changed in seconds under your direction, exactly right, and some proud corner of you would still like its name engraved on the trophy."
+      },
+      taurus: {
+        name: "The Gem Cutter",
+        line: "One flawless facet at a time is how your pride comes out, through patient labor over details by someone who secretly wants to dazzle."
+      },
+      gemini: {
+        name: "The Backup Singer",
+        line: "Chatty charm lands you the job and flawless harmony keeps it, though privately you want the solo, a wish you deny while singing your part slightly louder."
+      },
+      cancer: {
+        name: "The Cake Decorator",
+        line: "Someone else's celebration gets your most exacting work, and you stand shyly at the edge of it hoping somebody notices the roses and says so."
+      },
+      leo: {
+        name: "The Encore",
+        line: "Confidence walks in ahead of you and pride waits at home, with a modest perfectionist between them wondering whether the performance was actually good enough."
+      },
+      virgo: {
+        name: "The Session Musician",
+        line: "Every note on other people's records was yours, played flawlessly, and you would never say so, though a hungry part of you keeps count."
+      },
+      libra: {
+        name: "The Calligrapher",
+        line: "Grace and tact make the first impression, exactness makes the work, and privately you want to be admired, so even your handwriting is a small performance."
+      },
+      scorpio: {
+        name: "The Prop Master",
+        line: "The whole illusion depends on what you built, and you know it, serving the work with obsessive care and a pride you show to nobody."
+      },
+      sagittarius: {
+        name: "The Stunt Coordinator",
+        line: "Loud good humor announces you, careful planning backs it up, and privately you want glory, so you choreograph the daring thing and make sure it is safe."
+      },
+      capricorn: {
+        name: "The Orchestra Conductor",
+        line: "Each ovation you get has been earned bar by rehearsed bar, by a dignified detail worker who loves the podium more than is quite admitted."
+      },
+      aquarius: {
+        name: "The Sound Engineer",
+        line: "Other people get famous for things you perfected, and you keep count behind a cool, technical manner, wanting thanks more warmly than you let on."
+      },
+      pisces: {
+        name: "The Backstage Poet",
+        line: "Only the devoted will find the signature you slip into corners, careful work by someone shy and misty who burns, underneath, to be seen."
+      }
+    }
   },
   virgo: {
-    duo: { name: "The Fine Print", line: "What you do and what you need are the same: order, usefulness and getting it right, which makes you superbly reliable and very hard on yourself." },
-    rising: {
-      aries: { name: "The Quality Inspector", line: "Blunt and brisk in approach, you are careful to the core and careful again in private, spotting the flaw first and saying so before tact catches up." },
-      taurus: { name: "The Watchmaker", line: "Calm, slow and sensuous on the surface, you are precise all the way down, happiest with small moving parts and a whole afternoon to get them ticking." },
-      gemini: { name: "The Indexer", line: "Talk tumbles out lightly at first, but both your working self and your private self want everything sorted, so you chat while alphabetizing the room." },
-      cancer: { name: "The Mender", line: "Protective warmth is your manner, and behind it sit two layers of conscientiousness, so you show love by repairing things before anyone knew they were torn." },
-      leo: { name: "The Silver Polisher", line: "A sunny, confident entrance hides a double dose of modest perfectionism, someone who shines publicly only what has been privately rubbed to a mirror." },
-      virgo: { name: "The Tuning Fork", line: "Face, core and private need all hum the same exact note, so you notice everything slightly off and cannot rest until it rings true." },
-      libra: { name: "The Bookbinder", line: "Lovely manners and an eye for proportion front a nature that is doubly exacting, making things both correct and beautiful and fretting when it must choose." },
-      scorpio: { name: "The Microscopist", line: "Closed and probing at first meeting, you pair that gaze with twice the usual care, seeing what is wrong at a scale others never think to look." },
-      sagittarius: { name: "The Trail Mapper", line: "Breezy and broad-minded in conversation, you turn doubly careful once work begins, privately needing the map checked before you endorse anyone's grand adventure." },
-      capricorn: { name: "The Chief Archivist", line: "Sober authority is the face, and underneath it is diligence twice over, a person who keeps the records straight because someone must and nobody else will." },
-      aquarius: { name: "The Lab Technician", line: "Detached and unconventional on top, you are methodical at the core and in private, running the experiment again because a single clean result is never enough." },
-      pisces: { name: "The Manuscript Restorer", line: "Dreamy and soft-edged to meet, you surprise people with double precision underneath, patiently bringing faded, damaged things back to exactly what they were." },
+    duo: {
+      name: "The Double Check",
+      line: "Once is never enough for you, since the daily self and the private one both demand order and accuracy, which makes you dependable and merciless about your slips."
     },
+    rising: {
+      aries: {
+        name: "The Quality Inspector",
+        line: "The flaw gets spotted first and announced second, usually before tact has caught up, by someone careful to the core and in a hurry about it."
+      },
+      taurus: {
+        name: "The Engraver",
+        line: "Give you good metal, a quiet afternoon and one fine line to cut, and both the worker and the private self are content behind that slow, placid manner."
+      },
+      gemini: {
+        name: "The Label Maker",
+        line: "Everything in your reach ends up named and in its drawer, a double appetite for order hidden behind such light, easy chatter that nobody notices the sorting."
+      },
+      cancer: {
+        name: "The Mender",
+        line: "Protective warmth is your manner, and behind it sit two layers of conscientiousness, so you show love by repairing things before anyone knew they were torn."
+      },
+      leo: {
+        name: "The Silver Polisher",
+        line: "A sunny, confident entrance hides a double dose of modest perfectionism, someone who shines publicly only what has been privately rubbed to a mirror."
+      },
+      virgo: {
+        name: "The Tuning Fork",
+        line: "Face, core and private need all hum the same exact note, so you notice everything slightly off and cannot rest until it rings true."
+      },
+      libra: {
+        name: "The Bookbinder",
+        line: "Lovely manners and an eye for proportion front a nature that is doubly exacting, making things both correct and beautiful and fretting when it must choose."
+      },
+      scorpio: {
+        name: "The Microscopist",
+        line: "What is wrong shows up for you at a scale others never think to look, because that probing gaze is backed by twice the usual care."
+      },
+      sagittarius: {
+        name: "The Trail Mapper",
+        line: "Grand adventures get your blessing only after the map has been checked, twice, however breezy and broad-minded you sound when the idea first comes up."
+      },
+      capricorn: {
+        name: "The Chief Archivist",
+        line: "Sober authority is the face, and underneath it is diligence twice over, a person who keeps the records straight because someone must and nobody else will."
+      },
+      aquarius: {
+        name: "The Control Group",
+        line: "Amiable at arm's length and a little odd, you are method through and through, trusting no bright idea until it has been compared, repeated and written down."
+      },
+      pisces: {
+        name: "The Manuscript Restorer",
+        line: "Faded, damaged things come back under your hands to exactly what they were, a patience people do not expect from someone so dreamy at first glance."
+      }
+    }
   },
   libra: {
-    duo: { name: "The Fair Copy", line: "Your instinct is to correct, and your private need is for peace, so you soften every criticism, weigh both sides twice, and lose sleep over rudeness." },
-    rising: {
-      aries: { name: "The Umpire", line: "A direct, combative first impression belies the careful worker and the private peacemaker, someone who wades into disputes mainly to get them settled properly." },
-      taurus: { name: "The Upholsterer", line: "Easygoing and tactile to meet, you bring exact workmanship and a private need for loveliness, making rooms that are comfortable, well proportioned and finished underneath." },
-      gemini: { name: "The Greeting Card Writer", line: "Witty small talk opens things, careful craft shapes them, and privately you want everyone pleased, so you find the precise kind words others could not." },
-      cancer: { name: "The Table Setter", line: "Soft and solicitous at the door, you are exacting in the details and privately need accord, laying every place so nobody feels second best." },
-      leo: { name: "The Window Dresser", line: "Warm glamour is your entrance, but the substance is diligent work and a private eye for balance, arranging what others display and stepping back out of frame." },
-      virgo: { name: "The Typesetter", line: "Tidy in face and tidy in aim, you rest on a private love of proportion, so your corrections are kind and your margins are always even." },
-      libra: { name: "The Mediator", line: "Agreeable to meet and agreeable in private, you carry a discerning critic between the two, which lets you say exactly what is wrong without anyone feeling attacked." },
-      scorpio: { name: "The Perfumer", line: "Reserved and penetrating in manner, you work with a fine precision and privately crave harmony, blending strong elements until nothing harsh remains." },
-      sagittarius: { name: "The Travel Agent", line: "Sunny, frank and expansive at first, you are the one who actually checks the connections, privately needing every companion content with their seat." },
-      capricorn: { name: "The Contract Lawyer", line: "Grave and correct on first meeting, you bring meticulous analysis and a private sense of fairness, drafting agreements both parties can sign without resentment." },
-      aquarius: { name: "The Graphic Designer", line: "Cool, friendly and a bit apart, you pair precise craft with a private love of balance, arranging ideas on a grid until they look inevitable." },
-      pisces: { name: "The Harpist", line: "Wistful and yielding on the surface, you practice harder than anyone guesses and privately need concord, so your gentleness is tuned, string by careful string." },
+    duo: {
+      name: "The Fair Copy",
+      line: "Your instinct is to correct, and your private need is for peace, so you soften every criticism, weigh both sides twice, and lose sleep over rudeness."
     },
+    rising: {
+      aries: {
+        name: "The Umpire",
+        line: "A direct, combative first impression belies the careful worker and the private peacemaker, someone who wades into disputes mainly to get them settled properly."
+      },
+      taurus: {
+        name: "The Upholsterer",
+        line: "Rooms you finish are comfortable, well proportioned and neat underneath where nobody looks, the work of easy hands, exact standards and a real need for loveliness."
+      },
+      gemini: {
+        name: "The Greeting Card Writer",
+        line: "Witty small talk opens things, careful craft shapes them, and privately you want everyone pleased, so you find the precise kind words others could not."
+      },
+      cancer: {
+        name: "The Table Setter",
+        line: "Nobody at your table feels second best, because you lay every place exactly, worry over the seating, and cannot relax until the whole room is in accord."
+      },
+      leo: {
+        name: "The Window Dresser",
+        line: "Warm glamour is your entrance, but the substance is diligent work and a private eye for balance, arranging what others display and stepping back out of frame."
+      },
+      virgo: {
+        name: "The Typesetter",
+        line: "Even margins and kind corrections come from the same place in you, a love of proportion sitting underneath a tidy, modest, exacting nature."
+      },
+      libra: {
+        name: "The Mediator",
+        line: "Saying exactly what is wrong without anyone feeling attacked is your particular talent, a discerning critic wrapped front and back in good manners."
+      },
+      scorpio: {
+        name: "The Perfumer",
+        line: "Strong elements get blended in your hands until nothing harsh remains, patient, precise work by someone more reserved and more peace-loving than they appear."
+      },
+      sagittarius: {
+        name: "The Travel Agent",
+        line: "Somebody has to check the connections, and it is you, sunny and frank on the surface, unable to enjoy the trip until every companion likes their seat."
+      },
+      capricorn: {
+        name: "The Contract Lawyer",
+        line: "Agreements you draft get signed without resentment by both parties, the product of a grave manner, meticulous analysis and an inner sense of fairness."
+      },
+      aquarius: {
+        name: "The Graphic Designer",
+        line: "Ideas get arranged on a grid until they look inevitable, which is how a cool, precise person with a hidden love of balance shows affection."
+      },
+      pisces: {
+        name: "The Harpist",
+        line: "Wistful and yielding on the surface, you practice harder than anyone guesses and privately need concord, so your gentleness is tuned, string by careful string."
+      }
+    }
   },
   scorpio: {
-    duo: { name: "The Fine-Toothed Comb", line: "Detail is your method and depth is your private need, so you investigate rather than chat, trusting slowly and noticing far more than you say." },
-    rising: {
-      aries: { name: "The Sharpshooter", line: "Quick, bold and competitive in approach, you aim with unusual care and privately feel things to the bone, which is why you rarely miss and never forget." },
-      taurus: { name: "The Truffle Hunter", line: "Placid and patient in the flesh, you combine a fine working nose with private obsession, unearthing what is valuable and telling no one where." },
-      gemini: { name: "The Investigative Reporter", line: "Easy conversation is your cover, exact method your tool, and privately you cannot leave a secret alone, so friendly questions add up to a file." },
-      cancer: { name: "The Night Watch", line: "Protective softness is what others meet, backed by vigilant attention and deep private feeling, a guardian who notices the smallest change and takes it personally." },
-      leo: { name: "The Illusion Designer", line: "Your bright, confident surface draws eyes while the careful technician and the private strategist do the real work, hidden, patient and proud of the trick." },
-      virgo: { name: "The Forensic Accountant", line: "Unassuming outside and exacting within, you sit on a private intensity that will not let discrepancies go, following small numbers to large truths." },
-      libra: { name: "The Diplomatic Courier", line: "Pleasant, balanced and easy to like, you handle delicate matters with precision and privately keep everything locked, trusted because nothing you carry ever leaks." },
-      scorpio: { name: "The Excavator", line: "Intensity shows on your face and runs your private life, with a patient analyst between them, digging methodically until the buried thing is fully exposed." },
-      sagittarius: { name: "The Field Epidemiologist", line: "Open and jokey on arrival, you get serious fast, tracing causes with care and private doggedness until the cheerful theory fits every inconvenient fact." },
-      capricorn: { name: "The Cold Case Detective", line: "Stern and self-contained to meet, you work methodically and privately never let go, returning to old unanswered questions long after everyone else has filed them." },
-      aquarius: { name: "The Cryptographer", line: "Remote and clever in manner, you are careful at the core and privately intense, building systems of secrecy mostly because you understand how people break them." },
-      pisces: { name: "The Sleep Researcher", line: "Soft, vague and easy to confide in, you listen with clinical attention and private depth, so people tell you everything and you understand even more." },
+    duo: {
+      name: "The Fine-Toothed Comb",
+      line: "Detail is your method and depth is your private need, so you investigate rather than chat, trusting slowly and noticing far more than you say."
     },
+    rising: {
+      aries: {
+        name: "The Sharpshooter",
+        line: "You rarely miss and never forget, which is what happens when a bold, competitive manner is aimed with unusual care by feelings that go to the bone."
+      },
+      taurus: {
+        name: "The Truffle Hunter",
+        line: "What is valuable gets unearthed by your fine working nose and a streak of obsession, and nobody is told where, least of all by that placid face."
+      },
+      gemini: {
+        name: "The Dossier",
+        line: "A pleasant chat with you is more thorough than it feels, because a methodical mind is taking notes and a private hunger for secrets keeps the file open."
+      },
+      cancer: {
+        name: "The Light Sleeper",
+        line: "Gentle as you seem with the people you look after, part of you never fully rests, alert to the smallest change and privately fierce about what it might mean."
+      },
+      leo: {
+        name: "The Illusion Designer",
+        line: "Your bright, confident surface draws eyes while the careful technician and the private strategist do the real work, hidden, patient and proud of the trick."
+      },
+      virgo: {
+        name: "The Magnifying Glass",
+        line: "Small things grow enormous under your attention, plain and careful as you look, because a private intensity keeps you bent over the smudge until it tells everything."
+      },
+      libra: {
+        name: "The Diplomatic Courier",
+        line: "Nothing you carry ever leaks, which is why people trust you with delicate matters, handled precisely behind a pleasant face that gives nothing away."
+      },
+      scorpio: {
+        name: "The Excavator",
+        line: "Intensity shows on your face and runs your private life, with a patient analyst between them, digging methodically until the buried thing is fully exposed."
+      },
+      sagittarius: {
+        name: "The Field Epidemiologist",
+        line: "The cheerful theory has to fit every inconvenient fact before you accept it, so the joking stops early and the careful, dogged tracing begins."
+      },
+      capricorn: {
+        name: "The Cold Case Detective",
+        line: "Old unanswered questions stay open on your desk long after everyone else has filed them, worked methodically by someone stern, self-contained and unable to let go."
+      },
+      aquarius: {
+        name: "The Firewall",
+        line: "Cordial but impossible to get close to, you check everything that tries to pass, careful by nature and privately certain you know how a breach begins."
+      },
+      pisces: {
+        name: "The Sleep Researcher",
+        line: "People tell you everything, because you seem soft and vague, and you understand even more than they said, listening with clinical attention and real depth."
+      }
+    }
   },
   sagittarius: {
-    duo: { name: "The Practical Explorer", line: "Details get checked by day while your private self wants the far horizon, so you plan trips thoroughly, then long to throw away the plan." },
-    rising: {
-      aries: { name: "The Bush Pilot", line: "Headlong and eager at the start, you are more careful than you look and privately restless, running the checklist fast because the sky is waiting." },
-      taurus: { name: "The Long-Distance Hiker", line: "Unhurried and grounded to the eye, you pack with precision and privately need distance, covering enormous ground at a pace others mistake for standing still." },
-      gemini: { name: "The Language Tutor", line: "Curious chatter is the surface, careful method the middle, and privately you crave wider worlds, so you learn things thoroughly in order to explain them abroad." },
-      cancer: { name: "The Ship's Doctor", line: "Mild and protective at first, you serve with exact skill and privately long to roam, happiest when you can look after people somewhere far from home." },
-      leo: { name: "The Expedition Chronicler", line: "A big warm presence leads, modest precision follows, and privately you need adventure, so you tell the story grandly after checking every fact in it." },
-      virgo: { name: "The Birdwatcher", line: "Careful to look at and careful by nature, you hold a private appetite for the open air, waiting hours with notebook ready for something untamed to arrive." },
-      libra: { name: "The Exchange Coordinator", line: "Polished and accommodating in company, you manage details flawlessly and privately itch for elsewhere, arranging other people's adventures while renewing your own passport." },
-      scorpio: { name: "The Volcanologist", line: "Wary and smoldering on the surface, you measure carefully and privately believe in something large, walking toward dangerous places with instruments and unreasonable hope." },
-      sagittarius: { name: "The Itinerant Teacher", line: "Frank, sunny and restless in face and in private, you keep a conscientious worker between them, who makes sure the grand lesson has correct spelling." },
-      capricorn: { name: "The Expedition Outfitter", line: "Dry and dependable to meet, you prepare with rigor and privately dream of the summit, counting every ounce so the faith in the venture can be afforded." },
-      aquarius: { name: "The Research Astronomer", line: "Aloof and original in manner, you are painstaking in the work and privately hungry for meaning, measuring tiny shifts of light to ask enormous questions." },
-      pisces: { name: "The Travel Sketcher", line: "Unfocused and mild at first glance, you observe precisely and privately need to wander, filling small notebooks with exact drawings of places you drifted into." },
+    duo: {
+      name: "The Practical Explorer",
+      line: "Details get checked by day while your private self wants the far horizon, so you plan trips thoroughly, then long to throw away the plan."
     },
+    rising: {
+      aries: {
+        name: "The Arrow Maker",
+        line: "Impatience is all anyone sees at first, yet you trim each feather with real care, because privately you long for distance and want the thing to fly true."
+      },
+      taurus: {
+        name: "The Long-Distance Hiker",
+        line: "Enormous ground gets covered at a pace others mistake for standing still, with a precisely packed bag and a need for distance nobody would guess."
+      },
+      gemini: {
+        name: "The Language Tutor",
+        line: "Curious chatter is the surface, careful method the middle, and privately you crave wider worlds, so you learn things thoroughly in order to explain them abroad."
+      },
+      cancer: {
+        name: "The Ship's Doctor",
+        line: "Looking after people somewhere far from home is your idea of happiness, mild in manner, exact in skill, and always half listening for the next departure."
+      },
+      leo: {
+        name: "The Expedition Chronicler",
+        line: "A big warm presence leads, modest precision follows, and privately you need adventure, so you tell the story grandly after checking every fact in it."
+      },
+      virgo: {
+        name: "The Birdwatcher",
+        line: "Hours of waiting with a notebook ready do not bother you at all, provided there is open air and the chance of something untamed arriving."
+      },
+      libra: {
+        name: "The Exchange Coordinator",
+        line: "Other people's adventures are arranged flawlessly by you, with a polished smile, while your own passport gets renewed early and looked at often."
+      },
+      scorpio: {
+        name: "The Volcanologist",
+        line: "Dangerous places draw you toward them with instruments and unreasonable hope, a wary, careful measurer who believes in something larger than the data."
+      },
+      sagittarius: {
+        name: "The Itinerant Teacher",
+        line: "Frank, sunny and restless in face and in private, you keep a conscientious worker between them, who makes sure the grand lesson has correct spelling."
+      },
+      capricorn: {
+        name: "The Expedition Outfitter",
+        line: "Every ounce gets counted, which is how the faith in the venture is paid for, by someone dry and dependable who dreams, off the record, of the summit."
+      },
+      aquarius: {
+        name: "The Research Astronomer",
+        line: "Tiny shifts of light, measured painstakingly, are your way of asking enormous questions, the method of an aloof, original mind hungry for meaning."
+      },
+      pisces: {
+        name: "The Travel Sketcher",
+        line: "Small notebooks fill up with exact drawings of places you drifted into, proof that the mild, unfocused traveler was observing precisely the whole time."
+      }
+    }
   },
   capricorn: {
-    duo: { name: "The Load-Bearing Wall", line: "Getting it right is your habit and getting somewhere is your private need, so you work steadily, feel little need to chat, and relax only after results." },
-    rising: {
-      aries: { name: "The Site Engineer", line: "Impatient drive is what people meet first, then the exactness, then the private ambition, a person who wants it built today and built to code." },
-      taurus: { name: "The Bricklayer", line: "Slow, sturdy and comfortable in your skin, you work with precision and privately aim high, so your success arrives one level course at a time." },
-      gemini: { name: "The Patent Clerk", line: "Nimble talk makes you seem casual, though your work is exacting and your private self is all discipline, filing clever ideas under strict and lasting order." },
-      cancer: { name: "The Credit Union", line: "Concern for others shows first, diligence does the work, and privately you need structure and standing, so you look after people by keeping their affairs in order." },
-      leo: { name: "The Senior Partner", line: "Presence and polish open the meeting, careful preparation wins it, and privately you measure yourself by achievement, which is why your confidence is always backed by paperwork." },
-      virgo: { name: "The Blueprint", line: "Meticulous outside and meticulous within, you rest on a private will to build, so every plan you draw is exact, costed, and meant to become real." },
-      libra: { name: "The Notary", line: "Courteous and evenhanded in every greeting, you verify details with care and privately respect authority, lending your seal only to things done correctly." },
-      scorpio: { name: "The Structural Engineer", line: "Inscrutable and intense at the door, you calculate carefully and privately demand results, knowing exactly how much strain a thing or a person can bear." },
-      sagittarius: { name: "The College Registrar", line: "Good-humored and broad in outlook, you are stricter in the work than your jokes suggest, privately respecting the rules that let big ambitions graduate." },
-      capricorn: { name: "The Cornerstone", line: "Reserve is your face and your private comfort, with careful competence between, the person every project is squared against and nobody remembers to thank." },
-      aquarius: { name: "The Transit Planner", line: "Detached and progressive in manner, you work carefully and privately trust what is proven, designing fair systems that actually run on time." },
-      pisces: { name: "The Cloister Scribe", line: "Retiring and soft at first sight, you copy the world out with great care and privately hold yourself to stern rules, humble in manner and iron in habit." },
+    duo: {
+      name: "The Load-Bearing Wall",
+      line: "Getting it right is your habit and getting somewhere is your private need, so you work steadily, feel little need to chat, and relax only after results."
     },
+    rising: {
+      aries: {
+        name: "The Hard Hat",
+        line: "Pushing the schedule is your public habit and checking the measurements your real one, while privately you want the finished thing to stand for fifty years."
+      },
+      taurus: {
+        name: "The Bricklayer",
+        line: "One level course at a time is how your success arrives, laid with precision by someone slow, sturdy and aiming a good deal higher than they say."
+      },
+      gemini: {
+        name: "The Patent Clerk",
+        line: "Nimble talk makes you seem casual, though your work is exacting and your private self is all discipline, filing clever ideas under strict and lasting order."
+      },
+      cancer: {
+        name: "The Credit Union",
+        line: "Concern for others shows first, diligence does the work, and privately you need structure and standing, so you look after people by keeping their affairs in order."
+      },
+      leo: {
+        name: "The Senior Partner",
+        line: "Presence and polish open the meeting, careful preparation wins it, and privately you measure yourself by achievement, which is why your confidence is always backed by paperwork."
+      },
+      virgo: {
+        name: "The Blueprint",
+        line: "Each plan you draw is exact, costed and meant to become real, because under the meticulous habits sits a will to build."
+      },
+      libra: {
+        name: "The Notary",
+        line: "Your seal goes only on things done correctly, a courtesy that is also a verdict, from someone who checks every detail and respects proper authority."
+      },
+      scorpio: {
+        name: "The Structural Engineer",
+        line: "Exactly how much strain a thing or a person can bear is something you calculate carefully and keep to yourself, behind an inscrutable face that demands results."
+      },
+      sagittarius: {
+        name: "The College Registrar",
+        line: "Big ambitions graduate only by the rules, and you keep the rules, more strictly than your good humor and broad outlook would lead anyone to expect."
+      },
+      capricorn: {
+        name: "The Ballast",
+        line: "Low in the hull and seldom mentioned, you keep everything upright, reserved in manner, reserved in private, and useful in the careful way that only gets noticed when missing."
+      },
+      aquarius: {
+        name: "The Transit Planner",
+        line: "Fair systems that actually run on time are your contribution, designed carefully by a detached, forward-looking mind that trusts only what has been proven."
+      },
+      pisces: {
+        name: "The Cloister Scribe",
+        line: "Iron habits hide behind your soft, retiring face, the discipline of someone who copies the world out with great care and never excuses their own mistakes."
+      }
+    }
   },
   aquarius: {
-    duo: { name: "The Tinkerer", line: "Improving things is your daily work, while your private self stands back to see the pattern, so you care through fixing systems, and can seem cooler than you feel." },
-    rising: {
-      aries: { name: "The Prototype Builder", line: "Headstrong and hurried on first meeting, you test carefully and privately think for yourself, building the rough version tonight because waiting for permission is unbearable." },
-      taurus: { name: "The Radio Repairer", line: "Steady and unhurried in person, you take things apart with care and privately love odd ideas, so old sturdy objects leave your bench doing something new." },
-      gemini: { name: "The Science Journalist", line: "Quick and sociable on the surface, you check your facts scrupulously and privately need mental air, explaining strange discoveries to anyone who will listen." },
-      cancer: { name: "The Free Clinic", line: "Warm and protective in manner, you help in practical ways and privately keep some distance, caring for the neighborhood as a whole more easily than one person up close." },
-      leo: { name: "The Science Fair Judge", line: "A big friendly presence fills the room, a careful critic does the scoring, and privately you prize originality, cheering loudest for the strangest well-built project." },
-      virgo: { name: "The Statistician", line: "Precise in appearance and in purpose, you rest on a private cool that sees people as patterns, which makes you fair, accurate and occasionally hard to cry on." },
-      libra: { name: "The Ethics Advisor", line: "Gracious and reasonable on meeting, you examine each case with care and privately hold to principle, finding the wording that is both kind and correct." },
-      scorpio: { name: "The Whistleblower", line: "Secretive and intense on the surface, you document carefully and privately answer only to conscience, holding evidence until the moment it matters." },
-      sagittarius: { name: "The Citizen Scientist", line: "Enthusiastic and outspoken to meet, you gather data with care and privately belong to no camp, happily sharing findings with anyone who wants them." },
-      capricorn: { name: "The Observatory Director", line: "Formal and responsible in bearing, you manage details rigorously and privately think decades ahead, running a serious institution devoted to looking far away." },
-      aquarius: { name: "The Systems Thinker", line: "Cool in face and cool in private, you place a careful craftsman between two observers, improving how things work for everyone and forgetting to eat lunch." },
-      pisces: { name: "The Weather Observer", line: "Dreamy and soft on the surface, you record with precision and privately stand apart, watching moods and skies alike with a calm, curious, impartial eye." },
+    duo: {
+      name: "The Debugger",
+      line: "Finding the fault is your form of kindness, since what drives you is making things work and privately you prefer whole systems to single feelings, your own included."
     },
+    rising: {
+      aries: {
+        name: "The Prototype Builder",
+        line: "Waiting for permission is unbearable to you, so the rough version gets built tonight, tested carefully tomorrow, and defended with a mind entirely your own."
+      },
+      taurus: {
+        name: "The Radio Repairer",
+        line: "Sturdy old objects leave your bench doing something new, taken apart with care by steady hands that belong to a lover of odd ideas."
+      },
+      gemini: {
+        name: "The Science Journalist",
+        line: "Strange discoveries get explained to anyone who will listen, after the facts have been scrupulously checked, by a sociable mind that needs plenty of air."
+      },
+      cancer: {
+        name: "The Food Bank",
+        line: "Nurturing on first impression and thoroughly organized underneath, you would rather stock shelves for a whole neighborhood than sit close with one hungry person, privately needing that distance."
+      },
+      leo: {
+        name: "The Science Fair Judge",
+        line: "A big friendly presence fills the room, a careful critic does the scoring, and privately you prize originality, cheering loudest for the strangest well-built project."
+      },
+      virgo: {
+        name: "The Statistician",
+        line: "People look like patterns to you, from a certain cool height, which makes you fair, accurate, and occasionally a difficult shoulder to cry on."
+      },
+      libra: {
+        name: "The Ethics Advisor",
+        line: "The wording that is both kind and correct exists, and you find it, examining each case carefully and holding to principle behind a gracious manner."
+      },
+      scorpio: {
+        name: "The Whistleblower",
+        line: "Conscience is the only authority you finally answer to, so the evidence gets documented carefully, held behind a closed face, and produced when it matters."
+      },
+      sagittarius: {
+        name: "The Citizen Scientist",
+        line: "Findings get shared happily with anyone who wants them, gathered with care by an enthusiast who talks freely and belongs to no camp."
+      },
+      capricorn: {
+        name: "The Observatory Director",
+        line: "Decades ahead is where your mind lives, which suits someone formal and rigorous who runs a serious institution devoted to looking far away."
+      },
+      aquarius: {
+        name: "The Systems Thinker",
+        line: "Lunch gets forgotten while you improve how things work for everyone, a careful craftsman flanked on both sides by a cool, curious observer."
+      },
+      pisces: {
+        name: "The Weather Observer",
+        line: "Moods and skies get the same calm, curious, impartial eye from you, recorded with precision by someone who looks far dreamier than they are."
+      }
+    }
   },
   pisces: {
-    duo: { name: "The Tide Table", line: "Order is what you practice and surrender is what you privately long for, so you organize the day carefully and then absorb everyone's feelings anyway." },
-    rising: {
-      aries: { name: "The Ambulance Driver", line: "Decisive and quick off the mark, you work with care and privately feel far too much, driving fast toward suffering you cannot stand to leave unattended." },
-      taurus: { name: "The Soap Maker", line: "Calm and earthy in presence, you make practical things carefully and privately dissolve into feeling, so what you produce is useful, fragrant and oddly comforting." },
-      gemini: { name: "The Poetry Editor", line: "Light and talkative in company, you correct with a fine ear and privately swim in feeling, knowing exactly which comma would break the spell." },
-      cancer: { name: "The Animal Rescuer", line: "Tender concern is visible at once, practical skill follows, and privately you have no defenses at all, taking in every stray thing and nursing it properly." },
-      leo: { name: "The Benefit Performer", line: "Bright, generous and noticeable when you arrive, you prepare meticulously and privately ache for others, putting on a splendid show mostly so someone else gets helped." },
-      virgo: { name: "The Apothecary", line: "Neat and modest all the way through, you sit on a private sea of sympathy, so you measure out help in exact doses because the feeling itself has no limit." },
-      libra: { name: "The Art Therapist", line: "Gracious and soothing to be near, you observe carefully and privately feel what others feel, making calm, orderly spaces where messy things can be said." },
-      scorpio: { name: "The Confessor", line: "Intense and watchful at first meeting, you listen with exact attention and private compassion, hearing the worst calmly and never repeating a word." },
-      sagittarius: { name: "The Retreat Leader", line: "Cheerful and philosophical on arrival, you handle the logistics precisely and privately yearn for the infinite, organizing other people's silence down to the breakfast menu." },
-      capricorn: { name: "The Hospital Administrator", line: "Serious and controlled in bearing, you manage details conscientiously and privately grieve for everyone, running a hard place efficiently so mercy has somewhere to happen." },
-      aquarius: { name: "The Marine Biologist", line: "Friendly, cool and slightly odd, you study with great care and privately feel kinship with everything living, counting creatures precisely because you love them vaguely." },
-      pisces: { name: "The Watercolor Botanist", line: "Hazy and yielding on the outside and in private, you keep one sharp instrument in the middle, a careful eye that renders soft things exactly." },
+    duo: {
+      name: "The Tide Table",
+      line: "Order is what you practice and surrender is what you privately long for, so you organize the day carefully and then absorb everyone's feelings anyway."
     },
-  },
+    rising: {
+      aries: {
+        name: "The Ambulance Driver",
+        line: "Suffering you cannot stand to leave unattended is what you drive toward, fast and decisively, feeling far too much and working carefully anyway."
+      },
+      taurus: {
+        name: "The Soap Maker",
+        line: "What you produce is useful, fragrant and oddly comforting, made carefully by a calm, earthy person who dissolves into feeling when nobody is looking."
+      },
+      gemini: {
+        name: "The Poetry Editor",
+        line: "Exactly which comma would break the spell is something you simply know, a fine ear and a swimming mood behind all that light conversation."
+      },
+      cancer: {
+        name: "The Animal Rescuer",
+        line: "Tender concern is visible at once, practical skill follows, and privately you have no defenses at all, taking in every stray thing and nursing it properly."
+      },
+      leo: {
+        name: "The Benefit Performer",
+        line: "The splendid show is mostly so that someone else gets helped, prepared meticulously by a bright, generous presence who aches for other people."
+      },
+      virgo: {
+        name: "The Eyedropper",
+        line: "One careful drop at a time is how you release a private ocean of sympathy, tidy in manner and tidy in purpose because the supply itself has no bottom."
+      },
+      libra: {
+        name: "The Art Therapist",
+        line: "Messy things get said safely in the calm, orderly spaces you make, where you watch carefully and feel what the other person feels."
+      },
+      scorpio: {
+        name: "The Confessor",
+        line: "Whatever is worst gets told to you, calmly received, and never repeated, heard with exact attention and compassion behind a watchful, intense face."
+      },
+      sagittarius: {
+        name: "The Retreat Leader",
+        line: "Silence, for other people, is organized by you down to the breakfast menu, cheerful logistics in the service of a longing for the infinite."
+      },
+      capricorn: {
+        name: "The Hospital Administrator",
+        line: "Mercy needs somewhere to happen, so you run a hard place efficiently, serious and controlled in bearing while grieving for everyone in it."
+      },
+      aquarius: {
+        name: "The Marine Biologist",
+        line: "Creatures get counted precisely because you love them vaguely, a friendly, slightly odd student of everything living who feels kin to all of it."
+      },
+      pisces: {
+        name: "The Watercolor Botanist",
+        line: "One sharp instrument sits in the middle of all that haze, a careful eye that renders soft things exactly as they are."
+      }
+    }
+  }
 };

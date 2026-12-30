@@ -1,209 +1,677 @@
 import type { TrioFile } from "./types";
 
-/** Sun in Cancer: a name and a line for each Moon sign (duo) and each Moon and rising sign. */
+/** Names for a Cancer Sun, by Moon sign and then rising sign. */
 export const TRIOS: TrioFile = {
   aries: {
-    duo: { name: "The Home Defender", line: "Protecting is your purpose and impatience is your private weather, so you care hard, snap quickly, and apologize with food before the hour is out." },
-    rising: {
-      aries: { name: "The Tender Brawler", line: "Brash at the front and hot in the gut, you hide a soft middle that only wants its people safe, and you swing first whenever they are not." },
-      taurus: { name: "The Simmering Pot", line: "Slow, steady and soothing in manner, you keep house for a tender nature and a short fuse, which mostly goes off when someone hurries or crowds you." },
-      gemini: { name: "The Quick Comeback", line: "Jokes and chatter are your screen, tenderness is your substance, and a private flash of temper means the teasing sometimes lands harder than you intended." },
-      cancer: { name: "The Hermit Crab", line: "Shy and guarded at the edge and at the center, you retreat readily, though the feelings inside the shell are hot, impatient, and quick to come out fighting." },
-      leo: { name: "The Proud Protector", line: "Big warmth and visible pride lead the way, a careful, loving nature follows, and a restless inner fighter keeps you from ever sitting back to be adored." },
-      virgo: { name: "The School Nurse", line: "Humble and efficient in bearing, you look after everyone with real feeling, and the briskness comes from a private impatience that cannot bear watching a problem sit." },
-      libra: { name: "The House Referee", line: "Smiling tact is what you present, deep attachment is what you are, and a quick private temper is what your household learns to see coming." },
-      scorpio: { name: "The Guarded Gate", line: "Your stare keeps strangers out, your loyalty keeps loved ones in, and your temper, hot and sudden, is the sentry posted between the two." },
-      sagittarius: { name: "The Scout Leader", line: "Game for anything and laughing loudly, you look carefree, yet you carry your family everywhere in your thoughts and bristle the instant anyone tries to manage you." },
-      capricorn: { name: "The Harbor Master", line: "Stern competence is the face, soft devotion the center, and an impatient private drive keeps pushing you to secure everything for everyone by yourself." },
-      aquarius: { name: "The Neighborhood Watch", line: "Cool and communal on the surface, you care more personally than you show, and inside you are restless and self-willed, needing room to act alone." },
-      pisces: { name: "The Lifeguard", line: "Dreamy softness is all people see until someone is in trouble, and then the devoted, quick-tempered person underneath is in the water before anyone else moves." },
+    duo: {
+      name: "The Home Defender",
+      line: "Protecting is your purpose and impatience is your private weather, so you care hard, snap quickly, and apologize with food before the hour is out."
     },
+    rising: {
+      aries: {
+        name: "The Tender Brawler",
+        line: "Brash at the front and hot in the gut, you hide a soft middle that only wants its people safe, and you swing first whenever they are not."
+      },
+      taurus: {
+        name: "The Simmering Pot",
+        line: "Slow, steady and soothing in manner, you keep house for a tender nature and a short fuse, which mostly goes off when someone hurries or crowds you."
+      },
+      gemini: {
+        name: "The Quick Comeback",
+        line: "Jokes and chatter are your screen, tenderness is your substance, and a private flash of temper means the teasing sometimes lands harder than you intended."
+      },
+      cancer: {
+        name: "The Hermit Crab",
+        line: "Shy and guarded at the edge and at the center, you retreat readily, though the feelings inside the shell are hot, impatient, and quick to come out fighting."
+      },
+      leo: {
+        name: "The Proud Protector",
+        line: "Big warmth and visible pride lead the way, a careful, loving nature follows, and a restless inner fighter keeps you from ever sitting back to be adored."
+      },
+      virgo: {
+        name: "The School Nurse",
+        line: "Watching a problem sit is more than you can bear, which explains the briskness, since under the humble, efficient manner you care with real feeling."
+      },
+      libra: {
+        name: "The House Referee",
+        line: "Smiling tact is what you present, deep attachment is what you are, and a quick private temper is what your household learns to see coming."
+      },
+      scorpio: {
+        name: "The Guarded Gate",
+        line: "Your stare keeps strangers out, your loyalty keeps loved ones in, and your temper, hot and sudden, is the sentry posted between the two."
+      },
+      sagittarius: {
+        name: "The Scout Leader",
+        line: "Game for anything and laughing loudly, you look carefree, yet you carry your family everywhere in your thoughts and bristle the instant anyone tries to manage you."
+      },
+      capricorn: {
+        name: "The Harbor Master",
+        line: "Stern competence is the face, soft devotion the center, and an impatient private drive keeps pushing you to secure everything for everyone by yourself."
+      },
+      aquarius: {
+        name: "The Neighborhood Watch",
+        line: "Room to act alone is what the restless, self-willed part of you requires, though you care more personally than your cool, communal manner ever shows."
+      },
+      pisces: {
+        name: "The Lifeguard",
+        line: "Dreamy softness is all people see until someone is in trouble, and then the devoted, quick-tempered person underneath is in the water before anyone else moves."
+      }
+    }
   },
   taurus: {
-    duo: { name: "The Sunday Kitchen", line: "Caring is your nature and comfort is your need, so you build a soft, well-stocked life, hold your people close, and resist every change to it." },
-    rising: {
-      aries: { name: "The Welcome Committee", line: "Forward and brisk at the threshold, you settle quickly into feeding, tending and staying, since everything behind that first push wants peace and a full table." },
-      taurus: { name: "The Feather Quilt", line: "Placid on the surface and placid in your needs, with a tender nature tucked between, you are the person others come to when they want to feel safe." },
-      gemini: { name: "The Corner Bakery", line: "Light talk makes people comfortable, real care keeps them, and privately you ask for little: familiar rooms, good bread, and nothing sudden." },
-      cancer: { name: "The Heirloom", line: "Softness at the edge and softness at the center rest on a stubborn, sensual base, so you hold on to people, places and recipes for life." },
-      leo: { name: "The Lavish Table", line: "Pride and generosity dress the entrance, devotion fills the house, and a steady appetite for comfort means your love usually arrives with second helpings." },
-      virgo: { name: "The Careful Provider", line: "Unassuming and practical in manner, you love through service, and you rest only when the people and the cupboards in your care are both in order." },
-      libra: { name: "The Tea Garden", line: "Graciousness greets the guests, tenderness runs the home, and a slow, comfort-loving wish for calm makes you steer around every quarrel in sight." },
-      scorpio: { name: "The Walled Garden", line: "Guarded intensity is the wall, and inside it grows something plain and sweet: loyalty, good food, soft blankets, and a few people you never release." },
-      sagittarius: { name: "The Homing Pigeon", line: "Away you go, laughing and curious, and home you come, earlier than planned, pulled back by a soft attachment and a longing for your own pillow." },
-      capricorn: { name: "The Family Estate", line: "Reserved, capable and older than your years in bearing, you work so that those you love will never want, and your reward is a still evening indoors." },
-      aquarius: { name: "The Unlikely Homebody", line: "Friendly detachment is your style in public, while at home you are all attachment, tending people, hoarding comforts, and disliking change far more than your opinions suggest." },
-      pisces: { name: "The Warm Current", line: "Vague, kind and yielding to look at, you are steadier than you appear, a soft person standing on solid ground and feeding everyone who drifts by." },
+    duo: {
+      name: "The Sunday Kitchen",
+      line: "Caring is your nature and comfort is your need, so you build a soft, well-stocked life, hold your people close, and resist every change to it."
     },
+    rising: {
+      aries: {
+        name: "The Welcome Committee",
+        line: "Forward and brisk at the threshold, you settle quickly into feeding, tending and staying, since everything behind that first push wants peace and a full table."
+      },
+      taurus: {
+        name: "The Feather Quilt",
+        line: "Placid on the surface and placid in your needs, with a tender nature tucked between, you are the person others come to when they want to feel safe."
+      },
+      gemini: {
+        name: "The Corner Bakery",
+        line: "Light talk makes people comfortable, real care keeps them, and privately you ask for little: familiar rooms, good bread, and nothing sudden."
+      },
+      cancer: {
+        name: "The Heirloom",
+        line: "Softness at the edge and softness at the center rest on a stubborn, sensual base, so you hold on to people, places and recipes for life."
+      },
+      leo: {
+        name: "The Lavish Table",
+        line: "Pride and generosity dress the entrance, devotion fills the house, and a steady appetite for comfort means your love usually arrives with second helpings."
+      },
+      virgo: {
+        name: "The Careful Provider",
+        line: "Unassuming and practical in manner, you love through service, and you rest only when the people and the cupboards in your care are both in order."
+      },
+      libra: {
+        name: "The Tea Garden",
+        line: "Graciousness greets the guests, tenderness runs the home, and a slow, comfort-loving wish for calm makes you steer around every quarrel in sight."
+      },
+      scorpio: {
+        name: "The Walled Garden",
+        line: "Guarded intensity is the wall, and inside it grows something plain and sweet: loyalty, good food, soft blankets, and a few people you never release."
+      },
+      sagittarius: {
+        name: "The Homing Pigeon",
+        line: "Away you go, laughing and curious, and home you come, earlier than planned, pulled back by a soft attachment and a longing for your own pillow."
+      },
+      capricorn: {
+        name: "The Family Estate",
+        line: "A still evening indoors is your reward for working so that those you love will never want, reserved, capable and older than your years."
+      },
+      aquarius: {
+        name: "The Unlikely Homebody",
+        line: "Friendly detachment is your style in public, while at home you are all attachment, tending people, hoarding comforts, and disliking change far more than your opinions suggest."
+      },
+      pisces: {
+        name: "The Warm Current",
+        line: "Everyone who drifts by gets fed, by a person vaguer and softer to look at than you really are, since your feet are on solid ground."
+      }
+    }
   },
   gemini: {
-    duo: { name: "The Long Phone Call", line: "Feeling comes first with you and talking comes right after, so you care by keeping in touch, and settle your own moods by narrating them aloud." },
-    rising: {
-      aries: { name: "The Fast Friend", line: "Bold on arrival, soft once known, you keep your nerves steady with chatter, and can pick a fight, mend it and change the subject in one breath." },
-      taurus: { name: "The Corner Store", line: "Comfortable and slow-moving to the eye, you look after your regulars tenderly, and beneath the calm your mind hops about, hungry for news and novelty." },
-      gemini: { name: "The Bedtime Reader", line: "Bright talk on the outside and bright talk within wrap a tender core, so you seem lighter than you are, and tease when you most want comforting." },
-      cancer: { name: "The Night Light", line: "Shy and watchful twice over, you take time to trust, yet your private self is surprisingly breezy, soothed by conversation, trivia and a change of scene." },
-      leo: { name: "The Fond Exaggerator", line: "Warm and a little grand before an audience, you mother everyone in reach, and calm your own restlessness by telling the tale, bigger each time." },
-      virgo: { name: "The Advice Columnist", line: "Tidy and diffident in manner, you worry about the people you love, think it through from six angles, and feel better only after talking it over." },
-      libra: { name: "The Friendly Ear", line: "Pleasant, attractive and easy to confide in, you feel more than you show, and you cope by chatting it out with someone who will not judge." },
-      scorpio: { name: "The Trusted Messenger", line: "Still and penetrating at first glance, you guard a soft nature, and a flickering, curious inner life that would honestly rather gossip than brood." },
-      sagittarius: { name: "The Roaming Relative", line: "Hearty and free-spoken on arrival, you look unattached, though family runs your life, and your restless mind needs a new story to bring home each week." },
-      capricorn: { name: "The Family Secretary", line: "Formal and self-contained in public, you carry everyone's burdens, and loosen up in private through wordplay, questions and a good long talk about nothing." },
-      aquarius: { name: "The Community Bulletin", line: "Detached and clever in company, you care in a personal way you rarely advertise, and your feelings stay light on their feet, preferring talk to tears." },
-      pisces: { name: "The Bedside Manner", line: "Soft-eyed and absorbent to meet, you feel everything around you, and you keep from sinking by putting it into words, lightly, to whoever is near." },
+    duo: {
+      name: "The Long Phone Call",
+      line: "Feeling comes first with you and talking comes right after, so you care by keeping in touch, and settle your own moods by narrating them aloud."
     },
+    rising: {
+      aries: {
+        name: "The Fast Friend",
+        line: "Bold on arrival, soft once known, you keep your nerves steady with chatter, and can pick a fight, mend it and change the subject in one breath."
+      },
+      taurus: {
+        name: "The Corner Store",
+        line: "Comfortable and slow-moving to the eye, you look after your regulars tenderly, and beneath the calm your mind hops about, hungry for news and novelty."
+      },
+      gemini: {
+        name: "The Bedtime Reader",
+        line: "Bright talk on the outside and bright talk within wrap a tender core, so you seem lighter than you are, and tease when you most want comforting."
+      },
+      cancer: {
+        name: "The Night Light",
+        line: "Shy and watchful twice over, you take time to trust, yet your private self is surprisingly breezy, soothed by conversation, trivia and a change of scene."
+      },
+      leo: {
+        name: "The Fond Exaggerator",
+        line: "Warm and a little grand before an audience, you mother everyone in reach, and calm your own restlessness by telling the tale, bigger each time."
+      },
+      virgo: {
+        name: "The Advice Columnist",
+        line: "Six angles on every worry is your usual, tidy and diffident, and since the worries concern people you love, you feel better only after talking it over."
+      },
+      libra: {
+        name: "The Friendly Ear",
+        line: "Confiding in you is easy, pleasant and attractive as you are, and you cope with your own larger feelings by chatting them out with someone who will not judge."
+      },
+      scorpio: {
+        name: "The Trusted Messenger",
+        line: "Gossip, honestly, suits your flickering inner life better than brooding does, whatever the still, penetrating stare suggests, and both guard a soft nature."
+      },
+      sagittarius: {
+        name: "The Roaming Relative",
+        line: "Family runs your life, however unattached and free-spoken you look, and your restless mind needs a new story to bring home to them each week."
+      },
+      capricorn: {
+        name: "The Family Secretary",
+        line: "Everyone's burdens end up with you, formal and self-contained, and you loosen up in private through wordplay, questions and a good long talk about nothing."
+      },
+      aquarius: {
+        name: "The Community Bulletin",
+        line: "Talk is preferable to tears as far as your feelings are concerned, light on their feet, though you care in a personal way you rarely advertise."
+      },
+      pisces: {
+        name: "The Bedside Manner",
+        line: "Putting it into words, lightly, to whoever is near, keeps you from sinking, because behind those soft, absorbent eyes you feel everything around you."
+      }
+    }
   },
   cancer: {
-    duo: { name: "The High Tide", line: "Who you are and what you need are one thing, safety and closeness, so you mother, remember, hold on, and feel every slight twice." },
-    rising: {
-      aries: { name: "The Brave Front", line: "Forward and scrappy on the surface, you are bluffing a little, since underneath, twice over, you are tender, home-loving and easily wounded." },
-      taurus: { name: "The Stone Cottage", line: "Solid and unhurried is how you seem, and you are dependable, though inside the walls the feelings rise and fall like water and need constant reassurance." },
-      gemini: { name: "The Cheerful Disguise", line: "Quick and amusing on first acquaintance, you keep it light on purpose, because behind the jokes is a doubled sensitivity that takes everything personally." },
-      cancer: { name: "The Inner Room", line: "Three layers of softness and shell make you cautious, clannish and intensely loving, a person who remembers every kindness and needs to be needed." },
-      leo: { name: "The Big Umbrella", line: "Regal warmth is what the world gets, a show of confidence, protecting a private life that is all feeling, family, and a fear of being left out." },
-      virgo: { name: "The Caretaker", line: "Modest and exact in manner, you serve where you love, and what you never say aloud is how deeply you feel and how badly you want thanks." },
-      libra: { name: "The Gracious Shell", line: "Charming and conciliatory in company, you keep your moods offstage, where they run deep, cling hard, and long for one home that never changes." },
-      scorpio: { name: "The Deep Cove", line: "Nobody reads your face, and that is deliberate, for behind the control lies a twofold tenderness, protective, possessive, and unable to forget." },
-      sagittarius: { name: "The Reluctant Tourist", line: "Jolly and adventurous in style, you set out gladly and ache for home by the second night, since everything beneath the grin wants its own nest." },
-      capricorn: { name: "The Family Pillar", line: "Duty is written on you, and tenderness is written under it twice, so you provide like a parent to everyone and privately long to be looked after." },
-      aquarius: { name: "The Far Shore", line: "Aloof friendliness is the face you show, puzzling those who later discover how much you feel, how long you hold on, and how badly you need home." },
-      pisces: { name: "The Rain Barrel", line: "Softness has no bottom in you: a dreamy surface over a doubly tender core, so you soak up the room and need walls to recover." },
+    duo: {
+      name: "The High Tide",
+      line: "Who you are and what you need are one thing, safety and closeness, so you mother, remember, hold on, and feel every slight twice."
     },
+    rising: {
+      aries: {
+        name: "The Brave Front",
+        line: "Forward and scrappy on the surface, you are bluffing a little, since underneath, twice over, you are tender, home-loving and easily wounded."
+      },
+      taurus: {
+        name: "The Stone Cottage",
+        line: "Solid and unhurried is how you seem, and you are dependable, though inside the walls the feelings rise and fall like water and need constant reassurance."
+      },
+      gemini: {
+        name: "The Cheerful Disguise",
+        line: "Quick and amusing on first acquaintance, you keep it light on purpose, because behind the jokes is a doubled sensitivity that takes everything personally."
+      },
+      cancer: {
+        name: "The Inner Room",
+        line: "Three layers of softness and shell make you cautious, clannish and intensely loving, a person who remembers every kindness and needs to be needed."
+      },
+      leo: {
+        name: "The Big Umbrella",
+        line: "Regal warmth is what the world gets, a show of confidence, protecting a private life that is all feeling, family, and a fear of being left out."
+      },
+      virgo: {
+        name: "The Caretaker",
+        line: "Thanks are what you want badly and never ask for, serving where you love with a modest exactness that hides how deeply you feel."
+      },
+      libra: {
+        name: "The Gracious Shell",
+        line: "Offstage is where the moods are kept, deep, clinging, and longing for one home that never changes, while company gets charm and a readiness to agree."
+      },
+      scorpio: {
+        name: "The Deep Cove",
+        line: "Nobody reads your face, and that is deliberate, for behind the control lies a twofold tenderness, protective, possessive, and unable to forget."
+      },
+      sagittarius: {
+        name: "The Reluctant Tourist",
+        line: "By the second night away you ache for home, having set out gladly and jollily, since everything beneath the grin wants its own nest."
+      },
+      capricorn: {
+        name: "The Family Pillar",
+        line: "Duty is written on you, and tenderness is written under it twice, so you provide like a parent to everyone and privately long to be looked after."
+      },
+      aquarius: {
+        name: "The Far Shore",
+        line: "Aloof friendliness is the face you show, puzzling those who later discover how much you feel, how long you hold on, and how badly you need home."
+      },
+      pisces: {
+        name: "The Wishing Well",
+        line: "Softness has no bottom in you: a dreamy surface over a doubly tender core, so you soak up the room and need walls to recover."
+      }
+    }
   },
   leo: {
-    duo: { name: "The Candlelit Table", line: "Looking after people is your nature and being cherished for it is your need, so you give grandly, glow when thanked, and brood when taken for granted." },
-    rising: {
-      aries: { name: "The Team Parent", line: "Out front and outspoken, you fight for your own, and the softness behind the push is matched by a warm, showy wish to be their hero." },
-      taurus: { name: "The Country Kitchen", line: "Easygoing and rooted on the outside, you nurture by instinct, and somewhere under the calm a proud, playful self is waiting to be made a fuss of." },
-      gemini: { name: "The Family Entertainer", line: "Quips and questions get you in the door, real devotion keeps people close, and privately you want to be the one they cannot stop talking about." },
-      cancer: { name: "The Porch Light", line: "Reserve doubles at your surface and your center, yet the self you keep in private is sunny and proud, wanting applause from the few you let inside." },
-      leo: { name: "The Grand Welcome", line: "Radiance walks in first and radiance waits within, with a shy, careful nature between, so you give like royalty and hurt like a child when overlooked." },
-      virgo: { name: "The Party Planner", line: "Self-effacing and useful to meet, you organize everyone's happiness, feel it all, and secretly hope someone will stand up and toast you for it." },
-      libra: { name: "The Gracious Giver", line: "Elegance and tact do the greeting, loyalty does the loving, and a proud, affectionate inner self does the hoping, mostly that you are adored in return." },
-      scorpio: { name: "The Castle Keep", line: "Intensity guards the gate, tenderness lives behind it, and at the very center sits a warm pride that gives everything and expects loyalty in full." },
-      sagittarius: { name: "The Fun Relative", line: "Laughing, roaming and saying too much, you seem unattached, though you are devoted to your people and privately love being the generous star of the gathering." },
-      capricorn: { name: "The Household Name", line: "Dignity and control are what others meet, care is what moves you, and under it glows a longing to be honored for all you carry." },
-      aquarius: { name: "The Community Theater", line: "Friendly and impartial among people, you look after the whole group, while inside you want something less democratic: to be someone's favorite and told so." },
-      pisces: { name: "The Storybook", line: "Dreamy softness draws people in, steady devotion holds them, and privately you light up for attention, turning care into a kind of loving theater." },
+    duo: {
+      name: "The Candlelit Table",
+      line: "Looking after people is your nature and being cherished for it is your need, so you give grandly, glow when thanked, and brood when taken for granted."
     },
+    rising: {
+      aries: {
+        name: "The Team Parent",
+        line: "Out front and outspoken, you fight for your own, and the softness behind the push is matched by a warm, showy wish to be their hero."
+      },
+      taurus: {
+        name: "The Country Kitchen",
+        line: "Easygoing and rooted on the outside, you nurture by instinct, and somewhere under the calm a proud, playful self is waiting to be made a fuss of."
+      },
+      gemini: {
+        name: "The Family Entertainer",
+        line: "Quips and questions get you in the door, real devotion keeps people close, and privately you want to be the one they cannot stop talking about."
+      },
+      cancer: {
+        name: "The Porch Light",
+        line: "Reserve doubles at your surface and your center, yet the self you keep in private is sunny and proud, wanting applause from the few you let inside."
+      },
+      leo: {
+        name: "The Grand Welcome",
+        line: "Radiance walks in first and radiance waits within, with a shy, careful nature between, so you give like royalty and hurt like a child when overlooked."
+      },
+      virgo: {
+        name: "The Party Planner",
+        line: "Self-effacing and useful to meet, you organize everyone's happiness, feel it all, and secretly hope someone will stand up and toast you for it."
+      },
+      libra: {
+        name: "The Gracious Giver",
+        line: "Elegance and tact do the greeting, loyalty does the loving, and a proud, affectionate inner self does the hoping, mostly that you are adored in return."
+      },
+      scorpio: {
+        name: "The Castle Keep",
+        line: "Intensity guards the gate, tenderness lives behind it, and at the very center sits a warm pride that gives everything and expects loyalty in full."
+      },
+      sagittarius: {
+        name: "The Fun Relative",
+        line: "Laughing, roaming and saying too much, you seem unattached, though you are devoted to your people and privately love being the generous star of the gathering."
+      },
+      capricorn: {
+        name: "The Household Name",
+        line: "Dignity and control are what others meet, care is what moves you, and under it glows a longing to be honored for all you carry."
+      },
+      aquarius: {
+        name: "The Community Theater",
+        line: "Among people you are friendly and impartial, minding the whole group, while inside you want something less democratic: to be someone's favorite and told so."
+      },
+      pisces: {
+        name: "The Storybook",
+        line: "Dreamy softness draws people in, steady devotion holds them, and privately you light up for attention, turning care into a kind of loving theater."
+      }
+    }
   },
   virgo: {
-    duo: { name: "The Mending Basket", line: "Feeling deeply is your nature and fixing things is your comfort, so you show love through small exact services and lie awake listing what might go wrong." },
-    rising: {
-      aries: { name: "The Brisk Caregiver", line: "Direct and quick at first contact, you are softer than you sound, and you settle your worries by getting up early to do something useful for someone." },
-      taurus: { name: "The Linen Closet", line: "Unhurried, sturdy and reassuring to be near, you tend people faithfully, while a private fussiness keeps checking that everything is clean, counted and correct." },
-      gemini: { name: "The Helpful Hint", line: "Chat is how you approach, care is why you stay, and beneath it a nervous, tidy mind keeps offering advice, because helping is how you say love." },
-      cancer: { name: "The Night Shift", line: "Protective at the edge and protective at the center, you soothe your private anxieties with routine, sorting, mending and checking on everyone before bed." },
-      leo: { name: "The Devoted Perfectionist", line: "Warmth and confidence fill your public manner, tenderness fills your home, and a humble, critical inner voice keeps wondering whether you did enough." },
-      virgo: { name: "The Careful Mender", line: "Reserved and precise on first meeting, and privately the same, you carry a great deal of feeling in the middle, which comes out as practical, tireless help." },
-      libra: { name: "The Thoughtful Gesture", line: "Courtesy and poise smooth your entrance, sympathy guides you, and privately you fret over details, wanting every kindness to be done exactly right." },
-      scorpio: { name: "The Discreet Physician", line: "A closed, searching manner hides a tender nature and an anxious, exacting one, so you notice what is wrong with people and ache to repair it." },
-      sagittarius: { name: "The Care Package", line: "Breezy and broad-minded to all appearances, you fuss over your people like a parent, and privately you need lists, order and a job done properly." },
-      capricorn: { name: "The Family Doctor", line: "Authority and reserve define your bearing, devotion your motive, and a careful, self-critical streak your daily mood, so you carry responsibility without complaint or rest." },
-      aquarius: { name: "The Volunteer Coordinator", line: "Standing a little apart, friendly to all, you care more than your cool manner admits, and you express it by fixing, organizing and worrying on everyone's behalf." },
-      pisces: { name: "The Bedside Vigil", line: "Hazy tenderness is what shows, real tenderness is what you are, and a practical, anxious inner helper is what turns all that feeling into something useful." },
+    duo: {
+      name: "The Mending Basket",
+      line: "Feeling deeply is your nature and fixing things is your comfort, so you show love through small exact services and lie awake listing what might go wrong."
     },
+    rising: {
+      aries: {
+        name: "The Brisk Caregiver",
+        line: "Direct and quick at first contact, you are softer than you sound, and you settle your worries by getting up early to do something useful for someone."
+      },
+      taurus: {
+        name: "The Jam Maker",
+        line: "Clean, counted and correct is how a private fussiness wants things, while outwardly you are sturdy and reassuring, tending people faithfully at your own unhurried pace."
+      },
+      gemini: {
+        name: "The Helpful Hint",
+        line: "Chat is how you approach, care is why you stay, and beneath it a nervous, tidy mind keeps offering advice, because helping is how you say love."
+      },
+      cancer: {
+        name: "The Night Shift",
+        line: "Protective at the edge and protective at the center, you soothe your private anxieties with routine, sorting, mending and checking on everyone before bed."
+      },
+      leo: {
+        name: "The Devoted Perfectionist",
+        line: "Warmth and confidence fill your public manner, tenderness fills your home, and a humble, critical inner voice keeps wondering whether you did enough."
+      },
+      virgo: {
+        name: "The Careful Mender",
+        line: "Reserved and precise on first meeting, and privately the same, you carry a great deal of feeling in the middle, which comes out as practical, tireless help."
+      },
+      libra: {
+        name: "The Thoughtful Gesture",
+        line: "Courtesy and poise smooth your entrance, sympathy guides you, and privately you fret over details, wanting every kindness to be done exactly right."
+      },
+      scorpio: {
+        name: "The Discreet Physician",
+        line: "A closed, searching manner hides a tender nature and an anxious, exacting one, so you notice what is wrong with people and ache to repair it."
+      },
+      sagittarius: {
+        name: "The Care Package",
+        line: "Breezy and broad-minded to all appearances, you fuss over your people like a parent, and privately you need lists, order and a job done properly."
+      },
+      capricorn: {
+        name: "The Family Doctor",
+        line: "Authority and reserve define your bearing, devotion your motive, and a careful, self-critical streak your daily mood, so you carry responsibility without complaint or rest."
+      },
+      aquarius: {
+        name: "The Volunteer Coordinator",
+        line: "Standing a little apart, friendly to all, you care more than your cool manner admits, and you express it by fixing, organizing and worrying on everyone's behalf."
+      },
+      pisces: {
+        name: "The Home Remedy",
+        line: "Hazy tenderness is what shows, real tenderness is what you are, and a practical, anxious inner helper is what turns all that feeling into something useful."
+      }
+    }
   },
   libra: {
-    duo: { name: "The Kind Compromise", line: "Belonging is what you want and harmony is what you need, so you keep everyone close and content, and swallow your own complaints until they turn to moods." },
-    rising: {
-      aries: { name: "The Brisk Peacemaker", line: "Pushy for a moment at the start, you quickly show a caring nature and a private dread of discord, which has you apologizing before the argument is finished." },
-      taurus: { name: "The Garden Gate", line: "Calm, pleasant and slow to move, you make people comfortable simply by being there, and your private wish is for beauty, company and no raised voices." },
-      gemini: { name: "The Easy Rapport", line: "Lively talk carries you into any group, tenderness keeps you loyal to a few, and a hunger for agreement makes you tell each side what it hopes to hear." },
-      cancer: { name: "The Soft Truce", line: "Doubly cautious and soft at the surface and core, you want a peaceful home above all, and you will bend a long way to keep one." },
-      leo: { name: "The Family Portrait", line: "Shining and gracious in public, you want your household to look as happy as it is, and privately you cannot rest while anyone is cross with you." },
-      virgo: { name: "The Place Setting", line: "Careful and unassuming to meet, you look after people in detail, and what you crave underneath is fairness, good manners and somebody to share the evening with." },
-      libra: { name: "The Household Diplomat", line: "Charm in your manner and charm in your needs surround a clinging, loyal nature, so you please people beautifully and feel lost without a partner." },
-      scorpio: { name: "The Silk Lining", line: "Reserve and scrutiny are what strangers get, though the person within is tender, and the one deeper still is courteous, pleasing and happiest in a pair." },
-      sagittarius: { name: "The Goodwill Tour", line: "Big, cheerful and candid at first sight, you turn out to be a homebody with delicate feelings, who needs everyone to get along and stay friends." },
-      capricorn: { name: "The Family Mediator", line: "Formal and capable in bearing, you take charge of everyone's welfare, and privately you want balance, a gracious partner, and an end to all the bickering." },
-      aquarius: { name: "The Even Keel", line: "Distant kindness is your public style, close devotion your private one, and beneath both sits a wish for agreement so strong you rarely say what you want." },
-      pisces: { name: "The Soft Duet", line: "Yielding and sympathetic to look at, and yielding inside, you love tenderly, avoid every quarrel, and lean on one steady person to help you decide anything." },
+    duo: {
+      name: "The Kind Compromise",
+      line: "Belonging is what you want and harmony is what you need, so you keep everyone close and content, and swallow your own complaints until they turn to moods."
     },
+    rising: {
+      aries: {
+        name: "The Brisk Peacemaker",
+        line: "Pushy for a moment at the start, you quickly show a caring nature and a private dread of discord, which has you apologizing before the argument is finished."
+      },
+      taurus: {
+        name: "The Garden Gate",
+        line: "Calm, pleasant and slow to move, you make people comfortable simply by being there, and your private wish is for beauty, company and no raised voices."
+      },
+      gemini: {
+        name: "The Easy Rapport",
+        line: "Lively talk carries you into any group, tenderness keeps you loyal to a few, and a hunger for agreement makes you tell each side what it hopes to hear."
+      },
+      cancer: {
+        name: "The Soft Truce",
+        line: "Doubly cautious and soft at the surface and core, you want a peaceful home above all, and you will bend a long way to keep one."
+      },
+      leo: {
+        name: "The Family Portrait",
+        line: "Shining and gracious in public, you want your household to look as happy as it is, and privately you cannot rest while anyone is cross with you."
+      },
+      virgo: {
+        name: "The Place Setting",
+        line: "Somebody to share the evening with is what you crave, along with fairness and good manners, and meanwhile you look after people in careful, unassuming detail."
+      },
+      libra: {
+        name: "The Household Diplomat",
+        line: "Charm in your manner and charm in your needs surround a clinging, loyal nature, so you please people beautifully and feel lost without a partner."
+      },
+      scorpio: {
+        name: "The Silk Lining",
+        line: "Reserve and scrutiny are what strangers get, though the person within is tender, and the one deeper still is courteous, pleasing and happiest in a pair."
+      },
+      sagittarius: {
+        name: "The Goodwill Tour",
+        line: "Under the big, cheerful candor is a homebody with delicate feelings, who needs everyone to get along and to stay friends when the visit is over."
+      },
+      capricorn: {
+        name: "The Family Mediator",
+        line: "An end to the bickering is your private wish, plus balance and a gracious partner, which is why you take formal charge of everyone's welfare."
+      },
+      aquarius: {
+        name: "The Even Keel",
+        line: "Distant kindness is your public style, close devotion your private one, and beneath both sits a wish for agreement so strong you rarely say what you want."
+      },
+      pisces: {
+        name: "The Soft Duet",
+        line: "Yielding and sympathetic to look at, and yielding inside, you love tenderly, avoid every quarrel, and lean on one steady person to help you decide anything."
+      }
+    }
   },
   scorpio: {
-    duo: { name: "The Deep Water", line: "Care is what you offer and total trust is what you need, so you feel everything at depth, guard it closely, and never forget who wounded you." },
-    rising: {
-      aries: { name: "The Sudden Tide", line: "Sharp and quick on the surface, you are softer and far deeper beneath, protective of your own and capable of a cold, lasting anger when betrayed." },
-      taurus: { name: "The Deep Cellar", line: "Peaceful and immovable to all appearances, you carry currents nobody sees, a tender nature and a passionate, possessive one that binds for life." },
-      gemini: { name: "The Light Touch", line: "Easy chatter is your camouflage, and a good one, since behind it you are all feeling, tender on one level and fiercely private on the next." },
-      cancer: { name: "The Tide Keeper", line: "Shell upon shell protects you, the cautious manner, the soft core, and deeper still an intensity that loves completely and cannot bear to be left." },
-      leo: { name: "The Devoted Sentinel", line: "Warm command is your public face, tender care your motive, and privately you feel with such force that loyalty, to you, means all or nothing." },
-      virgo: { name: "The Night Pharmacist", line: "Composed and self-effacing in manner, you notice everything, feel it keenly, and keep the strongest of your emotions behind a calm that seldom slips." },
-      libra: { name: "The Pearl Diver", line: "Pleasant and accommodating in company, you seem easy, yet you love with a hidden ferocity, and you read people's motives far better than you let on." },
-      scorpio: { name: "The Ocean Floor", line: "Water all the way down makes you watchful, private and intensely bonded, a person who senses what is unsaid and trusts only what has been tested." },
-      sagittarius: { name: "The Sea Captain", line: "Cheerful bluntness is your cover story, for beneath it you are sentimental and deeper still consuming, needing bonds that go all the way or not at all." },
-      capricorn: { name: "The Family Fortress", line: "Stern self-command is what the world meets, protectiveness is what moves you, and a guarded, passionate inner life is what you have shown to almost nobody." },
-      aquarius: { name: "The Submarine", line: "Coolness and distance at the surface give no hint of the tenderness beneath, or of the fierce attachment beneath that, which you find hard to admit." },
-      pisces: { name: "The Midnight Swimmer", line: "Soft, dreamy and open to every impression, you are water three ways, compassionate at the surface and powerfully, secretly possessive where it counts." },
+    duo: {
+      name: "The Deep Water",
+      line: "Care is what you offer and total trust is what you need, so you feel everything at depth, guard it closely, and never forget who wounded you."
     },
+    rising: {
+      aries: {
+        name: "The Sudden Tide",
+        line: "Sharp and quick on the surface, you are softer and far deeper beneath, protective of your own and capable of a cold, lasting anger when betrayed."
+      },
+      taurus: {
+        name: "The Deep Cellar",
+        line: "Currents nobody sees run under your peaceful, immovable calm, a tender nature and a passionate, possessive one that binds itself to people for life."
+      },
+      gemini: {
+        name: "The Light Touch",
+        line: "Easy chatter is your camouflage, and a good one, since behind it you are all feeling, tender on one level and fiercely private on the next."
+      },
+      cancer: {
+        name: "The Tide Keeper",
+        line: "Shell upon shell protects you, the cautious manner, the soft core, and deeper still an intensity that loves completely and cannot bear to be left."
+      },
+      leo: {
+        name: "The Devoted Sentinel",
+        line: "Warm command is your public face, tender care your motive, and privately you feel with such force that loyalty, to you, means all or nothing."
+      },
+      virgo: {
+        name: "The Night Pharmacist",
+        line: "Composed and self-effacing in manner, you notice everything, feel it keenly, and keep the strongest of your emotions behind a calm that seldom slips."
+      },
+      libra: {
+        name: "The Pearl Diver",
+        line: "People's motives are plainer to you than you let on, for behind the pleasant, accommodating ease you love with a hidden ferocity."
+      },
+      scorpio: {
+        name: "The Ocean Floor",
+        line: "Water all the way down makes you watchful, private and intensely bonded, a person who senses what is unsaid and trusts only what has been tested."
+      },
+      sagittarius: {
+        name: "The Sea Captain",
+        line: "Cheerful bluntness is your cover story, for beneath it you are sentimental and deeper still consuming, needing bonds that go all the way or not at all."
+      },
+      capricorn: {
+        name: "The Family Fortress",
+        line: "Stern self-command is what the world meets, protectiveness is what moves you, and a guarded, passionate inner life is what you have shown to almost nobody."
+      },
+      aquarius: {
+        name: "The Submarine",
+        line: "Coolness and distance at the surface give no hint of the tenderness beneath, or of the fierce attachment beneath that, which you find hard to admit."
+      },
+      pisces: {
+        name: "The Midnight Swimmer",
+        line: "Where it counts you are powerfully, secretly possessive, a fact well hidden by the soft, dreamy surface that takes in every impression with compassion."
+      }
+    }
   },
   sagittarius: {
-    duo: { name: "The Homebody Abroad", line: "Roots are what you want and open road is what you need, so you build a nest lovingly and then get itchy inside it, cheerful and half-packed." },
-    rising: {
-      aries: { name: "The Family Road Trip", line: "Charging out the door is your style, coming home is your nature, and privately you are happiest somewhere between, with the windows down and no schedule." },
-      taurus: { name: "The Country Inn", line: "Settled and unhurried to the eye, you tend your own patch devotedly, while a buoyant, footloose inner self keeps daydreaming about leaving it for a season." },
-      gemini: { name: "The Travel Diary", line: "Chatty curiosity is the surface, attachment is the substance, and below it lives an optimist who needs big horizons and says exactly what it thinks." },
-      cancer: { name: "The Houseboat", line: "Shell on the outside and shell at the core cannot hold the cheerful wanderer beneath, who needs fresh air, straight talk and something to believe in." },
-      leo: { name: "The Jubilee", line: "Splendid and warm in company, you gather your people close, and what keeps you buoyant underneath is faith, laughter and the promise of somewhere new." },
-      virgo: { name: "The Careful Pilgrim", line: "Diffident and practical on first meeting, you look after details and people alike, though privately you long for wide spaces and a bigger meaning than chores." },
-      libra: { name: "The Hospitable Wanderer", line: "Sweet manners make the introduction, loyalty makes the commitment, and a restless private optimism keeps asking whether there might be more out there to see." },
-      scorpio: { name: "The Deep-Sea Sailor", line: "Guarded and searching in manner, you protect a soft nature, and beneath it, surprisingly, sits a jovial truth-teller who needs freedom more than secrecy." },
-      sagittarius: { name: "The Camper Van", line: "Open, breezy and frank on the surface and in your feelings, you still organize your whole life around a home and people to return to." },
-      capricorn: { name: "The Base Camp", line: "Sober responsibility is what shows, tenderness is what drives it, and an adventurous inner self keeps planning the trip you will take once everyone is settled." },
-      aquarius: { name: "The World Citizen", line: "Cool and broad-minded among people, you mother your friends without fuss, and privately you need to roam, learn and stay answerable to nobody." },
-      pisces: { name: "The Drifting Lantern", line: "Tender vagueness is your first impression, tender loyalty your nature, and underneath runs a hopeful, wandering streak that trusts life to turn out well somewhere else." },
+    duo: {
+      name: "The Homebody Abroad",
+      line: "Roots are what you want and open road is what you need, so you build a nest lovingly and then get itchy inside it, cheerful and half-packed."
     },
+    rising: {
+      aries: {
+        name: "The Family Road Trip",
+        line: "Charging out the door is your style, coming home is your nature, and privately you are happiest somewhere between, with the windows down and no schedule."
+      },
+      taurus: {
+        name: "The Country Inn",
+        line: "Settled and unhurried to the eye, you tend your own patch devotedly, while a buoyant, footloose inner self keeps daydreaming about leaving it for a season."
+      },
+      gemini: {
+        name: "The Travel Diary",
+        line: "Chatty curiosity is the surface, attachment is the substance, and below it lives an optimist who needs big horizons and says exactly what it thinks."
+      },
+      cancer: {
+        name: "The Houseboat",
+        line: "Shell on the outside and shell at the core cannot hold the cheerful wanderer beneath, who needs fresh air, straight talk and something to believe in."
+      },
+      leo: {
+        name: "The Jubilee",
+        line: "Splendid and warm in company, you gather your people close, and what keeps you buoyant underneath is faith, laughter and the promise of somewhere new."
+      },
+      virgo: {
+        name: "The Careful Pilgrim",
+        line: "Wide spaces and a meaning bigger than chores are what you privately long for, while outwardly you look after details and people in a practical, diffident way."
+      },
+      libra: {
+        name: "The Hospitable Wanderer",
+        line: "Sweet manners make the introduction, loyalty makes the commitment, and a restless private optimism keeps asking whether there might be more out there to see."
+      },
+      scorpio: {
+        name: "The Deep-Sea Sailor",
+        line: "Surprisingly, a jovial truth-teller sits beneath the soft nature you protect with that guarded, searching manner, and it needs freedom more than secrecy."
+      },
+      sagittarius: {
+        name: "The Camper Van",
+        line: "However open, breezy and frank you are, in manner and in feeling, your whole life is still organized around a home and people to return to."
+      },
+      capricorn: {
+        name: "The Base Camp",
+        line: "Sober responsibility is what shows, tenderness is what drives it, and an adventurous inner self keeps planning the trip you will take once everyone is settled."
+      },
+      aquarius: {
+        name: "The World Citizen",
+        line: "Your friends get mothered without fuss, in a cool, broad-minded way, and privately you need to roam, learn and stay answerable to nobody."
+      },
+      pisces: {
+        name: "The Drifting Lantern",
+        line: "Tender vagueness is your first impression, tender loyalty your nature, and underneath runs a hopeful, wandering streak that trusts life to turn out well somewhere else."
+      }
+    }
   },
   capricorn: {
-    duo: { name: "The Working Parent", line: "Tending others is your instinct and holding yourself together is your habit, so you carry the household, feel everything, and show almost none of it." },
-    rising: {
-      aries: { name: "The First Responder", line: "Quick to act and blunt about it, you hide a caring nature, and under that a stern self-reliance that believes feelings should wait until the work is done." },
-      taurus: { name: "The Slate Roof", line: "Dependable from every angle, slow, kind and enduring, you provide shelter for everyone and find it nearly impossible to say that you are tired." },
-      gemini: { name: "The Light Remark", line: "Wit keeps things easy at the surface, devotion keeps you loyal beneath, and deeper still is a serious, guarded self that seldom asks for comfort." },
-      cancer: { name: "The Eldest Child", line: "Softness shows twice, in your manner and your nature, yet your private habit is control, so you mother everyone and let no one mother you." },
-      leo: { name: "The Standard Bearer", line: "Generous command is your public style, tenderness your motive, and privately you are stricter than anyone sees, earning every bit of the regard you receive." },
-      virgo: { name: "The Night Auditor", line: "Modest and hardworking in manner, you take care of people in practical ways, while your feelings stay disciplined, useful, and a little lonely." },
-      libra: { name: "The Family Lawyer", line: "Courteous and agreeable at first meeting, you keep the peace, tend your own, and inwardly hold yourself to a sober standard of duty and results." },
-      scorpio: { name: "The Sea Wall", line: "Very little gets past your guarded face, less gets past your soft center, and the innermost you is tougher still, controlled, ambitious, and slow to trust." },
-      sagittarius: { name: "The Cheerful Stoic", line: "Hearty laughter and loose talk suggest a carefree person, which hides both the tender worrier and, deeper down, the strict realist who never stops planning." },
-      capricorn: { name: "The Family Backbone", line: "Grave and capable on the surface and in your feelings, you hold a soft, protective nature between, giving care as duty and duty as care." },
-      aquarius: { name: "The Civic Parent", line: "Detached and principled in public, you care for people deeply, and privately you run on discipline, feeling safest when you owe nothing and are owed nothing." },
-      pisces: { name: "The Kind Authority", line: "Mild and impressionable to look at, you love protectively, and you surprise people with an inner sternness that keeps your own feelings firmly in line." },
+    duo: {
+      name: "The Working Parent",
+      line: "Tending others is your instinct and holding yourself together is your habit, so you carry the household, feel everything, and show almost none of it."
     },
+    rising: {
+      aries: {
+        name: "The First Responder",
+        line: "Quick to act and blunt about it, you hide a caring nature, and under that a stern self-reliance that believes feelings should wait until the work is done."
+      },
+      taurus: {
+        name: "The Slate Roof",
+        line: "Dependable from every angle, slow, kind and enduring, you provide shelter for everyone and find it nearly impossible to say that you are tired."
+      },
+      gemini: {
+        name: "The Light Remark",
+        line: "Wit keeps things easy at the surface, devotion keeps you loyal beneath, and deeper still is a serious, guarded self that seldom asks for comfort."
+      },
+      cancer: {
+        name: "The Eldest Child",
+        line: "Softness shows twice, in your manner and your nature, yet your private habit is control, so you mother everyone and let no one mother you."
+      },
+      leo: {
+        name: "The Standard Bearer",
+        line: "Generous command is your public style, tenderness your motive, and privately you are stricter than anyone sees, earning every bit of the regard you receive."
+      },
+      virgo: {
+        name: "The Night Auditor",
+        line: "Modest and hardworking in manner, you take care of people in practical ways, while your feelings stay disciplined, useful, and a little lonely."
+      },
+      libra: {
+        name: "The Family Lawyer",
+        line: "Keeping the peace and tending your own, courteously, is the visible part, and inwardly you hold yourself to a sober standard of duty and results."
+      },
+      scorpio: {
+        name: "The Sea Wall",
+        line: "Very little gets past your guarded face, less gets past your soft center, and the innermost you is tougher still, controlled, ambitious, and slow to trust."
+      },
+      sagittarius: {
+        name: "The Cheerful Stoic",
+        line: "Hearty laughter and loose talk suggest a carefree person, which hides both the tender worrier and, deeper down, the strict realist who never stops planning."
+      },
+      capricorn: {
+        name: "The Family Backbone",
+        line: "Grave and capable on the surface and in your feelings, you hold a soft, protective nature between, giving care as duty and duty as care."
+      },
+      aquarius: {
+        name: "The Civic Parent",
+        line: "Owing nothing and being owed nothing is when you feel safest, a private discipline behind the detached, principled way you care for people."
+      },
+      pisces: {
+        name: "The Kind Authority",
+        line: "An inner sternness keeps your own feelings firmly in line, which surprises people who met the mild, impressionable manner and the protective way you love."
+      }
+    }
   },
   aquarius: {
-    duo: { name: "The Lighthouse Radio", line: "Holding people close is your nature and needing space is your secret, so you nurture warmly, then step back, puzzling those who thought they had you." },
-    rising: {
-      aries: { name: "The Independent Guardian", line: "Brash on the surface and tender beneath it, you defend your own without hesitation, though the deepest part of you stands apart, watching, and needs to breathe." },
-      taurus: { name: "The Village Green", line: "Steady and kindly in manner, you look like the center of the household, and are, apart from a private coolness that needs friends, ideas and distance." },
-      gemini: { name: "The Friendly Signal", line: "Quick talk and curiosity lead, loyalty follows, and underneath is a detached observer who handles strong feeling by analyzing it from across the room." },
-      cancer: { name: "The Private Island", line: "Twofold softness and caution wrap a surprisingly cool center, so you feel everything, cling to your people, and still need to be left alone." },
-      leo: { name: "The Host Family", line: "Bright warmth fills the doorway and real care stands behind it, yet your inner life is airy and independent, more friend than parent, and hard to hold." },
-      virgo: { name: "The Free Clinic", line: "Unshowy and exact to meet, you serve the people you love, and privately you care about humanity in general, which is easier than being needed up close." },
-      libra: { name: "The Open Invitation", line: "Amiable and fair in company, you attach deeply to a few, while your private self stays breezy, sociable and wary of anything that feels like a cage." },
-      scorpio: { name: "The Cool Depths", line: "A fixed, searching stare protects a soft, loyal nature, and deeper still you are detached, rational, and determined never to be owned by a feeling." },
-      sagittarius: { name: "The Extended Family", line: "Friendly to everyone and off on some adventure, you seem free as air, though you are devoted to home and privately allergic to being told what to feel." },
-      capricorn: { name: "The Founding Parent", line: "Self-controlled and correct in public, you take care of your people faithfully, and within you is an independent thinker who would rewrite the family rules." },
-      aquarius: { name: "The Kind Outsider", line: "Coolness outside and coolness within surround a warm, clinging core, so you stand apart from the crowd while caring enormously about a chosen few." },
-      pisces: { name: "The Distant Lullaby", line: "Hazy sympathy is your manner, deep attachment your nature, and privately you step back from both, needing space to think before the feelings take you over." },
+    duo: {
+      name: "The Lighthouse Radio",
+      line: "Holding people close is your nature and needing space is your secret, so you nurture warmly, then step back, puzzling those who thought they had you."
     },
+    rising: {
+      aries: {
+        name: "The Independent Guardian",
+        line: "Brash on the surface and tender beneath it, you defend your own without hesitation, though the deepest part of you stands apart, watching, and needs to breathe."
+      },
+      taurus: {
+        name: "The Village Green",
+        line: "The center of the household is what you appear to be, steady and kindly, and are, apart from a private coolness that needs friends, ideas and distance."
+      },
+      gemini: {
+        name: "The Friendly Signal",
+        line: "Quick talk and curiosity lead, loyalty follows, and underneath is a detached observer who handles strong feeling by analyzing it from across the room."
+      },
+      cancer: {
+        name: "The Private Island",
+        line: "Twofold softness and caution wrap a surprisingly cool center, so you feel everything, cling to your people, and still need to be left alone."
+      },
+      leo: {
+        name: "The Host Family",
+        line: "Bright warmth fills the doorway and real care stands behind it, yet your inner life is airy and independent, more friend than parent, and hard to hold."
+      },
+      virgo: {
+        name: "The Free Clinic",
+        line: "Unshowy and exact to meet, you serve the people you love, and privately you care about humanity in general, which is easier than being needed up close."
+      },
+      libra: {
+        name: "The Open Invitation",
+        line: "Anything that feels like a cage makes your breezy, sociable private self wary, though you are amiable and fair with all and attached deeply to a few."
+      },
+      scorpio: {
+        name: "The Cool Depths",
+        line: "A fixed, searching stare protects a soft, loyal nature, and deeper still you are detached, rational, and determined never to be owned by a feeling."
+      },
+      sagittarius: {
+        name: "The Extended Family",
+        line: "Friendly to everyone and off on some adventure, you seem free as air, though you are devoted to home and privately allergic to being told what to feel."
+      },
+      capricorn: {
+        name: "The Founding Parent",
+        line: "Rewriting the family rules would suit the independent thinker within you, though in public you are self-controlled, correct, and faithful in caring for your people."
+      },
+      aquarius: {
+        name: "The Kind Outsider",
+        line: "Coolness outside and coolness within surround a warm, clinging core, so you stand apart from the crowd while caring enormously about a chosen few."
+      },
+      pisces: {
+        name: "The Distant Lullaby",
+        line: "Hazy sympathy is your manner, deep attachment your nature, and privately you step back from both, needing space to think before the feelings take you over."
+      }
+    }
   },
   pisces: {
-    duo: { name: "The Tidewater", line: "Protecting people is your purpose and merging with them is your pull, so you feel what they feel, give without counting, and need the door closed afterward." },
-    rising: {
-      aries: { name: "The Quick Rescue", line: "Abrupt and plucky on first contact, you are bluffing, since two layers down you are all sympathy, unable to pass anyone who is hurting." },
-      taurus: { name: "The Mill Pond", line: "Stable and soothing to be near, you care in a steady way, and your private life is softer still, a place of music, daydreams and nameless sorrows." },
-      gemini: { name: "The Sympathy Card", line: "Light conversation hides how much you take in, for under the chatter you are tender, and under the tenderness you have almost no skin at all." },
-      cancer: { name: "The Sea Glass", line: "Shy at the edge, soft in the middle and boundless underneath, you absorb every mood nearby and need a hiding place the way others need air." },
-      leo: { name: "The Open Arms", line: "Confident warmth is what people see, careful love is what you give, and privately you are a dreamer who forgives too much and trusts too soon." },
-      virgo: { name: "The Careful Comforter", line: "Neat and reticent in bearing, you help in exact, practical ways, while inside the feelings pour through you unfiltered and you long for a little rest." },
-      libra: { name: "The Lace Curtain", line: "Graceful and pleasing in manner, you love protectively, and beneath that you are softer than is safe, soaking up atmosphere and avoiding every harsh word." },
-      scorpio: { name: "The Underwater Cave", line: "Controlled and unreadable to strangers, you are feeling all the way through, protective in the middle and so permeable at the core that you sense what nobody says." },
-      sagittarius: { name: "The Soft Optimist", line: "Jovial and outgoing at first sight, you fool people nicely, since underneath you are tender, and underneath that a daydreamer who needs solitude and something sacred." },
-      capricorn: { name: "The Shelter", line: "Stern and composed in public, you look after everyone as a duty, and you keep hidden a mild inner life that weeps easily and believes in mercy." },
-      aquarius: { name: "The Stray Collector", line: "Cool, friendly and a bit abstract with people, you are nothing of the kind inside, where sympathy runs without limit and every stray finds a home." },
-      pisces: { name: "The Estuary", line: "Water three ways leaves you with no hard edges: dreamy to meet, devoted to know, and so open to other people's feelings that you must ration company." },
+    duo: {
+      name: "The Tidewater",
+      line: "Protecting people is your purpose and merging with them is your pull, so you feel what they feel, give without counting, and need the door closed afterward."
     },
-  },
+    rising: {
+      aries: {
+        name: "The Quick Rescue",
+        line: "Abrupt and plucky on first contact, you are bluffing, since two layers down you are all sympathy, unable to pass anyone who is hurting."
+      },
+      taurus: {
+        name: "The Mill Pond",
+        line: "Music, daydreams and nameless sorrows fill your private life, which is softer even than the stable, soothing way you care for people."
+      },
+      gemini: {
+        name: "The Sympathy Card",
+        line: "Light conversation hides how much you take in, for under the chatter you are tender, and under the tenderness you have almost no skin at all."
+      },
+      cancer: {
+        name: "The Sea Glass",
+        line: "Shy at the edge, soft in the middle and boundless underneath, you absorb every mood nearby and need a hiding place the way others need air."
+      },
+      leo: {
+        name: "The Open Arms",
+        line: "Confident warmth is what people see, careful love is what you give, and privately you are a dreamer who forgives too much and trusts too soon."
+      },
+      virgo: {
+        name: "The Careful Comforter",
+        line: "Neat and reticent in bearing, you help in exact, practical ways, while inside the feelings pour through you unfiltered and you long for a little rest."
+      },
+      libra: {
+        name: "The Lace Curtain",
+        line: "Softer than is safe, beneath the graceful manner and the protective love, you soak up atmosphere and go a long way around to avoid a harsh word."
+      },
+      scorpio: {
+        name: "The Underwater Cave",
+        line: "What nobody says reaches you anyway, because behind the controlled, unreadable face you are feeling all the way through, protective and permeable at once."
+      },
+      sagittarius: {
+        name: "The Soft Optimist",
+        line: "People are nicely fooled by the jovial, outgoing first impression, since underneath you are tender, and underneath that a daydreamer who needs solitude and something sacred."
+      },
+      capricorn: {
+        name: "The Shelter",
+        line: "Mercy is what you believe in, privately, with a mild inner life that weeps easily, while in public you are stern, composed, and looking after everyone as a duty."
+      },
+      aquarius: {
+        name: "The Stray Collector",
+        line: "Cool, friendly and a bit abstract with people, you are nothing of the kind inside, where sympathy runs without limit and every stray finds a home."
+      },
+      pisces: {
+        name: "The Estuary",
+        line: "Water three ways leaves you with no hard edges: dreamy to meet, devoted to know, and so open to other people's feelings that you must ration company."
+      }
+    }
+  }
 };
