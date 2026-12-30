@@ -18,7 +18,7 @@ import {
 import { transitsAt, type Transit } from "@/lib/astro/deep";
 import { GLYPH_SHAPES, type GlyphName } from "@/lib/astro/glyph-shapes";
 import { partOfFortune } from "@/lib/astro/insight";
-import { haloSprite, planetSprite } from "./planets";
+import { haloSprite, planetSprite, planetsWaiting } from "./planets";
 
 export type BodyKey = Planet | "node" | "chiron" | "lilith" | "fortune";
 
@@ -173,6 +173,9 @@ export class SkyScene {
   private focal = 1;
   private px = 1;
   private grow = 1;
+  private warmed = false;
+  /** Some planets were drawn from a stand-in while their picture is still being painted: draw again soon. */
+  pending = false;
 
   /** Where the centre of the view sits down the canvas (0 top, 1 bottom). */
   readonly horizonLine: number;
@@ -270,6 +273,11 @@ export class SkyScene {
     this.px = matrix && matrix.a > 0 ? Math.hypot(matrix.a, matrix.b) : 1;
     // On a phone the whole sky is small, so the planets are drawn up to a third larger there: big enough to tell apart.
     this.grow = clamp(190 / (this.focal / Math.max(cam.dist, 0.05)), 1, 1.35);
+    if (!this.warmed) {
+      // Ask for every planet's picture now, so they are painted before the planets appear.
+      this.warmed = true;
+      for (const key of PLANETS) planetSprite(key, SIZE[key] * (this.focal / Math.max(cam.dist, 0.05)) * this.grow * this.px);
+    }
 
     this.background();
     this.starfield();
@@ -294,6 +302,7 @@ export class SkyScene {
     if (this.hasHorizon) this.ground(groundExtras);
     for (const item of items) if (!item.below) item.draw();
     this.earth();
+    this.pending = planetsWaiting();
     return hits;
   }
 

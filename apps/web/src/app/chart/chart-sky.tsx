@@ -261,6 +261,8 @@ export function ChartSky({ chart, selected, onSelect, born, marks, jump, caption
         w, h, cam, clock: s.clock, intro: s.intro, selected: s.selected, hover: s.hover,
         time: s.time, fast, labels: s.labels, inSign: true,
       });
+      // Planet pictures are painted in the background: until they are all in, draw again even when nothing moves.
+      if (scene.pending) s.dirty = true;
 
       if (s.time != null && now - s.chipAt > 240) {
         s.chipAt = now;
