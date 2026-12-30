@@ -16,7 +16,9 @@ import {
   furthest,
   handleFrom,
   htmlToAbout,
+  openingLines,
   progressOf,
+  readingMs,
   stepAfter,
   stepBefore,
   stepsFor,
@@ -140,4 +142,18 @@ test("the camera puts a shot inside the free part of the window", () => {
   assert.equal(tall.y + shot.cy * tall.z, 52 + 125);
   const none = cameraFor(shot, { x: 0, y: 0, w: 0, h: 0 });
   assert.ok(Number.isFinite(none.x) && Number.isFinite(none.z) && none.z > 0);
+});
+
+test("each opening line stays up long enough to read", () => {
+  for (const selfHosted of [false, true]) {
+    for (const text of openingLines({ selfHosted })) {
+      const words = text.split(/\s+/).length;
+      const ms = readingMs(text);
+      // Slower than 200 words a minute once the line has had a second to appear.
+      assert.ok((ms - 1000) / words >= 300, `${text}: ${ms}ms for ${words} words`);
+      assert.ok(ms <= 8000);
+    }
+  }
+  assert.equal(readingMs("Hi"), 3200);
+  assert.equal(readingMs("word ".repeat(80)), 8000);
 });

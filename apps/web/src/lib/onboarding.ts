@@ -301,6 +301,28 @@ export function validHandle(handle: string): boolean {
   return /^[a-zA-Z0-9_]{3,30}$/.test(handle);
 }
 
+// ---- The opening ----------------------------------------------------------
+
+/**
+ * How long a line of the opening stays up, from its length: time to notice
+ * it has appeared, then a comfortable reading pace. The first version showed
+ * its first line for under a second.
+ */
+export function readingMs(text: string): number {
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  return Math.min(8000, Math.max(3200, 1700 + 280 * words));
+}
+
+/** The lines the opening says before "It's yours", in order. */
+export function openingLines(opts: { selfHosted: boolean }): string[] {
+  return [
+    opts.selfHosted
+      ? "Somewhere on the internet, there\u2019s a quiet street."
+      : "Somewhere on the internet, there\u2019s a street with no ads on it.",
+    "People keep journals here, write each other letters, and leave the porch light on.",
+  ];
+}
+
 // ---- The camera -----------------------------------------------------------
 
 /** A framing of the street: the point to centre on and how much of it to fit. */

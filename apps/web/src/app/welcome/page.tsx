@@ -40,7 +40,9 @@ import {
   htmlToAbout,
   isSetupStep,
   MAX_INTERESTS,
+  openingLines,
   progressOf,
+  readingMs,
   SETUP_STEPS,
   stepAfter,
   stepBefore,
@@ -120,7 +122,10 @@ export default function WelcomePage() {
 
   const [loaded, setLoaded] = useState(false);
   const [step, setStep] = useState<SetupStep>("arrive");
+  // The opening: which line is showing, and where the camera is (sky, street, house).
+  const [line, setLine] = useState(0);
   const [arrival, setArrival] = useState(0);
+  const opening = useMemo(() => openingLines({ selfHosted: site.selfHosted }), [site.selfHosted]);
   const reachedRef = useRef<SetupStep | null>(null);
   const [still, setStill] = useState(false);
   const [error, setError] = useState("");
@@ -263,19 +268,26 @@ export default function WelcomePage() {
 
   // ---- The opening -------------------------------------------------------
 
+  // Each line stays up long enough to read (`readingMs`), then the next
+  // takes its place. The camera drifts down to the street under the first
+  // line and starts toward the house just before the last one.
   useEffect(() => {
     if (!loaded || step !== "arrive") return;
-    if (still) {
+    if (still || line >= opening.length) {
+      setLine(opening.length);
       setArrival(2);
       return;
     }
-    const a = setTimeout(() => setArrival((n) => Math.max(n, 1)), 900);
-    const b = setTimeout(() => setArrival(2), 5200);
-    return () => {
-      clearTimeout(a);
-      clearTimeout(b);
-    };
-  }, [loaded, step, still]);
+    const stay = readingMs(opening[line]);
+    const timers = [setTimeout(() => setLine(line + 1), stay)];
+    if (line === 0) {
+      timers.push(setTimeout(() => setArrival((n) => Math.max(n, 1)), 900));
+    } else {
+      setArrival((n) => Math.max(n, 1));
+    }
+    if (line === opening.length - 1) timers.push(setTimeout(() => setArrival(2), Math.max(0, stay - 1500)));
+    return () => timers.forEach(clearTimeout);
+  }, [loaded, step, still, line, opening]);
 
   // ---- Where the scene is free of the card -------------------------------
 
@@ -722,16 +734,13 @@ export default function WelcomePage() {
       {!loaded && <p className={styles.loading}>Finding your street…</p>}
 
       {loaded && step === "arrive" && (
-        <div className={styles.arrival} onClick={() => setArrival(2)}>
-          <p key={arrival} className={styles.arrivalLine}>
-            {arrival === 0
-              ? (site.selfHosted ? "Somewhere on the internet, there’s a quiet street." : "Somewhere on the internet, there’s a street with no ads on it.")
-              : arrival === 1
-                ? "People keep journals here, write each other letters, and leave the porch light on."
-                : <>One house is still dark. <em>It&rsquo;s yours.</em></>}
+        // A tap anywhere moves to the next line; Skip goes straight to the end.
+        <div className={styles.arrival} onClick={() => setLine((n) => Math.min(opening.length, n + 1))}>
+          <p key={line} className={styles.arrivalLine} aria-live="polite">
+            {line < opening.length ? opening[line] : <>One house is still dark. <em>It&rsquo;s yours.</em></>}
           </p>
           <div className={styles.arrivalActions}>
-            {arrival === 2 ? (
+            {line >= opening.length ? (
               <>
                 <button type="button" className={styles.enter} onClick={(e) => { e.stopPropagation(); mark("name"); void patchMe({ settings: { onboarding_step: reachedRef.current } }); show("name"); }}>
                   Move in
@@ -739,7 +748,7 @@ export default function WelcomePage() {
                 <p className={styles.arrivalSub} style={{ margin: 0 }}>About two minutes. You can skip most of it.</p>
               </>
             ) : (
-              <button type="button" className={styles.skipIntro} onClick={(e) => { e.stopPropagation(); setArrival(2); }}>
+              <button type="button" className={styles.skipIntro} onClick={(e) => { e.stopPropagation(); setLine(opening.length); }}>
                 Skip
               </button>
             )}
