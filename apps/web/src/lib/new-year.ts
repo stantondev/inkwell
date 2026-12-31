@@ -24,6 +24,30 @@ export function newYearSeason(now: Date = new Date()): boolean {
   return m === 0 || (m === 11 && now.getUTCDate() >= 26);
 }
 
+/**
+ * The sealed letter that tells members the page is here
+ * (components/new-year-envelope.tsx). It is signed by a person and written for
+ * one year, so it stops by itself: next December needs a new letter, or none.
+ */
+export const ENVELOPE_YEAR = 2027;
+/** Kept in `settings.new_year_envelope` once someone has had it. */
+export const ENVELOPE_SETTING = "new_year_envelope";
+
+/** The What's new item with the same news, so the two never say it at once. */
+export const NEW_YEAR_NEWS_ID = "2026-12-31-new-year";
+
+export function envelopeDue(
+  user: { created_at?: string; self_hosted?: boolean; settings?: Record<string, unknown> },
+  now: Date = new Date(),
+): boolean {
+  const settings = user.settings ?? {};
+  if (user.self_hosted || !settings.onboarded || !newYearSeason(now) || yearFor(now) !== ENVELOPE_YEAR) return false;
+  if (settings[ENVELOPE_SETTING] === ENVELOPE_YEAR) return false;
+  // Someone who joined today has plenty in front of them already. It waits a day.
+  const joined = Date.parse(user.created_at ?? "");
+  return !(now.getTime() - joined < 24 * 60 * 60 * 1000);
+}
+
 /** What menus call it while it's on offer. */
 export const newYearLabel = (now: Date = new Date()) => `Your ${yearFor(now)} page`;
 

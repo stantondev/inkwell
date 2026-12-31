@@ -20,11 +20,16 @@ function readLocal(): string | null {
   }
 }
 
-export function markWhatsNewSeen() {
+/** Clears it in this browser only, for a caller that saves `whats_new_seen` along with something else. */
+export function clearWhatsNewHere() {
   try {
     localStorage.setItem(STORAGE_KEY, LATEST_WHATS_NEW_ID);
   } catch {}
   window.dispatchEvent(new Event(SEEN_EVENT));
+}
+
+export function markWhatsNewSeen() {
+  clearWhatsNewHere();
   fetch("/api/me", {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },

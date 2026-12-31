@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as A from "astronomy-engine";
 import {
-  EMPTY_DRAFT, PARTS, STEPS, YEAR_NUMBERS, asText, buildEntry, keptPrompt, moonNow, newYearSeason, parseDraft,
+  EMPTY_DRAFT, ENVELOPE_SETTING, ENVELOPE_YEAR, PARTS, STEPS, YEAR_NUMBERS, asText, buildEntry, envelopeDue, keptPrompt, moonNow, newYearSeason, parseDraft,
   sharedParts, sharedPrompt, sharedTitle, written, yearFor, yourYear, type YearDraft,
 } from "./new-year";
 import { openPrompt } from "./writing-prompts";
@@ -24,6 +24,20 @@ test("the page is for the next year from December 26, and menus offer it until t
   assert.equal(newYearSeason(new Date("2026-12-26T00:00:00Z")), true);
   assert.equal(newYearSeason(new Date("2027-01-31T23:00:00Z")), true);
   assert.equal(newYearSeason(new Date("2027-02-01T00:00:00Z")), false);
+});
+
+test("the sealed letter comes once, to members who have settled in, and not in another year", () => {
+  const nye = new Date("2026-12-31T20:00:00Z");
+  const member = { created_at: "2026-05-01T00:00:00Z", settings: { onboarded: true } as Record<string, unknown> };
+  assert.equal(envelopeDue(member, nye), true);
+  assert.equal(envelopeDue(member, new Date("2027-01-31T20:00:00Z")), true);
+  assert.equal(envelopeDue({ ...member, settings: { onboarded: true, [ENVELOPE_SETTING]: ENVELOPE_YEAR } }, nye), false);
+  assert.equal(envelopeDue(member, new Date("2027-02-01T00:00:00Z")), false);
+  assert.equal(envelopeDue(member, new Date("2027-12-31T20:00:00Z")), false, "next December is not this letter's");
+  assert.equal(envelopeDue({ ...member, settings: {} }, nye), false, "still setting up");
+  assert.equal(envelopeDue({ ...member, self_hosted: true }, nye), false);
+  assert.equal(envelopeDue({ ...member, created_at: "2026-12-31T09:00:00Z" }, nye), false, "joined today");
+  assert.equal(envelopeDue({ ...member, created_at: "2026-12-30T09:00:00Z" }, nye), true);
 });
 
 test("the entry holds only the parts asked for, safely escaped, and matches what the editor keeps", () => {

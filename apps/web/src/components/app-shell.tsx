@@ -17,6 +17,8 @@ import type { AppPlatform } from "@/lib/native-app";
 import { AppBridge } from "./app-bridge";
 import { CallingCards } from "./calling-cards";
 import type { NavStyle } from "@/lib/nav-style";
+import { NewYearEnvelope } from "./new-year-envelope";
+import { envelopeDue, newYearSeason } from "@/lib/new-year";
 
 /**
  * AppShell — layout wrapper that handles sidebar vs top nav routing.
@@ -95,6 +97,15 @@ export async function AppShell({
 
       {/* Pop-ups for notifications and letters that arrive while you're here */}
       {user && <NotificationToaster />}
+
+      {/* The New Year page's sealed letter: once, at a member's next visit */}
+      {user && newYearSeason() && (
+        <NewYearEnvelope
+          due={envelopeDue(user)}
+          name={user.display_name || user.username}
+          whatsNewSeen={(user.settings?.whats_new_seen as string | undefined) ?? null}
+        />
+      )}
 
       {/* Keyboard-aware CSS variables + pull-to-refresh on phones */}
       <MobileViewport signedIn={!!user} />

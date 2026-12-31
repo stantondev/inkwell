@@ -1,0 +1,261 @@
+/* The sealed letter that says the New Year page is here. Paper, so it looks
+   the same in light and dark. */
+
+.resting {
+  position: fixed;
+  right: 26px;
+  bottom: 26px;
+  z-index: 45;
+  width: 188px;
+  transform: rotate(-3deg);
+  animation: arrive 0.9s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+@keyframes arrive {
+  from { transform: translateY(260px) rotate(9deg); }
+  70% { transform: translateY(-7px) rotate(-4deg); }
+  to { transform: rotate(-3deg); }
+}
+
+.small {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 4px;
+  filter: drop-shadow(0 10px 16px rgba(8, 12, 30, 0.34)) drop-shadow(0 2px 3px rgba(8, 12, 30, 0.25));
+  transition: transform 0.25s ease;
+}
+.small:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+@media (hover: hover) {
+  .small:hover { transform: translateY(-5px) rotate(1.5deg); }
+}
+
+.away {
+  position: absolute;
+  top: -15px;
+  left: -15px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.away span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #1c2648;
+  color: #f6ecd6;
+  font-size: 16px;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgba(8, 12, 30, 0.35);
+}
+.away:focus-visible { outline: 2px solid var(--accent); border-radius: 50%; }
+
+@media (max-width: 1023px) {
+  .resting { width: 158px; right: 16px; bottom: calc(56px + env(safe-area-inset-bottom) + 18px); }
+  /* The Inkwell app draws its own tab bar, outside the page. */
+  :global(body[data-app]) .resting { bottom: 20px; }
+}
+:global(html[data-keyboard]) .resting { display: none; }
+
+.face { display: block; position: relative; container-type: inline-size; }
+.face svg { display: block; width: 100%; }
+.address {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 53%;
+  font-family: var(--ny-hand), "Segoe Script", "Bradley Hand", cursive;
+  /* Sized for a 290-wide envelope, whatever size it's drawn. */
+  font-size: calc(var(--size) * 100cqw / 290);
+  line-height: 1.3;
+  color: #1f2b5c;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transform: rotate(-2deg);
+}
+
+/* ── Opening it ───────────────────────────────────────────────────────── */
+
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: grid;
+  place-items: center;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+}
+/* The dark comes up behind the envelope, so the paper itself never goes see-through. */
+.layer::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(90% 70% at 50% 38%, rgba(30, 42, 92, 0.92), rgba(5, 9, 26, 0.96));
+  animation: dusk 0.7s ease both;
+}
+@keyframes dusk { from { opacity: 0; } }
+
+.envelope {
+  grid-area: 1 / 1;
+  position: relative;
+  width: min(400px, 80vw);
+  aspect-ratio: 290 / 200;
+  visibility: hidden;
+  filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.45));
+}
+.envelope[data-ready] {
+  visibility: visible;
+  animation: fly 0.8s cubic-bezier(0.45, 0.05, 0.2, 1) both;
+}
+@keyframes fly {
+  from { transform: translate(var(--fx), var(--fy)) scale(var(--fs)) rotate(-3deg); }
+  to { transform: none; }
+}
+/* It turns over on the way: one face to edge-on, then the other from there. */
+.front, .back { position: absolute; inset: 0; }
+.front { animation: turnAway 0.4s 0.16s ease-in both; }
+.back { animation: turnTo 0.4s 0.56s ease-out both; }
+@keyframes turnAway { to { transform: perspective(1200px) rotateY(90deg); visibility: hidden; } }
+@keyframes turnTo { from { transform: perspective(1200px) rotateY(-90deg); visibility: hidden; } }
+
+.inside, .pocket { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pocket { z-index: 3; }
+
+.peek {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  top: 6%;
+  height: 88%;
+  z-index: 2;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #fffdf6, #fbf4e2);
+  box-shadow: 0 1px 4px rgba(20, 20, 40, 0.3);
+  transition: transform 0.85s cubic-bezier(0.3, 0.1, 0.2, 1);
+}
+.layer:is([data-stage="rise"], [data-stage="read"]) .peek { transform: translateY(-74%); }
+
+.flap {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 58%;
+  z-index: 4;
+  transform-origin: 50% 0;
+  transform: perspective(900px) rotateX(0deg);
+  filter: drop-shadow(0 2px 2px rgba(70, 50, 20, 0.28));
+}
+.flap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.flapIn { opacity: 0; }
+.layer:is([data-stage="lift"], [data-stage="rise"], [data-stage="read"]) .flap { animation: lift 0.55s ease-in-out both; }
+.layer:is([data-stage="lift"], [data-stage="rise"], [data-stage="read"]) .flapOut { animation: gone 0.55s both; }
+.layer:is([data-stage="lift"], [data-stage="rise"], [data-stage="read"]) .flapIn { animation: come 0.55s both; }
+/* Past edge-on it shows its lining, and goes behind the letter. */
+@keyframes lift {
+  from { transform: perspective(900px) rotateX(0deg); z-index: 4; }
+  50% { z-index: 4; }
+  51% { z-index: 1; }
+  to { transform: perspective(900px) rotateX(180deg); z-index: 1; }
+}
+@keyframes gone { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes come { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }
+
+.wax {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 21%;
+  aspect-ratio: 1;
+  margin-left: -10.5%;
+  margin-top: -7.2%;
+  z-index: 5;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.9, 0.6), opacity 0.45s 0.1s ease-in;
+}
+.wax svg { display: block; width: 100%; filter: drop-shadow(0 3px 3px rgba(40, 20, 10, 0.35)); }
+/* Broken along a ragged line down the middle. */
+.waxLeft { clip-path: polygon(-10% -10%, 54% -10%, 46% 22%, 55% 41%, 45% 63%, 53% 82%, 48% 110%, -10% 110%); }
+.waxRight { clip-path: polygon(54% -10%, 46% 22%, 55% 41%, 45% 63%, 53% 82%, 48% 110%, 110% 110%, 110% -10%); }
+.layer:is([data-stage="crack"], [data-stage="lift"], [data-stage="rise"], [data-stage="read"]) .waxLeft { transform: translate(-70%, 120%) rotate(-48deg); opacity: 0; }
+.layer:is([data-stage="crack"], [data-stage="lift"], [data-stage="rise"], [data-stage="read"]) .waxRight { transform: translate(80%, 135%) rotate(56deg); opacity: 0; }
+
+.layer[data-stage="read"] .envelope { visibility: hidden; transform: translateY(46vh); opacity: 0; transition: transform 0.6s ease-in, opacity 0.45s 0.1s ease-in, visibility 0s 0.6s; animation: none; }
+
+/* ── The letter ───────────────────────────────────────────────────────── */
+
+.sheet {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 6;
+  box-sizing: border-box;
+  width: min(480px, 100%);
+  padding: 30px 38px 26px;
+  border-radius: 4px;
+  outline: none;
+  color: #2b2417;
+  font-family: var(--font-lora, Georgia, serif);
+  font-size: 17px;
+  line-height: 1.62;
+  /* Two soft folds, where it was folded to fit. */
+  background:
+    linear-gradient(180deg, transparent 33.1%, rgba(120, 95, 45, 0.1) 33.3%, rgba(255, 255, 255, 0.55) 33.6%, transparent 34.4%),
+    linear-gradient(180deg, transparent 66.4%, rgba(120, 95, 45, 0.1) 66.6%, rgba(255, 255, 255, 0.55) 66.9%, transparent 67.7%),
+    linear-gradient(180deg, #fffdf6, #fbf4e2);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.5);
+  animation: unfold 0.55s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+@keyframes unfold {
+  from { opacity: 0; transform: translateY(-34px) scale(0.84, 0.6); }
+  30% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+.sheet p { margin: 0 0 12px; }
+.phases { display: block; width: 140px; margin: 0 auto 18px; }
+.sheet .signed {
+  margin: 2px 0 18px;
+  font-family: var(--ny-hand), "Segoe Script", "Bradley Hand", cursive;
+  font-size: 30px;
+  line-height: 1.3;
+  color: #1f2b5c;
+}
+.choices { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.begin, .later {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  border-radius: 999px;
+  font-family: var(--font-lora, Georgia, serif);
+  font-size: 16px;
+  cursor: pointer;
+}
+.begin { padding: 0 30px; background: #24386f; color: #fff; text-decoration: none; font-weight: 600; }
+.later { padding: 0 18px; border: 0; background: none; color: #5a4a2a; text-decoration: underline; text-underline-offset: 4px; }
+@media (hover: hover) {
+  .begin:hover { background: #1b2c5a; }
+  .later:hover { color: #2b2417; }
+}
+.begin:focus-visible, .later:focus-visible { outline: 3px solid #24386f; outline-offset: 3px; }
+.sheet .where { margin: 12px 0 0; font-size: 13.5px; color: #6b5a38; }
+
+@media (max-width: 480px) {
+  .sheet { padding: 24px 24px 20px; font-size: 16px; line-height: 1.55; }
+  .phases { margin-bottom: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resting, .layer::before, .sheet { animation: none; }
+  .small { transition: none; }
+}

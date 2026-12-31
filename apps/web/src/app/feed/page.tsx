@@ -8,6 +8,7 @@ import { JournalFeed } from "@/components/journal-feed";
 import { EducationCard } from "@/components/education-card";
 import { WhatsNewNotice } from "@/components/whats-new-state";
 import { LATEST_WHATS_NEW_ID } from "@/lib/whats-new";
+import { NEW_YEAR_NEWS_ID, envelopeDue } from "@/lib/new-year";
 import { GettingStartedChecklist } from "@/components/getting-started-checklist";
 import { PushPrompt } from "@/components/push-prompt";
 import { ResubscribeBanner } from "@/components/resubscribe-banner";
@@ -166,10 +167,12 @@ export default async function FeedPage({ searchParams }: PageProps) {
   // dismissing one shows the next on a later visit.
   const settings = session.user.settings ?? {};
   const eduFeedDismissed = ((settings.dismissed_education_cards as string[] | undefined) ?? []).includes("inkwell-edu-feed-card");
-  const feedNotice: "resubscribe" | "checklist" | "welcome" | "whats-new" | "push" =
+  const feedNotice: "resubscribe" | "checklist" | "welcome" | "whats-new" | "push" | "none" =
     session.user.needs_resubscribe && !settings.resubscribe_banner_dismissed ? "resubscribe"
     : showGettingStarted ? "checklist"
     : !eduFeedDismissed ? "welcome"
+    // The sealed letter about the New Year page is on its way (components/new-year-envelope.tsx).
+    : LATEST_WHATS_NEW_ID === NEW_YEAR_NEWS_ID && envelopeDue(session.user) ? "none"
     : settings.whats_new_seen !== LATEST_WHATS_NEW_ID ? "whats-new"
     : "push";
 
