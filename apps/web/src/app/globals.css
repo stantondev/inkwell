@@ -19430,7 +19430,7 @@ body[data-look="classic"] .entry-current-eq {
 }
 /* One about to be moved off the words (sticker-text-guard.tsx) waits out of
    sight, so nobody sees it jump. It shows by itself if the script never runs. */
-.sticker[data-loose]:not([data-set]) {
+.sticker[data-loose=""]:not([data-set]) {
   opacity: 0;
   animation: sticker-show-anyway 0s 4s forwards;
 }

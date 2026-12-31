@@ -27,7 +27,7 @@ import {
 import { SCENE_ANCHOR } from "@/lib/page-looks";
 import { STICKER_PACKS, StickerArt, isPlusSticker, stickerDef } from "@/lib/stickers";
 import { StickerFace, stickerBoxStyle, stickerClasses, stickerData, stickerLabel } from "@/app/[username]/sticker-layer";
-import { StickerTextGuard } from "@/app/[username]/sticker-text-guard";
+import { StickerTextGuard, onWideLook } from "@/app/[username]/sticker-text-guard";
 import { StickerMaker } from "./sticker-maker";
 import s from "./arrange.module.css";
 
@@ -99,6 +99,16 @@ export function shownAt(id: string): ReturnType<typeof placeOn> | null {
   const r = el.getBoundingClientRect();
   return placeOn(host.getBoundingClientRect(), r.left + r.width / 2, r.top + r.height / 2, host.dataset.stickerHost);
 }
+
+/**
+ * A sticker changed on a computer now belongs to that layout, not the phone it
+ * was first placed on, or it would step aside again the moment it was let go.
+ */
+export function placedHere(card: Element | null | undefined): { keep?: undefined } {
+  return card && onWideLook(card) ? { keep: undefined } : {};
+}
+/** The card a sticker is showing on. */
+export const cardOf = (id: string) => Array.from(document.querySelectorAll<HTMLElement>(`[data-sticker-id="${CSS.escape(id)}"]`)).find((e) => e.offsetParent !== null)?.closest("[data-sticker-host]");
 
 /** The card under a point on screen that a sticker can go on. */
 function hostAt(x: number, y: number): HTMLElement | null {
@@ -261,7 +271,7 @@ export function useStickerEditing({
         if (!host?.dataset.stickerHost) return;
         lastHost = host;
         const pos = placeOnHost(host, pointer.x + off.x, pointer.y + off.y);
-        last = updateSticker(before, st.id, { anchor: host.dataset.stickerHost, ...pos });
+        last = updateSticker(before, st.id, { anchor: host.dataset.stickerHost, ...pos, ...placedHere(host) });
         setGhost({ st, ...size, x: pointer.x + off.x, y: pointer.y + off.y });
       };
       const scroll = () => {
@@ -314,7 +324,7 @@ export function useStickerEditing({
       const a0 = Math.atan2(e.clientY - c.y, e.clientX - c.x);
       const d0 = Math.max(8, Math.hypot(e.clientX - c.x, e.clientY - c.y));
       const before = getHome();
-      const at = shownAt(st.id);
+      const at = { ...shownAt(st.id), ...placedHere(cardOf(st.id)) };
       let last = before;
 
       const move = (ev: PointerEvent) => {
@@ -349,7 +359,7 @@ export function useStickerEditing({
       const home = getHome();
       const st = home.stickers.find((x) => x.id === id);
       // One that was moved off the words is edited from where it's showing.
-      const at = shownAt(id);
+      const at = { ...shownAt(id), ...placedHere(cardOf(id)) };
       if (st) commit(updateSticker(home, id, { ...at, ...patch({ ...st, ...at }) }));
     },
     [getHome, commit],

@@ -228,6 +228,10 @@
 
 /* ── Wider than a phone ────────────────────────────────────────────────── */
 @container (min-width: 48rem) {
+  /* Cards aren't the shape they are on a phone, so a sticker placed on one may
+     need to move off the words (sticker-text-guard.tsx). Until it has, it waits. */
+  .lk-page .sticker-host, .lk-page [data-sticker-host] { --lk-big: 1; }
+  .sticker[data-loose="wide"]:not([data-set]) { opacity: 0; animation: sticker-show-anyway 0s 4s forwards; }
   .lk-head { padding: 28px 28px 0; }
   /* The scene runs right across, with who this is on a wide card over its lower edge.
      .lk-scene keeps the phone's picture's place and shape (what stickers, steam and

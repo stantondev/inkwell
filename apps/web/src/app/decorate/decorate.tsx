@@ -11,7 +11,7 @@ import { BLOCK_INFO, MAX_STICKERS, addSticker, findBlock, placeOn, updateSticker
 import { historyReducer, initHistory } from "@/lib/home-history";
 import { nearest } from "@/lib/sticker-gestures";
 import { trackFeature } from "@/lib/usage";
-import { shownAt, useStickerEditing } from "@/app/arrange/sticker-editing";
+import { cardOf, placedHere, shownAt, useStickerEditing } from "@/app/arrange/sticker-editing";
 import { ProfileFrame, type ProfileFrameProps } from "@/app/[username]/profile-frame";
 import { ProfileLayout, type Place, type ProfileContext } from "@/app/[username]/profile-layout";
 import { dressed } from "@/app/[username]/looks/look-page";
@@ -286,7 +286,7 @@ export function Decorate({
       const at = cards.findIndex((el) => el.dataset.stickerHost === st?.anchor);
       const to = cards[(at + 1) % cards.length];
       if (!st || !to) return;
-      commit(updateSticker(homeRef.current, id, { anchor: to.dataset.stickerHost! }));
+      commit(updateSticker(homeRef.current, id, { anchor: to.dataset.stickerHost!, ...placedHere(to) }));
       to.scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" });
     },
     [commit],
@@ -295,7 +295,7 @@ export function Decorate({
     (id: string, x: number, y: number) => {
       const was = homeRef.current.stickers.find((q) => q.id === id);
       const st = was && { ...was, ...shownAt(id) };
-      if (st) commit(updateSticker(homeRef.current, id, { edge: st.edge, x: st.x + x, y: st.y + (st.edge === "free" ? y : y * 2), keep: st.keep }));
+      if (st) commit(updateSticker(homeRef.current, id, { edge: st.edge, x: st.x + x, y: st.y + (st.edge === "free" ? y : y * 2), ...placedHere(cardOf(id)) }));
     },
     [commit],
   );

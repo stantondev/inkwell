@@ -23,6 +23,11 @@ test("a sticker is moved only on the version of the page it wasn't placed on, or
   assert.equal(needsClearing({ keep: true }, { look: false, phone: true }), false);
   assert.equal(needsClearing({ look: true }, { look: true, phone: true }), true);
   assert.equal(needsClearing({ look: true, keep: true }, { look: true, phone: true }), false);
+  // Placed on a phone with a Look on, seen on a computer: the card is another shape there.
+  const computer = { look: true, wide: true, phone: false };
+  assert.equal(needsClearing({ look: true, keep: true }, computer), true);
+  assert.equal(needsClearing({ look: true }, computer), false, "one placed on a computer stays there");
+  assert.equal(needsClearing({ look: true, keep: true }, { look: true, wide: false, phone: false }), false, "nor in Arrange's phone preview");
 });
 
 test("a sticker on the picture and name goes to the nearest clear spot", () => {

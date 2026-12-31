@@ -12,13 +12,14 @@ import { clearSpot, needsClearing, placedElsewhere, type Box, type Obstacle } fr
  * On phones, a card's text runs the full width under stickers placed on a wide
  * screen. And with a Look on, every card has a new shape, so a sticker placed
  * without one can end up on the writer's picture or name (the other way round
- * once the Look is off). Such a sticker moves to the nearest spot on its card
+ * once the Look is off). The same goes for one placed on a phone, seen on a
+ * computer: a Look's cards aren't the same shape on both. Such a sticker moves to the nearest spot on its card
  * where it covers nothing (or, failing that, the least). Only where it's drawn
  * changes, never what's saved, so it goes back by itself.
  *
- * One placed where it's being shown is left alone, whatever it covers: on a
- * phone (`data-keep`) or with a Look on (`data-dressed`), the writer saw it
- * and put it there. The rules are in lib/sticker-clear.ts.
+ * One placed where it's being shown is left alone, whatever it covers: the
+ * writer saw it and put it there. `data-keep` is one placed on a phone and
+ * `data-dressed` one placed with a Look on. The rules are in lib/sticker-clear.ts.
  *
  * Works on any sticker with `data-x` and `data-y`: its own left and top.
  */
@@ -73,6 +74,11 @@ interface GuardOptions {
   card?: string;
 }
 
+/** Is this card laid out as a Look has it on a computer? (`--lk-big` in looks.css, so it follows the page's own width.) */
+export function onWideLook(card: Element): boolean {
+  return getComputedStyle(card).getPropertyValue("--lk-big").trim() === "1";
+}
+
 /** Moves this card's stickers clear, or back. */
 export function clearStickers(host: HTMLElement, { phones = true, card }: GuardOptions = {}) {
   const stickers = Array.from(host.querySelectorAll<HTMLElement>("[data-x]"));
@@ -85,7 +91,7 @@ export function clearStickers(host: HTMLElement, { phones = true, card }: GuardO
     delete s.dataset.moved;
   }
   // Not [data-look]: a reader's own Classic view puts that on the body.
-  const page = { look: !!host.closest(".lk-page"), phone: phones && window.matchMedia(PHONE).matches };
+  const page = { look: !!host.closest(".lk-page"), wide: onWideLook(host), phone: phones && window.matchMedia(PHONE).matches };
   const what = (s: HTMLElement) => ({ keep: s.dataset.keep !== undefined, look: s.dataset.dressed !== undefined });
   const inTheWay = stickers.filter((s) => needsClearing(what(s), page));
   if (inTheWay.length === 0) return;

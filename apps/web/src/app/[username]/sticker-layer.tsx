@@ -125,7 +125,7 @@ export function StickerHost({
           const box = stickerBoxStyle(st);
           if (!box) return null;
           return (
-            <span key={st.id} className={`sticker ${stickerClasses(st)}`} style={box} {...stickerData(st)} data-loose={(guard && !!st.look !== look) || undefined}>
+            <span key={st.id} className={`sticker ${stickerClasses(st)}`} style={box} {...stickerData(st)} data-loose={guard ? (!!st.look !== look ? "" : look && st.keep ? "wide" : undefined) : undefined}>
               <StickerFace st={st} />
             </span>
           );

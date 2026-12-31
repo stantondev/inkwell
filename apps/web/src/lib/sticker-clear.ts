@@ -25,21 +25,34 @@ function overlap(a: Box, b: Box): number {
   return w > 0 && h > 0 ? w * h : 0;
 }
 
-/**
- * Was this sticker placed on the other version of the page? A Look gives
- * every card a new shape, so a spot chosen without one (or with one, once
- * it's off again) means nothing there.
- */
-export function placedElsewhere(st: { look?: boolean }, page: { look: boolean }): boolean {
-  return !!st.look !== page.look;
+interface Placed {
+  /** Placed on a phone. */
+  keep?: boolean;
+  /** Placed with a Look on. */
+  look?: boolean;
+}
+interface Shown {
+  /** The page has a Look on. */
+  look: boolean;
+  /** The Look is laid out for a computer: its cards aren't the shape they are on a phone. */
+  wide?: boolean;
 }
 
 /**
- * Should it be moved off the words? Always when it was placed on the other
+ * Was this sticker placed on another version of the page? A Look gives every
+ * card a new shape, so a spot chosen without one (or with one, once it's off
+ * again) means nothing there. Nor does one chosen on a phone, on a computer.
+ */
+export function placedElsewhere(st: Placed, page: Shown): boolean {
+  return !!st.look !== page.look || (page.look && !!page.wide && !!st.keep);
+}
+
+/**
+ * Should it be moved off the words? Always when it was placed on another
  * version of the page. Otherwise only on phones, where a card's text runs
  * under stickers placed on a wide screen, and never one placed on a phone.
  */
-export function needsClearing(st: { keep?: boolean; look?: boolean }, page: { look: boolean; phone: boolean }): boolean {
+export function needsClearing(st: Placed, page: Shown & { phone: boolean }): boolean {
   return placedElsewhere(st, page) || (page.phone && !st.keep);
 }
 
