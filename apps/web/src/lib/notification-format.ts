@@ -310,7 +310,7 @@ export function getNotificationHref(n: Notification): string | null {
   }
   // A sticker gift opens the Gifts drawer in Arrange my page
   if (n.type === "sticker_gift") {
-    return "/arrange?gifts=1";
+    return "/decorate?gifts=1";
   }
   // Guestbook notification — link to the profile's guestbook section
   if (n.type === "guestbook" && n.data?.profile_username) {

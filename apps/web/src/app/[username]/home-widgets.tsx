@@ -86,6 +86,18 @@ export function PhotoWidget({ block, styles }: { block: ProfileBlock; styles: Pr
   const src = `/api/images/${image_id}`;
   const altText = alt || caption || "";
 
+  // In a Look a plain photo is a card like the rest of the page.
+  if (styles.look && style === "plain") {
+    const file = (caption ?? "").toLowerCase().match(/[a-z0-9]+/)?.[0];
+    return (
+      <figure className={`home-photo ${styles.borderRadius} lk-photo`} style={styles.surface} data-file={`${file ?? "photo"}.jpg`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt={altText} loading="lazy" />
+        {caption && <figcaption>{caption}</figcaption>}
+      </figure>
+    );
+  }
+
   if (style === "polaroid" || style === "taped") {
     return (
       <figure
@@ -128,7 +140,12 @@ export function NowWidget({ block, styles }: { block: ProfileBlock; styles: Prof
         {items.map((i, n) => (
           <div key={n} className="home-now-row">
             <dt style={{ color: styles.muted }}>{i.label}</dt>
-            <dd style={{ color: styles.foreground }}>{i.value}</dd>
+            <dd style={{ color: styles.foreground }}>
+              {i.value}
+              {styles.look && /^(listening|hearing|playing|music|song|on repeat)\b/i.test(i.label?.trim() ?? "") && (
+                <span className="lk-eq" aria-hidden="true"><u /><u /><u /></span>
+              )}
+            </dd>
           </div>
         ))}
       </dl>

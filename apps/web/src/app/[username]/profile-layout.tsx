@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, memo, type ReactNode } from "react";
 
 import { ChartCard, type BirthChartCard } from "@/components/astro/chart-card";
 import { ProfileMusicWidget } from "@/components/profile-music-widget";
@@ -15,6 +15,8 @@ import { ProfileCorkboard } from "./profile-corkboard";
 import { ProfileEntries } from "./profile-entries";
 import { ProfileSearchFilter } from "./profile-search-filter";
 import { ProfileCard, type ProfileCardProps } from "./profile-card";
+import { LookCut, LookHeader, LookInk, LookRow, rowsBelowCard } from "./looks/look-page";
+import { LOOK_STICKER_ACCENT, SCENE_ANCHOR, type LookId } from "@/lib/page-looks";
 import {
   CountdownWidget,
   FancyDivider,
@@ -50,6 +52,8 @@ export interface ProfileContext {
   profile: ProfileUser;
   username: string;
   styles: ProfileStyles;
+  /** The Look the page wears (lib/page-looks.ts), set by `dressed`. */
+  look?: LookId | null;
   isPlus: boolean;
   isOwnProfile: boolean;
   isLoggedIn: boolean;
@@ -229,7 +233,7 @@ export function ProfileBlockView({ block, ctx, className }: { block: ProfileBloc
 
   switch (block.type) {
     case "profile_card":
-      return <ProfileCard {...ctx.card} />;
+      return ctx.look ? <LookHeader {...ctx.card} look={ctx.look} /> : <ProfileCard {...ctx.card} />;
     case "entries":
       return ctx.exportView ? <ExportEntryList entries={ctx.exportView.entries} username={username} styles={styles} /> : <EntriesBlock ctx={ctx} />;
     case "divider":
@@ -321,14 +325,22 @@ export function ProfileBlockView({ block, ctx, className }: { block: ProfileBloc
   }
 }
 
+// Decorate redraws the page at every change to a sticker; cards that didn't
+// change needn't be drawn again.
+const BlockView = memo(ProfileBlockView);
+
 // Wide content in a column of its own; a column of only widgets is an aside.
 const MAIN_BLOCKS = new Set(["entries", "profile_card", "pinned"]);
 
 /** Stickers by the block they're on. */
 type StickerMap = Map<string, ProfileSticker[]>;
 
+/** How each card is wrapped: Decorate passes its own so stickers can be held. */
+export type Place = (block: ProfileBlock, drawn: ReactNode) => ReactNode;
+
 /** A block as visitors see it, with any stickers on it. */
-function Placed({ block, ctx, stickers, className }: { block: ProfileBlock; ctx: ProfileContext; stickers: StickerMap; className?: string }) {
+function Placed({ block, ctx, stickers, className, place }: { block: ProfileBlock; ctx: ProfileContext; stickers: StickerMap; className?: string; place?: Place }) {
+  if (place) return place(block, <BlockView block={block} ctx={ctx} className={className} />);
   return (
     <StickerHost stickers={stickers.get(block.id) ?? []} accent={ctx.styles.accent}>
       <ProfileBlockView block={block} ctx={ctx} className={className} />
@@ -336,15 +348,15 @@ function Placed({ block, ctx, stickers, className }: { block: ProfileBlock; ctx:
   );
 }
 
-function Column({ column, ctx, many, stickers }: { column: ProfileColumn; ctx: ProfileContext; many: boolean; stickers: StickerMap }) {
+function Column({ column, ctx, many, stickers, place }: { column: ProfileColumn; ctx: ProfileContext; many: boolean; stickers: StickerMap; place?: Place }) {
   const blocks = column.blocks.filter((b) => blockVisible(b, ctx));
-  const content = blocks.map((b) => <Placed key={b.id} block={b} ctx={ctx} stickers={stickers} />);
+  const content = blocks.map((b) => <Placed key={b.id} block={b} ctx={ctx} stickers={stickers} place={place} />);
   if (!many && blocks.length === 1) return content[0];
   const Tag = many && !blocks.some((b) => MAIN_BLOCKS.has(b.type)) ? "aside" : "div";
   return <Tag className="flex flex-col gap-6 min-w-0">{content}</Tag>;
 }
 
-function Section({ section, ctx, afterCard, stickers }: { section: ProfileSection; ctx: ProfileContext; afterCard: boolean; stickers: StickerMap }): ReactNode {
+function Section({ section, ctx, afterCard, stickers, place }: { section: ProfileSection; ctx: ProfileContext; afterCard: boolean; stickers: StickerMap; place?: Place }): ReactNode {
   const columns = section.columns.filter((c) => c.blocks.some((b) => blockVisible(b, ctx)));
   if (columns.length === 0) return null;
 
@@ -355,7 +367,7 @@ function Section({ section, ctx, afterCard, stickers }: { section: ProfileSectio
   // the profile card those margins meet the card's; anywhere else they add to
   // the gap, as they did between entries and widgets.
   if (visible.length === 1 && visible[0].type === "divider") {
-    const divider = <Placed block={visible[0]} ctx={ctx} stickers={stickers} className={afterCard ? "mb-8" : ""} />;
+    const divider = <Placed block={visible[0]} ctx={ctx} stickers={stickers} place={place} className={afterCard ? "mb-8" : ""} />;
     return afterCard ? divider : <div className="flow-root mb-8" data-section={section.id}>{divider}</div>;
   }
 
@@ -365,7 +377,7 @@ function Section({ section, ctx, afterCard, stickers }: { section: ProfileSectio
     return (
       <div className="flow-root mb-8" data-section={section.id}>
         <WidgetColumns className="@2xl:columns-2 @5xl:columns-3">
-          {visible.map((b) => <Placed key={b.id} block={b} ctx={ctx} stickers={stickers} />)}
+          {visible.map((b) => <Placed key={b.id} block={b} ctx={ctx} stickers={stickers} place={place} />)}
         </WidgetColumns>
       </div>
     );
@@ -374,7 +386,7 @@ function Section({ section, ctx, afterCard, stickers }: { section: ProfileSectio
   if (columns.length === 1) {
     return (
       <div className="flow-root mb-8" data-section={section.id}>
-        <Column column={columns[0]} ctx={ctx} many={false} stickers={stickers} />
+        <Column column={columns[0]} ctx={ctx} many={false} stickers={stickers} place={place} />
       </div>
     );
   }
@@ -387,17 +399,69 @@ function Section({ section, ctx, afterCard, stickers }: { section: ProfileSectio
       style={{ "--cols-md": tracks.md, "--cols-lg": tracks.lg, "--cols-xl": tracks.xl } as React.CSSProperties}
       data-section={section.id}
     >
-      {columns.map((c) => <Column key={c.id} column={c} ctx={ctx} many stickers={stickers} />)}
+      {columns.map((c) => <Column key={c.id} column={c} ctx={ctx} many stickers={stickers} place={place} />)}
+    </div>
+  );
+}
+
+/** Stickers a visitor sees, by the block they're on. */
+function stickersByBlock(home: ProfileHome, ctx: ProfileContext): StickerMap {
+  const stickers: StickerMap = new Map();
+  for (const st of visibleStickers(home.stickers ?? [], ctx.isPlus)) {
+    stickers.set(st.anchor, [...(stickers.get(st.anchor) ?? []), st]);
+  }
+  return stickers;
+}
+
+/** The page wearing a Look: the scene and card on top, then the writer's rows. */
+export function LookLayout({
+  home,
+  ctx,
+  place,
+}: {
+  home: ProfileHome;
+  ctx: ProfileContext;
+  place?: Place;
+}) {
+  const stickers = stickersByBlock(home, ctx);
+  const shown = (b: ProfileBlock) => blockVisible(b, ctx);
+  const wrap =
+    place ??
+    ((b: ProfileBlock, drawn: ReactNode) => (
+      <StickerHost stickers={stickers.get(b.id) ?? []} accent={LOOK_STICKER_ACCENT} guard={b.id !== SCENE_ANCHOR}>{drawn}</StickerHost>
+    ));
+  const { card, rows } = rowsBelowCard(home, shown);
+  const visible = rows.flatMap((s) => s.columns.flatMap((c) => c.blocks));
+  const first = (type: ProfileBlock["type"]) => visible.find((b) => b.type === type)?.id;
+  return (
+    <div className="lk-body">
+      <div className="lk-top">
+        <LookHeader
+          {...ctx.card}
+          look={ctx.look!}
+          profileHref={ctx.profileHref}
+          links={{ guestbook: !!first("guestbook"), music: first("music"), photo: first("photo") }}
+          card={card ?? { id: "b-profile-card", type: "profile_card", config: {} }}
+          wrap={wrap}
+        />
+      </div>
+      <LookCut />
+      <LookInk n={0} />
+      {rows.map((s, i) => (
+        <Fragment key={s.id}>
+          {i > 0 && <LookInk n={i} />}
+          <LookRow section={s} draw={(b) => wrap(b, <BlockView block={b} ctx={ctx} />)} />
+        </Fragment>
+      ))}
+      {ctx.stickerGivers && ctx.stickerGivers.length > 0 && <StickerGivers givers={ctx.stickerGivers} />}
     </div>
   );
 }
 
 /** The whole arrangement: sections down the page, in the writer's order. */
-export function ProfileLayout({ home, ctx }: { home: ProfileHome; ctx: ProfileContext }) {
-  const stickers: StickerMap = new Map();
-  for (const st of visibleStickers(home.stickers ?? [], ctx.isPlus)) {
-    stickers.set(st.anchor, [...(stickers.get(st.anchor) ?? []), st]);
-  }
+export function ProfileLayout({ home, ctx, place }: { home: ProfileHome; ctx: ProfileContext; place?: Place }) {
+  if (ctx.look) return <LookLayout home={home} ctx={ctx} place={place} />;
+  const stickers = stickersByBlock(home, ctx);
   return (
     <div className="[&>*:last-child]:mb-0">
       {home.sections.map((s, i) => (
@@ -406,6 +470,7 @@ export function ProfileLayout({ home, ctx }: { home: ProfileHome; ctx: ProfileCo
           section={s}
           ctx={ctx}
           stickers={stickers}
+          place={place}
           afterCard={i > 0 && home.sections[i - 1].columns.some((c) => c.blocks.some((b) => b.type === "profile_card"))}
         />
       ))}

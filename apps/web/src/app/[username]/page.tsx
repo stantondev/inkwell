@@ -10,6 +10,9 @@ import { fediverseHandle } from "@/lib/fediverse";
 import { profileFiltersFromParams } from "@/lib/profile-archive-params";
 import { getSite } from "@/lib/site";
 import { ProfileLayout } from "./profile-layout";
+import { dressed } from "./looks/look-page";
+import { LOOK_TIME_SCRIPT } from "./looks/look-time";
+import { lookOf } from "@/lib/page-looks";
 import { journalHome, pagePattern } from "@/lib/profile-home";
 import { loadProfile, ProfileFrame } from "./load-profile";
 import type { ProfileUser } from "./profile-types";
@@ -173,7 +176,8 @@ export default async function ProfilePage({ params, searchParams }: ProfileParam
     );
   }
 
-  const { ctx, frame, jsonLd } = loaded;
+  const look = lookOf(loaded.home);
+  const { ctx, frame, jsonLd } = dressed(loaded, look);
   // The whole journal on its own shows the card and every entry, nothing else.
   const home = ctx.journalView ? journalHome(loaded.home) : loaded.home;
   const width = isOnCustomDomain ? "" : home.width === "narrow" ? "max-w-2xl" : "max-w-7xl";
@@ -184,10 +188,13 @@ export default async function ProfilePage({ params, searchParams }: ProfileParam
       pattern={pagePattern(loaded.home)}
       containerClassName={`px-3 sm:px-4 ${isOnCustomDomain ? "lg:px-8 xl:px-12" : ""} py-8 ${width}`}
       before={
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-        />
+        <>
+          {look && <script dangerouslySetInnerHTML={{ __html: LOOK_TIME_SCRIPT }} />}
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+          />
+        </>
       }
     >
       <ProfileLayout home={home} ctx={ctx} />

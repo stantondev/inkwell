@@ -1,7 +1,7 @@
 defmodule InkwellWeb.ProfileHomeController do
   @moduledoc """
   Saves the arrangement of the signed-in writer's profile page
-  (Inkwell.ProfileHome), from the Arrange my page editor. Free for everyone.
+  (Inkwell.ProfileHome), from Decorate and Arrange my page. Free for everyone.
   """
   use InkwellWeb, :controller
 
@@ -12,8 +12,10 @@ defmodule InkwellWeb.ProfileHomeController do
   # ~200 KB of text, so this also caps how much prose a page can hold).
   @max_bytes 300_000
 
-  # PUT /api/me/home  {"home": {...}}
-  def update(conn, %{"home" => home}) when is_map(home) do
+  # PUT /api/me/home  {"home": {...}, "editor": "decorate"?}
+  # Decorate reports its own steps (the "decorate" usage key), so a save from
+  # there isn't counted as Arrange my page as well.
+  def update(conn, %{"home" => home} = params) when is_map(home) do
     user = conn.assigns.current_user
 
     with :ok <- check_size(home),
@@ -25,7 +27,7 @@ defmodule InkwellWeb.ProfileHomeController do
       if Inkwell.Moderation.RequestGate.new_account?(updated),
         do: Inkwell.Workers.AutoModerationWorker.enqueue_user(updated.id)
 
-      Inkwell.Usage.record_member("arrange", user)
+      if params["editor"] != "decorate", do: Inkwell.Usage.record_member("arrange", user)
       json(conn, %{data: ProfileHome.for_user(updated)})
     else
       {:error, :too_large} ->

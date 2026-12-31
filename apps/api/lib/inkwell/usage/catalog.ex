@@ -145,6 +145,11 @@ defmodule Inkwell.Usage.Catalog do
 
     # ── Your page ─────────────────────────────────────────────────────────
     %{key: "arrange", label: "Arrange my page", group: "page", how: :tracked},
+    # Which steps people get to, and on what: opened it, changed something, saved.
+    %{key: "decorate", label: "Decorate (Looks and stickers, made for phones)", group: "page", how: :tracked,
+      actions: ["opened", "changed", "saved"], details: ["phone", "computer"]},
+    %{key: "page_looks", label: "A Look on their profile page", group: "page", how: :state,
+      sql: "SELECT id AS uid FROM users WHERE profile_home ? 'look'"},
     %{key: "own_stickers", label: "Making your own stickers", group: "page", how: :db,
       sql: "SELECT user_id AS uid, inserted_at AS at FROM user_stickers"},
     %{key: "placed_stickers", label: "Stickers on profile pages", group: "page", how: :state,
@@ -256,6 +261,8 @@ defmodule Inkwell.Usage.Catalog do
     "now_playing" => ~D[2026-10-05],
     "listenbrainz" => ~D[2026-10-05],
     "arrange" => ~D[2026-10-16],
+    "decorate" => ~D[2026-12-30],
+    "page_looks" => ~D[2026-12-30],
     "own_stickers" => ~D[2026-10-16],
     "placed_stickers" => ~D[2026-10-16],
     "sticker_gifts" => ~D[2026-10-17],

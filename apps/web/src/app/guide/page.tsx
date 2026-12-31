@@ -393,10 +393,19 @@ export default function GuidePage() {
         {/* VI. Customizing Your Space */}
         <Section id="customizing" number="VI" title="Customizing Your Space">
           <p>
-            Your profile is your home on Inkwell, and you decide how it&apos;s
-            laid out. On your profile, choose{" "}
+            Your profile is your home on Inkwell, and you decide what it&apos;s
+            like. On your profile, choose{" "}
+            <Link href="/decorate" className="underline" style={{ color: "var(--accent)" }}>
+              Decorate
+            </Link>
+            . Swipe the page sideways to try twelve Looks on it, and pull
+            stickers onto it with a finger. Each Look has a scene at the top that
+            goes from day to evening with your reader&apos;s own clock.
+          </p>
+          <p>
+            To change what&apos;s on the page, go on to{" "}
             <Link href="/arrange" className="underline" style={{ color: "var(--accent)" }}>
-              Arrange page
+              Arrange
             </Link>{" "}
             to drag things where you want them, change how many columns a row
             has, and add your own notes, photos, quotes, a &ldquo;Currently&rdquo;

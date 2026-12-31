@@ -11,6 +11,7 @@ interface ProfileSubscribeWidgetProps {
     surface: Record<string, string | undefined>;
     muted: string;
     accent: string;
+    onAccent: string;
     border: string;
     foreground: string;
     borderRadius: string;
@@ -117,7 +118,7 @@ export function ProfileSubscribeWidget({
               type="submit"
               disabled={submitting || !email.trim()}
               className="rounded-lg px-3 py-1.5 text-xs font-medium transition-opacity disabled:opacity-50 shrink-0"
-              style={{ background: styles.accent, color: "#fff" }}
+              style={{ background: styles.accent, color: styles.onAccent }}
             >
               {submitting ? "..." : "Subscribe"}
             </button>

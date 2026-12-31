@@ -26,7 +26,7 @@ const APP_ROUTES = [
   "/search", "/notifications", "/roadmap", "/polls", "/circles",
   "/pen-pals", "/developers", "/category", "/tag", "/manage", "/fediverse",
   "/help", "/ai", "/gazette", "/switch", "/readers", "/whats-new", "/preview",
-  "/arrange", "/stamp-album", "/you", "/unsubscribe", "/delete-account", "/child-safety",
+  "/arrange", "/decorate", "/stamp-album", "/you", "/unsubscribe", "/delete-account", "/child-safety",
   "/prompts", "/chart",
 ];
 
@@ -120,6 +120,7 @@ export async function middleware(request: NextRequest) {
       pathname.startsWith("/_next/") ||
       pathname.startsWith("/stamps/") ||
       pathname.startsWith("/frames/") ||
+      pathname.startsWith("/looks/") ||
       pathname === "/robots.txt" ||
       pathname === "/sitemap.xml" ||
       pathname === "/favicon.svg" ||
@@ -263,6 +264,6 @@ export const config = {
   // Run on all page routes, skip Next.js internals, API proxy routes, static files,
   // and ActivityPub federation endpoints (.well-known, /users, /inbox, /nodeinfo)
   matcher: [
-    "/((?!_next/static|_next/image|favicon\\.ico|sw\\.js|manifest\\.webmanifest|icons/|stamps/|cutout/|astro/|api/|\\.well-known/|users/|inbox$|nodeinfo/).*)",
+    "/((?!_next/static|_next/image|favicon\\.ico|sw\\.js|manifest\\.webmanifest|icons/|stamps/|looks/|cutout/|astro/|api/|\\.well-known/|users/|inbox$|nodeinfo/).*)",
   ],
 };

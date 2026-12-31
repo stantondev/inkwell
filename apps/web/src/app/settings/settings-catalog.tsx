@@ -136,6 +136,15 @@ export const SETTINGS_CATALOG: SettingsEntry[] = [
 
   // ── Your space ───────────────────────────────────────────────────────
   {
+    id: "decorate",
+    href: "/decorate",
+    title: "Decorate your page",
+    blurb: "Swipe through twelve Looks and put stickers on your page with a finger. Made for phones.",
+    icon: I.palette,
+    group: "space",
+    keywords: ["look", "looks", "decorate", "stickers", "sticker", "theme", "skin", "design", "phone", "background", "evening", "gifts"],
+  },
+  {
     id: "arrange",
     href: "/arrange",
     title: "Arrange your page",

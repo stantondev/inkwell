@@ -5,6 +5,7 @@
  * (Inkwell.ProfileHome.normalize), so these only need to keep the editor sane.
  */
 
+import { SCENE_ANCHOR } from "./page-looks";
 import {
   SINGLETON_BLOCKS,
   type ProfileSticker,
@@ -575,7 +576,7 @@ export const MAX_STICKERS = 30;
 /** Stickers whose block is gone go with it. */
 export function pruneStickers(home: ProfileHome): ProfileHome {
   const ids = new Set(home.sections.flatMap((s) => s.columns.flatMap((c) => c.blocks.map((b) => b.id))));
-  const kept = home.stickers.filter((st) => ids.has(st.anchor));
+  const kept = home.stickers.filter((st) => ids.has(st.anchor) || st.anchor === SCENE_ANCHOR);
   return kept.length === home.stickers.length ? home : { ...home, stickers: kept };
 }
 
@@ -602,13 +603,13 @@ export function clampSticker(st: ProfileSticker): ProfileSticker {
 
 /** Adds a sticker; a full page is returned unchanged. */
 export function addSticker(home: ProfileHome, st: Omit<ProfileSticker, "id"> & { id?: string }): ProfileHome {
-  if (home.stickers.length >= MAX_STICKERS || !findBlock(home, st.anchor)) return home;
+  if (home.stickers.length >= MAX_STICKERS || !(st.anchor === SCENE_ANCHOR || findBlock(home, st.anchor))) return home;
   const sticker = clampSticker({ ...st, id: st.id ?? newSticker() });
   return { ...home, stickers: [...home.stickers, sticker] };
 }
 
 export function updateSticker(home: ProfileHome, id: string, patch: Partial<Omit<ProfileSticker, "id">>): ProfileHome {
-  if (patch.anchor && !findBlock(home, patch.anchor)) return home;
+  if (patch.anchor && patch.anchor !== SCENE_ANCHOR && !findBlock(home, patch.anchor)) return home;
   return {
     ...home,
     stickers: home.stickers.map((st) => (st.id === id ? clampSticker({ ...st, ...patch }) : st)),

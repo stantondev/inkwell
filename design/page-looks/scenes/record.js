@@ -1,0 +1,16 @@
+export default ({scene,cam,K,night})=>{const {T,add,grp,mat,cyl,area,sky,box,tex,lathe,tube}=K;
+sky(scene,night?'#6b3a28':'#fff3dc',night?'#1c0d08':'#d9a066',night?1.2:1.0);K.setCam(cam,20,[0,0,17.2],[0,0,0]);
+const cream=night?'#5a2a1a':'#f7dfb2';add(scene,box(20,20,.2),mat(cream,{roughness:.9}),[0,0,-.2]);
+// stacked paper curves, each a real layer with its own shadow
+const cols=night?['#1d0b07','#5b1a10','#92301a','#c4601f','#d99433','#f0cf8e']:['#4a1a10','#97301c','#cf4a22','#f0892c','#f9c24d','#fff3d6'];
+cols.forEach((c,i)=>{const s=new T.Shape(),o=2.05-i*.42,R=1.7-i*.2,x=-.35-i*.42;s.moveTo(-6,o);s.lineTo(x-R,o);s.quadraticCurveTo(x,o,x,o-R);s.lineTo(x,-6);s.lineTo(-6,-6);add(scene,new T.ExtrudeGeometry(s,{depth:.05,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,curveSegments:50}),mat(c,{roughness:.75}),[0,.3,i*.085-.05])});
+// vinyl: grooves cut in, real sheen
+const g=grp(scene,[1.35,.42,.62],[0,0,0]);const pr=[[0,.02],[.72,.02]];for(let r=.74;r<2.12;r+=.0125){pr.push([r,.02+(Math.round(r/.0125)%2)*.0028+([1.12,1.5,1.83].some(q=>Math.abs(r-q)<.02)?-.006:0)])}pr.push([2.16,.022],[2.18,.012],[2.17,-.02],[0,-.02]);pr.reverse();
+add(g,lathe(pr,false,220),mat('#0c0a0b',{roughness:.22,clearcoat:.6,clearcoatRoughness:.18}),[0,0,0],[1.5708,0,0]);
+const vy=tex(2048,2048,(c,w)=>{const m=w/2,q=c.createConicGradient(.35,m,m),b=night?70:92;for(let i=0;i<=72;i++){const a=i/72*Math.PI*2,k=Math.pow(Math.abs(Math.cos(a)),26)+.55*Math.pow(Math.abs(Math.cos(a+.5)),40);q.addColorStop(i/72,`rgb(${13+b*k},${11+b*.86*k},${12+b*.8*k})`)}c.fillStyle=q;c.fillRect(0,0,w,w);const r=K.rnd(4);for(let i=340;i<1010;i+=3.2){const gap=[520,700,860].some(g=>Math.abs(i-g)<9);c.strokeStyle=gap?'#050404':(i|0)%2?'#000':'#fff';c.globalAlpha=gap?.9:(i|0)%2?.34:.035+r()*.03;c.lineWidth=gap?5:1.6;c.beginPath();c.arc(m,m,i,0,7);c.stroke()}});add(g,new T.CircleGeometry(2.13,200),mat('#fff',{map:vy,roughness:.34}),[0,0,.024]);
+const lab=tex(1024,1024,(c,w)=>{const m=w/2;c.fillStyle='#f0892c';c.fillRect(0,0,w,w);c.fillStyle='#f9c24d';c.beginPath();c.arc(m,m,m,Math.PI,0);c.fill();c.fillStyle='#cf4a22';c.beginPath();c.arc(m,m,m*.62,Math.PI,0);c.fill();c.fillStyle='#f9c24d';c.beginPath();c.arc(m,m,m*.36,Math.PI,0);c.fill();c.strokeStyle='#4a1a10';c.lineWidth=8;c.beginPath();c.arc(m,m,m-18,0,7);c.stroke();c.fillStyle='#4a1a10';c.textAlign='center';c.font='700 92px Georgia';c.fillText('Side B',m,m+190);c.font='600 48px Helvetica';c.fillText('Slow songs for driving',m,m+270);c.fillText('33 rpm',m,m+340)});
+add(g,new T.CircleGeometry(.7,90),mat('#fff',{map:lab,roughness:.6}),[0,0,.026]);add(g,cyl(.045,.045,.12),mat('#ddd',{metalness:1,roughness:.15}),[0,0,.06],[1.57,0,0]);
+// tone arm
+const st=mat('#e9e4dc',{metalness:1,roughness:.16});const a=grp(scene,[3.42,2.05,.62]);add(a,cyl(.36,.4,.2),mat('#2a1712',{roughness:.3,clearcoat:1}),[0,0,.0],[1.57,0,0]);add(a,cyl(.25,.25,.34),st,[0,0,.12],[1.57,0,0]);
+add(a,tube([[.1,.42,.34],[0,0,.34],[-.12,-1.0,.33],[-.32,-1.75,.3],[-.72,-2.25,.27]],.045),st);add(a,cyl(.13,.13,.26),st,[.12,.5,.34],[0,0,.2]);const hsh=grp(a,[-.83,-2.37,.24],[0,0,-.88]);add(hsh,box(.2,.42,.09,.03),mat('#cf4a22',{roughness:.25,clearcoat:1}));
+area(scene,'#fff4e0',night?20:12,2.2,5,[-5,6,7]);area(scene,night?'#ff9a4d':'#ffd3a0',night?22:5,1.5,5,[7,3,4]);};

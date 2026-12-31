@@ -44,3 +44,15 @@ test("links between the pages stay inside the export; the rest go to Inkwell", (
     `<a href="../index.html">home</a><a href="../entries/my-day.html#comments">entry</a><a href="${SITE}/ann/private-one">not exported</a><a href="${SITE}/tag/rain">tag</a><a href="//cdn.example/x">cdn</a><a href="https://elsewhere.org/">out</a>`,
   );
 });
+
+test("only the Look the page wears brings its type along", () => {
+  const face = (name: string) => `@font-face{font-family:${name};src:url("/_next/static/media/${name.replace(/ /g, "")}.woff2")}`;
+  const css = [face("Lora"), face("Jost"), face('"VT323"'), face("IM Fell English SC"), face("Caveat"), ".a{color:red}"].join("\n");
+  const kept = (look: Parameters<typeof x.onlyThisLook>[1]) => [...x.onlyThisLook(css, look).matchAll(/media\/"?([^".]+)/g)].map((m) => m[1]);
+  assert.deepEqual(kept("train"), ["Lora", "Jost", "Caveat"]);
+  assert.deepEqual(kept("atlas"), ["Lora", "IMFellEnglishSC", "Caveat"]);
+  // A page with no Look carries what it always did.
+  assert.deepEqual(kept(null), ["Lora"]);
+  assert.ok(x.onlyThisLook(css, null).includes(".a{color:red}"));
+  assert.equal(x.localName("/looks/atlas-day.webp?v=1"), "assets/looks/atlas-day.webp");
+});

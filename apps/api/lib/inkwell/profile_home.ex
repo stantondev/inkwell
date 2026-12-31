@@ -24,6 +24,12 @@ defmodule Inkwell.ProfileHome do
         "stickers" => []
       }
 
+  A page may also wear a **Look** (`"look" => "train"`, see `@looks`): one of
+  the drawn designs, which brings its own colours, type and picture at the top
+  in place of the writer's theme, custom colours and background. Everything it
+  covers stays saved, so taking the Look off (the key is left out) gives back
+  exactly the page there was before.
+
   Section styles: `"columns"` (side by side), `"flow"` (one column whose
   blocks pour into 2–3 newspaper columns on wide screens), `"tiles"` (a grid
   of fixed-size tiles, each block with a `"size" => %{"w", "h"}`; reserved for
@@ -57,6 +63,16 @@ defmodule Inkwell.ProfileHome do
   @patterns ~w[none dots grid lines stripes gingham stars waves leaves confetti]
 
   def patterns, do: @patterns
+
+  # Looks (free): whole designs for a page, day and evening.
+  # Must match PAGE_LOOKS in apps/web/src/lib/page-looks.ts.
+  @looks ~w[train kitchen green bedroom desktop shore record zine atlas catalog roses fresh]
+
+  def looks, do: @looks
+
+  # How wide a card is on a phone while the page wears a Look: two "half"
+  # cards sit side by side. Left out = decided by what's in the card.
+  @phone_widths ~w[half full]
   @entry_displays ~w[cards full preview magazine]
   @entry_limits [3, 6, 9, 12]
   @note_styles ~w[card sticky index letter]
@@ -213,11 +229,16 @@ defmodule Inkwell.ProfileHome do
        "pattern" => if(home["pattern"] in @patterns, do: home["pattern"], else: "none"),
        "sections" => sections,
        "stickers" => normalize_stickers(home["stickers"], sections, opts)
-     }}
+     }
+     |> put_look(home["look"])}
   end
 
   def normalize(%{} = home, _opts) when map_size(home) == 0, do: {:error, :empty}
   def normalize(_, _opts), do: {:error, :not_a_home}
+
+  # Only pages wearing a Look carry the key.
+  defp put_look(home, look) when look in @looks, do: Map.put(home, "look", look)
+  defp put_look(home, _look), do: home
 
   @doc """
   The words and links a writer put on their page themselves (notes, quotes,
@@ -279,7 +300,9 @@ defmodule Inkwell.ProfileHome do
   def plus_sticker_keys, do: @plus_sticker_keys
 
   defp normalize_stickers(list, sections, opts) when is_list(list) do
-    types = for s <- sections, c <- s["columns"], b <- c["blocks"], into: %{}, do: {b["id"], b["type"]}
+    # Stickers sit on blocks, or on the scene at the top of a Look. Those are
+    # kept while no Look is on, so putting one back brings them back.
+    types = for s <- sections, c <- s["columns"], b <- c["blocks"], into: %{"scene" => "scene"}, do: {b["id"], b["type"]}
     allowed = if Keyword.get(opts, :plus, true), do: @sticker_keys ++ @plus_sticker_keys, else: @sticker_keys
 
     # A writer's own stickers ("upload") show one of their library pictures.
@@ -387,6 +410,10 @@ defmodule Inkwell.ProfileHome do
       end
 
     sticker = if is_binary(st["gift_id"]), do: Map.put(sticker, "gift_id", st["gift_id"]), else: sticker
+
+    # Placed on a phone, where the writer saw exactly how it falls: visitors on
+    # phones get it there too, instead of nudged off the words under it.
+    sticker = if st["keep"] == true, do: Map.put(sticker, "keep", true), else: sticker
 
     {[sticker | acc], MapSet.put(seen, id)}
   end
@@ -634,6 +661,7 @@ defmodule Inkwell.ProfileHome do
         block =
           %{"id" => id, "type" => type, "config" => normalize_config(type, b["config"])}
           |> maybe_put_size(b["size"], style)
+          |> maybe_put_phone(b["phone"])
 
         {block, seen}
     end
@@ -795,6 +823,9 @@ defmodule Inkwell.ProfileHome do
 
   defp maybe_put_size(block, _size, "tiles"), do: Map.put(block, "size", %{"w" => 1, "h" => 1})
   defp maybe_put_size(block, _size, _style), do: block
+
+  defp maybe_put_phone(block, width) when width in @phone_widths, do: Map.put(block, "phone", width)
+  defp maybe_put_phone(block, _width), do: block
 
   # Ids are kept when well formed and unused, otherwise replaced, so two
   # blocks can never share one (stickers and the phone order point at them).

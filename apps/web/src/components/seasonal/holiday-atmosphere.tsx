@@ -18,7 +18,7 @@ function reducedMotion(): boolean {
 
 // Pages where nothing should drift past: writing and reading letters.
 function quietPage(path: string): boolean {
-  return path.startsWith("/editor") || /^\/letters\/[^/]+/.test(path) || path.startsWith("/arrange") || path.startsWith("/stamp-album");
+  return path.startsWith("/editor") || /^\/letters\/[^/]+/.test(path) || path.startsWith("/arrange") || path.startsWith("/decorate") || path.startsWith("/stamp-album");
 }
 
 interface Flake {

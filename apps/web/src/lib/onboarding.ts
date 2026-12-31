@@ -239,7 +239,7 @@ export interface Pointer {
 }
 
 const POINTERS: Record<string, Pointer> = {
-  arrange: { id: "arrange", title: "Arrange your page", text: "Move things around, add notes and photos, stick stickers on it.", href: "/arrange" },
+  arrange: { id: "arrange", title: "Decorate your page", text: "Swipe through twelve Looks, then put stickers on it.", href: "/decorate" },
   chart: { id: "chart", title: "Make your birth chart", text: "A full chart, a sky you can turn, and a short film of it.", href: "/chart" },
   classic: { id: "classic", title: "Try the 2004 look", text: "See the whole site the way journals looked back then.", href: "/settings/look" },
   listening: { id: "listening", title: "Show what you're listening to", text: "Put the song you're playing on your page and your entries.", href: "/settings/listening" },

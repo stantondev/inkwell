@@ -25,6 +25,7 @@ interface FullUser {
   profile_entry_display?: string | null;
   pinned_entry_ids?: string[];
   social_links?: Record<string, string> | null;
+  profile_home?: { look?: string } | null;
 }
 
 export default async function CustomizePage() {

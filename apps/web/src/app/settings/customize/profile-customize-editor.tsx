@@ -1,5 +1,6 @@
 "use client";
 
+import { lookInfo, lookOf } from "@/lib/page-looks";
 import Link from "next/link";
 
 import { useEffect, useState, useRef } from "react";
@@ -15,6 +16,8 @@ import { usePlusTrial } from "@/hooks/use-plus-trial";
 import { HtmlEditor } from "./html-editor";
 
 interface ProfileUser {
+  /** Only its Look is needed here. */
+  profile_home?: { look?: string } | null;
   id: string;
   username: string;
   display_name: string;
@@ -378,15 +381,33 @@ export function ProfileCustomizeEditor({ user }: { user: ProfileUser }) {
     }
   }
 
+  const look = lookOf(user.profile_home);
+
   const inputClass = "w-full rounded-lg border px-3 py-2 text-sm bg-transparent outline-none focus:ring-2 focus:ring-[var(--accent)] transition";
   const inputStyle = { borderColor: "var(--border)" };
 
   return (
     <div className="flex flex-col gap-4">
       <Link
-        href="/arrange"
+        href="/decorate"
         className="rounded-xl border p-4 flex items-center justify-between gap-3 transition-colors hover:border-[var(--accent)]"
         style={{ borderColor: "var(--accent)", background: "var(--surface)" }}
+      >
+        <span className="text-sm">
+          <span className="font-medium">Decorate your page</span>
+          <span className="block text-xs" style={{ color: "var(--muted)" }}>
+            {look
+              ? `Your page is wearing the ${lookInfo(look).name} Look, which covers the theme, colors, font, background and custom CSS below. They stay saved. Take the Look off in Decorate and they show again.`
+              : "Swipe through twelve Looks and put stickers on your page. Made for phones. Free for everyone."}
+          </span>
+        </span>
+        <span className="text-sm whitespace-nowrap" style={{ color: "var(--accent)" }}>Decorate →</span>
+      </Link>
+
+      <Link
+        href="/arrange"
+        className="rounded-xl border p-4 flex items-center justify-between gap-3 transition-colors hover:border-[var(--accent)]"
+        style={{ borderColor: "var(--border)", background: "var(--surface)" }}
       >
         <span className="text-sm">
           <span className="font-medium">Arrange your page</span>

@@ -108,6 +108,7 @@ const MEMBER_PAGES: Page[] = [
   { label: "Readers", href: "/readers", words: "stats reads analytics" },
   { label: "Stamp album", href: "/stamp-album", words: "stamps collection" },
   { label: "Birth chart", href: "/chart", words: "astrology zodiac horoscope sun moon rising sign sky planets natal" },
+  { label: "Decorate my page", href: "/decorate", words: "looks look stickers theme design skin profile" },
   { label: "Arrange my page", href: "/arrange", words: "profile layout stickers widgets" },
   { label: "Gazette", href: "/gazette", words: "news paper headlines" },
   { label: "Circles", href: "/circles", words: "groups communities" },

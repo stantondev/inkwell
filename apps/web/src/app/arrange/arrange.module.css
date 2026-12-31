@@ -252,6 +252,13 @@
 .sectionBar {
   margin-bottom: 0.5rem;
 }
+/* Over a Look's pattern the editor's own labels get a plate to stand on. */
+:global([data-look]) .sectionBar,
+:global([data-look]) .blockBar {
+  padding: 0.15rem 0.35rem;
+  border-radius: 10px;
+  background: var(--arrange-panel);
+}
 .sectionName {
   font-weight: 700;
   text-transform: uppercase;

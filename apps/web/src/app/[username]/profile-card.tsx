@@ -11,6 +11,7 @@ import { InlineStatusEditor } from "./inline-status-editor";
 import { FediverseHandle } from "./fediverse-handle";
 import { escapeHtml, SocialLinks } from "./profile-widgets";
 import type { ProfileStyles, ProfileUser } from "./profile-types";
+import type { LookId } from "@/lib/page-looks";
 
 export interface ProfileCardProps {
   profile: ProfileUser;
@@ -29,6 +30,8 @@ export interface ProfileCardProps {
   viewerIsPlus?: boolean;
   /** The page as an exported website: no follow/share buttons (they need Inkwell). */
   exportView?: boolean;
+  /** The Look the page wears; its header is drawn by looks/look-page.tsx instead. */
+  look?: LookId | null;
   entryCount: number;
   followerCount: number;
   followingCount: number;
@@ -36,26 +39,8 @@ export interface ProfileCardProps {
 }
 
 /** Banner, portrait, name, status, bio, counts and the follow/letter buttons. */
-export function ProfileCard({
-  profile,
-  username,
-  styles,
-  isPlus,
-  hasCustomBackground,
-  isOwnProfile,
-  isLoggedIn,
-  customDomainName,
-  relationshipStatus,
-  incomingRequest,
-  letterAccess,
-  canGiveSticker = false,
-  viewerIsPlus = false,
-  exportView = false,
-  entryCount,
-  followerCount,
-  followingCount,
-  fediverseFollowerCount,
-}: ProfileCardProps) {
+export function ProfileCard(props: ProfileCardProps) {
+  const { profile, styles, isPlus, hasCustomBackground, isOwnProfile } = props;
   return (
     <header className={`profile-header-card ${styles.borderRadius} border overflow-hidden`} style={styles.surface}>
       {/* Banner / header image */}
@@ -79,95 +64,13 @@ export function ProfileCard({
           <div className="rounded-full p-1" style={{ background: styles.surface.background }}>
             <AvatarWithFrame url={profile.avatar_url} name={profile.display_name} size={80} frame={profile.avatar_frame} animation={profile.avatar_animation} subscriptionTier={profile.subscription_tier} />
           </div>
-          {exportView ? null : isOwnProfile ? (
-            <div className="flex items-center gap-2 flex-wrap justify-end">
-              {customDomainName && (
-                <a
-                  href={`https://${customDomainName}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-full border px-4 py-1.5 text-sm font-medium transition-colors hover:opacity-80 inline-flex items-center gap-1.5"
-                  style={{ borderColor: styles.accent, color: styles.accent }}
-                >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10" />
-                    <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                  </svg>
-                  {customDomainName}
-                </a>
-              )}
-              <Link href="/arrange"
-                className="rounded-full border px-4 py-1.5 text-sm font-medium transition-colors"
-                style={{ borderColor: styles.accent, color: styles.accent }}>
-                Arrange page
-              </Link>
-              <Link href="/settings/profile"
-                className="rounded-full border px-4 py-1.5 text-sm font-medium transition-colors"
-                style={{ borderColor: styles.border, color: styles.muted }}>
-                Edit profile
-              </Link>
-              <ShareButton
-                url={`${getSite().url}/${username}`}
-                title={profile.display_name || username}
-                description={`@${username} on Inkwell`}
-              />
-            </div>
-          ) : (
-            // Buttons wrap to a second line on narrow screens rather than squeezing their labels.
-            <div className="flex items-center gap-2 flex-wrap justify-end [&>*]:shrink-0">
-              <FollowButton
-                targetUsername={username}
-                isLoggedIn={isLoggedIn}
-                initialState={
-                  relationshipStatus === "accepted" ? "pen_pals" :
-                  relationshipStatus === "pending" ? "pending" :
-                  incomingRequest ? "incoming" :
-                  "idle"
-                }
-              />
-              {/* Write a Letter button — only for accepted pen pals */}
-              {(letterAccess === "letter" || letterAccess === "request") && isLoggedIn && (
-                <WriteLetterButton username={username} request={letterAccess === "request"} />
-              )}
-              {canGiveSticker && isLoggedIn && (
-                <GiveStickerButton username={username} displayName={profile.display_name || username} viewerIsPlus={viewerIsPlus} />
-              )}
-              {isLoggedIn && (
-                <BlockButton targetUsername={username} initialBlocked={false} />
-              )}
-              <ShareButton
-                url={`${getSite().url}/${username}`}
-                title={profile.display_name || username}
-                description={`@${username} on Inkwell`}
-              />
-            </div>
-          )}
+          <ProfileActions {...props} />
         </div>
 
         <div className="mb-2">
           <h1 className="text-2xl font-semibold leading-tight">
             {profile.display_name}
-            {profile.founding_member_number ? (
-              <span className="ml-2 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium align-middle"
-                style={{ background: styles.accent, color: "#fff" }}
-                title="Helped fund Inkwell as one of its first 50 Founding Members">
-                Founding Member #{profile.founding_member_number}
-              </span>
-            ) : profile.subscription_tier === "plus" && (
-              <span className="ml-2 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium align-middle"
-                style={{ background: styles.accent, color: "#fff" }}>
-                Plus
-              </span>
-            )}
-            {profile.ink_donor_status === "active" && (
-              <span className="ml-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium align-middle"
-                style={{ background: "var(--ink-deep, #2d4a8a)", color: "#fff", opacity: 0.9 }}>
-                <svg width="8" height="10" viewBox="0 0 10 12" fill="currentColor" aria-hidden="true">
-                  <path d="M5 0C5 0 0 5.5 0 8a5 5 0 0 0 10 0C10 5.5 5 0 5 0Z" />
-                </svg>
-                Ink Donor
-              </span>
-            )}
+            <ProfileBadges profile={profile} styles={styles} />
             {profile.pronouns && (
               <span className="ml-2 text-base font-normal" style={{ color: styles.muted }}>
                 ({profile.pronouns})
@@ -202,18 +105,7 @@ export function ProfileCard({
           />
         )}
 
-        <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm" style={{ color: styles.muted }}>
-          <span><strong style={{ color: styles.foreground }}>{entryCount}</strong> entries</span>
-          <span title="Total followers (including fediverse)"><strong style={{ color: styles.foreground }}>{followerCount}</strong> followers</span>
-          <span title="Total following (including fediverse)"><strong style={{ color: styles.foreground }}>{followingCount}</strong> following</span>
-          {fediverseFollowerCount > 0 && (
-            <span title="Followers from the fediverse (Mastodon, etc.)" className="inline-flex items-center gap-1">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="opacity-50"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-              <strong style={{ color: styles.foreground }}>{fediverseFollowerCount}</strong> from fediverse
-            </span>
-          )}
-          <span>Joined {new Date(profile.created_at).toLocaleDateString("en-US", { month: "long", year: "numeric" })}</span>
-        </div>
+        <ProfileCounts {...props} />
 
         {/* Social links */}
         {profile.social_links && Object.keys(profile.social_links).length > 0 && (
@@ -221,5 +113,136 @@ export function ProfileCard({
         )}
       </div>
     </header>
+  );
+}
+
+/** The buttons: the writer's own, or a visitor's (follow, letter, sticker, block, share). */
+export function ProfileActions({
+  profile,
+  username,
+  styles,
+  isOwnProfile,
+  isLoggedIn,
+  customDomainName,
+  relationshipStatus,
+  incomingRequest,
+  letterAccess,
+  canGiveSticker = false,
+  viewerIsPlus = false,
+  exportView = false,
+}: ProfileCardProps) {
+  if (exportView) return null;
+  if (isOwnProfile) {
+    return (
+      <div className="flex items-center gap-2 flex-wrap justify-end">
+        {customDomainName && (
+          <a
+            href={`https://${customDomainName}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-full border px-4 py-1.5 text-sm font-medium transition-colors hover:opacity-80 inline-flex items-center gap-1.5"
+            style={{ borderColor: styles.accent, color: styles.accent }}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+            </svg>
+            {customDomainName}
+          </a>
+        )}
+        <Link href="/decorate"
+          className="rounded-full border px-4 py-1.5 text-sm font-medium transition-colors"
+          style={{ borderColor: styles.accent, color: styles.accent }}>
+          Decorate
+        </Link>
+        <Link href="/settings/profile"
+          className="rounded-full border px-4 py-1.5 text-sm font-medium transition-colors"
+          style={{ borderColor: styles.border, color: styles.muted }}>
+          Edit profile
+        </Link>
+        <ShareButton
+          url={`${getSite().url}/${username}`}
+          title={profile.display_name || username}
+          description={`@${username} on Inkwell`}
+        />
+      </div>
+    );
+  }
+  return (
+    // Buttons wrap to a second line on narrow screens rather than squeezing their labels.
+    <div className="flex items-center gap-2 flex-wrap justify-end [&>*]:shrink-0">
+      <FollowButton
+        targetUsername={username}
+        isLoggedIn={isLoggedIn}
+        initialState={
+          relationshipStatus === "accepted" ? "pen_pals" :
+          relationshipStatus === "pending" ? "pending" :
+          incomingRequest ? "incoming" :
+          "idle"
+        }
+      />
+      {/* Write a Letter button — only for accepted pen pals */}
+      {(letterAccess === "letter" || letterAccess === "request") && isLoggedIn && (
+        <WriteLetterButton username={username} request={letterAccess === "request"} />
+      )}
+      {canGiveSticker && isLoggedIn && (
+        <GiveStickerButton username={username} displayName={profile.display_name || username} viewerIsPlus={viewerIsPlus} />
+      )}
+      {isLoggedIn && (
+        <BlockButton targetUsername={username} initialBlocked={false} />
+      )}
+      <ShareButton
+        url={`${getSite().url}/${username}`}
+        title={profile.display_name || username}
+        description={`@${username} on Inkwell`}
+      />
+    </div>
+  );
+}
+
+/** Founding Member, Plus and Ink Donor. */
+export function ProfileBadges({ profile, styles }: { profile: ProfileUser; styles: ProfileStyles }) {
+  return (
+    <>
+      {profile.founding_member_number ? (
+        <span className="ml-2 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium align-middle"
+          style={{ background: styles.accent, color: styles.onAccent }}
+          title="Helped fund Inkwell as one of its first 50 Founding Members">
+          Founding Member #{profile.founding_member_number}
+        </span>
+      ) : profile.subscription_tier === "plus" && (
+        <span className="ml-2 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium align-middle"
+          style={{ background: styles.accent, color: styles.onAccent }}>
+          Plus
+        </span>
+      )}
+      {profile.ink_donor_status === "active" && (
+        <span className="ml-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium align-middle"
+          style={{ background: "var(--ink-deep, #2d4a8a)", color: "#fff", opacity: 0.9 }}>
+          <svg width="8" height="10" viewBox="0 0 10 12" fill="currentColor" aria-hidden="true">
+            <path d="M5 0C5 0 0 5.5 0 8a5 5 0 0 0 10 0C10 5.5 5 0 5 0Z" />
+          </svg>
+          Ink Donor
+        </span>
+      )}
+    </>
+  );
+}
+
+/** Entries, followers, following, when they joined. */
+export function ProfileCounts({ profile, styles, entryCount, followerCount, followingCount, fediverseFollowerCount }: ProfileCardProps) {
+  return (
+    <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm" style={{ color: styles.muted }}>
+      <span><strong style={{ color: styles.foreground }}>{entryCount}</strong> entries</span>
+      <span title="Total followers (including fediverse)"><strong style={{ color: styles.foreground }}>{followerCount}</strong> followers</span>
+      <span title="Total following (including fediverse)"><strong style={{ color: styles.foreground }}>{followingCount}</strong> following</span>
+      {fediverseFollowerCount > 0 && (
+        <span title="Followers from the fediverse (Mastodon, etc.)" className="inline-flex items-center gap-1">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="opacity-50"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <strong style={{ color: styles.foreground }}>{fediverseFollowerCount}</strong> from fediverse
+        </span>
+      )}
+      <span>Joined {new Date(profile.created_at).toLocaleDateString("en-US", { month: "long", year: "numeric" })}</span>
+    </div>
   );
 }

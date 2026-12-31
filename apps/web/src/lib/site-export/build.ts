@@ -13,6 +13,7 @@
  * The zip streams out as it's built, so a big journal never sits in memory.
  */
 
+import { LOOK_FAMILIES, LOOK_HAND, lookOf, type LookId } from "@/lib/page-looks";
 import http from "node:http";
 import { Zip, ZipDeflate, ZipPassThrough, strToU8 } from "fflate";
 
@@ -66,7 +67,7 @@ const EXT: Record<string, string> = {
 };
 
 /** Paths on Inkwell whose files go into the export. */
-const ASSET = /\/(?:api\/(?:images|avatars|banners|backgrounds|userpics|stamps)\/[^"'\s)&<>,]+(?:\?v=[A-Za-z0-9_.-]+)?|_next\/static\/[^"'\s)&<>,]+|(?:stamps|frames)\/[^"'\s)&<>,]+\.svg|(?:inkwell-logo|favicon)\.svg)/g;
+const ASSET = /\/(?:api\/(?:images|avatars|banners|backgrounds|userpics|stamps)\/[^"'\s)&<>,]+(?:\?v=[A-Za-z0-9_.-]+)?|_next\/static\/[^"'\s)&<>,]+|(?:stamps|frames)\/[^"'\s)&<>,]+\.svg|looks\/[a-z]+-[a-z]+\.webp(?:\?v=\d+)?|(?:inkwell-logo|favicon)\.svg)/g;
 
 /** Characters that may come right before an asset path (so it isn't part of a longer URL). */
 const BEFORE = new Set(['"', "'", "(", ";", ",", " ", "\n"]);
@@ -86,6 +87,8 @@ export async function buildSiteExport(username: string, displayName: string): Pr
   const htmlAttrs = indexRaw.match(/<html([^>]*)>/)?.[1] ?? ' lang="en"';
   const bodyAttrs = indexRaw.match(/<body([^>]*)>/)?.[1] ?? "";
 
+  const look = lookOf({ look: indexRaw.match(/data-look="([a-z]+)"/)?.[1] });
+
   // Stylesheets (small; read now so their fonts and pictures are known).
   const styles: { href: string; local: string; text: string }[] = [];
   for (const [, href] of indexRaw.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="(\/_next\/static\/[^"]+\.css)"/g)) {
@@ -96,7 +99,7 @@ export async function buildSiteExport(username: string, displayName: string): Pr
     const text = res.body
       .toString("utf8")
       .replace(/url\((["']?)(\.{1,2}\/[^)"']+)\1\)/g, (_m, q: string, rel: string) => `url(${q}${new URL(rel, `http://x${href}`).pathname}${q})`);
-    styles.push({ href, local: `assets/${styles.length}-${name}`, text });
+    styles.push({ href, local: `assets/${styles.length}-${name}`, text: onlyThisLook(text, look) });
   }
   const cssPaths = styles.map((st) => st.local);
 
@@ -108,7 +111,11 @@ export async function buildSiteExport(username: string, displayName: string): Pr
   // Every Inkwell file the pages and stylesheets use, in order of first use.
   const wanted = new Set<string>();
   for (const text of [indexRaw, ...styles.map((st) => st.text), ...entryPages.map((p) => p.html)]) {
-    for (const src of assetPaths(text)) if (!src.endsWith(".css")) wanted.add(src);
+    for (const src of assetPaths(text)) {
+      // The stylesheet names every Look's pictures; only this page's go in.
+      if (src.endsWith(".css") || (src.startsWith("/looks/") && !(look && src.startsWith(`/looks/${look}-`)))) continue;
+      wanted.add(src);
+    }
   }
 
   return new ReadableStream<Uint8Array>({
@@ -186,6 +193,16 @@ function rewriteAssets(text: string, names: Map<string, string>, prefix: string,
   });
 }
 
+/** Leaves out the type of the Looks this page isn't wearing (lib/page-looks.ts): a dozen families it never shows. */
+function onlyThisLook(css: string, look: LookId | null): string {
+  const worn = new Set(look ? [...LOOK_FAMILIES[look], LOOK_HAND] : []);
+  const other = new Set([...Object.values(LOOK_FAMILIES).flat(), LOOK_HAND].filter((f) => !worn.has(f)));
+  return css.replace(/@font-face\s*\{[^}]*\}/g, (face) => {
+    const family = face.match(/font-family:\s*["']?([^"';}]+)/)?.[1]?.trim();
+    return family && other.has(family) ? "" : face;
+  });
+}
+
 function withExtension(name: string, type: string): string {
   if (/\.[a-z0-9]{2,5}$/i.test(name)) return name;
   const ext = EXT[type.split(";")[0].trim().toLowerCase()];
@@ -197,7 +214,7 @@ function localName(src: string): string {
   const path = src.split("?")[0];
   const clean = (s: string) => s.replace(/[^A-Za-z0-9_.-]/g, "_");
   if (path.startsWith("/_next/static/")) return `assets/${clean(path.slice("/_next/static/".length))}`;
-  if (path.startsWith("/stamps/") || path.startsWith("/frames/")) return `assets${path}`;
+  if (path.startsWith("/stamps/") || path.startsWith("/frames/") || path.startsWith("/looks/")) return `assets${path}`;
   if (path.startsWith("/api/stamps/")) return `assets/stamps/${clean(path.slice("/api/stamps/".length))}`;
   if (path === "/inkwell-logo.svg" || path === "/favicon.svg") return `assets${path}`;
   const m = path.match(/^\/api\/(images|avatars|banners|backgrounds|userpics)\/(.+)$/);
@@ -298,4 +315,4 @@ body { background: var(--background); }
 `;
 
 /** For the unit tests (build.test.ts). */
-export const _forTests = { rewriteLinks, rewriteAssets, assetPaths, localName, withExtension, stripScripts };
+export const _forTests = { rewriteLinks, rewriteAssets, assetPaths, localName, withExtension, stripScripts, onlyThisLook };

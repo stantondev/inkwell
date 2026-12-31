@@ -41,7 +41,7 @@ export function ProfileArchive({
 
   const pill = (active: boolean) =>
     active
-      ? { background: styles.accent, borderColor: styles.accent, color: "#fff" }
+      ? { background: styles.accent, borderColor: styles.accent, color: styles.onAccent }
       : { borderColor: styles.border, color: styles.muted };
 
   return (

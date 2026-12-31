@@ -28,6 +28,7 @@ export const FEATURES = [
   "circles",
   "gazette",
   "arrange",
+  "decorate",
   "site_export",
   "feed",
   "explore",
@@ -52,10 +53,13 @@ export type Feature = (typeof FEATURES)[number];
 /** Steps a feature may report, beyond "used it". Only these are counted. */
 export type FeatureAction = {
   trick_or_treat: "treat" | "trick";
+  decorate: "opened" | "changed" | "saved";
 };
 
 /** Details a feature may add to a step. */
-export type FeatureDetail = Record<never, string>;
+export type FeatureDetail = {
+  decorate: "phone" | "computer";
+};
 
 const STORAGE_KEY = "inkwell-usage-sent";
 

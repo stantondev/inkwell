@@ -206,7 +206,7 @@ function Pagination({
             }`}
             style={
               p === page
-                ? { background: styles.accent, color: "#fff" }
+                ? { background: styles.accent, color: styles.onAccent }
                 : { color: styles.muted }
             }
           >

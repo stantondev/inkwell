@@ -236,7 +236,7 @@ export function Guestbook({
               type="submit"
               disabled={posting || !message.trim()}
               className="text-xs font-medium px-3 py-1 rounded-full transition-opacity disabled:opacity-40"
-              style={{ background: styles.accent, color: "#fff" }}>
+              style={{ background: styles.accent, color: styles.onAccent }}>
               {posting ? "Posting..." : "Sign"}
             </button>
           </div>
@@ -393,7 +393,7 @@ export function Guestbook({
             type="button"
             onClick={handleCopyUrl}
             className="text-xs px-2 py-0.5 rounded-full flex-shrink-0 transition-opacity hover:opacity-80"
-            style={{ background: styles.accent, color: "#fff" }}
+            style={{ background: styles.accent, color: styles.onAccent }}
           >
             {copied ? "Copied!" : "Copy"}
           </button>

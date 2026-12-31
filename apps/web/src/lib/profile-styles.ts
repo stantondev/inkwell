@@ -14,9 +14,13 @@ export interface ProfileStyles {
   page: Record<string, string | undefined>;
   surface: Record<string, string>;
   accent: string;
+  /** Text on the accent (white, except where a Look's evening accent is pale). */
+  onAccent: string;
   muted: string;
   foreground: string;
   border: string;
+  /** The page wears a Look (lib/page-looks.ts): every value here is one of its variables. */
+  look?: boolean;
   /** Combined CSS class string for theme structural overrides (e.g., "theme-manuscript theme-spacing-normal") */
   themeClass: string;
   /** Tailwind border-radius class based on theme borderStyle */
@@ -122,6 +126,7 @@ export function buildProfileStyles(profile: ProfileCustomization): ProfileStyles
       borderColor: border,
     },
     accent,
+    onAccent: "#fff",
     muted,
     foreground,
     border,

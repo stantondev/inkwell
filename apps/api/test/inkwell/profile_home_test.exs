@@ -317,6 +317,93 @@ defmodule Inkwell.ProfileHomeTest do
     end
   end
 
+  describe "Looks" do
+    defp page(extra \\ %{}), do: Map.merge(%{"sections" => []}, extra)
+
+    test "a known Look is kept; anything else leaves the page as it was" do
+      for look <- ProfileHome.looks() do
+        assert {:ok, %{"look" => ^look}} = ProfileHome.normalize(page(%{"look" => look}))
+      end
+
+      {:ok, plain} = ProfileHome.normalize(page())
+      refute Map.has_key?(plain, "look")
+
+      for bad <- ["none", "TRAIN", "<script>", nil, 3, %{}, ["train"]] do
+        assert {:ok, ^plain} = ProfileHome.normalize(page(%{"look" => bad}))
+      end
+    end
+
+    test "the web app's list of Looks is the same as this one" do
+      source = File.read!(Path.expand("../../../web/src/lib/page-looks.ts", __DIR__))
+      ids = Regex.scan(~r/^\s*\{ id: "([a-z]+)", name:/m, source) |> Enum.map(&List.last/1)
+      assert ids == ProfileHome.looks()
+    end
+
+    test "taking a Look off gives back exactly the page there was before" do
+      home = %{
+        "width" => "narrow",
+        "pattern" => "stars",
+        "sections" => [%{"id" => "s-a", "style" => "columns", "columns" => [%{"id" => "c-a", "span" => 12, "blocks" => [%{"id" => "b-n", "type" => "note", "config" => %{"body" => "hi"}}]}]}]
+      }
+
+      {:ok, before} = ProfileHome.normalize(home)
+      {:ok, wearing} = ProfileHome.normalize(Map.put(before, "look", "roses"))
+      assert Map.delete(wearing, "look") == before
+    end
+
+    test "cards can be half or full width on phones" do
+      block = fn phone -> %{"id" => "b-n", "type" => "note", "config" => %{"body" => "hi"}, "phone" => phone} end
+      section = fn phone -> [%{"id" => "s-a", "style" => "columns", "columns" => [%{"id" => "c-a", "span" => 12, "blocks" => [block.(phone)]}]}] end
+      kept = fn phone ->
+        {:ok, home} = ProfileHome.normalize(%{"sections" => section.(phone)})
+        home["sections"] |> Enum.flat_map(& &1["columns"]) |> Enum.flat_map(& &1["blocks"]) |> Enum.find(&(&1["id"] == "b-n"))
+      end
+
+      assert kept.("half")["phone"] == "half"
+      assert kept.("full")["phone"] == "full"
+      refute Map.has_key?(kept.("third"), "phone")
+      refute Map.has_key?(kept.(nil), "phone")
+    end
+
+    test "a sticker placed on a phone says so" do
+      sticker = fn keep -> %{"id" => "k-1", "key" => "heart", "anchor" => "b-profile-card", "edge" => "free", "x" => 50, "y" => 50, "rotate" => 0, "scale" => 1, "keep" => keep} end
+      sections = [%{"id" => "s-p", "style" => "columns", "columns" => [%{"id" => "c-p", "span" => 12, "blocks" => [%{"id" => "b-profile-card", "type" => "profile_card", "config" => %{}}]}]}]
+
+      {:ok, home} = ProfileHome.normalize(%{"sections" => sections, "stickers" => [sticker.(true)]})
+      assert [%{"keep" => true}] = home["stickers"]
+
+      {:ok, home} = ProfileHome.normalize(%{"sections" => sections, "stickers" => [sticker.("yes")]})
+      refute Map.has_key?(hd(home["stickers"]), "keep")
+    end
+
+    test "a sticker on the scene stays there, with or without a Look on" do
+      sticker = %{"id" => "k-1", "key" => "star", "anchor" => "scene", "edge" => "free", "x" => 70, "y" => 60, "rotate" => 12, "scale" => 1.4}
+
+      for look <- ["atlas", nil] do
+        {:ok, home} = ProfileHome.normalize(page(%{"look" => look, "stickers" => [sticker]}))
+        assert [%{"anchor" => "scene", "edge" => "free", "x" => 70.0, "y" => 60.0}] = home["stickers"]
+        assert {:ok, ^home} = ProfileHome.normalize(home)
+      end
+
+      # A card that isn't on the page still can't hold one.
+      {:ok, home} = ProfileHome.normalize(page(%{"stickers" => [%{sticker | "anchor" => "b-gone"}]}))
+      assert home["stickers"] == []
+    end
+
+    test "a save from Decorate isn't counted as Arrange my page", %{conn: conn} do
+      user = create_user()
+      conn = log_in_user(conn, user)
+      used = fn -> Inkwell.Repo.query!("SELECT count(*) FROM feature_members WHERE feature = 'arrange' AND user_id = $1", [Ecto.UUID.dump!(user.id)]).rows end
+
+      assert %{"data" => %{"look" => "shore"}} =
+               conn |> put("/api/me/home", %{"home" => page(%{"look" => "shore"}), "editor" => "decorate"}) |> json_response(200)
+
+      assert used.() == [[0]]
+      conn |> put("/api/me/home", %{"home" => page()}) |> json_response(200)
+      assert used.() == [[1]]
+    end
+  end
+
   test "the spam checker can read what a writer put on their page" do
     home = %{"sections" => [%{"columns" => [%{"blocks" => [
       %{"type" => "note", "config" => %{"title" => "Best casino bonus", "body" => "Click now"}},

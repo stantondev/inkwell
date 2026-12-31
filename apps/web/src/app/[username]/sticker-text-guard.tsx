@@ -12,6 +12,9 @@ import { useEffect, useRef } from "react";
  * the nearest spot on the
  * card where it covers nothing (or, failing that, the least), and puts it
  * back when the screen is wide again. The saved arrangement never changes.
+ *
+ * A sticker placed on a phone (`data-keep`) is left exactly where it is: the
+ * writer saw what it covers and put it there.
  */
 const PHONE = "(max-width: 639px)";
 const STEP = 6;
@@ -50,7 +53,7 @@ function obstacles(host: HTMLElement, origin: DOMRect): Rect[] {
 }
 
 function place(host: HTMLElement) {
-  const stickers = Array.from(host.querySelectorAll<HTMLElement>(".sticker-layer > .sticker"));
+  const stickers = Array.from(host.querySelectorAll<HTMLElement>(".sticker-layer > .sticker:not([data-keep])"));
   for (const s of stickers) {
     s.style.left = s.dataset.origLeft ?? s.style.left;
     s.style.top = s.dataset.origTop ?? s.style.top;

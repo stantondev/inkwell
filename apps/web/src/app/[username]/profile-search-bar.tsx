@@ -209,7 +209,7 @@ export function ProfileSearchBar({
                 }`}
                 style={
                   filters.tag === tag
-                    ? { background: styles.accent, borderColor: styles.accent, color: "#fff" }
+                    ? { background: styles.accent, borderColor: styles.accent, color: styles.onAccent }
                     : { borderColor: styles.border, color: styles.muted }
                 }
               >

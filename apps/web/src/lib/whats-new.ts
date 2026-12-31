@@ -18,6 +18,17 @@ export interface WhatsNewItem {
 
 export const WHATS_NEW: WhatsNewItem[] = [
   {
+    // Set the date (and the id's) to the day this goes live, and keep it at the top.
+    id: "2026-12-30-decorate",
+    date: "2026-12-30",
+    title: "Decorate your page, right from your phone",
+    body: "Your page can now wear a Look. There are twelve: a sleeper train, a sunny kitchen, a greenhouse, a bedroom wall from 2004, a home computer from 1999, the seaside, a record sleeve, a photocopied zine, a star atlas, a card catalog, black roses and a fresh page. Each has a scene at the top that turns from day to evening with your reader\u2019s own clock. Swipe your page sideways and the next Look slides across it, with your own words already in it. Stickers now go where your finger puts them: pull one up, twist it, pinch it, or drop it in the bin.",
+    howTo: "On your profile, press Decorate. It\u2019s free for everyone, it works on a computer too, and nobody sees a thing until you press Save. Swipe back to My own colors and your page is just as it was.",
+    href: "/decorate",
+    cta: "Decorate your page",
+    tag: "Profile",
+  },
+  {
     id: "2026-12-30-birth-chart",
     date: "2026-12-30",
     title: "Your birth chart, as a sky you can step into",

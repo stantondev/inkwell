@@ -19676,8 +19676,8 @@ body[data-look="classic"] .entry-current-eq {
 /* Arrange my page gets the whole screen on phones, like the editor: its own
    bar has the way back. */
 @media (max-width: 1023px) {
-  body:has(.arrange-shell) .mobile-top-bar-shell,
-  body:has(.arrange-shell) .bottom-tab-bar {
+  body:has(.arrange-shell, .decorate-shell) .mobile-top-bar-shell,
+  body:has(.arrange-shell, .decorate-shell) .bottom-tab-bar {
     display: none !important;
   }
 
@@ -19686,8 +19686,12 @@ body[data-look="classic"] .entry-current-eq {
   }
 }
 
-body:has(.arrange-shell) .site-footer {
+body:has(.arrange-shell, .decorate-shell) .site-footer {
   display: none;
+}
+/* Decorate covers the window and scrolls the page inside itself. */
+html:has(.decorate-shell) {
+  overflow: hidden;
 }
 
 /* ── Guestbook as correspondence: envelopes and postcards ─────────────── */

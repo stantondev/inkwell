@@ -1,0 +1,13 @@
+export const W=900,H=660;
+export default ({scene,cam,K})=>{const {T,add,grp,mat,area,sky,tube,box,lathe,sph,cyl,land,lit,leafGeo}=K;
+sky(scene,'#ffeedd','#c98f6a',.7);K.setCam(cam,24,[-.5,1.75,10.5],[0,1.35,0]);
+const v=land({sky:['#8fc4e8','#f8d9b8','#ffc79a'],hz:.75,sun:[980,520,60,'#ffe2a8'],ridges:[[.72,60,'#b9a3b8','#e8b9a4',1.1],[.84,50,'#7d9a82','#5f8068',1.5]],seed:6});add(scene,new T.PlaneGeometry(13,8.4),lit(v,1.15),[0,2,-4]);
+const fr=mat('#fffaf2',{roughness:.35});[-3.0,0.0,3.0].forEach(x=>add(scene,box(.17,8,.2,.03),fr,[x-.2,3,-.9]));add(scene,box(12,.15,.2,.03),fr,[0,3.05,-.9]);add(scene,box(12,.32,2.7,.06),fr,[0,-.16,.35]);
+const fur=mat('#2b2531',{roughness:.7,sheen:1,sheenColor:new T.Color('#8a7fa6'),sheenRoughness:.4}),g=grp(scene,[-.55,0,.2],[0,.32,0],.98);
+add(g,lathe([[0,0],[.72,0],[.86,.12],[.88,.42],[.74,.95],[.52,1.42],[.4,1.72],[0,1.86]]),fur,[0,0,-.08],[-.05,0,0],[1,1,1.12]);
+const h=grp(g,[0,2.02,.2],[.05,-.1,.05]);add(h,sph(.58,60),fur,[0,0,0],[0,0,0],[1.08,.9,.92]);[-1,1].forEach(s=>{const e=new T.ConeGeometry(.25,.46,40);add(h,e,fur,[s*.36,.5,-.02],[-.05,0,-s*.3],[1,1,.5]);add(h,new T.ConeGeometry(.15,.3,30),mat('#d98f94',{roughness:.8}),[s*.355,.47,.075],[-.05,0,-s*.3],[1,1,.35]);add(h,sph(.17,30),fur,[s*.11,-.2,.46],[0,0,0],[1,.75,.8]);add(h,sph(.115,40),mat('#f0c23a',{roughness:.08}),[s*.25,.05,.44],[0,s*.35,0],[1,1,.55]);add(h,sph(.07,30),mat('#0a080a',{roughness:.05}),[s*.258,.05,.488],[0,s*.35,0],[.55,1.25,.5]);add(h,sph(.017,12),K.glow('#fff',2),[s*.258+.03,.095,.53]);for(let i=0;i<3;i++)add(h,tube([[s*.16,-.17+i*.035,.56],[s*.5,-.17+i*.075,.6],[s*.82,-.22+i*.12,.5]],.0055,20,6),mat('#efe8f0'))});add(h,sph(.05,20),mat('#d98f94',{roughness:.4}),[0,-.1,.59],[0,0,0],[1.2,.75,.7]);
+add(g,new T.TorusGeometry(.4,.05,16,60),mat('#c9382f',{roughness:.4}),[0,1.6,.12],[1.35,0,0]);add(g,sph(.085,30),K.brass(),[0,1.44,.53]);
+[-.24,.24].forEach(x=>{add(g,lathe([[0,0],[.17,.02],[.19,.12],[.165,.4],[.15,.8],[.08,1.25],[0,1.4]]),fur,[x,0,.58],[-.2,0,0]);add(g,sph(.19,30),fur,[x,.09,.76],[0,0,0],[.95,.55,1.25])});[-.68,.68].forEach(x=>add(g,sph(.42,40),fur,[x,.36,.16],[0,0,0],[.65,.95,1.3]));add(g,tube([[.55,.14,-.5],[1.15,.13,-.35],[1.5,.13,.25],[1.25,.14,.85],[.75,.15,1.05]],t=>(.14-.05*t)*Math.min(1,Math.sqrt(Math.max(0,(1-t)*16))+.02),70,20),fur);
+// a little plant in a pot
+const p=grp(scene,[2.05,0,.35]);add(p,lathe([[0,0],[.33,0],[.42,.5],[.47,.5],[.47,.66],[.41,.66],[.4,.6],[0,.6]],false),mat('#cf6a3e',{roughness:.85}));const lf=leafGeo(.85,.2,{bend:.6,fold:.25}),lm=mat('#4d9450',{side:T.DoubleSide,roughness:.4});for(let i=0;i<13;i++)add(p,lf,lm,[0,.58,0],[.25+(i%4)*.2,i*2.4,0],1.05-(i%4)*.12);
+area(scene,'#ffe0b8',12,4,3,[3,4,-2],[0,1,1]);area(scene,'#fff2e4',9,4,4,[-5,5,7],[0,1,0]);};

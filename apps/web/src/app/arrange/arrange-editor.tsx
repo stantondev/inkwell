@@ -45,6 +45,8 @@ import {
 } from "@/lib/home-edit";
 import { historyReducer, initHistory } from "@/lib/home-history";
 import { ProfileFrame, type ProfileFrameProps } from "@/app/[username]/profile-frame";
+import { dressed } from "@/app/[username]/looks/look-page";
+import { lookOf } from "@/lib/page-looks";
 import { ProfileBlockView, blockVisible, type ProfileContext } from "@/app/[username]/profile-layout";
 import { BlockSettings } from "./block-settings";
 import { WidgetTray, TRAY_PREFIX } from "./widget-tray";
@@ -139,6 +141,10 @@ export function ArrangeEditor({ initialHome, ctx, frame, username }: Props) {
   const getHome = useCallback(() => homeRef.current, []);
 
   const dirty = JSON.stringify(home) !== saved;
+
+  // The page as visitors see it, wearing its Look if it has one (put on in Decorate).
+  const look = lookOf(home);
+  const page = useMemo(() => dressed({ ctx, frame }, look), [ctx, frame, look]);
 
   const commit = useCallback((next: ProfileHome, before?: ProfileHome) => {
     dispatch({ type: "commit", next, before });
@@ -367,6 +373,15 @@ export function ArrangeEditor({ initialHome, ctx, frame, username }: Props) {
       >
         <span aria-hidden="true">✿</span> <span className={s.hideSmall}>Stickers</span>
       </button>
+      <Link
+        href="/decorate"
+        className={s.toolBtn}
+        onClick={(e) => {
+          if (dirty && !confirm("Leave without saving your changes?")) e.preventDefault();
+        }}
+      >
+        Looks
+      </Link>
       <span className={s.menuWrap}>
         <button
           type="button"
@@ -499,7 +514,7 @@ export function ArrangeEditor({ initialHome, ctx, frame, username }: Props) {
         onDragCancel={onDragCancel}
         autoScroll={{ threshold: { x: 0, y: 0.12 }, acceleration: 6 }}
       >
-        <ProfileFrame frame={frame} pattern={pagePattern(home)} containerClassName="px-3 sm:px-4 pt-6 pb-24">
+        <ProfileFrame frame={page.frame} pattern={pagePattern(home)} containerClassName="px-3 sm:px-4 pt-6 pb-24">
           <CanvasBoundary>
             <div
               className={`${s.canvas} ${view === "phone" ? s.phone : ""} ${stickers.placing ? s.placing : ""} @container mx-auto ${view === "phone" ? "" : narrow ? "max-w-2xl" : "max-w-7xl"}`}
@@ -533,7 +548,7 @@ export function ArrangeEditor({ initialHome, ctx, frame, username }: Props) {
                     section={section}
                     index={i}
                     count={home.sections.length}
-                    ctx={ctx}
+                    ctx={page.ctx}
                     view={view}
                     flash={flash}
                     drop={drop}

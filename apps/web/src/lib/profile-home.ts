@@ -61,6 +61,8 @@ export interface ProfileBlock {
   config: ProfileBlockConfig;
   /** Tile size, in "tiles" sections only. */
   size?: { w: number; h: number };
+  /** Its width on phones while the page wears a Look, if the writer chose (else fitsHalf decides). */
+  phone?: "half" | "full";
 }
 
 export interface ProfileColumn {
@@ -98,6 +100,8 @@ export interface ProfileSticker {
   outline?: boolean;
   /** A pen pal gave it (Inkwell.StickerGifts); the server takes the sticker from the gift. */
   gift_id?: string;
+  /** Placed on a phone: phones show it exactly there, even over words (see StickerTextGuard). */
+  keep?: boolean;
 }
 
 /** Someone who gave a sticker on the page. */
@@ -159,6 +163,8 @@ export interface ProfileHome {
   version: number;
   width: "standard" | "narrow";
   pattern?: PagePattern;
+  /** The Look the page wears (lib/page-looks.ts); missing = the writer's own theme and colours. */
+  look?: string;
   sections: ProfileSection[];
   stickers: ProfileSticker[];
 }
