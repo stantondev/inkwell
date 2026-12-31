@@ -10,12 +10,12 @@ import { BLOCK_INFO, MAX_STICKERS, addSticker, findBlock, placeOn, updateSticker
 import { historyReducer, initHistory } from "@/lib/home-history";
 import { nearest } from "@/lib/sticker-gestures";
 import { trackFeature } from "@/lib/usage";
-import { useStickerEditing } from "@/app/arrange/sticker-editing";
+import { shownAt, useStickerEditing } from "@/app/arrange/sticker-editing";
 import { ProfileFrame, type ProfileFrameProps } from "@/app/[username]/profile-frame";
 import { ProfileLayout, type Place, type ProfileContext } from "@/app/[username]/profile-layout";
 import { dressed } from "@/app/[username]/looks/look-page";
 import { lookFontVars } from "@/app/[username]/looks/look-fonts";
-import { StickerFace, stickerBoxStyle, stickerClasses, stickerLabel, visibleStickers } from "@/app/[username]/sticker-layer";
+import { StickerFace, stickerBoxStyle, stickerClasses, stickerData, stickerLabel, visibleStickers } from "@/app/[username]/sticker-layer";
 import { StickerTextGuard } from "@/app/[username]/sticker-text-guard";
 import { calm, tapFeel } from "./feel";
 import { LookSheet } from "./look-sheet";
@@ -292,8 +292,9 @@ export function Decorate({
   );
   const nudge = useCallback(
     (id: string, x: number, y: number) => {
-      const st = homeRef.current.stickers.find((q) => q.id === id);
-      if (st) commit(updateSticker(homeRef.current, id, { x: st.x + x, y: st.y + (st.edge === "free" ? y : y * 2), keep: st.keep }));
+      const was = homeRef.current.stickers.find((q) => q.id === id);
+      const st = was && { ...was, ...shownAt(id) };
+      if (st) commit(updateSticker(homeRef.current, id, { edge: st.edge, x: st.x + x, y: st.y + (st.edge === "free" ? y : y * 2), keep: st.keep }));
     },
     [commit],
   );
@@ -574,13 +575,12 @@ function Card({
             if (!box) return null;
             return (
               <button
-                // A sticker the guard moved is drawn afresh once it's been placed by hand.
-                key={`${st.id}${st.keep ? "k" : ""}`}
+                key={st.id}
                 type="button"
                 className={`sticker ${stickerClasses(st)} ${s.sticker}`}
                 style={box}
                 data-sticker-id={st.id}
-                data-keep={st.keep || undefined}
+                {...stickerData(st)}
                 data-on={selected === st.id || undefined}
                 data-held={held === st.id || undefined}
                 data-landed={landed === st.id || undefined}

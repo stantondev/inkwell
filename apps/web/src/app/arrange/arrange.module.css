@@ -479,6 +479,11 @@
   -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent);
   mask-image: linear-gradient(to bottom, #000 82%, transparent);
 }
+.blockBody[data-whole] {
+  max-height: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
 .blockEmpty {
   width: 100%;
   padding: 1rem;
@@ -890,6 +895,10 @@
 .stickerHost {
   position: relative;
 }
+/* Laid over a Look's scene, and over its card (HeaderStickers). */
+.stickerSheet {
+  position: absolute;
+}
 .stickerLayer {
   position: absolute;
   inset: 0;
@@ -959,10 +968,12 @@
   inset: -10px;
 }
 
-.placing .stickerHost {
+.placing .stickerHost,
+.placing .stickerSheet {
   cursor: copy;
 }
-.placing .stickerHost:hover {
+.placing .stickerHost[data-sticker-host]:hover,
+.placing .stickerSheet:hover {
   outline: 2px dashed var(--arrange-ink);
   outline-offset: 2px;
   border-radius: 8px;

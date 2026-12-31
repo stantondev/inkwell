@@ -342,7 +342,7 @@ export type Place = (block: ProfileBlock, drawn: ReactNode) => ReactNode;
 function Placed({ block, ctx, stickers, className, place }: { block: ProfileBlock; ctx: ProfileContext; stickers: StickerMap; className?: string; place?: Place }) {
   if (place) return place(block, <BlockView block={block} ctx={ctx} className={className} />);
   return (
-    <StickerHost stickers={stickers.get(block.id) ?? []} accent={ctx.styles.accent}>
+    <StickerHost stickers={stickers.get(block.id) ?? []} accent={ctx.styles.accent} look={!!ctx.look} guard={!ctx.exportView}>
       <ProfileBlockView block={block} ctx={ctx} className={className} />
     </StickerHost>
   );
@@ -428,7 +428,7 @@ export function LookLayout({
   const wrap =
     place ??
     ((b: ProfileBlock, drawn: ReactNode) => (
-      <StickerHost stickers={stickers.get(b.id) ?? []} accent={LOOK_STICKER_ACCENT} guard={b.id !== SCENE_ANCHOR}>{drawn}</StickerHost>
+      <StickerHost stickers={stickers.get(b.id) ?? []} accent={LOOK_STICKER_ACCENT} look guard={b.id !== SCENE_ANCHOR && !ctx.exportView}>{drawn}</StickerHost>
     ));
   const { card, rows } = rowsBelowCard(home, shown);
   const visible = rows.flatMap((s) => s.columns.flatMap((c) => c.blocks));

@@ -19428,6 +19428,15 @@ body[data-look="classic"] .entry-current-eq {
   display: block;
   filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.22));
 }
+/* One about to be moved off the words (sticker-text-guard.tsx) waits out of
+   sight, so nobody sees it jump. It shows by itself if the script never runs. */
+.sticker[data-loose]:not([data-set]) {
+  opacity: 0;
+  animation: sticker-show-anyway 0s 4s forwards;
+}
+@keyframes sticker-show-anyway {
+  to { opacity: 1; }
+}
 /* A writer's own sticker: their picture, with an optional white die-cut
    edge that follows its cut-out shape. */
 .sticker-picture {

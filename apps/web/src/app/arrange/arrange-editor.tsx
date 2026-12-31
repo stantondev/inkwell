@@ -50,7 +50,7 @@ import { lookOf } from "@/lib/page-looks";
 import { ProfileBlockView, blockVisible, type ProfileContext } from "@/app/[username]/profile-layout";
 import { BlockSettings } from "./block-settings";
 import { WidgetTray, TRAY_PREFIX } from "./widget-tray";
-import { EditorStickers, StickerBar, StickerDragGhost, StickerDrawer, useStickerEditing, type StickerEditing } from "./sticker-editing";
+import { EditorStickers, HeaderStickers, StickerBar, StickerDragGhost, StickerDrawer, useStickerEditing, type StickerEditing } from "./sticker-editing";
 import s from "./arrange.module.css";
 
 interface Props {
@@ -928,6 +928,9 @@ function EditorBlock({
     return <ProfileBlockView block={block} ctx={ctx} />;
   }, [block, ctx, visible]);
 
+  // A Look's scene and card, drawn whole: their stickers are placed by their size.
+  const header = block.type === "profile_card" && !!ctx.look && !!preview;
+
   const found = findBlock(home, block.id);
   const columns = home.sections.flatMap((x) => x.columns);
   const ci = found ? columns.findIndex((c) => c.id === found.column.id) : -1;
@@ -980,11 +983,11 @@ function EditorBlock({
       </div>
       <div
         className={s.stickerHost}
-        data-sticker-host={block.id}
+        data-sticker-host={header ? undefined : block.id}
         style={{ "--sticker-accent": ctx.styles.accent } as React.CSSProperties}
       >
         {preview ? (
-          <div className={s.blockBody} inert>
+          <div className={s.blockBody} data-whole={header || undefined} inert>
             {preview}
           </div>
         ) : block.type === "custom_html" ? (
@@ -1001,7 +1004,11 @@ function EditorBlock({
             {EMPTY_HINTS[block.type] ?? "Nothing to show here yet."}
           </button>
         )}
-        <EditorStickers stickers={home.stickers.filter((st) => st.anchor === block.id)} editing={props.stickers} />
+        {header ? (
+          <HeaderStickers card={block.id} stickers={home.stickers} editing={props.stickers} />
+        ) : (
+          <EditorStickers stickers={home.stickers.filter((st) => st.anchor === block.id)} editing={props.stickers} />
+        )}
       </div>
     </div>
   );

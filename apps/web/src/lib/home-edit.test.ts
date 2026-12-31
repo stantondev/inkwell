@@ -333,6 +333,27 @@ test("a new guestbook, and one laid out by a template, are envelopes; a chosen l
   for (const t of TEMPLATES) assert.equal(gbOf(applyTemplate(postcards, t)).config.look, "postcards", t.id);
 });
 
+test("layouts and Shuffle keep the page's Look", () => {
+  const h: ProfileHome = { ...sample(), look: "train" };
+  for (const out of [...TEMPLATES.map((t) => applyTemplate(h, t)), shuffleHome(h)]) {
+    assert.equal(out.look, "train");
+  }
+  assert.ok(!("look" in applyTemplate(sample(), TEMPLATES[0])));
+});
+
+test("a sticker remembers whether it was placed with a Look on", () => {
+  const plain = addSticker(sample(), { id: "k-1", key: "moon", anchor: "a", edge: "free", x: 20, y: 30, rotate: 0, scale: 1 });
+  assert.ok(plain.stickers.length > 0, "placed");
+  assert.ok(!("look" in plain.stickers.at(-1)!));
+  // Putting a Look on doesn't change what's saved; moving the sticker does, both ways.
+  const wearing: ProfileHome = { ...plain, look: "train" };
+  const moved = updateSticker(wearing, "k-1", { x: 60 });
+  assert.equal(moved.stickers.at(-1)!.look, true);
+  assert.equal(raiseSticker(wearing, "k-1").stickers.at(-1)!.look, undefined);
+  const off: ProfileHome = { ...moved, look: undefined };
+  assert.ok(!("look" in updateSticker(off, "k-1", { x: 10 }).stickers.at(-1)!));
+});
+
 test("layouts and Shuffle keep the page's background pattern", () => {
   const h: ProfileHome = { ...sample(), pattern: "stars" };
   for (const out of [...TEMPLATES.map((t) => applyTemplate(h, t)), shuffleHome(h)]) {

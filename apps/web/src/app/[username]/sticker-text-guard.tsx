@@ -1,131 +1,160 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
+
+import { SCENE_ANCHOR } from "@/lib/page-looks";
+import { clearSpot, needsClearing, placedElsewhere, type Box, type Obstacle } from "@/lib/sticker-clear";
 
 /**
- * Keeps stickers off a card's words on narrow screens.
+ * Keeps stickers off a card's words where the writer couldn't have seen them
+ * land there.
  *
- * Stickers are placed on a wide screen, where a card's text leaves room
- * beside it. On a phone the same text runs the full width of the card, so a
- * sticker that sat in the margin lands on top of a line. Below 640px this
- * moves any sticker that covers text, a button or the writer's portrait to
- * the nearest spot on the
- * card where it covers nothing (or, failing that, the least), and puts it
- * back when the screen is wide again. The saved arrangement never changes.
+ * On phones, a card's text runs the full width under stickers placed on a wide
+ * screen. And with a Look on, every card has a new shape, so a sticker placed
+ * without one can end up on the writer's picture or name (the other way round
+ * once the Look is off). Such a sticker moves to the nearest spot on its card
+ * where it covers nothing (or, failing that, the least). Only where it's drawn
+ * changes, never what's saved, so it goes back by itself.
  *
- * A sticker placed on a phone (`data-keep`) is left exactly where it is: the
- * writer saw what it covers and put it there.
+ * One placed where it's being shown is left alone, whatever it covers: on a
+ * phone (`data-keep`) or with a Look on (`data-dressed`), the writer saw it
+ * and put it there. The rules are in lib/sticker-clear.ts.
+ *
+ * Works on any sticker with `data-x` and `data-y`: its own left and top.
  */
 const PHONE = "(max-width: 639px)";
-const STEP = 6;
-
-type Rect = { l: number; t: number; r: number; b: number };
-
-function overlap(a: Rect, b: Rect): number {
-  const w = Math.min(a.r, b.r) - Math.max(a.l, b.l);
-  const h = Math.min(a.b, b.b) - Math.max(a.t, b.t);
-  return w > 0 && h > 0 ? w * h : 0;
-}
+const STICKERS = ".sticker-layer, [data-sticker-id]";
 
 /** Rects (relative to the host) of the words and controls a sticker shouldn't cover. */
-function obstacles(host: HTMLElement, origin: DOMRect): Rect[] {
-  const out: Rect[] = [];
-  const add = (r: DOMRect) => {
+function obstacles(host: HTMLElement, origin: DOMRect): Obstacle[] {
+  const out: Obstacle[] = [];
+  const add = (r: DOMRect, weight: number) => {
     if (r.width < 1 || r.height < 1) return;
-    out.push({ l: r.left - origin.left, t: r.top - origin.top, r: r.right - origin.left, b: r.bottom - origin.top });
+    out.push({ l: r.left - origin.left, t: r.top - origin.top, r: r.right - origin.left, b: r.bottom - origin.top, weight });
   };
   const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT, {
     acceptNode: (n) =>
-      n.parentElement?.closest(".sticker-layer") || !n.textContent?.trim()
+      n.parentElement?.closest(STICKERS) || !n.textContent?.trim()
         ? NodeFilter.FILTER_REJECT
         : NodeFilter.FILTER_ACCEPT,
   });
   const range = document.createRange();
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     range.selectNodeContents(n);
-    for (const r of Array.from(range.getClientRects())) add(r);
+    const weight = n.parentElement?.closest("h1") ? 3 : 1;
+    for (const r of Array.from(range.getClientRects())) add(r, weight);
   }
   for (const el of Array.from(host.querySelectorAll<HTMLElement>("a, button, input, textarea, select, svg, .avatar-with-frame"))) {
-    if (el.closest(".sticker-layer")) continue;
-    add(el.getBoundingClientRect());
+    if (el.closest(STICKERS)) continue;
+    add(el.getBoundingClientRect(), el.matches(".avatar-with-frame") ? 3 : 1);
+  }
+  // Words a Look draws itself (a window's title, "Admit one"): not text on the page, but read all the same.
+  for (const el of Array.from(host.querySelectorAll<HTMLElement>(".lk-card"))) {
+    const drawn = getComputedStyle(el, "::before");
+    if (!/"[^"]*[a-z0-9]/i.test(drawn.content) || drawn.display === "none") continue;
+    const own = getComputedStyle(el);
+    const px = (v: string) => parseFloat(v) || 0;
+    const r = el.getBoundingClientRect();
+    const h = px(drawn.height);
+    if (drawn.position === "absolute") {
+      add(new DOMRect(r.left + px(own.borderLeftWidth) + px(drawn.left), r.top + px(own.borderTopWidth) + px(drawn.top), px(drawn.width), h), 1);
+    } else {
+      const top = r.top + px(own.borderTopWidth) + px(own.paddingTop) + px(drawn.marginTop);
+      add(new DOMRect(r.left, top, r.width, h + px(drawn.paddingTop) + px(drawn.paddingBottom)), 1);
+    }
   }
   return out;
 }
 
-function place(host: HTMLElement) {
-  const stickers = Array.from(host.querySelectorAll<HTMLElement>(".sticker-layer > .sticker:not([data-keep])"));
+interface GuardOptions {
+  /** Also move those only in the way on a small screen. */
+  phones?: boolean;
+  /** Where the card is, when its stickers are drawn on a sheet over it: a selector, beside the sheet. */
+  card?: string;
+}
+
+/** Moves this card's stickers clear, or back. */
+export function clearStickers(host: HTMLElement, { phones = true, card }: GuardOptions = {}) {
+  const stickers = Array.from(host.querySelectorAll<HTMLElement>("[data-x]"));
+  if (stickers.length === 0) return;
   for (const s of stickers) {
-    s.style.left = s.dataset.origLeft ?? s.style.left;
-    s.style.top = s.dataset.origTop ?? s.style.top;
+    s.dataset.set = ""; // seen to: one waiting out of sight can show (globals.css)
+    if (s.dataset.moved === undefined) continue;
+    s.style.left = s.dataset.x!;
+    s.style.top = s.dataset.y!;
+    delete s.dataset.moved;
   }
-  if (!window.matchMedia(PHONE).matches) return;
+  // Not [data-look]: a reader's own Classic view puts that on the body.
+  const page = { look: !!host.closest(".lk-page"), phone: phones && window.matchMedia(PHONE).matches };
+  const what = (s: HTMLElement) => ({ keep: s.dataset.keep !== undefined, look: s.dataset.dressed !== undefined });
+  const inTheWay = stickers.filter((s) => needsClearing(what(s), page));
+  if (inTheWay.length === 0) return;
 
   const origin = host.getBoundingClientRect();
-  const blocks = obstacles(host, origin);
-  if (blocks.length === 0) return;
-  const W = origin.width;
-  const H = origin.height;
+  if (origin.width === 0) return; // not on screen: measured when it is
+  const words = obstacles((card && host.parentElement?.querySelector<HTMLElement>(card)) || host, origin);
+  const boxOf = (s: HTMLElement): Box => {
+    const r = s.getBoundingClientRect();
+    return { l: r.left - origin.left, t: r.top - origin.top, r: r.right - origin.left, b: r.bottom - origin.top };
+  };
+  const down = stickers.filter((s) => !inTheWay.includes(s)).map(boxOf);
 
-  for (const s of stickers) {
-    const box = s.getBoundingClientRect();
-    const w = box.width;
-    const h = box.height;
-    const cx = box.left + w / 2 - origin.left;
-    const cy = box.top + h / 2 - origin.top;
-    const cost = (x: number, y: number) => {
-      const r = { l: x - w / 2, t: y - h / 2, r: x + w / 2, b: y + h / 2 };
-      let sum = 0;
-      for (const o of blocks) sum += overlap(r, o);
-      return sum;
-    };
-    const start = cost(cx, cy);
-    if (start === 0) continue;
-
-    // Search the card (letting a sticker hang a little past its edge, as
-    // writers often place them) for the spot nearest the original that
-    // covers the least.
-    let best = { x: cx, y: cy, c: start, d: 0 };
-    const minX = w * 0.15, maxX = W - w * 0.15;
-    const minY = Math.min(cy, h * 0.15), maxY = Math.max(cy, H - h * 0.15);
-    for (let x = minX; x <= maxX; x += STEP) {
-      for (let y = minY; y <= maxY; y += STEP) {
-        const c = cost(x, y);
-        const d = Math.hypot(x - cx, y - cy);
-        if (c < best.c || (c === best.c && d < best.d)) best = { x, y, c, d };
-      }
-    }
-    if (best.d === 0) continue;
-    if (s.dataset.origLeft === undefined) {
-      s.dataset.origLeft = s.style.left;
-      s.dataset.origTop = s.style.top;
-    }
-    s.style.left = `${best.x}px`;
-    s.style.top = `${best.y}px`;
+  for (const s of inTheWay) {
+    const box = boxOf(s);
+    const w = box.r - box.l;
+    const h = box.b - box.t;
+    const elsewhere = placedElsewhere(what(s), page);
+    const to = clearSpot(
+      { x: box.l + w / 2, y: box.t + h / 2, w, h },
+      { w: origin.width, h: origin.height },
+      elsewhere ? words : words.map((o) => ({ ...o, weight: 1 })),
+      elsewhere ? down : [],
+    );
+    if (to) {
+      s.style.left = `${to.x}px`;
+      s.style.top = `${to.y}px`;
+      s.dataset.moved = "";
+      down.push({ l: to.x - w / 2, t: to.y - h / 2, r: to.x + w / 2, b: to.y + h / 2 });
+    } else down.push(box);
   }
 }
 
-export function StickerTextGuard() {
+/** Every card in `root`, now (the page has just changed Looks). The scene at the top has no words to keep clear. */
+export function clearAllStickers(root: ParentNode | null) {
+  root?.querySelectorAll<HTMLElement>(`.sticker-host:not([data-sticker-host="${SCENE_ANCHOR}"])`).forEach((host) => clearStickers(host));
+}
+
+export function StickerTextGuard({ phones = true, card }: GuardOptions) {
   const ref = useRef<HTMLSpanElement>(null);
+  const hostOf = () => ref.current?.closest<HTMLElement>(".sticker-host, [data-sticker-host]") ?? null;
+
+  // After every drawing, before it's seen: an editor may have just moved one.
+  useLayoutEffect(() => {
+    const host = hostOf();
+    if (host) clearStickers(host, { phones, card });
+  });
+
   useEffect(() => {
-    const host = ref.current?.closest<HTMLElement>(".sticker-host");
+    const host = hostOf();
     if (!host) return;
     let frame = 0;
     const run = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => place(host));
+      frame = requestAnimationFrame(() => clearStickers(host, { phones, card }));
     };
-    run();
     // Fonts and pictures change where the words wrap.
     document.fonts?.ready.then(run).catch(() => {});
+    document.fonts?.addEventListener?.("loadingdone", run);
     const ro = new ResizeObserver(run);
     ro.observe(host);
     const mq = window.matchMedia(PHONE);
     mq.addEventListener("change", run);
     return () => {
       cancelAnimationFrame(frame);
+      document.fonts?.removeEventListener?.("loadingdone", run);
       ro.disconnect();
       mq.removeEventListener("change", run);
     };
-  }, []);
+  }, [phones, card]);
   return <span ref={ref} hidden />;
 }

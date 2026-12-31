@@ -11,7 +11,7 @@
  */
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 
 import { createPortal } from "react-dom";
 
@@ -24,8 +24,10 @@ import {
   removeSticker,
   updateSticker,
 } from "@/lib/home-edit";
+import { SCENE_ANCHOR } from "@/lib/page-looks";
 import { STICKER_PACKS, StickerArt, isPlusSticker, stickerDef } from "@/lib/stickers";
-import { StickerFace, stickerBoxStyle, stickerClasses, stickerLabel } from "@/app/[username]/sticker-layer";
+import { StickerFace, stickerBoxStyle, stickerClasses, stickerData, stickerLabel } from "@/app/[username]/sticker-layer";
+import { StickerTextGuard } from "@/app/[username]/sticker-text-guard";
 import { StickerMaker } from "./sticker-maker";
 import s from "./arrange.module.css";
 
@@ -83,6 +85,19 @@ export interface StickerEditing {
   /** Stickers pen pals gave, newest first. */
   gifts: StickerGift[];
   putAwayGift: (gift: StickerGift) => Promise<boolean>;
+}
+
+/**
+ * Where a sticker that was moved clear is showing, so that an edit carries on
+ * from there instead of from the spot it was moved off. Null if it's where it
+ * was placed.
+ */
+export function shownAt(id: string): ReturnType<typeof placeOn> | null {
+  const el = Array.from(document.querySelectorAll<HTMLElement>(`[data-sticker-id="${CSS.escape(id)}"][data-moved]`)).find((e) => e.offsetParent !== null);
+  const host = el?.closest<HTMLElement>("[data-sticker-host]");
+  if (!el || !host) return null;
+  const r = el.getBoundingClientRect();
+  return placeOn(host.getBoundingClientRect(), r.left + r.width / 2, r.top + r.height / 2);
 }
 
 /** The card under a point on screen that a sticker can go on. */
@@ -299,6 +314,7 @@ export function useStickerEditing({
       const a0 = Math.atan2(e.clientY - c.y, e.clientX - c.x);
       const d0 = Math.max(8, Math.hypot(e.clientX - c.x, e.clientY - c.y));
       const before = getHome();
+      const at = shownAt(st.id);
       let last = before;
 
       const move = (ev: PointerEvent) => {
@@ -306,7 +322,7 @@ export function useStickerEditing({
         let rotate = st.rotate + ((a - a0) * 180) / Math.PI;
         if (ev.shiftKey) rotate = Math.round(rotate / 15) * 15;
         const scale = st.scale * (Math.hypot(ev.clientX - c.x, ev.clientY - c.y) / d0);
-        last = updateSticker(before, st.id, { rotate, scale });
+        last = updateSticker(before, st.id, { ...at, rotate, scale });
         preview(last);
       };
       const end = () => {
@@ -332,7 +348,9 @@ export function useStickerEditing({
     (id: string, patch: (st: ProfileSticker) => Partial<ProfileSticker>) => {
       const home = getHome();
       const st = home.stickers.find((x) => x.id === id);
-      if (st) commit(updateSticker(home, id, patch(st)));
+      // One that was moved off the words is edited from where it's showing.
+      const at = shownAt(id);
+      if (st) commit(updateSticker(home, id, { ...at, ...patch({ ...st, ...at }) }));
     },
     [getHome, commit],
   );
@@ -390,12 +408,12 @@ export function useStickerEditing({
   const onStickerKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLElement>, st: ProfileSticker) => {
       const big = e.shiftKey ? 5 : 1;
-      const yStep = st.edge === "free" ? 1 : 2;
+      const yStep = (x: ProfileSticker) => (x.edge === "free" ? 1 : 2);
       const by: Partial<Record<string, () => void>> = {
         ArrowLeft: () => change(st.id, (x) => ({ x: x.x - big })),
         ArrowRight: () => change(st.id, (x) => ({ x: x.x + big })),
-        ArrowUp: () => change(st.id, (x) => ({ y: x.y - yStep * big })),
-        ArrowDown: () => change(st.id, (x) => ({ y: x.y + yStep * big })),
+        ArrowUp: () => change(st.id, (x) => ({ y: x.y - yStep(x) * big })),
+        ArrowDown: () => change(st.id, (x) => ({ y: x.y + yStep(x) * big })),
         "[": () => turn(st.id, e.shiftKey ? -15 : -5),
         "]": () => turn(st.id, e.shiftKey ? 15 : 5),
         "-": () => grow(st.id, -0.1),
@@ -453,7 +471,7 @@ function ownName(editing: StickerEditing, st: ProfileSticker): string | null {
 }
 
 /** The stickers on one card in the editor: the same places as on the page, but you can pick them up. */
-export function EditorStickers({ stickers, editing }: { stickers: ProfileSticker[]; editing: StickerEditing }) {
+export function EditorStickers({ stickers, editing, guard = true, card }: { stickers: ProfileSticker[]; editing: StickerEditing; guard?: boolean; card?: string }) {
   if (stickers.length === 0) return null;
   return (
     <div className={s.stickerLayer}>
@@ -469,6 +487,7 @@ export function EditorStickers({ stickers, editing }: { stickers: ProfileSticker
             key={st.id}
             type="button"
             data-sticker-id={st.id}
+            {...stickerData(st)}
             className={`${s.sticker} ${stickerClasses(st)} ${isSelected ? s.stickerSelected : ""} ${editing.draggingId === st.id ? s.stickerDragging : ""} ${locked ? s.stickerLocked : ""}`}
             style={box}
             aria-label={`${label} sticker${locked ? " (shows only with Plus)" : ""}. Arrow keys move it, [ and ] turn it, minus and plus resize it, Delete takes it off.`}
@@ -491,7 +510,47 @@ export function EditorStickers({ stickers, editing }: { stickers: ProfileSticker
           </button>
         );
       })}
+      {guard && <StickerTextGuard phones={false} card={card} />}
     </div>
+  );
+}
+
+/**
+ * With a Look on, the profile card comes with a scene beside or above it, and
+ * each holds stickers of its own (LookHeader). Here the two are one block to
+ * move around, so each gets a sheet laid exactly over it: a sticker lands
+ * where visitors will see it.
+ */
+export function HeaderStickers({ card, stickers, editing }: { card: string; stickers: ProfileSticker[]; editing: StickerEditing }) {
+  const mark = useRef<HTMLSpanElement>(null);
+  const [at, setAt] = useState<CSSProperties[]>([]);
+  useLayoutEffect(() => {
+    const root = mark.current?.parentElement;
+    const parts = [".lk-scene-at", ".lk-me"].map((q) => root?.querySelector<HTMLElement>(q));
+    if (!root || !parts[0] || !parts[1]) return;
+    const measure = () => {
+      const o = root.getBoundingClientRect();
+      const next = parts.map((el) => {
+        const r = el!.getBoundingClientRect();
+        return { left: r.left - o.left, top: r.top - o.top, width: r.width, height: r.height };
+      });
+      setAt((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    for (const el of [root, ...parts]) ro.observe(el!);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <>
+      <span ref={mark} hidden />
+      {at.length === 2 &&
+        [SCENE_ANCHOR, card].map((id, i) => (
+          <div key={id} className={s.stickerSheet} style={at[i]} data-sticker-host={id}>
+            <EditorStickers stickers={stickers.filter((st) => st.anchor === id)} editing={editing} guard={id !== SCENE_ANCHOR} card=".lk-me" />
+          </div>
+        ))}
+    </>
   );
 }
 

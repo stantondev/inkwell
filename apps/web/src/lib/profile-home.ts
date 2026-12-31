@@ -102,6 +102,8 @@ export interface ProfileSticker {
   gift_id?: string;
   /** Placed on a phone: phones show it exactly there, even over words (see StickerTextGuard). */
   keep?: boolean;
+  /** Placed with a Look on, whose cards have other shapes (see lib/sticker-clear.ts). */
+  look?: boolean;
 }
 
 /** Someone who gave a sticker on the page. */

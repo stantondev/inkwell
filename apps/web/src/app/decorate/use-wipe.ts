@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 
+import { clearAllStickers } from "@/app/[username]/sticker-text-guard";
 import type { LookId } from "@/lib/page-looks";
 import { swipeOutcome } from "@/lib/sticker-gestures";
 import { calm, tapFeel } from "./feel";
@@ -46,6 +47,7 @@ export function useWipe({
   const copy = useRef<{ layer: HTMLElement; edge: HTMLElement; to: Dress; dir: 1 | -1; at: number } | null>(null);
   const frame = useRef(0);
   const settled = useRef(true);
+  const peeking = useRef(false);
 
   const drop = useCallback(() => {
     cancelAnimationFrame(frame.current);
@@ -53,6 +55,7 @@ export function useWipe({
     copy.current?.edge.remove();
     copy.current = null;
     settled.current = true;
+    peeking.current = false;
   }, []);
 
   /** Uncover the copy: 0 not at all, 1 all of it. */
@@ -86,6 +89,7 @@ export function useWipe({
       edge.className = s.wipeEdge;
       edge.dataset.dir = dir === 1 ? "left" : "right";
       wrap.current.append(layer, edge);
+      clearAllStickers(page);
       page.style.transform = `translateY(${-Math.min(stage.current.scrollTop, Math.max(0, page.scrollHeight - stage.current.clientHeight))}px)`;
       copy.current = { layer, edge, to, dir, at: 0 };
       settled.current = false;
@@ -127,18 +131,21 @@ export function useWipe({
 
   // The real page has changed: take the copy away in the same frame.
   useLayoutEffect(() => {
+    clearAllStickers(current ? lookPage.current : ownPage.current);
     if (copy.current && copy.current.to === current && settled.current) drop();
     const under = lookPage.current?.querySelector<HTMLElement>("[data-look]");
     if (!under?.hasAttribute("data-instant")) return;
     const id = requestAnimationFrame(() => requestAnimationFrame(() => delete under.dataset.instant));
     return () => cancelAnimationFrame(id);
-  }, [current, drop, lookPage]);
+  }, [current, drop, lookPage, ownPage]);
 
   /** Change to a Look picked from the list, or by the arrow keys. */
   const go = useCallback(
     (to: Dress, way?: 1 | -1) => {
       const { order: all, current: now, onChange: change } = live.current;
-      if (to === now || !settled.current) return;
+      if (to === now) return;
+      if (peeking.current) drop(); // only a hint: the choice comes first
+      if (!settled.current) return;
       const dir = way ?? (all.indexOf(to) > all.indexOf(now) ? 1 : -1);
       if (calm() || !open(to, dir)) {
         const under = lookPage.current?.querySelector<HTMLElement>("[data-look]");
@@ -148,7 +155,7 @@ export function useWipe({
       }
       settle(1, 460);
     },
-    [lookPage, open, settle],
+    [drop, lookPage, open, settle],
   );
 
   const step = useCallback(
@@ -164,6 +171,7 @@ export function useWipe({
     const { order: all, current: now } = live.current;
     if (calm() || !settled.current) return;
     if (!open(all[(all.indexOf(now) + 1) % all.length], 1)) return;
+    peeking.current = true;
     const t0 = performance.now();
     const run = (t: number) => {
       const p = (t - t0) / 1150;

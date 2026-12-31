@@ -376,6 +376,14 @@ defmodule Inkwell.ProfileHomeTest do
       refute Map.has_key?(hd(home["stickers"]), "keep")
     end
 
+    test "a sticker remembers that it was placed with a Look on" do
+      sticker = %{"id" => "k-1", "key" => "moon", "anchor" => "scene", "edge" => "free", "x" => 50, "y" => 50, "rotate" => 0, "scale" => 1}
+      saved = fn extra -> {:ok, home} = ProfileHome.normalize(page(%{"stickers" => [Map.merge(sticker, extra)]}), plus: true); hd(home["stickers"]) end
+
+      assert saved.(%{"look" => true})["look"] == true
+      for no <- [%{}, %{"look" => false}, %{"look" => "train"}, %{"look" => nil}], do: refute(Map.has_key?(saved.(no), "look"))
+    end
+
     test "a sticker on the scene stays there, with or without a Look on" do
       sticker = %{"id" => "k-1", "key" => "star", "anchor" => "scene", "edge" => "free", "x" => 70, "y" => 60, "rotate" => 12, "scale" => 1.4}
 

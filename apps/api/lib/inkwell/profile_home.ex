@@ -415,6 +415,10 @@ defmodule Inkwell.ProfileHome do
     # phones get it there too, instead of nudged off the words under it.
     sticker = if st["keep"] == true, do: Map.put(sticker, "keep", true), else: sticker
 
+    # Placed with a Look on, whose cards have other shapes. Shown on the other
+    # version of the page, it's moved off the words (the web's sticker-clear.ts).
+    sticker = if st["look"] == true, do: Map.put(sticker, "look", true), else: sticker
+
     {[sticker | acc], MapSet.put(seen, id)}
   end
 

@@ -78,6 +78,12 @@ export function stickerClasses(st: ProfileSticker): string {
   return isUpload(st) && st.outline !== false ? "sticker-outline" : "";
 }
 
+/** What StickerTextGuard needs to know about a sticker, on the element with its `stickerBoxStyle`. */
+export function stickerData(st: ProfileSticker) {
+  const box = stickerBoxStyle(st);
+  return { "data-x": box?.left, "data-y": box?.top, "data-keep": st.keep || undefined, "data-dressed": st.look || undefined };
+}
+
 /**
  * The stickers a visitor sees on this page: Plus packs only while the writer
  * has Plus, except Keepsakes a pen pal gave them, which stay.
@@ -96,12 +102,15 @@ export function StickerHost({
   stickers,
   accent,
   guard = true,
+  look,
   children,
 }: {
   stickers: ProfileSticker[];
   accent: string;
-  /** Keep them off the card's words on phones (a Look's scene has none). */
+  /** Move them off the card's words where need be (a Look's scene has none, and a downloaded page has no scripts). */
   guard?: boolean;
+  /** The page has a Look on. */
+  look: boolean;
   children: ReactNode;
 }) {
   if (stickers.length === 0) return <>{children}</>;
@@ -113,7 +122,7 @@ export function StickerHost({
           const box = stickerBoxStyle(st);
           if (!box) return null;
           return (
-            <span key={st.id} className={`sticker ${stickerClasses(st)}`} style={box} data-keep={st.keep || undefined}>
+            <span key={st.id} className={`sticker ${stickerClasses(st)}`} style={box} {...stickerData(st)} data-loose={(guard && !!st.look !== look) || undefined}>
               <StickerFace st={st} />
             </span>
           );

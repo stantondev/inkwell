@@ -516,7 +516,7 @@ export const TEMPLATES: Template[] = [
 export function applyTemplate(home: ProfileHome, template: Template): ProfileHome {
   const pieces = piecesOf(home);
   const built = template.build(pieces);
-  return pruneStickers({ ...keepSpares(built, pieces.spareDividers()), stickers: home.stickers, pattern: home.pattern });
+  return pruneStickers({ ...keepSpares(built, pieces.spareDividers()), stickers: home.stickers, pattern: home.pattern, ...(home.look ? { look: home.look } : {}) });
 }
 
 function shuffled<T>(list: T[]): T[] {
@@ -565,7 +565,7 @@ export function shuffleHome(home: ProfileHome, shown: (b: ProfileBlock) => boole
     : sec("columns", [main, [entries]], [side, [...loose, p.rss]]);
 
   const built = page(home.width, [...top, sec("columns", [12, [ornament()]]), ...band, sec("columns", [12, [p.pinned]]), body]);
-  return pruneStickers({ ...keepSpares(built, p.spareDividers()), stickers: home.stickers, pattern: home.pattern });
+  return pruneStickers({ ...keepSpares(built, p.spareDividers()), stickers: home.stickers, pattern: home.pattern, ...(home.look ? { look: home.look } : {}) });
 }
 
 // ── Stickers ─────────────────────────────────────────────────────────────
@@ -601,10 +601,15 @@ export function clampSticker(st: ProfileSticker): ProfileSticker {
   };
 }
 
+/** A sticker just put somewhere remembers whether the page had a Look on. */
+function placedOn(home: ProfileHome, { look: _was, ...st }: ProfileSticker): ProfileSticker {
+  return home.look ? { ...st, look: true } : st;
+}
+
 /** Adds a sticker; a full page is returned unchanged. */
 export function addSticker(home: ProfileHome, st: Omit<ProfileSticker, "id"> & { id?: string }): ProfileHome {
   if (home.stickers.length >= MAX_STICKERS || !(st.anchor === SCENE_ANCHOR || findBlock(home, st.anchor))) return home;
-  const sticker = clampSticker({ ...st, id: st.id ?? newSticker() });
+  const sticker = placedOn(home, clampSticker({ ...st, id: st.id ?? newSticker() }));
   return { ...home, stickers: [...home.stickers, sticker] };
 }
 
@@ -612,7 +617,7 @@ export function updateSticker(home: ProfileHome, id: string, patch: Partial<Omit
   if (patch.anchor && patch.anchor !== SCENE_ANCHOR && !findBlock(home, patch.anchor)) return home;
   return {
     ...home,
-    stickers: home.stickers.map((st) => (st.id === id ? clampSticker({ ...st, ...patch }) : st)),
+    stickers: home.stickers.map((st) => (st.id === id ? placedOn(home, clampSticker({ ...st, ...patch })) : st)),
   };
 }
 
