@@ -18,7 +18,6 @@ export interface WhatsNewItem {
 
 export const WHATS_NEW: WhatsNewItem[] = [
   {
-    // Set the date (and the id's) to the day this goes live, and keep it at the top.
     id: "2026-12-30-decorate",
     date: "2026-12-30",
     title: "Decorate your page, right from your phone",
