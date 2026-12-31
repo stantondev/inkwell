@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  PROMPT_KINDS, drawPrompt, isWeeklyPrompt, lastWeekOf, loadSeen, promptById, rememberSeen, saveSeen,
+  PROMPT_KINDS, drawPrompt, isWeeklyPrompt, lastWeekOf, loadSeen, occasionPage, promptById, rememberSeen, saveSeen,
   weekLabel, weekNumber, weekStart, weeklyPrompt,
   type PromptKind, type WritingPrompt,
 } from "@/lib/writing-prompts";
@@ -105,9 +105,11 @@ export function PromptCard({
       ? "This week’s prompt"
       : weekly
         ? "A weekly prompt"
-        : "A prompt";
-  const aside = compact ? null : weekly ? (monday ? weekLabel(monday) : null) : kindLabel;
-  const showBox = !compact && (!quiet || browsing);
+        : occasionPage(prompt.id)
+          ? "New Year"
+          : "A prompt";
+  const aside = compact || occasionPage(prompt.id) ? null : weekly ? (monday ? weekLabel(monday) : null) : kindLabel;
+  const showBox = !compact && !occasionPage(prompt.id) && (!quiet || browsing);
 
   return (
     <section className={`prompt-card${compact ? " prompt-card--compact" : ""}`} aria-label="Writing prompt">
@@ -160,7 +162,7 @@ export function PromptCard({
                 </svg>
               </button>
             </>
-          ) : (
+          ) : !occasionPage(prompt.id) && (
             <button type="button" onClick={() => setBrowsing(true)}>Another prompt</button>
           )}
         </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { newYearLabel, newYearSeason } from "@/lib/new-year";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LookSwitch } from "./look-switch";
 import { usePathname } from "next/navigation";
@@ -11,7 +12,7 @@ import { usePwaInstall } from "@/lib/pwa";
 import { inApp } from "@/lib/native-app";
 import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/app-stores";
 import {
-  DraftsIcon, PostsIcon, SavedIcon, ReadersIcon, PenPalsIcon, LettersIcon, StampAlbumIcon, BirthChartIcon,
+  DraftsIcon, PostsIcon, SavedIcon, ReadersIcon, PenPalsIcon, LettersIcon, StampAlbumIcon, BirthChartIcon, NewYearIcon,
   GazetteIcon, CirclesIcon, PollsIcon, RoadmapIcon,
   SettingsIcon, InviteIcon, HelpIcon, AdminIcon, SignOutIcon, WelcomeLetterIcon,
 } from "./nav-icons";
@@ -174,6 +175,7 @@ export function YouMenuBody({
   return (
     <>
     <div className="you-sheet-tiles">
+      {newYearSeason() && <Tile href="/new-year" label={newYearLabel()} icon={<NewYearIcon size={20} />} />}
       <Tile href="/drafts" label="Drafts" badge={draftCount} muted icon={<DraftsIcon size={20} />} />
       <Tile href="/manage" label="Posts" icon={<PostsIcon size={20} />} />
       <Tile href="/saved" label="Bookmarks" icon={<SavedIcon size={20} />} />

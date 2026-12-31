@@ -293,7 +293,21 @@ export const EVERYDAY_PROMPTS: WritingPrompt[] = rows([
 
 export const ALL_PROMPTS: WritingPrompt[] = [...WEEKLY_PROMPTS, ...EVERYDAY_PROMPTS];
 
-const BY_ID = new Map(ALL_PROMPTS.map((p) => [p.id, p]));
+/**
+ * Prompts that belong to an occasion with its own page to write them on
+ * (`/new-year`). They have a page here listing what people shared, but are
+ * never drawn, never a weekly prompt, and are written from `at`.
+ */
+export const OCCASION_PROMPTS: (WritingPrompt & { at: string })[] = [
+  { id: "new-year-2027", kind: "imagine", title: "What do you want from 2027?", prompt: "Look back at the year that\u2019s closing, let go of what you\u2019re done carrying, and put the next one on paper.", at: "/new-year" },
+];
+
+/** Where an occasion's prompt is written from, or null for an ordinary prompt. */
+export function occasionPage(id: string): string | null {
+  return OCCASION_PROMPTS.find((p) => p.id === id)?.at ?? null;
+}
+
+const BY_ID = new Map([...ALL_PROMPTS, ...OCCASION_PROMPTS].map((p) => [p.id, p]));
 
 /** The prompt with this id, or null (an id from an older or newer copy of the list). */
 export function promptById(id: string | null | undefined): WritingPrompt | null {

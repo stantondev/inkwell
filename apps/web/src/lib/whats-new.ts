@@ -18,6 +18,16 @@ export interface WhatsNewItem {
 
 export const WHATS_NEW: WhatsNewItem[] = [
   {
+    id: "2026-12-31-new-year",
+    date: "2026-12-31",
+    title: "Put 2027 on paper",
+    body: "Ten quiet minutes for the turn of the year, under a big moon over the water. Look back at what 2026 gave you. Write what you\u2019re done carrying on slips of paper and let them burn: they\u2019re never saved or sent, so they\u2019re really gone. Then write what you want from 2027, and leave a note for yourself next December. The page is kept in your journal where only you can read it, and we\u2019ll bring it back to you on December 31, 2027 if you\u2019d like.",
+    howTo: "It\u2019s free, and you can skip any part of it. If you\u2019re an open book, you can share some of it at the end and choose exactly what goes in. You\u2019ll find it in the menu through January.",
+    href: "/new-year",
+    cta: "Begin",
+    tag: "Writing",
+  },
+  {
     id: "2026-12-31-looks-wide",
     date: "2026-12-31",
     title: "Looks now fill the whole width of a computer screen",

@@ -1,5 +1,6 @@
 "use client";
 
+import { newYearLabel, newYearSeason } from "@/lib/new-year";
 import { PLUS_SHORT } from "@/lib/plus-pitch";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -19,7 +20,7 @@ import { useWhatsNewUnread } from "./whats-new-state";
 import { IndexTabs } from "./index-tabs";
 import {
   FeedIcon, ExploreIcon, GazetteIcon, CirclesIcon, NotificationsIcon, LettersIcon,
-  PenPalsIcon, DraftsIcon, PostsIcon, SavedIcon, ReadersIcon, StampAlbumIcon, BirthChartIcon, PollsIcon, RoadmapIcon,
+  PenPalsIcon, DraftsIcon, PostsIcon, SavedIcon, ReadersIcon, StampAlbumIcon, BirthChartIcon, NewYearIcon, PollsIcon, RoadmapIcon,
   ProfileIcon, SettingsIcon, HelpIcon, InviteIcon, AdminIcon, SignOutIcon, WelcomeLetterIcon,
 } from "./nav-icons";
 
@@ -337,6 +338,7 @@ export function SidebarNav({
         </Section>
 
         <Section id="journal" numeral="III." title="Your journal" open={open.journal} onToggle={toggleSection}>
+          {newYearSeason() && <NavItem href="/new-year" icon={<NewYearIcon />} label={newYearLabel()} active={isActive("/new-year")} />}
           <NavItem href="/drafts" icon={<DraftsIcon />} label="Drafts" badge={draftCount} quietBadge active={isActive("/drafts")} />
           <NavItem href="/manage" icon={<PostsIcon />} label="Posts" active={isActive("/manage")} />
           <NavItem href="/saved" icon={<SavedIcon />} label="Bookmarks" active={isActive("/saved")} />

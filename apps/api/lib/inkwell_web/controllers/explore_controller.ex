@@ -20,7 +20,7 @@ defmodule InkwellWeb.ExploreController do
     # Entries written from one writing prompt: Inkwell entries only.
     # (The birth chart's prompts mark an entry for its writer alone: nobody lists by them.)
     prompt =
-      if Inkwell.Journals.Entry.writing_prompt_id?(params["prompt"]) and not Inkwell.Astrology.sky_prompt?(params["prompt"]),
+      if Inkwell.Journals.Entry.writing_prompt_id?(params["prompt"]) and not private_prompt?(params["prompt"]),
         do: params["prompt"]
     source_filter = if prompt, do: "inkwell", else: source_filter
 
@@ -286,7 +286,7 @@ defmodule InkwellWeb.ExploreController do
   # writing prompt (the prompts themselves live in the web app). The entries
   # are GET /api/explore?prompt=:id.
   def writing_prompt(conn, %{"id" => id}) do
-    if Inkwell.Journals.Entry.writing_prompt_id?(id) and not Inkwell.Astrology.sky_prompt?(id) do
+    if Inkwell.Journals.Entry.writing_prompt_id?(id) and not private_prompt?(id) do
       viewer = conn.assigns[:current_user]
       blocked_ids = if viewer, do: Social.get_blocked_user_ids(viewer.id), else: []
 
@@ -418,6 +418,10 @@ defmodule InkwellWeb.ExploreController do
   defp sort_items(items, _sort) do
     Enum.sort_by(items, & &1.published_at, {:desc, DateTime})
   end
+
+  # Prompts that mark an entry for its writer only: the birth chart's, and
+  # the New Year page they kept. Nobody can list entries by them.
+  defp private_prompt?(id), do: Inkwell.Astrology.sky_prompt?(id) or Inkwell.YearPages.kept_prompt?(id)
 
   defp get_profile_url(actor) do
     case actor.raw_data do

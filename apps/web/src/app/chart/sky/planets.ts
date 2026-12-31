@@ -278,7 +278,7 @@ function rough(x: number, y: number, z: number, layers: number, seed: number): n
 }
 
 /** What colour one point of a globe is. x runs right, y down, z toward us; the three are a point on a ball of radius 1. */
-type Surface = (x: number, y: number, z: number, rgb: number[]) => void;
+export type Surface = (x: number, y: number, z: number, rgb: number[]) => void;
 
 const rgb = [0, 0, 0];
 
@@ -406,7 +406,7 @@ const SEAS: readonly (readonly [number, number, number, number])[] = [
 ];
 const TYCHO_RAYS = [-2.95, -2.5, -2.05, -1.7, -1.42, -1.1, -0.72, -0.35, 0.5, 2.4] as const;
 
-const moonSurface: Surface = (x, y, z, rgb) => {
+export const moonSurface: Surface = (x, y, z, rgb) => {
   // The seas' shores wander, so no sea is an oval.
   const px = x + (rough(x * 3 + 11, y * 3, z * 3, 4, 21) - 0.5) * 0.2;
   const py = y + (rough(x * 3, y * 3 + 17, z * 3, 4, 22) - 0.5) * 0.2;

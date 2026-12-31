@@ -67,7 +67,12 @@ defmodule Inkwell.Usage.Catalog do
     %{key: "newsletter_sends", label: "Newsletter sends", group: "writing", how: :db,
       sql: "SELECT writer_id AS uid, inserted_at AS at FROM newsletter_sends"},
     %{key: "prompt_entries", label: "Entries written from a writing prompt", group: "writing", how: :db,
-      sql: "SELECT user_id AS uid, published_at AS at #{@own_entries} AND writing_prompt IS NOT NULL AND writing_prompt NOT LIKE 'sky-%'"},
+      sql: "SELECT user_id AS uid, published_at AS at #{@own_entries} AND writing_prompt IS NOT NULL AND writing_prompt NOT LIKE 'sky-%' AND writing_prompt NOT LIKE 'my-year-%' AND writing_prompt NOT LIKE 'new-year-%'"},
+    %{key: "year_pages", label: "New Year page written and kept", group: "writing", how: :db,
+      sql: "SELECT user_id AS uid, inserted_at AS at FROM entries WHERE writing_prompt LIKE 'my-year-%'"},
+    %{key: "year_pages_shared", label: "New Year page shared with others", group: "writing", how: :db,
+      sql: "SELECT user_id AS uid, published_at AS at #{@own_entries} AND writing_prompt LIKE 'new-year-%'"},
+    %{key: "new_year", label: "New Year ceremony opened", group: "writing", how: :tracked},
     %{key: "writing_prompts", label: "Writing prompt opened in the editor", group: "writing", how: :tracked},
     %{key: "drawings", label: "Drawing sheet opened in the editor", group: "writing", how: :tracked},
     %{key: "scheduled_posts", label: "Scheduled posts", group: "writing", how: :tracked},
@@ -296,7 +301,10 @@ defmodule Inkwell.Usage.Catalog do
     "chart_film_share" => ~D[2026-12-29],
     "chart_chapters" => ~D[2026-12-30],
     "chart_write" => ~D[2026-12-30],
-    "chart_entries" => ~D[2026-12-30]
+    "chart_entries" => ~D[2026-12-30],
+    "new_year" => ~D[2026-12-31],
+    "year_pages" => ~D[2026-12-31],
+    "year_pages_shared" => ~D[2026-12-31]
   }
 
   # Tracked features start counting when tracking ships; until then they

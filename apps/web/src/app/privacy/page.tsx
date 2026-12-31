@@ -158,6 +158,13 @@ export default async function PrivacyPage() {
               think of it. The per-member record is deleted with your account.
             </li>
             <li>
+              <strong>New Year page:</strong> What you write on the slips you let go of stays in your browser&rsquo;s memory
+              and is never sent to us or stored anywhere. The rest of what you write is kept in your browser until you
+              finish, and is then saved as a private entry in your journal. If you ask us to bring it back on December 31,
+              we save that choice. A birthday entered to work out your number for the year is used on the page and not
+              saved or sent.
+            </li>
+            <li>
               <strong>Birth chart:</strong> If you make a birth chart, it is worked out in your browser. The birth
               date, time and place you type are not sent to Inkwell. What we save is the result: where the Sun, Moon
               and planets stood, and the rising point and houses if you gave a time. Those positions belong to one

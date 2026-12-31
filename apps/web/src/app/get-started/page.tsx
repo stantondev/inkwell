@@ -43,6 +43,11 @@ export default function GetStartedPage() {
       document.cookie = `inkwell_for=chart; path=/; max-age=${30 * 86400}; SameSite=Lax`;
       setForChart(true);
     }
+    // "Join free and keep it" at the end of /new-year: the page they wrote waits in this browser until setup is done.
+    if (params.get("for") === "new-year") {
+      document.cookie = `inkwell_for=new-year; path=/; max-age=${30 * 86400}; SameSite=Lax`;
+      setForYear(true);
+    }
     const follow = params.get("follow");
     if (follow && /^[A-Za-z0-9_]{1,30}$/.test(follow)) {
       document.cookie = `inkwell_follow=${follow}; path=/; max-age=${30 * 86400}; SameSite=Lax`;
@@ -51,6 +56,7 @@ export default function GetStartedPage() {
 
   const [step, setStep] = useState<Step>("enter_email");
   const [forChart, setForChart] = useState(false);
+  const [forYear, setForYear] = useState(false);
   const [email, setEmail] = useState("");
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [ageConfirmed, setAgeConfirmed] = useState(false);
@@ -186,10 +192,12 @@ export default function GetStartedPage() {
             <div className="mb-6 text-center">
               <h1 className="text-2xl font-semibold mb-1"
                 style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}>
-                {forChart ? "Make your birth chart" : "Start your journal"}
+                {forChart ? "Make your birth chart" : forYear ? "Keep your page" : "Start your journal"}
               </h1>
               <p className="text-sm" style={{ color: "var(--muted)" }}>
-                {forChart
+                {forYear
+                  ? "It goes in a free Inkwell journal, private to you. Join with your email, set up in a few minutes, and what you wrote is waiting at the end."
+                  : forChart
                   ? "Your chart lives in a free Inkwell journal. Join with your email, set up in a few minutes, and your chart is waiting at the end."
                   : "Write freely. Customize wildly. Connect openly."}
               </p>

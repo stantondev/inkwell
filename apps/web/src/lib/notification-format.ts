@@ -91,6 +91,8 @@ export function notificationText(n: Notification): string {
       return "upvoted your feedback post";
     case "letter":
       return "sent you a letter";
+    case "year_page":
+      return "is back, as you asked";
     case "pen_pal_match":
       return "is your new pen pal. Inkwell introduced you: there's a sheet of paper waiting";
     case "tip": {
@@ -241,6 +243,10 @@ export function getActorInfo(n: Notification) {
           : `@${n.remote_actor.username}@${n.remote_actor.domain}`,
     };
   }
+  // Nobody sent this one: it is their own page coming back (Inkwell.YearPages).
+  if (n.type === "year_page") {
+    return { displayName: `Your page for ${n.data?.year ?? "the year"}`, avatarUrl: null, href: null, isRemote: false, handle: null };
+  }
   return {
     displayName: "Someone",
     avatarUrl: null,
@@ -260,6 +266,9 @@ export function getNotificationHref(n: Notification): string | null {
     return "/settings/support/postage";
   }
   // Letter notifications link to the conversation thread
+  if (n.type === "year_page") {
+    return (n.data?.entry_path as string | undefined) ?? "/new-year";
+  }
   if (n.type === "pen_pal_match" && n.target_id) {
     return `/letters/${n.target_id}`;
   }

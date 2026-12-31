@@ -204,7 +204,7 @@ defmodule InkwellWeb.UserController do
         nil -> allowed
         new_settings when is_map(new_settings) ->
           merged = Map.merge(user.settings || %{}, new_settings)
-          merged = merged |> sanitize_redacted_words() |> sanitize_pinned_settings() |> sanitize_mood_theme() |> sanitize_site_look() |> sanitize_feed_seen_at() |> sanitize_listenbrainz_username() |> sanitize_listenbrainz_on_profile() |> sanitize_seasonal_decorations() |> sanitize_calling_cards() |> sanitize_entry_page() |> sanitize_decline_bot_follows() |> sanitize_reading_digest_disabled() |> sanitize_hide_astrology() |> sanitize_setup_answers()
+          merged = merged |> sanitize_redacted_words() |> sanitize_pinned_settings() |> sanitize_mood_theme() |> sanitize_site_look() |> sanitize_feed_seen_at() |> sanitize_listenbrainz_username() |> sanitize_listenbrainz_on_profile() |> sanitize_seasonal_decorations() |> sanitize_calling_cards() |> sanitize_entry_page() |> sanitize_decline_bot_follows() |> sanitize_reading_digest_disabled() |> sanitize_hide_astrology() |> sanitize_setup_answers() |> sanitize_year_page_note()
           Map.put(allowed, "settings", merged)
         _ -> allowed
       end
@@ -847,6 +847,10 @@ defmodule InkwellWeb.UserController do
   # Calling cards when the pointer rests on a name: on unless false.
   defp sanitize_hide_astrology(%{"hide_astrology" => true} = settings), do: settings
   defp sanitize_hide_astrology(settings), do: Map.delete(settings, "hide_astrology")
+
+  # "Bring my page back on December 31" (Inkwell.YearPages).
+  defp sanitize_year_page_note(%{"year_page_note" => v} = settings) when is_boolean(v), do: settings
+  defp sanitize_year_page_note(settings), do: Map.delete(settings, "year_page_note")
 
   # Setup (/welcome): what the member is into, what they came for, and the
   # furthest screen they reached. Only known ids are kept.

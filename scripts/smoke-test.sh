@@ -76,6 +76,8 @@ done
 check "signed-out /feed → login"  307 "$WEB/feed"
 check_body "signed-out /chart is the welcome page" "$WEB/chart" "What does your sky say"
 check "chart link preview picture" 200 "$WEB/api/og/chart"
+check_body "New Year page opens signed out" "$WEB/new-year" "Leave"
+check "New Year link preview picture" 200 "$WEB/api/og/new-year"
 check "signed-out /settings → login" 307 "$WEB/settings/top-friends"
 check_body "profile /$USER_HANDLE" "$WEB/$USER_HANDLE" "$USER_HANDLE"
 check "unknown profile is 404" 404 "$WEB/this-user-should-not-exist-$RANDOM$RANDOM"

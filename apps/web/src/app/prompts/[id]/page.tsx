@@ -8,7 +8,7 @@ import { JournalFeed } from "@/components/journal-feed";
 import type { JournalEntry } from "@/components/journal-entry-card";
 import { siteLookOf } from "@/lib/site-look";
 import {
-  PROMPT_KINDS, earlierWeeklyPrompts, isWeeklyPrompt, lastWeekOf, openPrompt, weekLabel, weeklyPrompt,
+  PROMPT_KINDS, earlierWeeklyPrompts, isWeeklyPrompt, lastWeekOf, occasionPage, openPrompt, weekLabel, weeklyPrompt,
 } from "@/lib/writing-prompts";
 
 // A writing prompt's own page: the prompt, a way to write from it, and the
@@ -59,6 +59,7 @@ export default async function PromptPage({ params, searchParams }: Props) {
   }
 
   const weekly = isWeeklyPrompt(prompt.id);
+  const occasion = occasionPage(prompt.id);
   const thisWeeks = weekly && weeklyPrompt().id === prompt.id;
   const monday = weekly ? lastWeekOf(prompt.id) : null;
   const kind = PROMPT_KINDS.find((k) => k.id === prompt.kind)?.label ?? "";
@@ -76,8 +77,8 @@ export default async function PromptPage({ params, searchParams }: Props) {
         <article className="prompt-card prompt-card--page" aria-label="Writing prompt">
           <header className="prompt-card-head">
             <span className="prompt-card-label">
-              {thisWeeks ? "This week’s prompt" : weekly ? "A weekly prompt" : "A prompt"}
-              <span className="prompt-card-aside">{weekly ? (monday ? weekLabel(monday) : null) : kind}</span>
+              {occasion ? "New Year" : thisWeeks ? "This week’s prompt" : weekly ? "A weekly prompt" : "A prompt"}
+              <span className="prompt-card-aside">{occasion ? null : weekly ? (monday ? weekLabel(monday) : null) : kind}</span>
             </span>
           </header>
           <div className="prompt-card-body">
@@ -86,8 +87,8 @@ export default async function PromptPage({ params, searchParams }: Props) {
           </div>
           {thisWeeks && <p className="prompt-card-shared">Everyone on Inkwell has this one this week.</p>}
           <div className="prompt-page-write">
-            <Link href={`/editor?prompt=${prompt.id}`} className="prompt-page-button">
-              Write from this prompt
+            <Link href={occasion ?? `/editor?prompt=${prompt.id}`} className="prompt-page-button">
+              {occasion ? "Write your own" : "Write from this prompt"}
             </Link>
             {!thisWeeks && <Link href="/prompts" className="prompt-page-link">See this week&rsquo;s prompt →</Link>}
           </div>
@@ -95,10 +96,12 @@ export default async function PromptPage({ params, searchParams }: Props) {
 
         <p className="prompt-page-count">
           {total === 0
-            ? "No public entries from this prompt yet."
-            : total === 1
-              ? "One entry written from this prompt"
-              : `${total} entries written from this prompt`}
+            ? occasion ? "Nobody has shared theirs yet." : "No public entries from this prompt yet."
+            : occasion
+              ? total === 1 ? "One person has shared theirs" : `${total} shared so far`
+              : total === 1
+                ? "One entry written from this prompt"
+                : `${total} entries written from this prompt`}
         </p>
       </div>
 

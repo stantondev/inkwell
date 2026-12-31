@@ -46,6 +46,7 @@ export const FEATURES = [
   "chart_film_share",
   "chart_chapters",
   "chart_write",
+  "new_year",
 ] as const;
 
 export type Feature = (typeof FEATURES)[number];

@@ -230,6 +230,13 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: "social",
   },
   {
+    id: "new-year-page",
+    question: "What is the New Year page, and who can see what I write?",
+    answer:
+      'It is a quiet way to turn the year, open from late December through January on <a href="/new-year">its own page</a>. You look back, let go of what you are done carrying, and write what you want from the year ahead. What you let go of is written on slips that stay on your screen: they are never saved or sent, and once they burn nobody can get them back, including us. The rest becomes a private entry in your journal called "My page for 2027", which only you can read and which you can open, edit or delete like any other entry. If you ask us to, we bring it back to you on December 31 with a notification and an email that link to it and never quote it. Sharing is a separate choice at the end: you pick which parts go in and who can read them, and that makes a second entry, so your own page stays private.',
+    category: "writing",
+  },
+  {
     id: "birth-chart",
     question: "What is the birth chart, and who can see mine?",
     answer:

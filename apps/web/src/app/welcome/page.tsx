@@ -76,7 +76,7 @@ import {
 import styles from "./welcome.module.css";
 
 const FOLLOW_COOKIE = "inkwell_follow";
-/** Set by /get-started?for=chart: this person joined to make a birth chart. */
+/** Set by /get-started?for=chart or ?for=new-year: what this person joined to do, which setup ends on. */
 const FOR_COOKIE = "inkwell_for";
 
 function cookie(name: string): string | null {
@@ -181,6 +181,7 @@ export default function WelcomePage() {
   const [plan, setPlan] = useState<"free" | "plus" | "founding">("free");
   const [checkout, setCheckout] = useState<CheckoutReturn | null>(null);
   const [cameForChart, setCameForChart] = useState(false);
+  const [cameForYear, setCameForYear] = useState(false);
   const arrivedRef = useRef<{ again: boolean; plan: "plus" | "founding" | null; returned: CheckoutReturn | null } | null>(null);
 
   // ---- Load ---------------------------------------------------------------
@@ -188,6 +189,7 @@ export default function WelcomePage() {
   useEffect(() => {
     setStill(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     setCameForChart(cookie(FOR_COOKIE) === "chart");
+    setCameForYear(cookie(FOR_COOKIE) === "new-year");
 
     // Read the address once. React runs this twice in development, and the
     // second pass would find the address already tidied and miss a return
@@ -784,6 +786,8 @@ export default function WelcomePage() {
               <div key="name" className={styles.body}>
                 {head("First, a name for the mailbox", cameForChart
                   ? "Your birth chart is waiting at the end. This takes about two minutes."
+                  : cameForYear
+                  ? "The page you wrote is waiting at the end. This takes about two minutes."
                   : "This is how people here will know you. You can change it later.")}
                 <NameStep
                   displayName={displayName}
@@ -971,6 +975,10 @@ export default function WelcomePage() {
                 {cameForChart ? (
                   <button type="button" className={styles.next} onClick={() => { clearCookie(FOR_COOKIE); window.location.href = "/chart"; }}>
                     Make your birth chart
+                  </button>
+                ) : cameForYear ? (
+                  <button type="button" className={styles.next} onClick={() => { clearCookie(FOR_COOKIE); window.location.href = "/new-year"; }}>
+                    Seal your New Year page
                   </button>
                 ) : (
                   <button type="button" className={styles.next} onClick={() => { window.location.href = `/${savedUsernameRef.current || username}`; }}>

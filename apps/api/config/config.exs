@@ -103,6 +103,10 @@ config :inkwell, Oban,
        # Weekly reading email (what the people you follow wrote) — Sundays
        # 14:00 UTC. Does nothing unless READING_DIGEST is "on" or "admins".
        {"0 14 * * 0", Inkwell.Workers.ReadingDigestWorker},
+       # New Year pages come back to the people who asked, on December 31
+       # (and once more on January 1 in case that run was missed).
+       {"0 15 31 12 *", Inkwell.Workers.YearPageWorker},
+       {"0 15 1 1 *", Inkwell.Workers.YearPageWorker},
        # Checkouts started vs. subscriptions completed — Mondays 15:00 UTC.
        {"0 15 * * 1", Inkwell.Workers.BillingFunnelWorker},
        # Hourly: warn on Slack when the database machine's free memory is low
