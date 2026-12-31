@@ -400,7 +400,8 @@ export default function GuidePage() {
             </Link>
             . Swipe the page sideways to try twelve Looks on it, and pull
             stickers onto it with a finger. Each Look has a scene at the top that
-            goes from day to evening with your reader&apos;s own clock.
+            goes from day to evening with your reader&apos;s own clock, and shows
+            the evening to anyone whose screen is in dark mode.
           </p>
           <p>
             To change what&apos;s on the page, go on to{" "}

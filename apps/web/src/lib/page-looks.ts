@@ -4,7 +4,7 @@ import type { ProfileStyles } from "./profile-styles";
 /**
  * Looks: whole designs a writer can put on their profile page. Each has a
  * lit scene at the top and its own colours, type and cards, by day and in the
- * evening (the reader's own clock decides, app/[username]/looks/look-time.tsx).
+ * evening (the reader's dark mode or clock decides, app/[username]/looks/look-time.ts).
  *
  * How they work, and what keeps them simple:
  *

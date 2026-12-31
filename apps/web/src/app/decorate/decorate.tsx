@@ -18,6 +18,7 @@ import { dressed } from "@/app/[username]/looks/look-page";
 import { lookFontVars } from "@/app/[username]/looks/look-fonts";
 import { StickerFace, stickerBoxStyle, stickerClasses, stickerData, stickerLabel, visibleStickers } from "@/app/[username]/sticker-layer";
 import { StickerTextGuard } from "@/app/[username]/sticker-text-guard";
+import { LOOK_TIME_EVENT, isEveningHere } from "@/app/[username]/looks/look-time";
 import { calm, tapFeel } from "./feel";
 import { LookSheet } from "./look-sheet";
 import { StickerSheet, type Loose } from "./sticker-sheet";
@@ -128,11 +129,19 @@ export function Decorate({
     },
   });
 
+  // The scene changes the time (a tap, dark mode, the clock); the tools follow it.
+  useEffect(() => {
+    const page = lookPage.current?.querySelector<HTMLElement>(".lk-scene")?.closest<HTMLElement>("[data-look]");
+    if (!page) return;
+    const follow = () => setNight(page.dataset.time === "night");
+    page.addEventListener(LOOK_TIME_EVENT, follow);
+    return () => page.removeEventListener(LOOK_TIME_EVENT, follow);
+  }, []);
+
   // ── Coming in ───────────────────────────────────────────────────────────
   useEffect(() => {
     setMounted(true);
-    const h = new Date().getHours();
-    setNight(h >= 18 || h < 6);
+    setNight(isEveningHere());
     track("opened");
     if (new URLSearchParams(window.location.search).get("gifts") === "1") {
       setGiftsFirst(true);
@@ -355,7 +364,6 @@ export function Decorate({
 
   function changeTime() {
     lookPage.current?.querySelector<HTMLElement>(".lk-scene")?.click();
-    setNight((n) => !n);
   }
 
   function open(next: Exclude<Sheet, null>) {

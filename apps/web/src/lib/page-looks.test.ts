@@ -9,6 +9,7 @@ import { AVATAR_FRAMES, frameOpening } from "./avatar-frames";
 import { addSticker, placeOn, pruneStickers, updateSticker } from "./home-edit";
 import { CLASSIC_HOME, type ProfileBlock } from "./profile-home";
 import { drawersAround, filedAs } from "../app/[username]/looks/drawer-labels";
+import { LOOK_TIME_SCRIPT, isEvening } from "../app/[username]/looks/look-time";
 
 const path = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 const css = readFileSync(path("../app/[username]/looks/looks.css"), "utf8");
@@ -35,6 +36,22 @@ const contrast = (a: string, b: string) => {
   const [x, y] = [light(a), light(b)].sort((m, n) => n - m);
   return (x + 0.05) / (y + 0.05);
 };
+
+test("dark mode shows the evening, otherwise the clock does, and the page's own script agrees", () => {
+  const at = (h: number) => new Date(2026, 11, 31, h, 30);
+  assert.equal(isEvening(true, at(12)), true, "noon, in dark mode");
+  assert.equal(isEvening(false, at(12)), false);
+  assert.deepEqual([5, 6, 17, 18].map((h) => isEvening(false, at(h))), [true, false, false, true]);
+  for (const dark of [true, false]) {
+    for (let h = 0; h < 24; h++) {
+      let time = "";
+      const page = { hasAttribute: () => true, setAttribute: (_: string, v: string) => (time = v) };
+      const Clock = class { getHours() { return h; } };
+      new Function("document", "matchMedia", "Date", LOOK_TIME_SCRIPT)({ currentScript: { parentNode: page } }, () => ({ matches: dark }), Clock);
+      assert.equal(time, isEvening(dark, at(h)) ? "night" : "day", `${h}:30, dark ${dark}`);
+    }
+  }
+});
 
 test("every Look has a day, an evening, both pictures and its type", () => {
   assert.equal(PAGE_LOOKS.length, 12);
