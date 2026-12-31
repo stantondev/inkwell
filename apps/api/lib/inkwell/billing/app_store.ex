@@ -38,6 +38,7 @@ defmodule Inkwell.Billing.AppStore do
   require Logger
 
   alias Inkwell.Accounts.User
+  alias Inkwell.Billing.StorePayments
   alias Inkwell.Repo
 
   @products %{
@@ -146,11 +147,13 @@ defmodule Inkwell.Billing.AppStore do
     cond do
       # A Square or Google Play subscription took over; Apple ending doesn't end Plus.
       attrs.subscription_tier == "free" and other_plus_running?(user) ->
+        StorePayments.record_app_store(user, tx)
         clear_subscription(user, original_id)
 
       true ->
         case user |> User.subscription_changeset(attrs) |> Repo.update() do
           {:ok, updated} ->
+            StorePayments.record_app_store(updated, tx)
             after_apply(user, updated, first_time?, source, tx)
             {:ok, updated}
 

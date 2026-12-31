@@ -30,6 +30,10 @@ interface TransparencyData {
   percent_covered: number;
   paying_members: number;
   monthly_paying_members?: number;
+  paying_monthly?: number;
+  paying_yearly?: number;
+  /** How long what's left over covers the part of the bills members don't. */
+  runway?: { months: number; days: number } | null;
   founding: FoundingStatus & { raised_cents: number };
   lifetime?: {
     started_on: string;
@@ -40,6 +44,10 @@ interface TransparencyData {
     estimated_cents: number;
     paid_cents: number | null;
     behind_cents: number | null;
+    /** Yearly payments for months still to come; already in the monthly number. */
+    set_aside_cents?: number;
+    /** Paid, less costs, less what's set aside. */
+    ahead_cents?: number | null;
   };
   users: { total: number; active_writers_30d: number };
   participation?: ParticipationMonth[];
@@ -61,6 +69,16 @@ interface ParticipationMonth {
 // Whole dollars: the totals include an estimate for the month in progress.
 function roundDollars(cents: number) {
   return Math.round(cents / 100) * 100;
+}
+
+function count(n: number, one: string) {
+  return `${n} ${one}${n === 1 ? "" : "s"}`;
+}
+
+/** "4 months and 18 days", "12 days", "3 months". */
+function howLong({ months, days }: { months: number; days: number }) {
+  const parts = [months > 0 && count(months, "month"), days > 0 && count(days, "day")].filter(Boolean);
+  return parts.length ? parts.join(" and ") : "less than a day";
 }
 
 const serif = { fontFamily: "var(--font-lora, Georgia, serif)" };
@@ -163,6 +181,11 @@ export default async function TransparencyPage() {
   const raised = data?.founding.raised_cents ?? 0;
   const life = data?.lifetime;
   const lifePaid = life?.paid_cents ?? null;
+  const ahead = life?.ahead_cents ?? 0;
+  const setAside = life?.set_aside_cents ?? 0;
+  const runway = data?.runway ?? null;
+  const payingMonthly = data?.paying_monthly ?? 0;
+  const payingYearly = data?.paying_yearly ?? 0;
   const lifeShare = life && lifePaid != null && life.cost_cents > 0 ? Math.min(Math.round((lifePaid * 100) / life.cost_cents), 100) : 0;
   const lifeMonths = life ? Math.max(Math.round(life.days / 30.44), 1) : 0;
   const day = (iso: string, opts: Intl.DateTimeFormatOptions) =>
@@ -219,9 +242,18 @@ export default async function TransparencyPage() {
               <span style={{ color: "var(--muted)" }}>
                 {data.percent_covered >= 100
                   ? "Members cover the full monthly bill. Thank you."
-                  : `The other ${dollars(gap)} a month comes out of the founder's pocket.`}
+                  : ahead > 0
+                    ? `The other ${dollars(gap)} a month is being paid from what's left of one-time payments, further down.`
+                    : `The other ${dollars(gap)} a month comes out of the founder's pocket.`}
               </span>
             </p>
+            {payingMonthly + payingYearly > 0 && (
+              <p className="text-sm mt-2" style={{ color: "var(--muted)" }}>
+                {payingYearly === 0
+                  ? `That's ${count(payingMonthly, "member")} paying monthly.`
+                  : `That's ${payingMonthly > 0 ? `${count(payingMonthly, "member")} paying monthly and ${payingYearly}` : count(payingYearly, "member")} paying yearly. A yearly payment counts here as a twelfth of it each month.`}
+              </p>
+            )}
             {data.percent_covered < 100 && (
               <p className="text-sm mt-2" style={{ color: "var(--muted)" }}>
                 It takes {membersNeeded} members at $5 a month (or $50 a year) to pay the bills.
@@ -233,8 +265,8 @@ export default async function TransparencyPage() {
                   On top of that, {data.founding.sold} Founding {data.founding.sold === 1 ? "Member has" : "Members have"} paid{" "}
                   {dollars(raised)} once.
                 </strong>{" "}
-                That money has gone on Inkwell&apos;s bills so far. It isn&apos;t counted in the meter above,
-                which shows only what comes in every month, because it doesn&apos;t come again.
+                It isn&apos;t counted in the meter above, which shows only what comes in every month, because
+                it doesn&apos;t come again.
               </p>
             )}
           </section>
@@ -281,6 +313,8 @@ export default async function TransparencyPage() {
                             : "They now cover each month in full."}
                         </span>
                       </>
+                    ) : ahead > 0 ? (
+                      <strong>Members have covered every bill so far, with {dollars(roundDollars(ahead))} left over.</strong>
                     ) : (
                       <>
                         <strong>One-time Founding payments have covered Inkwell&apos;s bills so far.</strong>{" "}
@@ -291,14 +325,39 @@ export default async function TransparencyPage() {
                       </>
                     )}
                   </p>
+                  {ahead > 0 && (
+                    <div className="mt-4 pt-4 flex flex-col gap-2 text-sm" style={{ borderTop: "1px solid var(--border)" }}>
+                      {runway && (
+                        <>
+                          <p className="text-lg leading-snug" style={serif}>
+                            That keeps the lights on for about <strong>{howLong(runway)}</strong>.
+                          </p>
+                          <p style={{ color: "var(--muted)" }}>
+                            Monthly and yearly members leave {dollars(gap)} of each month&apos;s bills uncovered. This is how
+                            long the {dollars(roundDollars(ahead))} can pay that part if nobody else joins and nobody leaves.
+                          </p>
+                        </>
+                      )}
+                      {setAside > 0 && (
+                        <p style={{ color: "var(--muted)" }}>
+                          Another {dollars(roundDollars(setAside))} is from yearly members, for the months they&apos;ve already
+                          paid for. It&apos;s in the monthly number above, so it isn&apos;t counted a second time here.
+                        </p>
+                      )}
+                      <p style={{ color: "var(--muted)" }}>
+                        It isn&apos;t profit. Setting up the company, the app store accounts and the tools Inkwell is
+                        built with were paid for by the founder and aren&apos;t in these numbers.
+                      </p>
+                    </div>
+                  )}
                 </>
               )}
               <p className="text-xs mt-3" style={{ color: "var(--muted)" }}>
                 {billedThrough
                   ? `The cost is the real Fly and Resend bills through ${billedThrough}${life.estimated_cents > 0 ? `, plus about ${dollars(roundDollars(life.estimated_cents))} estimated for the days since` : ""}. `
                   : "The cost is estimated from the monthly bills below. "}
-                Member payments are every payment through Square since April 2026, after card fees and refunds,
-                not counting the founder&apos;s own.
+                Member payments are every payment since April 2026, through Square, the App Store and Google Play,
+                after their fees and refunds, not counting the founder&apos;s own.
               </p>
             </section>
           )}

@@ -14,12 +14,13 @@ interface Books {
   monthly_revenue_cents: number;
   users: { total: number; active_writers_30d: number };
   founding: FoundingStatus & { raised_cents?: number };
+  lifetime?: { ahead_cents?: number | null };
 }
 
 function draftBody(books: Books | null): string {
   const site = siteUrl("");
   const numbers = books
-    ? `Inkwell has grown to ${books.users.total.toLocaleString()} people, and ${books.users.active_writers_30d} of them wrote something this month, without any ads or marketing. It costs about ${dollars(books.monthly_cost_cents)} a month to run. Members cover ${dollars(books.monthly_revenue_cents)} of that each month${books.founding.raised_cents ? `, and Founding Members have paid ${dollars(books.founding.raised_cents)} once` : ""}. The rest comes out of my pocket. You can see the real numbers here: ${site}/transparency`
+    ? `Inkwell has grown to ${books.users.total.toLocaleString()} people, and ${books.users.active_writers_30d} of them wrote something this month, without any ads or marketing. It costs about ${dollars(books.monthly_cost_cents)} a month to run. Members cover ${dollars(books.monthly_revenue_cents)} of that each month${books.founding.raised_cents ? `, and Founding Members have paid ${dollars(books.founding.raised_cents)} once` : ""}. ${(books.lifetime?.ahead_cents ?? 0) > 0 ? "One-time payments are covering the rest for now." : "The rest comes out of my pocket."} You can see the real numbers here: ${site}/transparency`
     : `Inkwell has grown without any ads or marketing, but it doesn't pay for itself yet. You can see the real numbers here: ${site}/transparency`;
   const priceNote = foundingPriceNote(books?.founding);
   const founding =

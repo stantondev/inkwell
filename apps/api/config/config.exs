@@ -49,8 +49,14 @@ config :inkwell, :transparency_bills, [
   {~D[2026-07-01], 4722 + 2000},
   {~D[2026-08-01], 4719 + 2000},
   {~D[2026-09-01], 4616 + 2000},
-  {~D[2026-10-01], 5976 + 2000}
+  {~D[2026-10-01], 5976 + 2000},
+  {~D[2026-11-01], 5952 + 2000}
 ]
+
+# What the app stores keep of each payment, in percent. Apple takes 30% until
+# its Small Business Program approves Inkwell (applied 2026-12-10); change
+# app_store to 15 when it does. Each payment keeps the rate it was made at.
+config :inkwell, :store_fee_percent, %{"app_store" => 30, "google_play" => 15}
 
 config :inkwell, Oban,
   repo: Inkwell.Repo,

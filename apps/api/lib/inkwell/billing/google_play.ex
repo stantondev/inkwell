@@ -134,6 +134,7 @@ defmodule Inkwell.Billing.GooglePlay do
         case user |> User.subscription_changeset(attrs) |> Repo.update() do
           {:ok, updated} ->
             maybe_acknowledge(token, sub)
+            Inkwell.Billing.StorePayments.record_google_play(updated, sub, line)
             after_apply(user, updated, first_time?, source, state)
             {:ok, updated}
 

@@ -4,17 +4,28 @@ defmodule Inkwell.Transparency do
   comes in, and how much of the monthly bill members cover.
 
   Costs are configured by hand in `config :inkwell, :transparency_costs`
-  (update them when a bill changes). Revenue comes from Square: active
-  subscriptions are priced by plan variation so monthly and yearly Plus are
-  counted correctly. Admin accounts are excluded so the founder paying for
-  their own account doesn't inflate the numbers.
+  (update them when a bill changes). Admin accounts are excluded so the
+  founder paying for their own account doesn't inflate the numbers.
 
-  The Square-backed part is cached for an hour and falls back to a database
-  estimate if Square can't be reached, so the page never errors.
+  **Each month**: members who are paid up right now, through Square, the App
+  Store or Google Play, at the price they pay. A yearly member counts as a
+  twelfth of it. Someone whose last renewal failed isn't counted until it's
+  paid (Square keeps calling that subscription ACTIVE).
+
+  **What's left over**: everything members have paid, less what Inkwell has
+  cost, less the part of yearly payments that is for months still to come.
+  That part is already in the monthly number, so leaving it in here would
+  count it twice. `runway/2` says how long the rest covers the gap between
+  the monthly bills and the monthly members.
+
+  The Square-backed part is cached for an hour. If Square can't be reached
+  the last good numbers stay, or a database estimate if there are none, so
+  the page never errors.
   """
 
   alias Inkwell.Accounts.User
   alias Inkwell.Billing.Founding
+  alias Inkwell.Billing.StorePayments
   alias Inkwell.Repo
   alias Inkwell.Square
 
@@ -30,6 +41,7 @@ defmodule Inkwell.Transparency do
     monthly_cost_cents = Enum.reduce(costs, 0, &(&1.monthly_cents + &2))
     revenue = revenue()
     founding = Founding.status()
+    lifetime = lifetime(Date.utc_today(), revenue.set_aside_cents)
 
     %{
       as_of: DateTime.utc_now(),
@@ -46,8 +58,11 @@ defmodule Inkwell.Transparency do
       # paying members all the same.
       paying_members: revenue.paying_members + founding.sold,
       monthly_paying_members: revenue.paying_members,
+      paying_monthly: revenue.paying_monthly,
+      paying_yearly: revenue.paying_yearly,
       founding: founding,
-      lifetime: lifetime(),
+      lifetime: lifetime,
+      runway: runway(lifetime.ahead_cents, monthly_cost_cents - revenue.monthly_cents),
       users: user_counts(),
       participation: Inkwell.Transparency.Participation.months()
     }
@@ -57,11 +72,13 @@ defmodule Inkwell.Transparency do
   Since launch: what running Inkwell has cost (the real monthly bills in
   `:transparency_bills`, plus an estimate for any month after the last one,
   from today's `:transparency_costs`), what members have paid (every
-  completed Square payment, not counting the admins' own), and the
-  difference. `paid_cents` is nil when Square can't be reached and nothing
-  is cached.
+  completed Square, App Store and Google Play payment after fees, not
+  counting the admins' own), and the difference: `behind_cents` if members
+  have paid less than it cost, `ahead_cents` if more, once `set_aside_cents`
+  (yearly payments for months still to come) is taken off. `paid_cents` is
+  nil when Square can't be reached and nothing is cached.
   """
-  def lifetime(today \\ Date.utc_today()) do
+  def lifetime(today \\ Date.utc_today(), set_aside_cents \\ 0) do
     started_on = Application.get_env(:inkwell, :transparency_started_on, ~D[2026-02-20])
     bills = Application.get_env(:inkwell, :transparency_bills, []) |> Enum.sort_by(&elem(&1, 0), Date)
     billed = Enum.reduce(bills, 0, fn {_, cents}, acc -> acc + cents end)
@@ -93,9 +110,29 @@ defmodule Inkwell.Transparency do
       cost_cents: cost,
       estimated_cents: estimated,
       paid_cents: paid,
-      behind_cents: if(is_integer(paid), do: max(cost - paid, 0), else: nil)
+      behind_cents: if(is_integer(paid), do: max(cost - paid, 0), else: nil),
+      set_aside_cents: set_aside_cents,
+      ahead_cents: if(is_integer(paid), do: max(paid - cost - set_aside_cents, 0), else: nil)
     }
   end
+
+  # An average month, in days.
+  @month_days 365.25 / 12
+
+  @doc """
+  How long `ahead_cents` lasts if it pays the part of each month's bills that
+  members don't (`gap_cents`): `%{months, days}`, rounded down. Nil when there
+  is nothing left over, or no gap to fill.
+  """
+  def runway(ahead_cents, gap_cents)
+      when is_integer(ahead_cents) and ahead_cents > 0 and gap_cents > 0 do
+    %{
+      months: div(ahead_cents, gap_cents),
+      days: trunc(rem(ahead_cents, gap_cents) / gap_cents * @month_days)
+    }
+  end
+
+  def runway(_, _), do: nil
 
   @doc """
   Cost in cents from `from` up to `to`, given `[{start_date, monthly_cents}]`
@@ -144,22 +181,26 @@ defmodule Inkwell.Transparency do
     started_on = Application.get_env(:inkwell, :transparency_started_on, ~D[2026-02-20])
     {:ok, since} = DateTime.new(started_on, ~T[00:00:00], "Etc/UTC")
 
+    admins = MapSet.to_list(admin_user_ids())
+
     admin_customers =
       from(u in User,
-        where: u.id in ^MapSet.to_list(admin_user_ids()) and not is_nil(u.square_customer_id),
+        where: u.id in ^admins and not is_nil(u.square_customer_id),
         select: u.square_customer_id
       )
       |> Repo.all()
       |> MapSet.new()
 
-    case Square.list_payments_since(since) do
+    case fetch(:transparency_payments_fetcher, fn -> Square.list_payments_since(since) end) do
       {:ok, payments} ->
-        {:ok,
-         payments
-         |> Enum.filter(&(&1["status"] == "COMPLETED"))
-         |> Enum.reject(&MapSet.member?(admin_customers, &1["customer_id"]))
-         |> Enum.map(&net_cents/1)
-         |> Enum.sum()}
+        square =
+          payments
+          |> Enum.filter(&(&1["status"] == "COMPLETED"))
+          |> Enum.reject(&MapSet.member?(admin_customers, &1["customer_id"]))
+          |> Enum.map(&net_cents/1)
+          |> Enum.sum()
+
+        {:ok, square + StorePayments.total_net_cents(admins)}
 
       {:error, reason} ->
         Logger.warning("[Transparency] lifetime payments unavailable: #{inspect(reason)}")
@@ -234,10 +275,24 @@ defmodule Inkwell.Transparency do
       {cached_at, value} when now - cached_at < @cache_ttl_seconds ->
         value
 
-      _ ->
-        value = compute_revenue()
+      cached ->
+        value =
+          case {compute_revenue(), cached} do
+            # Square didn't answer: the last good numbers beat an estimate.
+            {%{source: "estimate"}, {_, %{source: "square"} = last_good}} -> last_good
+            {fresh, _} -> fresh
+          end
+
         :persistent_term.put(@cache_key, {now, value})
         value
+    end
+  end
+
+  # Tests stand in for Square through these settings.
+  defp fetch(setting, square) do
+    case Application.get_env(:inkwell, setting) do
+      nil -> square.()
+      stub -> stub.()
     end
   end
 
@@ -251,75 +306,116 @@ defmodule Inkwell.Transparency do
   defp compute_revenue do
     admins = admin_user_ids()
 
-    case Square.list_all_subscriptions() do
+    case fetch(:transparency_subscriptions_fetcher, &Square.list_all_subscriptions/0) do
       {:ok, subs} ->
-        revenue_from_square(subs, admins)
+        summarize(square_members(subs, admins) ++ store_members(admins), "square")
 
       {:error, reason} ->
         Logger.warning("[Transparency] Square unavailable, using estimate: #{inspect(reason)}")
-        revenue_estimate(admins)
+        summarize(estimated_members(admins) ++ store_members(admins), "estimate")
     end
   rescue
     e ->
       Logger.warning("[Transparency] revenue failed, using estimate: #{Exception.message(e)}")
-      revenue_estimate(admin_user_ids())
+      admins = admin_user_ids()
+      summarize(estimated_members(admins) ++ store_members(admins), "estimate")
   end
 
-  defp revenue_from_square(subs, admins) do
+  defp summarize(members, source) do
+    {yearly, monthly} = Enum.split_with(members, & &1.yearly?)
+
+    %{
+      monthly_cents: members |> Enum.map(& &1.monthly_cents) |> Enum.sum(),
+      set_aside_cents: members |> Enum.map(& &1.set_aside_cents) |> Enum.sum(),
+      paying_members: count_people(members),
+      paying_monthly: count_people(monthly),
+      paying_yearly: count_people(yearly),
+      source: source
+    }
+  end
+
+  defp count_people(members), do: members |> Enum.uniq_by(& &1.who) |> length()
+
+  # One paid-up subscription: who (one person can hold two), what it brings in
+  # a month, and how much of a yearly payment is for the months still to come.
+  defp member(who, price_cents, false, _paid_through),
+    do: %{who: who, yearly?: false, monthly_cents: price_cents, set_aside_cents: 0}
+
+  defp member(who, price_cents, true, paid_through) do
+    days_left = paid_through |> Date.diff(Date.utc_today()) |> max(0) |> min(365)
+
+    %{
+      who: who,
+      yearly?: true,
+      monthly_cents: round(price_cents / 12),
+      set_aside_cents: round(price_cents * days_left / 365)
+    }
+  end
+
+  defp square_members(subs, admins) do
     config = Application.get_env(:inkwell, :square, [])
 
-    customer_to_user =
+    users =
       from(u in User,
         where: not is_nil(u.square_customer_id),
-        select: {u.square_customer_id, u.id}
+        select:
+          {u.square_customer_id,
+           %{id: u.id, tier: u.subscription_tier, status: u.subscription_status, donor: u.ink_donor_status}}
       )
       |> Repo.all()
       |> Map.new()
 
-    active =
-      subs
-      |> Enum.filter(&(&1["status"] == "ACTIVE"))
-      |> Enum.reject(fn s -> MapSet.member?(admins, customer_to_user[s["customer_id"]]) end)
-
-    monthly_cents =
-      Enum.reduce(active, 0, fn s, acc ->
-        acc + monthly_cents_for(s["plan_variation_id"], config)
-      end)
-
-    %{
-      monthly_cents: monthly_cents,
-      paying_members: active |> Enum.map(& &1["customer_id"]) |> Enum.uniq() |> length(),
-      source: "square"
-    }
-  end
-
-  defp monthly_cents_for(variation, config) do
-    cond do
-      variation == config[:plus_annual_plan_variation_id] and not is_nil(variation) ->
-        div(Square.plus_annual_cents(), 12)
-
-      variation == config[:plus_supporter_plan_variation_id] and not is_nil(variation) ->
-        Square.plus_supporter_cents()
-
-      variation == config[:plus_supporter_annual_plan_variation_id] and not is_nil(variation) ->
-        div(Square.plus_supporter_annual_cents(), 12)
-
-      variation == config[:donor_plan_variation_1] ->
-        100
-
-      variation == config[:donor_plan_variation_2] ->
-        200
-
-      variation == config[:donor_plan_variation_3] ->
-        300
-
-      true ->
-        500
+    for sub <- subs,
+        sub["status"] == "ACTIVE",
+        user = Map.get(users, sub["customer_id"]) || :unknown,
+        user == :unknown or not MapSet.member?(admins, user.id),
+        {price, kind} = plan(sub["plan_variation_id"], config),
+        paid_up?(user, kind) do
+      member(sub["customer_id"], price, kind == :yearly, paid_through(sub))
     end
   end
 
-  # Database-only fallback: counts active Square subscribers at monthly prices.
-  defp revenue_estimate(admins) do
+  # Square leaves a subscription ACTIVE when a renewal isn't paid, so what we
+  # know about the member decides: past_due while they have time to pay, and
+  # off Plus once that has run out (Billing.UnpaidRenewals).
+  defp paid_up?(:unknown, _kind), do: true
+  defp paid_up?(user, :donor), do: user.donor == "active"
+  defp paid_up?(user, _plus), do: user.tier == "plus" and user.status != "past_due"
+
+  defp paid_through(sub) do
+    with date when is_binary(date) <- sub["charged_through_date"],
+         {:ok, date} <- Date.from_iso8601(date) do
+      date
+    else
+      # Just started, not charged yet as far as Square's list goes.
+      _ -> Date.add(Date.utc_today(), 365)
+    end
+  end
+
+  defp store_members(admins) do
+    for m <- StorePayments.current_members(MapSet.to_list(admins)),
+        price = StorePayments.plan_cents(m.plan) do
+      member(m.user_id, price, StorePayments.yearly?(m.plan), DateTime.to_date(m.paid_through))
+    end
+  end
+
+  defp plan(nil, _config), do: {500, :monthly}
+
+  defp plan(variation, config) do
+    cond do
+      variation == config[:plus_annual_plan_variation_id] -> {Square.plus_annual_cents(), :yearly}
+      variation == config[:plus_supporter_plan_variation_id] -> {Square.plus_supporter_cents(), :monthly}
+      variation == config[:plus_supporter_annual_plan_variation_id] -> {Square.plus_supporter_annual_cents(), :yearly}
+      variation == config[:donor_plan_variation_1] -> {100, :donor}
+      variation == config[:donor_plan_variation_2] -> {200, :donor}
+      variation == config[:donor_plan_variation_3] -> {300, :donor}
+      true -> {500, :monthly}
+    end
+  end
+
+  # Database-only fallback: active Square subscribers, all at the monthly
+  # price (we don't store which plan a Square member is on).
+  defp estimated_members(admins) do
     admin_ids = MapSet.to_list(admins)
 
     plus =
@@ -327,24 +423,18 @@ defmodule Inkwell.Transparency do
         where: not is_nil(u.square_subscription_id) and u.subscription_status == "active",
         where: is_nil(u.founding_member_number),
         where: u.id not in ^admin_ids,
-        select: count(u.id)
+        select: {u.id, 500}
       )
-      |> Repo.one()
+      |> Repo.all()
 
     donors =
       from(u in User,
         where: not is_nil(u.square_donor_subscription_id) and u.ink_donor_status == "active",
         where: u.id not in ^admin_ids,
-        select: {count(u.id), sum(u.ink_donor_amount_cents)}
+        select: {u.id, coalesce(u.ink_donor_amount_cents, 0)}
       )
-      |> Repo.one()
+      |> Repo.all()
 
-    {donor_count, donor_cents} = donors
-
-    %{
-      monthly_cents: plus * 500 + (donor_cents || 0),
-      paying_members: plus + donor_count,
-      source: "estimate"
-    }
+    for {id, cents} <- plus ++ donors, do: member(id, cents, false, nil)
   end
 end
