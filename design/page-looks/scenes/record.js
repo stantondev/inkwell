@@ -1,9 +1,10 @@
-export default ({scene,cam,K,night})=>{const {T,add,grp,mat,cyl,area,sky,box,tex,lathe,tube}=K;
+export default ({scene,cam,K,night,wide})=>{const {T,add,grp,mat,cyl,area,sky,box,tex,lathe,tube}=K;
 sky(scene,night?'#6b3a28':'#fff3dc',night?'#1c0d08':'#d9a066',night?1.2:1.0);K.setCam(cam,20,[0,0,17.2],[0,0,0]);
 const cream=night?'#5a2a1a':'#f7dfb2';add(scene,box(20,20,.2),mat(cream,{roughness:.9}),[0,0,-.2]);
 // stacked paper curves, each a real layer with its own shadow
 const cols=night?['#1d0b07','#5b1a10','#92301a','#c4601f','#d99433','#f0cf8e']:['#4a1a10','#97301c','#cf4a22','#f0892c','#f9c24d','#fff3d6'];
-cols.forEach((c,i)=>{const s=new T.Shape(),o=2.05-i*.42,R=1.7-i*.2,x=-.35-i*.42;s.moveTo(-6,o);s.lineTo(x-R,o);s.quadraticCurveTo(x,o,x,o-R);s.lineTo(x,-6);s.lineTo(-6,-6);add(scene,new T.ExtrudeGeometry(s,{depth:.05,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,curveSegments:50}),mat(c,{roughness:.75}),[0,.3,i*.085-.05])});
+cols.forEach((c,i)=>{const s=new T.Shape(),o=2.05-i*.42,R=1.7-i*.2,x=-.35-i*.42;const E=wide?-13:-6;s.moveTo(E,o);s.lineTo(x-R,o);s.quadraticCurveTo(x,o,x,o-R);s.lineTo(x,-6);s.lineTo(E,-6);add(scene,new T.ExtrudeGeometry(s,{depth:.05,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,curveSegments:50}),mat(c,{roughness:.75}),[0,.3,i*.085-.05])});
+if(wide)cols.forEach((c,i)=>{const s=new T.Shape(),o=-1.95+i*.42,R=1.7-i*.2,x=4.95+i*.42;s.moveTo(14,o);s.lineTo(x+R,o);s.quadraticCurveTo(x,o,x,o+R);s.lineTo(x,7);s.lineTo(14,7);add(scene,new T.ExtrudeGeometry(s,{depth:.05,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,curveSegments:50}),mat(c,{roughness:.75}),[0,.3,i*.085-.05])});
 // vinyl: grooves cut in, real sheen
 const g=grp(scene,[1.35,.42,.62],[0,0,0]);const pr=[[0,.02],[.72,.02]];for(let r=.74;r<2.12;r+=.0125){pr.push([r,.02+(Math.round(r/.0125)%2)*.0028+([1.12,1.5,1.83].some(q=>Math.abs(r-q)<.02)?-.006:0)])}pr.push([2.16,.022],[2.18,.012],[2.17,-.02],[0,-.02]);pr.reverse();
 add(g,lathe(pr,false,220),mat('#0c0a0b',{roughness:.22,clearcoat:.6,clearcoatRoughness:.18}),[0,0,0],[1.5708,0,0]);

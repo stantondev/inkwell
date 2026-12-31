@@ -124,17 +124,23 @@ export function LookCut() {
 }
 
 const INK = [
-  "M2 12C60 4 96 18 150 11c26-4 30-13 18-13s-14 18 8 16c50-5 104 2 162-4",
-  "M2 9c80 8 150-4 230 2 30 2 36 11 24 11s-10-17 8-16c26 2 50 5 74 1",
-  "M2 12c90-9 200 8 336-2",
+  ["M2 12C60 4 96 18 150 11c26-4 30-13 18-13s-14 18 8 16c50-5 104 2 162-4", "M4 19C150 8 300 29 452 18c36-3 64-9 61-21-3-10-27-8-26 5 1 13 31 19 68 16 172-12 380 8 641-4"],
+  ["M2 9c80 8 150-4 230 2 30 2 36 11 24 11s-10-17 8-16c26 2 50 5 74 1", "M4 15c190 14 380-6 556 4 44 2 71-7 69-18-2-10-25-9-25 3 0 12 27 17 59 15 31-2 57-9 55-19-2-10-24-9-24 3 0 12 29 16 63 14 140-8 280 6 439-3"],
+  ["M2 12c90-9 200 8 336-2", "M4 18c260-15 560 14 1192-4"],
 ];
 
-/** A line of ink that draws itself between the parts of the page (Fresh page). */
+/**
+ * A line of ink that draws itself between the parts of the page (Fresh page).
+ * Drawn twice, for phones and for wider pages: one line stretched to fit both
+ * would flatten its loops.
+ */
 export function LookInk({ n }: { n: number }) {
+  const [phone, wide] = INK[n % INK.length];
   return (
-    <svg className="lk-ink" viewBox="0 0 340 22" preserveAspectRatio="none" aria-hidden="true">
-      <path pathLength="1" vectorEffect="non-scaling-stroke" d={INK[n % INK.length]} />
-    </svg>
+    <div className="lk-ink" aria-hidden="true">
+      <svg viewBox="0 0 340 22" preserveAspectRatio="none"><path vectorEffect="non-scaling-stroke" d={phone} /></svg>
+      <svg viewBox="0 0 1200 34" preserveAspectRatio="none"><path vectorEffect="non-scaling-stroke" d={wide} /></svg>
+    </div>
   );
 }
 

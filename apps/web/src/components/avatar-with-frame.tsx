@@ -1,4 +1,4 @@
-import { PLUS_FRAME_IDS, AVATAR_ANIMATION_IDS, avatarFrameUrl } from "@/lib/avatar-frames";
+import { PLUS_FRAME_IDS, AVATAR_ANIMATION_IDS, avatarFrameUrl, frameOpening } from "@/lib/avatar-frames";
 import { AvatarImage } from "./avatar-image";
 
 interface AvatarWithFrameProps {
@@ -53,6 +53,8 @@ export function AvatarWithFrame({
     }
   }
 
+  const opening = effectiveFrame ? frameOpening(effectiveFrame) : null;
+
   // Frame adds visual padding around the avatar
   const outerSize = hasFrame ? Math.round(size * 1.3) : size;
   const offset = hasFrame ? Math.round((outerSize - size) / 2) : 0;
@@ -60,11 +62,12 @@ export function AvatarWithFrame({
   return (
     <div
       className={`avatar-with-frame relative inline-flex items-center justify-center flex-shrink-0 ${animClass}`}
+      data-frame-opening={opening ?? undefined}
       style={{ width: outerSize, height: outerSize }}
     >
       {/* Avatar image or initials */}
       <div
-        className="absolute rounded-full overflow-hidden"
+        className={`absolute overflow-hidden ${opening === "square" ? "" : "rounded-full"}`}
         style={{ width: size, height: size, top: offset, left: offset }}
       >
         {url ? (

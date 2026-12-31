@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 
 import { pagePattern, type ProfileBlock, type ProfileHome, type ProfileSticker } from "@/lib/profile-home";
 import { LOOK_STICKER_ACCENT, PAGE_LOOKS, SCENE_ANCHOR, canBeHalf, fitsHalf, lookInfo, lookOf, type LookId } from "@/lib/page-looks";
+import { reachOf } from "@/app/[username]/sticker-reach";
 import { BLOCK_INFO, MAX_STICKERS, addSticker, findBlock, placeOn, updateSticker } from "@/lib/home-edit";
 import { historyReducer, initHistory } from "@/lib/home-history";
 import { nearest } from "@/lib/sticker-gestures";
@@ -253,7 +254,7 @@ export function Decorate({
       const mid = { x: area.left + area.width * (0.42 + Math.random() * 0.16), y: area.top + area.height * (0.4 + Math.random() * 0.2) };
       const cards = Array.from(stage.current!.querySelectorAll<HTMLElement>("[data-sticker-host]"))
         .filter((el) => el.offsetParent !== null)
-        .map((el) => ({ el, rect: el.getBoundingClientRect() }));
+        .map((el) => ({ el, rect: reachOf(el) }));
       const on = nearest(cards, mid);
       if (!on) return;
       const r = on.rect;
@@ -264,7 +265,7 @@ export function Decorate({
         ...loose,
         id,
         anchor: on.el.dataset.stickerHost!,
-        ...placeOn(r, x, y),
+        ...placeOn(on.el.getBoundingClientRect(), x, y, on.el.dataset.stickerHost),
         rotate: Math.round(Math.random() * 14 - 7),
         scale: 1,
         ...(window.matchMedia("(max-width: 639px)").matches ? { keep: true } : {}),

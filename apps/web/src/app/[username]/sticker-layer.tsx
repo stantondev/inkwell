@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
 import type { ProfileSticker } from "@/lib/profile-home";
+import { SCENE_ANCHOR } from "@/lib/page-looks";
 import { StickerArt, isPlusSticker, stickerDef } from "@/lib/stickers";
 
 import { StickerTextGuard } from "./sticker-text-guard";
@@ -35,9 +36,11 @@ export function stickerBoxStyle(st: ProfileSticker): CSSProperties | null {
     st.edge === "top" ? `${st.y}px`
     : st.edge === "bottom" ? `calc(100% + ${st.y}px)`
     : `${st.y}%`;
+  // Placed out at the side of a wide scene: phones show only its middle, so there it waits at the edge.
+  const aside = st.anchor === SCENE_ANCHOR && (st.x < -10 || st.x > 110);
   return {
     position: "absolute",
-    left: `${st.x}%`,
+    left: aside ? `clamp(var(--scene-l, 6%), ${st.x}%, var(--scene-r, 94%))` : `${st.x}%`,
     top,
     // Natural size × scale, never more than 45% of the card it's on.
     // --sticker-fit shrinks them on phones (globals.css), where the card's

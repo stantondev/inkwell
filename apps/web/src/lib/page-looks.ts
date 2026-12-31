@@ -66,12 +66,34 @@ export function lookInfo(id: LookId) {
 }
 
 /** Bump when a picture in public/looks changes: browsers keep them. */
-export const LOOKS_ART_VERSION = 1;
+export const LOOKS_ART_VERSION = 2;
 
 /** The scene at the top of a Look. Also what its button in Decorate shows. */
-export function sceneUrl(id: LookId, time: "day" | "night"): string {
-  return `/looks/${id}-${time}.webp?v=${LOOKS_ART_VERSION}`;
+export function sceneUrl(id: LookId, time: "day" | "night", wide = false): string {
+  return `/looks/${id}-${time}${wide ? "-wide" : ""}.webp?v=${LOOKS_ART_VERSION}`;
 }
+
+/**
+ * On a computer the scene runs right across the page: the phone's picture with
+ * this much more of the room on each side of it, in widths of the phone's
+ * picture. looks.css says the same with --lk-xl and --lk-xr (a test compares
+ * them). The middle is the phone's picture exactly, so everything placed on it
+ * by % (stickers, the drawer labels, steam) stays put at every size.
+ */
+export const SCENE_SIDES: Record<LookId, [left: number, right: number]> = {
+  train: [0.5, 0.5],
+  kitchen: [0.5, 0.5],
+  green: [0.5, 0.5],
+  bedroom: [0.5, 0.5],
+  desktop: [0.5, 0.5],
+  shore: [0.5, 0.5],
+  record: [0.5, 0.5],
+  zine: [0.0385, 0.9615],
+  atlas: [0.5, 0.5],
+  catalog: [0.5, 0.5],
+  roses: [0.5, 0.5],
+  fresh: [0.62, 0.38],
+};
 
 /**
  * What the page's blocks are styled with while a Look is on. Every value is a

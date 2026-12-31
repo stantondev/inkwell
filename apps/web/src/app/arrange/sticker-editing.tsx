@@ -97,7 +97,7 @@ export function shownAt(id: string): ReturnType<typeof placeOn> | null {
   const host = el?.closest<HTMLElement>("[data-sticker-host]");
   if (!el || !host) return null;
   const r = el.getBoundingClientRect();
-  return placeOn(host.getBoundingClientRect(), r.left + r.width / 2, r.top + r.height / 2);
+  return placeOn(host.getBoundingClientRect(), r.left + r.width / 2, r.top + r.height / 2, host.dataset.stickerHost);
 }
 
 /** The card under a point on screen that a sticker can go on. */
@@ -110,7 +110,7 @@ function hostAt(x: number, y: number): HTMLElement | null {
 }
 
 function placeOnHost(host: HTMLElement, x: number, y: number) {
-  return placeOn(host.getBoundingClientRect(), x, y);
+  return placeOn(host.getBoundingClientRect(), x, y, host.dataset.stickerHost);
 }
 
 /** Scrolls the window while a sticker is held near the top or bottom of the screen. */
@@ -532,7 +532,10 @@ export function HeaderStickers({ card, stickers, editing }: { card: string; stic
       const o = root.getBoundingClientRect();
       const next = parts.map((el) => {
         const r = el!.getBoundingClientRect();
-        return { left: r.left - o.left, top: r.top - o.top, width: r.width, height: r.height };
+        const css = getComputedStyle(el!);
+        // The sheet isn't inside the scene, so it's told how far the picture runs (looks.css).
+        const reach = Object.fromEntries(["--lk-wide", "--scene-l", "--scene-r"].map((v) => [v, css.getPropertyValue(v)]).filter(([, v]) => v));
+        return { left: r.left - o.left, top: r.top - o.top, width: r.width, height: r.height, ...reach };
       });
       setAt((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
     };

@@ -392,7 +392,8 @@ defmodule Inkwell.ProfileHome do
       "key" => st["key"],
       "anchor" => st["anchor"],
       "edge" => edge,
-      "x" => num(st["x"], -10, 110, 90),
+      # A Look's scene runs past its box on a computer, so its stickers can too.
+      "x" => if(st["anchor"] == "scene", do: num(st["x"], -100, 200, 90), else: num(st["x"], -10, 110, 90)),
       "y" => y,
       "rotate" => num(st["rotate"], -180, 180, 0) |> round(),
       "scale" => num(st["scale"], 0.4, 2.5, 1.0)

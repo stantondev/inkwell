@@ -4,8 +4,9 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { LOOK_FAMILIES, LOOK_STYLES, PAGE_LOOKS, SCENE_ANCHOR, canBeHalf, fitsHalf, lookOf, pairedHalves } from "./page-looks";
-import { addSticker, pruneStickers, updateSticker } from "./home-edit";
+import { LOOK_FAMILIES, LOOK_STYLES, PAGE_LOOKS, SCENE_ANCHOR, SCENE_SIDES, canBeHalf, fitsHalf, lookOf, pairedHalves } from "./page-looks";
+import { AVATAR_FRAMES, frameOpening } from "./avatar-frames";
+import { addSticker, placeOn, pruneStickers, updateSticker } from "./home-edit";
 import { CLASSIC_HOME, type ProfileBlock } from "./profile-home";
 import { drawersAround, filedAs } from "../app/[username]/looks/drawer-labels";
 
@@ -42,9 +43,41 @@ test("every Look has a day, an evening, both pictures and its type", () => {
     for (const time of ["day", "night"]) {
       assert.ok(existsSync(path(`../../public/looks/${id}-${time}.webp`)), `${id}-${time}.webp`);
       assert.ok(css.includes(`url("/looks/${id}-${time}.webp?v=`), `${id} ${time} in looks.css`);
+      assert.ok(existsSync(path(`../../public/looks/${id}-${time}-wide.webp`)), `${id}-${time}-wide.webp`);
+      assert.ok(css.includes(`url("/looks/${id}-${time}-wide.webp?v=`), `${id} ${time} wide in looks.css`);
     }
     for (const family of LOOK_FAMILIES[id]) assert.ok(fonts.includes(`${family.replace(/ /g, "_")}(`), `${id}: ${family}`);
   }
+});
+
+/** Width and height of a WebP, from its header. */
+function webpSize(file: string): [number, number] {
+  const b = readFileSync(path(`../../public/looks/${file}`));
+  const kind = b.toString("latin1", 12, 16);
+  if (kind === "VP8X") return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
+  if (kind === "VP8L") return [(b.readUInt32LE(21) & 0x3fff) + 1, ((b.readUInt32LE(21) >> 14) & 0x3fff) + 1];
+  return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+}
+
+test("the wide picture is the phone's with more on each side, and the stylesheet agrees by how much", () => {
+  for (const { id } of PAGE_LOOKS) {
+    const block = css.slice(css.indexOf(`\n[data-look="${id}"] {`), css.indexOf("\n}\n", css.indexOf(`\n[data-look="${id}"] {`)));
+    const side = (v: string) => Number((block.match(new RegExp(`${v}: ([0-9.]+);`)) ?? css.match(new RegExp(`\\.lk-page \\{[^}]*${v}: ([0-9.]+);`)))?.[1]);
+    assert.deepEqual([side("--lk-xl"), side("--lk-xr")], SCENE_SIDES[id], id);
+    const all = 1 + SCENE_SIDES[id][0] + SCENE_SIDES[id][1];
+    for (const time of ["day", "night"]) {
+      const [w, h] = webpSize(`${id}-${time}-wide.webp`);
+      assert.ok(Math.abs(w / h - 1.3 * all) < 0.02, `${id} ${time} is ${w}×${h}`);
+    }
+  }
+});
+
+test("a picture in a frame is cropped to the frame, and only then", () => {
+  for (const f of AVATAR_FRAMES) assert.equal(frameOpening(f.id), f.opening ?? "round");
+  // The two Looks that square a picture off leave a framed one alone.
+  const squared = [...css.matchAll(/([^{}\n]*\.lk-av[^{}\n]*)\{[^}]*border-radius: (?!50%)/g)].map((m) => m[1]);
+  assert.ok(squared.length >= 2);
+  for (const s of squared) for (const one of s.split(",").filter((x) => x.includes("avatar-with-frame"))) assert.match(one, /:not\(\[data-frame-opening\]\)/);
 });
 
 test("words can be read on every Look, by day and in the evening", () => {
@@ -111,12 +144,22 @@ test("stickers on the scene are kept through every kind of edit", () => {
   assert.equal(back.stickers[0].anchor, SCENE_ANCHOR);
 });
 
+test("a sticker can go anywhere across a wide scene, but stays on a card", () => {
+  const box = { left: 300, top: 0, width: 500, height: 400 };
+  assert.deepEqual(placeOn(box, 100, 200, SCENE_ANCHOR), { edge: "free", x: -40, y: 50 });
+  assert.equal(placeOn(box, 100, 200).x, -10);
+  const home = { ...CLASSIC_HOME, stickers: [] };
+  const wide = addSticker(home, { id: "k-1", key: "heart", anchor: SCENE_ANCHOR, edge: "free", x: 145, y: 50, rotate: 0, scale: 1 });
+  assert.equal(wide.stickers[0].x, 145);
+  assert.equal(updateSticker(wide, "k-1", { anchor: "b-entries" }).stickers[0].x, 110);
+});
+
 test("the card catalog files every name where it belongs", () => {
   assert.equal(filedAs("Juniper Vale"), "Vale, Juniper");
   assert.equal(filedAs("eve"), "eve");
   assert.equal(filedAs("  Ana  María   López "), "López, Ana María");
   assert.equal(filedAs("Sam ✨"), "Sam");
-  const open = (name: string, user = "someone") => drawersAround(name, user)[5];
+  const open = (name: string, user = "someone") => drawersAround(name, user)[13];
   assert.equal(open("Juniper Vale"), "U – Ve");
   assert.equal(open("eve"), "Em – Ez");
   assert.equal(open("Ana María López"), "Li – Ly");
@@ -130,5 +173,8 @@ test("the card catalog files every name where it belongs", () => {
       const [from] = open(a + b).toLowerCase().split(" – ");
       assert.ok(from <= a + b, `${a + b} filed in ${open(a + b)}`);
     }
-  assert.equal(drawersAround("Ann Abel", "x").length, 9);
+  // Seven columns of three, filed down each one: phones see the middle three.
+  const all = drawersAround("Juniper Vale", "x");
+  assert.equal(all.length, 21);
+  assert.deepEqual(all.slice(12, 15), ["Ti – Ty", "U – Ve", "Vi – Wa"]);
 });

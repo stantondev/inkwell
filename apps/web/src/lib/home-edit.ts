@@ -583,6 +583,9 @@ export function pruneStickers(home: ProfileHome): ProfileHome {
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Number.isFinite(v) ? v : lo));
 const round1 = (v: number) => Math.round(v * 10) / 10;
 
+/** How far across its card a sticker's middle can be, in %. A Look's scene is wider than its box on a computer (SCENE_SIDES). */
+const across = (anchor: string): [number, number] => (anchor === SCENE_ANCHOR ? [-100, 200] : [-10, 110]);
+
 /**
  * Keeps a sticker within what the API accepts: the same ranges as
  * `normalize_stickers` in apps/api/lib/inkwell/profile_home.ex.
@@ -594,7 +597,7 @@ export function clampSticker(st: ProfileSticker): ProfileSticker {
     : clamp(st.y, -48, 32);
   return {
     ...st,
-    x: round1(clamp(st.x, -10, 110)),
+    x: round1(clamp(st.x, ...across(st.anchor))),
     y: round1(y),
     rotate: Math.round(((((st.rotate + 180) % 360) + 360) % 360) - 180),
     scale: Math.round(clamp(st.scale, 0.4, 2.5) * 100) / 100,
@@ -646,8 +649,9 @@ export function placeOn(
   rect: { left: number; top: number; width: number; height: number },
   x: number,
   y: number,
+  anchor = "",
 ): Pick<ProfileSticker, "edge" | "x" | "y"> {
-  const px = round1(clamp(rect.width > 0 ? ((x - rect.left) / rect.width) * 100 : 50, -10, 110));
+  const px = round1(clamp(rect.width > 0 ? ((x - rect.left) / rect.width) * 100 : 50, ...across(anchor)));
   const band = Math.min(32, rect.height / 2);
   const bottom = rect.top + rect.height;
   if (y < rect.top + band) return { edge: "top", x: px, y: round1(clamp(y - rect.top, -48, 32)) };

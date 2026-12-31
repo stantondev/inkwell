@@ -384,6 +384,18 @@ defmodule Inkwell.ProfileHomeTest do
       for no <- [%{}, %{"look" => false}, %{"look" => "train"}, %{"look" => nil}], do: refute(Map.has_key?(saved.(no), "look"))
     end
 
+    test "a sticker can sit anywhere across the wide scene a computer shows, but not off a card" do
+      sticker = %{"id" => "k-1", "key" => "star", "edge" => "free", "y" => 60, "rotate" => 0, "scale" => 1}
+      at = fn anchor, x ->
+        {:ok, home} = ProfileHome.normalize(page(%{"look" => "fresh", "stickers" => [Map.merge(sticker, %{"anchor" => anchor, "x" => x})]}))
+        hd(home["stickers"])["x"]
+      end
+
+      assert at.("scene", 145) == 145.0
+      assert at.("scene", -900) == -100.0
+      assert at.("b-entries", 145) == 110.0
+    end
+
     test "a sticker on the scene stays there, with or without a Look on" do
       sticker = %{"id" => "k-1", "key" => "star", "anchor" => "scene", "edge" => "free", "x" => 70, "y" => 60, "rotate" => 12, "scale" => 1.4}
 

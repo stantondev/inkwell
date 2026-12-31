@@ -10,7 +10,7 @@ const t=(await(await fetch(`http://127.0.0.1:${dp}/json`)).json()).find(x=>x.typ
 let n=0;const w={};ws.onmessage=m=>{const d=JSON.parse(m.data);if(d.method==='Runtime.exceptionThrown')console.log('ERR',d.params.exceptionDetails.exception?.description?.slice(0,600));if(d.method==='Runtime.consoleAPICalled'&&/error|warn|log/.test(d.params.type))console.log(d.params.type,d.params.args.map(a=>a.value||a.description).join(' ').slice(0,400));w[d.id]?.(d)};
 const s=(m,p={})=>new Promise(r=>{w[++n]=r;ws.send(JSON.stringify({id:n,method:m,params:p}))});
 await s('Runtime.enable');fs.mkdirSync(R+'/out',{recursive:true});
-for(const v of vars.split(','))for(const name of names.split(',')){const t0=Date.now();if(process.env.SKIP&&fs.existsSync(`${R}/fin/${name}-${v}.png`))continue;await s('Page.navigate',{url:`http://127.0.0.1:${port}/stage.html?s=${name}&n=${samples}&v=${v}&k=${scale}`});
+for(const v of vars.split(','))for(const name of names.split(',')){const t0=Date.now();if(process.env.SKIP&&fs.existsSync(`${R}/fin/${name}-${v}.png`))continue;await s('Page.navigate',{url:`http://127.0.0.1:${port}/stage.html?s=${name}&n=${samples}&v=${v}&k=${scale}&x=${process.env.X||'0,0'}&sg=${process.env.SG||4}`});
 let done;for(let i=0;i<900;i++){await new Promise(r=>setTimeout(r,500));const r=(await s('Runtime.evaluate',{expression:'window.__done||""',returnByValue:true})).result?.result?.value;if(r){done=r;break}}
 if(!done||!done.startsWith('data:')){console.log(name,'FAILED',(done||'').slice(0,300));continue}
 fs.writeFileSync(`${R}/${process.env.OUT||'out'}/${name}-${v}.png`,Buffer.from(done.split(',')[1],'base64'));console.log(name,v,((Date.now()-t0)/1000).toFixed(1)+'s')}

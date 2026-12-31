@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { ProfileHome, ProfileSticker } from "@/lib/profile-home";
+import { reachOf } from "@/app/[username]/sticker-reach";
 import { MAX_STICKERS, addSticker, placeOn, removeSticker, updateSticker } from "@/lib/home-edit";
 import { carry, edgeScroll, nearest, settleAngle, type Held, type Point } from "@/lib/sticker-gestures";
 import { stickerSize } from "@/app/[username]/sticker-layer";
@@ -73,7 +74,7 @@ export function useHold({
     () =>
       Array.from(stage.current?.querySelectorAll<HTMLElement>("[data-sticker-host]") ?? [])
         .filter((el) => el.offsetParent !== null)
-        .map((el) => ({ el, rect: el.getBoundingClientRect() })),
+        .map((el) => ({ el, rect: reachOf(el) })),
     [stage],
   );
 
@@ -166,7 +167,7 @@ export function useHold({
       const phone = window.matchMedia("(max-width: 639px)").matches;
       const spot = {
         anchor: host.dataset.stickerHost,
-        ...placeOn(host.getBoundingClientRect(), p.x, p.y),
+        ...placeOn(host.getBoundingClientRect(), p.x, p.y, host.dataset.stickerHost),
         rotate: Math.round(settleAngle(c.at.rotate)),
         scale: c.at.scale,
         ...(phone ? { keep: true } : { keep: undefined }),

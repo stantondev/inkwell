@@ -18,6 +18,16 @@ export interface WhatsNewItem {
 
 export const WHATS_NEW: WhatsNewItem[] = [
   {
+    id: "2026-12-31-looks-wide",
+    date: "2026-12-31",
+    title: "Looks now fill the whole width of a computer screen",
+    body: "Every Look has a new, wider scene for bigger screens. It runs right across the top of your page, with your profile underneath. There\u2019s more to see at the sides: a shelf of plates and a clock in the kitchen, a row of beach huts, a boombox, and new constellations in the star atlas. Phones still show each scene the way they did.",
+    howTo: "There\u2019s nothing to do if your page already wears a Look. On a computer, stickers can now go anywhere across the scene.",
+    href: "/decorate",
+    cta: "Decorate your page",
+    tag: "Profile",
+  },
+  {
     id: "2026-12-30-decorate",
     date: "2026-12-30",
     title: "Decorate your page, right from your phone",

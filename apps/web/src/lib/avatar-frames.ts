@@ -13,6 +13,12 @@ export interface AvatarFrameInfo {
   label: string;
   description: string;
   plusOnly: boolean;
+  /**
+   * The shape of the hole the picture shows through. The picture is cropped to
+   * it everywhere, or its corners stick out behind the frame. All of today's
+   * are round, the postage stamp's window too.
+   */
+  opening?: "round" | "square";
 }
 
 export const AVATAR_FRAMES: AvatarFrameInfo[] = [
@@ -33,6 +39,11 @@ export const AVATAR_FRAMES: AvatarFrameInfo[] = [
 export const PLUS_FRAME_IDS = new Set(
   AVATAR_FRAMES.filter((f) => f.plusOnly).map((f) => f.id)
 );
+
+/** What shape to crop a picture to inside this frame. */
+export function frameOpening(frameId: string): "round" | "square" {
+  return AVATAR_FRAMES.find((f) => f.id === frameId)?.opening ?? "round";
+}
 
 export function isFrameAvailable(frameId: string, subscriptionTier: string): boolean {
   if (!PLUS_FRAME_IDS.has(frameId)) return true;

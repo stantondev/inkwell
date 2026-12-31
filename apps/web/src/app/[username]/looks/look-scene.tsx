@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import { LOOKS_ART_VERSION } from "@/lib/page-looks";
+import { sceneUrl, type LookId } from "@/lib/page-looks";
 import { DrawerLabels } from "./drawer-labels";
 
 const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -54,7 +54,8 @@ export function LookScene({ scene, name, username }: { scene: string; name: stri
     };
     img.onload = go;
     img.onerror = go;
-    img.src = `/looks/${page.dataset.look}-${next}.webp?v=${LOOKS_ART_VERSION}`;
+    const wide = getComputedStyle(ref.current!).getPropertyValue("--lk-wide").trim() === "1";
+    img.src = sceneUrl(page.dataset.look as LookId, next, wide);
   }
 
   return (
