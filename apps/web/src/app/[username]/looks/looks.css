@@ -463,7 +463,7 @@
 /* ═══ Photocopied zine ═══ */
 [data-look="zine"] {
   --lk-day: url("/looks/zine-day.webp?v=2"); --lk-night: url("/looks/zine-night.webp?v=2");
-  --lk-day-w: url("/looks/zine-day-wide.webp?v=2"); --lk-night-w: url("/looks/zine-night-wide.webp?v=2"); --lk-xl: .0385; --lk-xr: .9615;
+  --lk-day-w: url("/looks/zine-day-wide.webp?v=2"); --lk-night-w: url("/looks/zine-night-wide.webp?v=2");
   --lk-b: #efeee9; --lk-on: #121214; --lk-pa: #121214; --lk-c: #fff; --lk-ink: #121214; --lk-a: #121214; --lk-oa: #fff; --lk-pk: #ff4a8d; --lk-sticker: #121214;
   --lk-font: var(--lkf-elite), "Courier New", monospace; --lk-h: 400 27px/1.1 var(--lkf-rubik), sans-serif; --lk-hs: 27px; --lk-cw: 0.86; --lk-h4: 400 17px/1.2 var(--lkf-rubik), sans-serif; --lk-sg: 400 17px/1 var(--lkf-elite), monospace;
   --lk-r: 0px; --lk-pad: 18px;
