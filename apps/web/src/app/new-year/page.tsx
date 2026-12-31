@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { getSession } from "@/lib/session";
 import { apiFetch } from "@/lib/api";
 import { getSite } from "@/lib/site";
@@ -7,6 +7,9 @@ import { Ceremony, type KeptPage } from "./ceremony";
 
 // The year turns over on December 26, so this is never prerendered.
 export const dynamic = "force-dynamic";
+
+// The browser's own strip round the clock goes dark with the sky.
+export const viewport: Viewport = { themeColor: "#070c22" };
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = getSite();

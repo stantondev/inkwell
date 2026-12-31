@@ -6,7 +6,10 @@
   left: 0;
   right: 0;
   top: var(--vv-top, 0px);
-  height: var(--vvh, 100dvh);
+  /* The whole window, behind the keyboard and the browser's bars too: sized to what's left above the
+     keyboard, the site's footer showed through the gap on an iPhone. */
+  height: 100vh;
+  height: 100lvh;
   z-index: 150;
   overflow: hidden;
   background: #070c22;
@@ -22,7 +25,14 @@
   font-family: var(--font-lora, Georgia, serif);
 }
 
-.sky { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* The sky keeps the height of the whole window when a phone's keyboard opens or its toolbars slide
+   away, so the moon and the shoreline never move because of them. */
+/* The strip round the clock and behind the keyboard takes its colour from the page underneath. */
+:global(:is(html, body)):has(.shell) { background: #070c22 !important; }
+/* Safari shows whatever is under its floating address bar, so the site's own bars can't be there. */
+:global(body):has(.shell) :global(:is(footer, .bottom-tab-bar, .mobile-top-bar-shell)) { display: none; }
+
+.sky { position: absolute; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; display: block; }
 
 /* Keeps the words readable where they cross the water and the far shore. */
 .veil {
@@ -74,14 +84,15 @@
   box-sizing: border-box;
   width: min(100%, 39rem);
   margin: 0 auto;
-  padding: 21vh 1.25rem calc(3rem + env(safe-area-inset-bottom));
-  padding-top: calc(var(--vvh, 100dvh) * 0.205);
+  padding: 20.5vh 1.25rem calc(7rem + env(safe-area-inset-bottom));
+  padding-top: 20.5lvh;
   animation: ny-in 0.9s ease 0.15s both;
 }
 .shell[data-step="arrive"] .column,
-.shell[data-step="dark"] .column { padding-top: calc(var(--vvh, 100dvh) * 0.45); }
-.shell[data-step="kept"] .column { padding-top: calc(var(--vvh, 100dvh) * 0.385); }
-:global(html[data-keyboard]) .shell .column { padding-top: 3.5rem; }
+.shell[data-step="dark"] .column { padding-top: 45vh; padding-top: 45lvh; }
+.shell[data-step="kept"] .column { padding-top: 38.5vh; padding-top: 38.5lvh; }
+/* Room to slide the paper up above the keyboard (see the focus effect in ceremony.tsx). */
+.scroll[data-typing] .column { padding-bottom: 60vh; }
 
 @keyframes ny-in {
   from { opacity: 0; transform: translateY(10px); }

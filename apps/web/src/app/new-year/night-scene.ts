@@ -57,6 +57,7 @@ const BERTHS: [number, number][] = [[0.36, 0.42], [0.62, 0.55], [0.5, 0.24], [0.
 
 const FACE = 224; // the moon's painted radius, in pixels
 const SHADE = 72; // the shadow's own radius; it is soft, so it can be small
+const GHOST = 0.045; // how much of the unlit face shows: earthshine, just enough to know it's there
 
 export class NightScene {
   private ctx: Ctx;
@@ -74,7 +75,8 @@ export class NightScene {
   private burns: Burn[] = [];
   private face: HTMLCanvasElement | null = null;
   private faceIn = 0;
-  private shadow: HTMLCanvasElement | null = null;
+  private light: HTMLCanvasElement | null = null;
+  private moon: HTMLCanvasElement | null = null;
   private shadowTurn = NaN;
   private now: Mood;
   private want: Mood;
@@ -295,32 +297,44 @@ export class NightScene {
     setTimeout(work, 0);
   }
 
-  /** The dark side, for wherever the moon is in its month. */
-  private paintShadow(turn: number) {
-    if (Math.abs(turn - this.shadowTurn) < 0.05) return;
+  /**
+   * The moon for wherever it is in its month. The unlit side is not painted dark: it isn't painted at
+   * all, beyond a ghost of the face (earthshine), so the night shows where the moon is dark. (A dark
+   * disc laid over a bright one read as something blocking it, and let light leak round its rim.)
+   */
+  private paintMoon(turn: number) {
+    if (Math.abs(turn - this.shadowTurn) < 0.02) return;
     this.shadowTurn = turn;
     const side = SHADE * 2;
-    if (!this.shadow) {
-      this.shadow = document.createElement("canvas");
-      this.shadow.width = this.shadow.height = side;
+    if (!this.light) {
+      this.light = document.createElement("canvas");
+      this.light.width = this.light.height = side;
+      this.moon = document.createElement("canvas");
+      this.moon.width = this.moon.height = this.face!.width;
     }
-    const ctx = this.shadow.getContext("2d")!;
+    const ctx = this.light.getContext("2d")!;
     const image = ctx.createImageData(side, side);
     const a = (turn * Math.PI) / 180, sx = Math.sin(a), sz = -Math.cos(a);
     // A full moon is bright right to its edge, so the shadow draws back from the rim as it fills.
     const lit = litOf(turn), rim = -0.02 + 0.31 * lit * lit;
     for (let j = 0; j < side; j++) {
-      const y = (j + 0.5 - SHADE) / SHADE;
       for (let i = 0; i < side; i++) {
-        const x = (i + 0.5 - SHADE) / SHADE, d = x * x + y * y;
-        const z = Math.sqrt(Math.max(0, 1 - Math.min(1, d)));
-        const light = clamp((x * sx + z * sz + rim) / 0.26);
-        const at = (j * side + i) * 4;
-        image.data[at] = 9; image.data[at + 1] = 14; image.data[at + 2] = 38;
-        image.data[at + 3] = 247 * (1 - light * light * (3 - 2 * light));
+        let x = (i + 0.5 - SHADE) / SHADE, y = (j + 0.5 - SHADE) / SHADE;
+        const far = Math.hypot(x, y);
+        // Past the edge, whatever the edge itself has: the rim's own softness comes from the face alone.
+        if (far > 1) { x /= far; y /= far; }
+        const z = Math.sqrt(Math.max(0, 1 - x * x - y * y));
+        const t = clamp((x * sx + z * sz + rim) / 0.26);
+        image.data[(j * side + i) * 4 + 3] = 255 * lerp(GHOST, 1, t * t * (3 - 2 * t));
       }
     }
     ctx.putImageData(image, 0, 0);
+    const moon = this.moon!.getContext("2d")!;
+    moon.globalCompositeOperation = "copy";
+    moon.drawImage(this.face!, 0, 0);
+    moon.globalCompositeOperation = "destination-in";
+    moon.imageSmoothingQuality = "high";
+    moon.drawImage(this.light, 0, 0, this.moon!.width, this.moon!.height);
   }
 
   /* ── Every frame ───────────────────────────────────────────────────── */
@@ -402,9 +416,12 @@ export class NightScene {
     const R = now.moonSize, mx = w / 2, my = now.moonY * h - this.scrolled;
 
     for (const s of this.stars) {
-      const dim = clamp(Math.hypot(s.x - mx, s.y - my) / (R * 5.5));
+      const away = Math.hypot(s.x - mx, s.y - my), dim = clamp(away / (R * 5.5));
+      // None shine through the moon, and they fade towards it rather than blink out at its edge.
+      const clear = clamp((away - R) / (R * 0.35));
+      if (!clear) continue;
       const twinkle = this.still ? 1 : 0.72 + 0.28 * Math.sin(time * s.speed + s.phase);
-      const a = s.a * twinkle * lerp(1, 0.46 * dim, lit);
+      const a = s.a * twinkle * clear * lerp(1, 0.46 * dim, lit);
       if (a < 0.03) continue;
       ctx.globalAlpha = a;
       ctx.fillStyle = s.warm ? "#ffe9c9" : "#e6ecff";
@@ -422,16 +439,10 @@ export class NightScene {
     ctx.fillStyle = glow;
     ctx.fillRect(mx - R * 6, my - R * 6, R * 12, R * 12);
     if (this.face) {
+      this.paintMoon(now.turn);
       ctx.globalAlpha = this.faceIn;
       const size = R * (FACE + 1) / FACE;
-      ctx.drawImage(this.face, mx - size, my - size, size * 2, size * 2);
-      this.paintShadow(now.turn);
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(mx, my, R + 0.6, 0, TAU);
-      ctx.clip();
-      ctx.drawImage(this.shadow!, mx - R, my - R, R * 2, R * 2);
-      ctx.restore();
+      ctx.drawImage(this.moon!, mx - size, my - size, size * 2, size * 2);
       ctx.globalAlpha = 1;
     }
 

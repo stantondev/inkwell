@@ -110,7 +110,7 @@ function useNoFocusZoomOnIOS() {
 }
 
 // Pages that already refresh themselves, or where pulling down means something else.
-const NO_PULL = [/^\/feed/, /^\/explore/, /^\/editor/, /^\/letters\/[^/]+/, /^\/welcome/];
+const NO_PULL = [/^\/feed/, /^\/explore/, /^\/editor/, /^\/letters\/[^/]+/, /^\/welcome/, /^\/new-year/];
 
 function GlobalPullToRefresh() {
   const router = useRouter();

@@ -18,14 +18,13 @@ const OUTER = blob(43, 1.3), INNER = blob(31, 4.1);
 const CRESCENT = "M57 34a18 18 0 1 0 0 32a21 21 0 0 1 0-32z";
 
 /** Press and hold to seal the page. A keyboard or screen reader press seals it straight away. */
-export function Seal({ busy, onSeal }: { busy: boolean; onSeal: () => void }) {
+export function Seal({ busy, onSeal }: { busy: boolean; onSeal: () => Promise<void> }) {
   const [holding, setHolding] = useState(false);
   const [short, setShort] = useState(false);
   const timer = useRef(0);
   const done = useRef(false);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
-  useEffect(() => { if (!busy) done.current = false; }, [busy]);
 
   function finish() {
     if (done.current || busy) return;
@@ -33,7 +32,8 @@ export function Seal({ busy, onSeal }: { busy: boolean; onSeal: () => void }) {
     setHolding(false);
     setShort(false);
     navigator.vibrate?.(18);
-    onSeal();
+    // Ready again as soon as it's over: a save that failed has to be able to be tried again, however fast it failed.
+    void onSeal().finally(() => { done.current = false; });
   }
   function press() {
     if (busy) return;

@@ -31,7 +31,7 @@ export const NightSky = forwardRef<NightSkyHandle, { mood: Omit<Mood, "moonSize"
     scene.current = night;
     let frame = 0, last = 0;
     const loop = (t: number) => {
-      const dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016;
+      const dt = last ? Math.min(0.1, (t - last) / 1000) : 0.016;
       last = t;
       night.step(dt);
       night.draw();

@@ -39,6 +39,8 @@ export function Ceremony({ year, me, pages, asked }: Props) {
   const [step, setStep] = useState<Step>("arrive");
   const [draft, setDraft] = useState<YearDraft>({ ...EMPTY_DRAFT, name: me?.name ?? "" });
   const [burned, setBurned] = useState(false);
+  /** How much of the moon the burning slips have taken with them, 0 to 1. */
+  const [waned, setWaned] = useState(0);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [keptPath, setKeptPath] = useState<string | null>(null);
@@ -85,6 +87,7 @@ export function Ceremony({ year, me, pages, asked }: Props) {
     moved.current = true;
     setError("");
     setBurned(false);
+    setWaned(0);
     setStep(to);
   }, []);
   const at = STEPS.indexOf(step);
@@ -98,6 +101,40 @@ export function Ceremony({ year, me, pages, asked }: Props) {
     heading.current?.focus({ preventScroll: true });
   }, [step]);
 
+  // On a phone the keyboard covers half the page. The sky stays as it is; the paper slides up so the
+  // line being written is near the top (the moon goes up with it, and is back on the next screen).
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv || !window.matchMedia("(pointer: coarse)").matches) return;
+    let timer = 0, tallest = vv.height, width = vv.width;
+    const bring = () => {
+      if (Math.abs(vv.width - width) > 40) { width = vv.width; tallest = vv.height; }
+      tallest = Math.max(tallest, vv.height);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const box = scroller.current, field = document.activeElement, seen = vv.height;
+        if (!box) return;
+        const open = seen < tallest * 0.8;
+        const typing = field instanceof HTMLElement && box.contains(field) && field.matches("textarea, input:not([type=checkbox], [type=radio])");
+        // Room below, so the page can stay slid up. (Worked out here: <html data-keyboard> isn't set on every iPhone.)
+        box.toggleAttribute("data-typing", open);
+        if (!open || !typing) return;
+        const at = field.getBoundingClientRect();
+        if (at.height > seen * 0.75) return;
+        const top = at.top - box.getBoundingClientRect().top;
+        if (top > 56 && top < seen * 0.36) return;
+        box.scrollTo({ top: box.scrollTop + top - 72, behavior: "smooth" });
+      }, 140);
+    };
+    vv.addEventListener("resize", bring);
+    document.addEventListener("focusin", bring);
+    return () => {
+      window.clearTimeout(timer);
+      vv.removeEventListener("resize", bring);
+      document.removeEventListener("focusin", bring);
+    };
+  }, []);
+
   const change = (patch: Partial<YearDraft>) => { moved.current = true; setDraft((d) => ({ ...d, ...patch })); };
 
   /* ── The moon ── */
@@ -107,10 +144,11 @@ export function Ceremony({ year, me, pages, asked }: Props) {
     const back = 360 + 180 * [0, 0.42, 0.6, 0.74, 0.86][Math.min(4, wants)];
     const turn =
       step === "arrive" || step === "keep" ? FULL
-        : step === "letgo" ? (burned ? DARK : FULL)
+        : step === "letgo" ? FULL + (DARK - FULL) * waned
           : step === "dark" ? DARK
             : step === "kept" ? FULL_AGAIN : back;
-    const big = step === "arrive" || step === "dark" || step === "kept";
+    // The moon only moves or changes size while it's lit. Dark, it stays exactly where it went out.
+    const big = step === "arrive" || step === "kept";
     return {
       turn,
       big,
@@ -118,12 +156,14 @@ export function Ceremony({ year, me, pages, asked }: Props) {
       lights: ["intend", "letter", "seal", "kept"].includes(step) ? wants : 0,
       fireworks: step === "kept",
     };
-  }, [step, wants, burned]);
+  }, [step, wants, waned]);
 
   /* ── Keeping it ── */
 
+  const sealing = useRef(false);
   async function seal() {
-    if (saving) return;
+    if (sealing.current) return;
+    sealing.current = true;
     setSaving(true);
     setError("");
     const today = longDate(new Date());
@@ -151,6 +191,7 @@ export function Ceremony({ year, me, pages, asked }: Props) {
     } catch {
       setError("We couldn\u2019t reach Inkwell just now. What you wrote is still here. Please try again.");
     } finally {
+      sealing.current = false;
       setSaving(false);
     }
   }
@@ -226,7 +267,12 @@ export function Ceremony({ year, me, pages, asked }: Props) {
                 ? <h1 ref={heading} tabIndex={-1} className={styles.title}>Let it go.</h1>
                 : head("What are you done carrying?", "Write each one on its own slip: a worry, a grudge, a habit, something somebody said about you.")}
               <Slips
-                onBurn={(el, ms) => { setBurned(true); sky.current?.burn(el, ms); }}
+                onStart={() => {
+                  setBurned(true);
+                  scroller.current?.removeAttribute("data-typing");
+                  scroller.current?.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                onBurn={(el, ms, share) => { setWaned(share); sky.current?.burn(el, ms); }}
                 onGone={() => go("dark")}
               />
             </>
@@ -403,7 +449,12 @@ function Intentions({ value, onChange }: { value: string[]; onChange: (v: string
       </ol>
       {value.every((v) => !v.trim()) && (
         <div className={`${styles.starts} ${styles.startsInk}`} role="group" aria-label="Ways to begin">
-          {INTENTION_STARTS.map((s) => <button key={s} type="button" onClick={() => { set(0, s); focus(0); }}>{s.trim()}&hellip;</button>)}
+          {INTENTION_STARTS.map((s) => <button key={s} type="button" onClick={() => {
+            // Focused during the tap itself: iPhones won't open the keyboard a moment later.
+            list.current?.querySelector("textarea")?.focus({ preventScroll: true });
+            set(0, s);
+            focus(0);
+          }}>{s.trim()}&hellip;</button>)}
         </div>
       )}
     </>

@@ -7,13 +7,15 @@ import styles from "./new-year.module.css";
 
 const BURN_MS = 1700;
 const APART_MS = 520;
+/** A beat before the first one catches: time for the keyboard to close and the moon to come back into view. */
+const START_MS = 650;
 
 /**
  * Letting go. The slips live in this component's memory and nowhere else:
  * they are never put in the draft, in storage or in a request, and they are
  * gone when it unmounts. Keep it that way; the page promises it.
  */
-export function Slips({ onBurn, onGone }: { onBurn: (el: Element, ms: number) => void; onGone: () => void }) {
+export function Slips({ onStart, onBurn, onGone }: { onStart: () => void; onBurn: (el: Element, ms: number, share: number) => void; onGone: () => void }) {
   const [slips, setSlips] = useState<{ id: number; text: string }[]>([]);
   const [text, setText] = useState("");
   const [burning, setBurning] = useState(false);
@@ -48,18 +50,19 @@ export function Slips({ onBurn, onGone }: { onBurn: (el: Element, ms: number) =>
     setSlips(burned);
     setText("");
     setBurning(true);
+    onStart();
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     const each = still ? 0 : APART_MS;
     burned.forEach((s, i) => {
       timers.current.push(window.setTimeout(() => {
         const el = pile.current?.querySelector(`[data-slip="${s.id}"]`);
-        if (el) onBurn(el, BURN_MS);
-      }, 350 + i * each));
+        if (el) onBurn(el, BURN_MS, (i + 1) / burned.length);
+      }, START_MS + i * each));
     });
     timers.current.push(window.setTimeout(() => {
       setSlips([]);
       onGone();
-    }, 350 + (burned.length - 1) * each + (still ? 900 : BURN_MS + 500)));
+    }, START_MS + (burned.length - 1) * each + (still ? 900 : BURN_MS + 500)));
   }
 
   return (
@@ -103,7 +106,7 @@ export function Slips({ onBurn, onGone }: { onBurn: (el: Element, ms: number) =>
             key={s.id}
             data-slip={s.id}
             className={styles.slip}
-            style={{ "--tilt": `${[-1.6, 1.1, -0.5, 1.9, -1.2, 0.6, -2, 1.4, -0.8][i % 9]}deg`, "--wait": `${350 + i * (still ? 0 : APART_MS)}ms`, "--burn": `${BURN_MS}ms` } as React.CSSProperties}
+            style={{ "--tilt": `${[-1.6, 1.1, -0.5, 1.9, -1.2, 0.6, -2, 1.4, -0.8][i % 9]}deg`, "--wait": `${START_MS + i * (still ? 0 : APART_MS)}ms`, "--burn": `${BURN_MS}ms` } as React.CSSProperties}
           >
             <span className={styles.slipFire} aria-hidden="true" />
             <span className={styles.slipChar} aria-hidden="true" />
