@@ -88,7 +88,7 @@ export const SCENE_SIDES: Record<LookId, [left: number, right: number]> = {
   desktop: [0.5, 0.5],
   shore: [0.5, 0.5],
   record: [0.5, 0.5],
-  zine: [0.5, 0.5],
+  zine: [0.9, 0.1],
   atlas: [0.5, 0.5],
   catalog: [0.5, 0.5],
   roses: [0.5, 0.5],

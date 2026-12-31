@@ -2,7 +2,7 @@
 # PHONE=kitchen python3 post.py <dir> <web looks dir> [names]
 import sys,os,subprocess;from PIL import Image,ImageFilter,ImageEnhance;import numpy as np
 src,out=sys.argv[1],sys.argv[2];only=sys.argv[3].split(',') if len(sys.argv)>3 else None;phone=os.environ.get('PHONE','').split(',')
-SIDES={'fresh':(.62,.38)};FLAT=('desktop','zine','atlas')
+SIDES={'zine':(.9,.1),'fresh':(.62,.38)};FLAT=('desktop','zine','atlas')
 def clean(im,n,v):
   a=np.asarray(im).astype(np.int16);m=np.asarray(im.filter(ImageFilter.MedianFilter(3))).astype(np.int16)
   d=np.abs(a-m).max(2);b=a.copy();k=d>18;b[k]=m[k];im=Image.fromarray(b.astype(np.uint8))

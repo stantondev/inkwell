@@ -232,7 +232,7 @@
   /* The scene runs right across, with who this is on a wide card over its lower edge.
      .lk-scene keeps the phone's picture's place and shape (what stickers, steam and
      lettering are placed on); the picture itself spills out to either side of it. */
-  .lk-scene-at { --lk-wide: 1; --scene-l: calc(var(--lk-xl) * -100%); --scene-r: calc(100% + var(--lk-xr) * 100%); --lk-all: calc(1 + var(--lk-xl) + var(--lk-xr)); width: calc(100% / var(--lk-all)); margin-left: calc(100% * var(--lk-xl) / var(--lk-all)); }
+  .lk-scene-at { --lk-wide: 1; --scene-l: calc(5% - var(--lk-xl) * 100%); --scene-r: calc(95% + var(--lk-xr) * 100%); --lk-all: calc(1 + var(--lk-xl) + var(--lk-xr)); width: calc(100% / var(--lk-all)); margin-left: calc(100% * var(--lk-xl) / var(--lk-all)); }
   .lk-scene { overflow: visible; clip-path: inset(0 calc(var(--lk-xr) * -100%) 0 calc(var(--lk-xl) * -100%) round max(var(--lk-r), 6px)); }
   .lk-page[data-look] .lk-scene { -webkit-mask: none; mask: none; }
   .lk-art { left: calc(var(--lk-xl) * -100%); right: calc(var(--lk-xr) * -100%); }
@@ -463,7 +463,7 @@
 /* ═══ Photocopied zine ═══ */
 [data-look="zine"] {
   --lk-day: url("/looks/zine-day.webp?v=2"); --lk-night: url("/looks/zine-night.webp?v=2");
-  --lk-day-w: url("/looks/zine-day-wide.webp?v=2"); --lk-night-w: url("/looks/zine-night-wide.webp?v=2");
+  --lk-day-w: url("/looks/zine-day-wide.webp?v=2"); --lk-night-w: url("/looks/zine-night-wide.webp?v=2"); --lk-xl: 0.9; --lk-xr: 0.1;
   --lk-b: #efeee9; --lk-on: #121214; --lk-pa: #121214; --lk-c: #fff; --lk-ink: #121214; --lk-a: #121214; --lk-oa: #fff; --lk-pk: #ff4a8d; --lk-sticker: #121214;
   --lk-font: var(--lkf-elite), "Courier New", monospace; --lk-h: 400 27px/1.1 var(--lkf-rubik), sans-serif; --lk-hs: 27px; --lk-cw: 0.86; --lk-h4: 400 17px/1.2 var(--lkf-rubik), sans-serif; --lk-sg: 400 17px/1 var(--lkf-elite), monospace;
   --lk-r: 0px; --lk-pad: 18px;

@@ -22,8 +22,10 @@ Node 22 (needs Chrome; one at a time, or the graphics card gives up and returns 
     X=.5,.5 OUT=fin node rig.mjs kitchen 72 day,night .85   # the real thing, a minute or two each
     PHONE=kitchen python3 post.py fin <the site's public/looks> kitchen
 
-Fresh page is `X=.62,.38`. The drawn three come from `flat.html` (open it in Chrome;
-`window.__done` holds the pictures), saved as `dr/<name>-<time>.png` for `post.py`.
+Fresh page is `X=.62,.38`. The drawn three come from `flat.html` (serve the folder and
+open it in Chrome; `window.__done` holds the pictures), saved as `dr/<name>-<time>.png`
+for `post.py`. The zine's safety pin is a scene of its own, `scenes/pin.js`: `pin.png` is
+its day render, cut out by its night one.
 Bump `LOOKS_ART_VERSION` in `apps/web/src/lib/page-looks.ts` and the `?v=` in `looks.css`.
 
 Everything must look as it would in real life: things rest or lean on something,
