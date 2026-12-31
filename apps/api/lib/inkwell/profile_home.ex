@@ -28,7 +28,8 @@ defmodule Inkwell.ProfileHome do
   the drawn designs, which brings its own colours, type and picture at the top
   in place of the writer's theme, custom colours and background. Everything it
   covers stays saved, so taking the Look off (the key is left out) gives back
-  exactly the page there was before.
+  exactly the page there was before. `wear/2` changes the Look or the pattern
+  and nothing else.
 
   Section styles: `"columns"` (side by side), `"flow"` (one column whose
   blocks pour into 2–3 newspaper columns on wide screens), `"tiles"` (a grid
@@ -611,6 +612,34 @@ defmodule Inkwell.ProfileHome do
       acc + length(users)
     end)
   end
+
+  @doc """
+  Changes only what a member's page wears: `"look"` (one of `@looks`, or nil to
+  take it off) and `"pattern"`, whichever are given. For Settings → Customize
+  and setup, which don't hold the whole page: it works on the page as stored at
+  this moment, under a row lock, so stickers and an arrangement saved somewhere
+  else are never replaced by an older copy.
+  """
+  def wear(%Inkwell.Accounts.User{id: user_id}, changes) when is_map(changes) do
+    import Ecto.Query
+    alias Inkwell.{Repo, Accounts.User}
+
+    if Enum.all?(changes, &wearable?/1) do
+      Repo.transaction(fn ->
+        user = Repo.one!(from(u in User, where: u.id == ^user_id, lock: "FOR UPDATE"))
+        before = for_user(user)
+        {:ok, clean} = before |> Map.merge(changes) |> normalize()
+        if clean != user.profile_home, do: user |> User.home_changeset(clean) |> Repo.update!()
+        clean
+      end)
+    else
+      {:error, :unknown}
+    end
+  end
+
+  defp wearable?({"look", look}), do: look == nil or look in @looks
+  defp wearable?({"pattern", pattern}), do: pattern in @patterns
+  defp wearable?(_), do: false
 
   # ── Normalising ───────────────────────────────────────────────────────────
 

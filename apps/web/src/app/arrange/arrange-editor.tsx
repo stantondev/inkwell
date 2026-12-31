@@ -46,7 +46,7 @@ import {
 import { historyReducer, initHistory } from "@/lib/home-history";
 import { ProfileFrame, type ProfileFrameProps } from "@/app/[username]/profile-frame";
 import { dressed } from "@/app/[username]/looks/look-page";
-import { lookOf } from "@/lib/page-looks";
+import { lookInfo, lookOf } from "@/lib/page-looks";
 import { ProfileBlockView, blockVisible, type ProfileContext } from "@/app/[username]/profile-layout";
 import { BlockSettings } from "./block-settings";
 import { WidgetTray, TRAY_PREFIX } from "./widget-tray";
@@ -413,26 +413,35 @@ export function ArrangeEditor({ initialHome, ctx, frame, username }: Props) {
                 <span>{t.blurb}</span>
               </button>
             ))}
-            <p className={s.menuHeading}>Page width</p>
-            <div className={s.segment}>
-              {(["standard", "narrow"] as const).map((w) => (
-                <button key={w} type="button" aria-pressed={home.width === w} onClick={() => commit({ ...home, width: w })}>
-                  {w === "standard" ? "Wide" : "Narrow"}
-                </button>
-              ))}
-            </div>
-            <p className={s.menuHeading}>Background pattern</p>
-            <div className="pattern-picker" role="group" aria-label="Background pattern">
-              {PAGE_PATTERNS.map((p) => (
-                <button key={p.id} type="button" className="pattern-swatch" aria-pressed={pagePattern(home) === p.id}
-                  onClick={() => commit({ ...home, pattern: p.id })}>
-                  <span className="pattern-swatch-face" data-page-pattern={p.id === "none" ? undefined : p.id} aria-hidden="true" />
-                  {p.label}
-                </button>
-              ))}
-            </div>
-            {frame.hasCustomBackground && (
-              <p className="px-3 pb-2 text-xs" style={{ color: "var(--muted)" }}>Your background picture covers the pattern. Take the picture off in Customize to see it.</p>
+            {look ? (
+              <p className="px-3 py-2 text-xs" style={{ color: "var(--muted)" }}>
+                Page width and wallpaper don&rsquo;t show while your page wears {lookInfo(look).name}. Take the Look off in{" "}
+                <Link href="/decorate" className="underline">Decorate</Link> to use them.
+              </p>
+            ) : (
+              <>
+                <p className={s.menuHeading}>Page width</p>
+                <div className={s.segment}>
+                  {(["standard", "narrow"] as const).map((w) => (
+                    <button key={w} type="button" aria-pressed={home.width === w} onClick={() => commit({ ...home, width: w })}>
+                      {w === "standard" ? "Wide" : "Narrow"}
+                    </button>
+                  ))}
+                </div>
+                <p className={s.menuHeading}>Wallpaper</p>
+                <div className="pattern-picker" role="group" aria-label="Wallpaper">
+                  {PAGE_PATTERNS.map((p) => (
+                    <button key={p.id} type="button" className="pattern-swatch" aria-pressed={pagePattern(home) === p.id}
+                      onClick={() => commit({ ...home, pattern: p.id })}>
+                      <span className="pattern-swatch-face" data-page-pattern={p.id === "none" ? undefined : p.id} aria-hidden="true" />
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+                {frame.hasCustomBackground && (
+                  <p className="px-3 pb-2 text-xs" style={{ color: "var(--muted)" }}>Your background picture covers the pattern. Take the picture off in Customize to see it.</p>
+                )}
+              </>
             )}
             <p className={s.menuHeading}>Take it with you</p>
             <Link className={s.menuItem} href="/settings/export#website">
@@ -995,7 +1004,7 @@ function EditorBlock({
           <div className={s.blockEmpty} style={{ cursor: "default" }}>
             Nothing written yet.{" "}
             <Link href="/settings/customize#custom-html" target="_blank" rel="noopener">
-              Write it in Settings → Customize → Custom HTML &amp; CSS
+              Write it in Settings → Customize → Custom HTML card
             </Link>
             , then reload this page to see it here.
           </div>

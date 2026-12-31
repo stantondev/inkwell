@@ -62,7 +62,7 @@ export function TurnOffDecorations({ signedIn, season, loses }: {
       <p className="tot-off-title">Turn the decorations off?</p>
       <p>
         {signedIn
-          ? `${loses} goes too, everywhere you’re signed in. To bring it all back: Settings → Look & feel.`
+          ? `${loses} goes too, everywhere you’re signed in. To bring it all back: Settings → Site appearance.`
           : `${loses} goes too, in this browser.`}
       </p>
       <div className="tot-off-choices">

@@ -18,6 +18,10 @@ import {
 } from "@/lib/onboarding";
 import { PROFILE_THEMES, PROFILE_FONTS } from "@/lib/profile-themes";
 import { PAGE_PATTERNS, type PagePattern } from "@/lib/profile-home";
+import { lookInfo, sceneUrl, type LookId } from "@/lib/page-looks";
+import { lookFontVars } from "@/app/[username]/looks/look-fonts";
+import { isEveningHere } from "@/app/[username]/looks/look-time";
+import "@/app/[username]/looks/looks.css";
 import { PORTRAIT_STYLE, type AvatarConfig } from "@/lib/avatar-builder-config";
 import { buildAlienSvg } from "@/lib/alien-avatar";
 import { renderSvgToDataUri } from "@/lib/avatar-render";
@@ -360,29 +364,60 @@ export function PagePreview(props: {
   avatarUrl: string | null;
   status: string;
   about: string;
+  wearing: LookId | null;
   themeId: string;
   pattern: PagePattern;
 }) {
   const look = themeLook(props.themeId);
+  // Day or evening, by the same rule as the page itself.
+  const [night, setNight] = useState(false);
+  useEffect(() => setNight(isEveningHere()), []);
+  const time = night ? "night" : "day";
+  const bar = (
+    <div className={styles.browserBar}>
+      <i /><i /><i />
+      <span className={styles.browserUrl}>{props.host}/{props.username || "you"}</span>
+    </div>
+  );
+  const face = (
+    <div className={styles.miniFace}>
+      {props.avatarUrl && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={props.avatarUrl} alt="" />
+      )}
+    </div>
+  );
+  const name = props.name || props.username || "Your name";
+  const line = props.status || props.about || "Your away message goes here";
+
+  if (props.wearing) {
+    // looks.css sets this Look's colours and type from `data-look`, as on the page.
+    return (
+      <div className={styles.browser} aria-hidden="true">
+        {bar}
+        <div className={`${styles.miniLook} ${lookFontVars}`} data-look={props.wearing} data-time={time}>
+          <div key={props.wearing} className={styles.miniScene} style={{ backgroundImage: `url("${sceneUrl(props.wearing, time)}")` }} />
+          <div className={styles.miniLookCard}>
+            {face}
+            <div style={{ minWidth: 0 }}>
+              <p className={styles.miniLookName}>{name}</p>
+              <p className={styles.miniStatus}>{line}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.browser} aria-hidden="true">
-      <div className={styles.browserBar}>
-        <i /><i /><i />
-        <span className={styles.browserUrl}>{props.host}/{props.username || "you"}</span>
-      </div>
+      {bar}
       <div className={styles.mini} data-pattern={props.pattern} style={{ background: look.bg, color: look.fg, fontFamily: look.font }}>
         <div className={styles.miniCard} style={{ background: look.surface, borderColor: look.border, borderRadius: look.radius }}>
-          <div className={styles.miniFace}>
-            {props.avatarUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={props.avatarUrl} alt="" />
-            )}
-          </div>
+          {face}
           <div style={{ minWidth: 0 }}>
-            <p className={styles.miniName}>{props.name || props.username || "Your name"}</p>
-            <p className={styles.miniStatus} style={{ color: look.muted }}>
-              {props.status || props.about || "Your away message goes here"}
-            </p>
+            <p className={styles.miniName}>{name}</p>
+            <p className={styles.miniStatus} style={{ color: look.muted }}>{line}</p>
           </div>
         </div>
         <div className={styles.miniEntry} style={{ background: look.surface, borderColor: look.border, borderRadius: look.radius }}>
@@ -396,6 +431,12 @@ export function PagePreview(props: {
 
 export function WallsStep(props: {
   preview: React.ReactNode;
+  /** The Looks, the ones that suit them first. */
+  looks: LookId[];
+  wearing: LookId | null;
+  onWear: (id: LookId | null) => void;
+  /** Whether they set up their own colours earlier, so that side opens first. */
+  ownFirst: boolean;
   themeId: string;
   onTheme: (id: string) => void;
   pattern: PagePattern;
@@ -403,33 +444,81 @@ export function WallsStep(props: {
   status: string;
   onStatus: (v: string) => void;
 }) {
+  const { wearing, onWear } = props;
+  // A page wears a Look or its own colours, so each side shows only what works.
+  const [own, setOwn] = useState(!wearing && props.ownFirst);
+  const lastLook = useRef<LookId | null>(wearing);
+  // The one that's on stays in the middle, so there are always more to see on either side.
+  const strip = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = strip.current;
+    const on = el?.querySelector<HTMLElement>('[aria-checked="true"]');
+    if (!el || !on) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollTo({ left: on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2, behavior: calm ? "auto" : "smooth" });
+  }, [wearing, own]);
+  function side(toOwn: boolean) {
+    if (toOwn === own) return;
+    setOwn(toOwn);
+    if (toOwn) {
+      lastLook.current = wearing;
+      onWear(null);
+    } else if (lastLook.current) onWear(lastLook.current);
+  }
+
   return (
     <>
       {props.preview}
-      <div className={styles.swatches} role="radiogroup" aria-label="Theme">
-        {PROFILE_THEMES.map((t) => {
-          const on = props.themeId === t.id;
-          return (
-            <button key={t.id} type="button" role="radio" aria-checked={on} title={t.description}
-              className={on ? styles.swatchOn : styles.swatch} onClick={() => props.onTheme(t.id)}>
-              <span style={{ background: t.preview }} />
-              <span>{t.name}</span>
-            </button>
-          );
-        })}
+      <div className={styles.sides} role="radiogroup" aria-label="How to decorate it">
+        <button type="button" role="radio" aria-checked={!own} onClick={() => side(false)}>Put on a Look</button>
+        <button type="button" role="radio" aria-checked={own} onClick={() => side(true)}>Pick my own colors</button>
       </div>
-      <p className={styles.chipHead}>Wallpaper</p>
-      <div className={styles.patterns} role="radiogroup" aria-label="Wallpaper">
-        {PAGE_PATTERNS.map((p) => {
-          const on = props.pattern === p.id;
-          return (
-            <button key={p.id} type="button" role="radio" aria-checked={on}
-              className={on ? styles.patternOn : styles.pattern} onClick={() => props.onPattern(p.id)}>
-              {p.label}
-            </button>
-          );
-        })}
-      </div>
+      {!own ? (
+        <>
+          <div ref={strip} className={styles.looks} role="radiogroup" aria-label="Look">
+            {props.looks.map((id) => {
+              const info = lookInfo(id);
+              return (
+                <button key={id} type="button" role="radio" aria-checked={wearing === id} className={styles.look} onClick={() => onWear(id)}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={sceneUrl(id, "day")} alt="" loading="lazy" width={936} height={720} />
+                  <span>{info.name}</span>
+                </button>
+              );
+            })}
+          </div>
+          <p className={styles.lookNote} aria-live="polite">
+            {wearing ? lookInfo(wearing).blurb : "Tap one to try it on. Scroll sideways for all twelve."}
+          </p>
+        </>
+      ) : (
+        <>
+          <div className={styles.swatches} role="radiogroup" aria-label="Theme">
+            {PROFILE_THEMES.map((t) => {
+              const on = props.themeId === t.id;
+              return (
+                <button key={t.id} type="button" role="radio" aria-checked={on} title={t.description}
+                  className={on ? styles.swatchOn : styles.swatch} onClick={() => props.onTheme(t.id)}>
+                  <span style={{ background: t.preview }} />
+                  <span>{t.name}</span>
+                </button>
+              );
+            })}
+          </div>
+          <p className={styles.chipHead}>Wallpaper</p>
+          <div className={styles.patterns} role="radiogroup" aria-label="Wallpaper">
+            {PAGE_PATTERNS.map((p) => {
+              const on = props.pattern === p.id;
+              return (
+                <button key={p.id} type="button" role="radio" aria-checked={on}
+                  className={on ? styles.patternOn : styles.pattern} onClick={() => props.onPattern(p.id)}>
+                  {p.label}
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
       <div className={styles.field} style={{ marginBottom: 0 }}>
         <label className={styles.label} htmlFor="wl-status">
           Away message <span className={styles.optional}>(optional)</span>

@@ -189,7 +189,7 @@ export default async function LandingPage() {
                   "Import from LiveJournal, WordPress, Substack & more",
                   "Followable from Mastodon and Bluesky",
                   "Email newsletter up to 500 subscribers",
-                  "8 profile themes, privacy controls & RSS",
+                  "12 Looks for your page, privacy controls & RSS",
                   "See how many people read you",
                   "Export everything, any time",
                 ].map((item) => (

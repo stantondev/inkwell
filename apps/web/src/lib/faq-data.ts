@@ -112,7 +112,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: "classic-view",
     question: "Can Inkwell look like the early-2000s web?",
     answer:
-      "Yes. Click your name at the bottom of the sidebar and set <strong>Look</strong> to <strong>Classic</strong> (on your phone: <strong>You</strong> → Look), or in Settings → <strong>Look &amp; feel</strong>. Feed and Explore become one long column of boxed entries, and the rest of the site takes on the early-web colours and type. Only you see it; writers&rsquo; journals keep their own themes. Switch back to Modern the same way.",
+      "Yes. Click your name at the bottom of the sidebar and set <strong>Look</strong> to <strong>Classic</strong> (on your phone: <strong>You</strong> → Look), or in Settings → <strong>Site appearance</strong>. Feed and Explore become one long column of boxed entries, and the rest of the site takes on the early-web colours and type. Only you see it; writers&rsquo; journals keep their own themes. Switch back to Modern the same way.",
     category: "writing",
   },
   {
@@ -212,7 +212,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: "calling-cards",
     question: "What is the card that opens on a writer's name?",
     answer:
-      'That\'s their <strong>calling card</strong>. On a computer, rest the pointer on a name and it shows who they are, their latest entry, and a way to follow them or write them a letter. It\'s in the colours of their own page, and a turned-down corner means you\'re pen pals. It only shows entries you could read anyway. If you share pen pals it says how many, and names only those in the writer\'s own Top Pen Pals. People on Mastodon and other fediverse servers have cards with an airmail edge, showing the latest of their posts that Inkwell has; if a name has no card, Inkwell hasn\'t met that account yet. Press Escape or move away to close it. To turn cards off, go to <a href="/settings/look">Settings &rarr; Look &amp; feel</a>. Phones don\'t have cards; tap a name to open the page.',
+      'That\'s their <strong>calling card</strong>. On a computer, rest the pointer on a name and it shows who they are, their latest entry, and a way to follow them or write them a letter. It\'s in the colours of their own theme, and a turned-down corner means you\'re pen pals. It only shows entries you could read anyway. If you share pen pals it says how many, and names only those in the writer\'s own Top Pen Pals. People on Mastodon and other fediverse servers have cards with an airmail edge, showing the latest of their posts that Inkwell has; if a name has no card, Inkwell hasn\'t met that account yet. Press Escape or move away to close it. To turn cards off, go to <a href="/settings/look">Settings &rarr; Site appearance</a>. Phones don\'t have cards; tap a name to open the page.',
     category: "social",
   },
   {
@@ -378,21 +378,28 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: "customize-profile",
     question: "How do I customize my profile?",
     answer:
-      'To decorate your page, choose <strong>Decorate</strong> on your profile (or go to <a href="/decorate">Decorate</a>). It\'s made for phones. Swipe the page sideways to try twelve Looks on it, from a sleeper train to a star atlas, each with a scene that follows your reader\'s own clock from day to evening, and shows the evening to anyone whose screen is in dark mode. Open <strong>Stickers</strong> and pull one up onto the page; one finger moves it, two turn it and change its size, and the bin takes it off. Tap a small card to choose whether it takes half the width or all of it on phones. Nothing changes for visitors until you press Save. A Look covers your theme, colors, font, background and custom CSS but doesn\'t delete them: swipe back to <strong>My own colors</strong> and your page is as it was. Stickers you\'d already placed move clear of your picture and words when a Look goes on; drag one where you want it and it stays there. To move things around, choose <strong>Arrange</strong> there (or go to <a href="/arrange">Arrange your page</a>): drag things where you want them, change a row\'s columns, add notes, photos, quotes, a "Currently" list, countdowns and links, start from a layout or press Shuffle, pick a background pattern (under <strong>Layouts</strong>), and add stickers (choose <strong>Stickers</strong>, then tap a card), including ones you make from your own pictures (<strong>Find the subject</strong> cuts out what\'s in a photo, on your own device). Pen pals can give each other stickers with the gift button on a profile; gifts wait in your Stickers drawer until you place them. Your guestbook can show notes as a list, envelopes or postcards (Edit on the guestbook). It\'s free for everyone; Plus adds the Keepsakes and Fine tape sticker packs and room for 50 of your own stickers instead of 10. To change how it looks, go to <a href="/settings/customize">Settings &rarr; Customize</a>: all users get 8 themes, a status message, bio formatting, social links and a banner image. Avatar frames are on <a href="/settings/avatar">Settings &rarr; Avatar</a>. Plus users also get custom colors, fonts, backgrounds, music and custom HTML/CSS.',
+      'To decorate your page, choose <strong>Decorate</strong> on your profile (or go to <a href="/decorate">Decorate</a>). It\'s made for phones. Swipe the page sideways to try twelve Looks on it, from a sleeper train to a star atlas, each with a scene that follows your reader\'s own clock from day to evening, and shows the evening to anyone whose screen is in dark mode. Open <strong>Stickers</strong> and pull one up onto the page; one finger moves it, two turn it and change its size, and the bin takes it off. Tap a small card to choose whether it takes half the width or all of it on phones. Nothing changes for visitors until you press Save. A page wears a Look or your own design, one at a time. A Look covers your theme, colors, font, wallpaper, background and custom CSS but doesn\'t delete them: swipe back to <strong>My own design</strong> and your page is as it was. Stickers you\'d already placed move clear of your picture and words when a Look goes on; drag one where you want it and it stays there. To move things around, choose <strong>Arrange</strong> there (or go to <a href="/arrange">Arrange your page</a>): drag things where you want them, change a row\'s columns, add notes, photos, quotes, a "Currently" list, countdowns and links, start from a layout or press Shuffle, and add stickers (choose <strong>Stickers</strong>, then tap a card), including ones you make from your own pictures (<strong>Find the subject</strong> cuts out what\'s in a photo, on your own device). Pen pals can give each other stickers with the gift button on a profile; gifts wait in your Stickers drawer until you place them. Your guestbook can show notes as a list, envelopes or postcards (Edit on the guestbook). It\'s free for everyone; Plus adds the Keepsakes and Fine tape sticker packs and room for 50 of your own stickers instead of 10. To make your own design instead of wearing a Look, go to <a href="/settings/customize">Settings &rarr; Customize</a> and choose <strong>Wear this instead</strong> under My own design: everyone gets 8 themes and a set of wallpapers. Your status message, banner image, music and how entries show are there too, and work with a Look or without one. Avatar frames are on <a href="/settings/avatar">Settings &rarr; Avatar</a>. Plus users also get custom colors, fonts, backgrounds, music and custom HTML/CSS.',
+    category: "customization",
+  },
+  {
+    id: "theme-not-showing",
+    question: "I changed my theme and nothing happened. Why?",
+    answer:
+      'Your page is probably wearing a Look. A page wears a Look or your own design (theme, colors, wallpaper, font, background, effects and custom CSS), one at a time, and while a Look is on your own design is put away. Go to <a href="/settings/customize">Settings &rarr; Customize</a>: the top of the page says which one you\'re wearing, and <strong>Wear this instead</strong> switches. Nothing is lost either way.',
     category: "customization",
   },
   {
     id: "themes",
     question: "What themes are available?",
     answer:
-      "Inkwell has 8 structural themes: Classic, Manuscript, Broadsheet, Midnight Library, Botanical Press, Neon Terminal, Watercolor, and Zine. Each has unique typography, spacing, and decorative elements. All themes are free.",
+      "Inkwell has 8 structural themes: Classic, Manuscript, Broadsheet, Midnight Library, Botanical Press, Neon Terminal, Watercolor, and Zine. Each has unique typography, spacing, and decorative elements. All themes are free. They show while your page isn't wearing a Look.",
     category: "customization",
   },
   {
     id: "custom-html",
     question: "How does custom HTML/CSS work?",
     answer:
-      'Plus users can add custom CSS and HTML to their profile in <a href="/settings/customize">Settings &rarr; Customize</a>. Your CSS restyles your whole profile page (and only your page); your HTML appears as a card among your widgets.',
+      'Plus users can add custom CSS and HTML to their profile in <a href="/settings/customize">Settings &rarr; Customize</a>. Your CSS restyles your whole profile page (and only your page) while it isn\'t wearing a Look; your HTML appears as a card among your widgets either way.',
     category: "customization",
   },
   {

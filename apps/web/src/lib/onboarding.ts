@@ -263,7 +263,7 @@ const POINTERS: Record<string, Pointer> = {
 export function thingsToTry(
   interestIds: string[],
   reasonIds: string[],
-  opts: { cameForChart?: boolean; selfHosted?: boolean } = {}
+  opts: { cameForChart?: boolean; selfHosted?: boolean; wearing?: boolean } = {}
 ): Pointer[] {
   const picks: string[] = [];
   const has = (id: string) => interestIds.includes(id);
@@ -283,7 +283,10 @@ export function thingsToTry(
   if (has("tech")) picks.push("developers");
   picks.push("explore", "prompts", "circles");
 
-  return [...new Set(picks)].slice(0, 4).map((id) => POINTERS[id]);
+  return [...new Set(picks)].slice(0, 4).map((id) =>
+    // They already chose a Look a moment ago: what's left to do there is the rest of it.
+    id === "arrange" && opts.wearing ? { ...POINTERS.arrange, text: "Put stickers on it, or try the other eleven Looks." } : POINTERS[id]
+  );
 }
 
 /** A handle someone could keep, made from the name they typed. */

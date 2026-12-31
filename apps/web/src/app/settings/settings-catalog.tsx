@@ -117,11 +117,11 @@ export const SETTINGS_CATALOG: SettingsEntry[] = [
   {
     id: "look",
     href: "/settings/look",
-    title: "Look & feel",
-    blurb: "Modern, or Classic (2004): Feed and Explore as one long column of entries, with the early-web look everywhere else. Holiday decorations and calling cards live here too.",
+    title: "Site appearance",
+    blurb: "How Inkwell looks to you, not your page: Modern, or Classic (2004) with Feed and Explore as one long column. Holiday decorations and calling cards live here too.",
     icon: I.look,
     group: "account",
-    keywords: ["classic", "2004", "retro", "old", "theme", "view", "layout", "nostalgia", "early web", "halloween", "holiday", "seasonal", "decorations", "bats", "pumpkin", "christmas", "snow", "lights", "advent", "hover", "calling cards", "card", "popup", "preview"],
+    keywords: ["look & feel", "look", "classic", "2004", "retro", "old", "theme", "view", "layout", "nostalgia", "early web", "halloween", "holiday", "seasonal", "decorations", "bats", "pumpkin", "christmas", "snow", "lights", "advent", "hover", "calling cards", "card", "popup", "preview"],
   },
   {
     id: "notifications",
@@ -139,7 +139,7 @@ export const SETTINGS_CATALOG: SettingsEntry[] = [
     id: "decorate",
     href: "/decorate",
     title: "Decorate your page",
-    blurb: "Swipe through twelve Looks and put stickers on your page with a finger. Made for phones.",
+    blurb: "Start here. Put on a Look, a whole design for your page, and add stickers. Made for phones.",
     icon: I.palette,
     group: "space",
     keywords: ["look", "looks", "decorate", "stickers", "sticker", "theme", "skin", "design", "phone", "background", "evening", "gifts"],
@@ -148,7 +148,7 @@ export const SETTINGS_CATALOG: SettingsEntry[] = [
     id: "arrange",
     href: "/arrange",
     title: "Arrange your page",
-    blurb: "Move things around your profile, add notes, photos, quotes and countdowns, and pick a layout.",
+    blurb: "What's on your page and where: notes, photos, quotes, countdowns, columns. Works with any Look.",
     icon: I.palette,
     group: "space",
     keywords: ["layout", "arrange", "widgets", "drag", "photo", "note", "scrapbook", "magazine", "minimal", "columns", "sidebar"],
@@ -156,12 +156,12 @@ export const SETTINGS_CATALOG: SettingsEntry[] = [
   {
     id: "customize",
     href: "/settings/customize",
-    title: "Customise",
+    title: "Customize",
     blurb:
-      "Themes, colours, fonts, background and banner images, profile music, and custom HTML and CSS.",
+      "Wear your own design instead of a Look: theme, colors, wallpaper, fonts and CSS. Plus your status, music, banner and how entries show.",
     icon: I.palette,
     group: "space",
-    keywords: ["theme", "colour", "color", "font", "css", "html", "music", "banner"],
+    keywords: ["theme", "colour", "color", "font", "css", "html", "music", "banner", "wallpaper", "pattern", "background", "effect", "look", "customise", "status", "away message", "own design"],
   },
   {
     id: "entry-page",

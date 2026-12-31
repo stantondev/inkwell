@@ -17,6 +17,8 @@
 import { useMemo } from "react";
 import { cameraFor, type FreeArea, type SetupStep, type Shot } from "@/lib/onboarding";
 import { PROFILE_THEMES } from "@/lib/profile-themes";
+import type { LookId } from "@/lib/page-looks";
+import { LOOK_HOUSE } from "@/lib/setup-looks";
 import styles from "./welcome.module.css";
 import {
   Aerial, Bicycle, BookPile, Boxes, Camera, Cat, Climber, Constellation, Counter, DeskLamp, Diary, Dice, Doormat, Easel,
@@ -77,8 +79,9 @@ export interface Paint {
 
 const PRIMER: Paint = { wall: "#c9cde0", roof: "#525a8c", door: "#6d5f8f", trim: "#aab0cc" };
 
-/** The colours a theme paints the house. */
-export function paintFor(themeId: string | null): Paint {
+/** The colours a Look, or a theme, paints the house. */
+export function paintFor(themeId: string | null, wearing: LookId | null = null): Paint {
+  if (wearing) return LOOK_HOUSE[wearing];
   if (!themeId) return PRIMER;
   const theme = PROFILE_THEMES.find((t) => t.id === themeId);
   const v = theme?.vars ?? {};
@@ -109,6 +112,8 @@ export interface SceneProps {
   interests: string[];
   /** Why they came: each reason leaves a small mark too. */
   reasons: string[];
+  /** The Look their page wears, if they picked one: it brings its own paint and paper. */
+  wearing: LookId | null;
   /** The wallpaper they chose, seen through the lit windows. */
   pattern: string;
   themeId: string | null;
@@ -161,11 +166,12 @@ const NEIGHBOUR_HOUSES = [
 const LAMPS = [246, 468, 1214, 1410];
 
 export function Scene(props: SceneProps) {
-  const { step, arrival, size, free, name, lit, avatarUrl, interests, reasons, pattern, themeId, rules, wrote, sent, neighbours, doorOpen, still } = props;
+  const { step, arrival, size, free, name, lit, avatarUrl, interests, reasons, wearing, themeId, rules, wrote, sent, neighbours, doorOpen, still } = props;
   const stars = useMemo(() => makeStars(110), []);
   const short = step === "interests" && free.w / Math.max(1, free.h) > 1.45;
   const cam = cameraFor(props.shot ?? (short ? SHOTS.yardLow : shotFor(step, arrival)), free);
-  const paint = paintFor(themeId);
+  const paint = paintFor(themeId, wearing);
+  const pattern = wearing ? LOOK_HOUSE[wearing].paper : props.pattern;
   const has = (id: string) => interests.includes(id);
   const here = (id: string) => reasons.includes(id);
   const papered = lit && pattern !== "none";

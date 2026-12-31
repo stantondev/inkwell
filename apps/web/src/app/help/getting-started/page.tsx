@@ -150,12 +150,16 @@ export default function GettingStartedPage() {
         {/* ── Section III ── */}
         <Section id="customization" number="III" title="Making It Yours">
           <p>
-            <strong>Choose a theme.</strong> Inkwell has 8 structural themes — each with unique
-            typography, colors, and decorative elements. Go to{" "}
+            <strong>Choose how your page looks.</strong> Put on a Look, a whole design with its own
+            picture, in{" "}
+            <Link href="/decorate" className="underline" style={{ color: "var(--accent)" }}>
+              Decorate
+            </Link>
+            . There are twelve. Or make your own from a theme and a wallpaper in{" "}
             <Link href="/settings/customize" className="underline" style={{ color: "var(--accent)" }}>
               Settings → Customize
-            </Link>{" "}
-            to try them.
+            </Link>
+            . Your page wears one or the other, and you can switch any time.
           </p>
           <p>
             <strong>Build your avatar.</strong> Don&rsquo;t want to upload a photo? Use our

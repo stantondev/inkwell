@@ -1,5 +1,6 @@
 import { requireSession } from "@/lib/require-session";
 import { apiFetch } from "@/lib/api";
+import type { ProfileHome } from "@/lib/profile-home";
 import { ProfileCustomizeEditor } from "./profile-customize-editor";
 
 interface FullUser {
@@ -25,7 +26,7 @@ interface FullUser {
   profile_entry_display?: string | null;
   pinned_entry_ids?: string[];
   social_links?: Record<string, string> | null;
-  profile_home?: { look?: string } | null;
+  profile_home?: ProfileHome | null;
 }
 
 export default async function CustomizePage() {

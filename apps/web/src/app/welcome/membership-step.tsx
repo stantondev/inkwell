@@ -287,7 +287,7 @@ export function MembershipStep({
                 </div>
                 <p className="text-2xl font-bold mb-3">$0<span className="text-xs font-normal" style={{ color: "var(--muted)" }}> /month</span></p>
                 <ul className="space-y-1.5 text-xs" style={{ color: "var(--muted)" }}>
-                  {["Unlimited entries", "8 profile themes", "Newsletter (500 subs)", "RSS feed", "Per-entry privacy", "100 MB images"].map((item) => (
+                  {["Unlimited entries", "12 page Looks", "Newsletter (500 subs)", "RSS feed", "Per-entry privacy", "100 MB images"].map((item) => (
                     <li key={item} className="flex gap-1.5 items-start">
                       <span style={{ color: "var(--success)" }}>&#10003;</span>
                       {item}

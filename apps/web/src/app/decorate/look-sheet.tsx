@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef } from "react";
 
 import { PAGE_LOOKS, lookInfo, sceneUrl } from "@/lib/page-looks";
@@ -13,6 +14,7 @@ export function LookSheet({
   own,
   onPick,
   onTime,
+  onEdit,
 }: {
   current: Dress;
   night: boolean;
@@ -20,6 +22,8 @@ export function LookSheet({
   own: { background?: string; accent: string; foreground: string };
   onPick: (to: Dress) => void;
   onTime: () => void;
+  /** Leaving for Customize, where the writer's own design is made. */
+  onEdit: (e: React.MouseEvent) => void;
 }) {
   const strip = useRef<HTMLDivElement>(null);
 
@@ -38,9 +42,14 @@ export function LookSheet({
     <div className={s.sheet}>
       <div className={s.sheetHead}>
         <p className={s.lookName} aria-live="polite">
-          <strong>{info ? info.name : "My own colors"}</strong>
-          <span>{info ? info.blurb : "Your page without a Look, the way you set it up."}</span>
+          <strong>{info ? info.name : "My own design"}</strong>
+          <span>{info ? info.blurb : "Your page without a Look: your own theme, colors and wallpaper."}</span>
         </p>
+        {!info && (
+          <Link href="/settings/customize" className={s.time} onClick={onEdit}>
+            Edit it
+          </Link>
+        )}
         {info && (
           <button type="button" className={s.time} onClick={onTime} aria-label={night ? "Showing the evening. See it by day" : "Showing the day. See it in the evening"}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -55,7 +64,7 @@ export function LookSheet({
           <span className={s.ownArt} style={{ background: own.background, color: own.foreground }}>
             <i style={{ background: own.accent }} /><i /><i />
           </span>
-          <span className={s.plate} style={{ fontFamily: "var(--font-lora), Georgia, serif" }}>My own colors</span>
+          <span className={s.plate} style={{ fontFamily: "var(--font-lora), Georgia, serif" }}>My own design</span>
         </button>
         {PAGE_LOOKS.map((l) => (
           <button key={l.id} type="button" role="radio" aria-checked={current === l.id} className={s.look} data-look={l.id} data-time={time} onClick={() => onPick(l.id)}>

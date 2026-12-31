@@ -6,7 +6,7 @@
  * A street at dusk with one dark house on it. Each screen asks one light
  * thing and the house answers: a name goes on the mailbox and the lights come
  * on, what they're into appears around it, their picture goes in the attic
- * window, the theme they pick paints it. Then the house rules on one screen,
+ * window, the Look (or the colours) they pick for their page paints it. Then the house rules on one screen,
  * a first page written right here, people to meet, the one membership ask,
  * and the door opens onto their own page.
  *
@@ -29,6 +29,10 @@ import { useInApp } from "@/lib/use-in-app";
 import { SiteLogo } from "@/components/seasonal/site-logo";
 import { hand } from "@/app/stamp-album/fonts";
 import { pagePattern, type PagePattern, type ProfileHome } from "@/lib/profile-home";
+import { PROFILE_THEMES } from "@/lib/profile-themes";
+import { lookOf, type LookId } from "@/lib/page-looks";
+import { looksFor } from "@/lib/setup-looks";
+import { wear } from "@/lib/wear";
 import type { AvatarConfig } from "@/lib/avatar-builder-config";
 import {
   aboutToHtml,
@@ -151,12 +155,13 @@ export default function WelcomePage() {
   const savedAboutRef = useRef("");
   const [pronouns, setPronouns] = useState("");
 
-  // Their page
+  // Their page: a Look, or their own theme and wallpaper. One at a time.
+  const [wearing, setWearing] = useState<LookId | null>(null);
   const [themeId, setThemeId] = useState("default");
+  const savedThemeRef = useRef("default");
   const [painted, setPainted] = useState(false);
   const [pattern, setPattern] = useState<PagePattern>("none");
-  const homeRef = useRef<ProfileHome | null>(null);
-  const savedPatternRef = useRef<PagePattern>("none");
+  const savedDressRef = useRef<{ look: LookId | null; pattern: PagePattern }>({ look: null, pattern: "none" });
   const [status, setStatus] = useState("");
   const [agreed, setAgreed] = useState(false);
 
@@ -237,13 +242,15 @@ export default function WelcomePage() {
         if (user.profile_status) setStatus(user.profile_status);
         if (user.profile_theme) {
           setThemeId(user.profile_theme);
+          savedThemeRef.current = user.profile_theme;
           if (user.profile_theme !== "default") setPainted(true);
         }
         if (user.profile_home) {
-          homeRef.current = user.profile_home as ProfileHome;
-          const p = pagePattern(user.profile_home);
-          setPattern(p);
-          savedPatternRef.current = p;
+          const home = user.profile_home as ProfileHome;
+          savedDressRef.current = { look: lookOf(home), pattern: pagePattern(home) };
+          setPattern(savedDressRef.current.pattern);
+          setWearing(savedDressRef.current.look);
+          if (savedDressRef.current.look) setPainted(true);
         }
         const mine = cleanInterests(settings.interests);
         const why = cleanReasons(settings.here_for);
@@ -432,29 +439,45 @@ export default function WelcomePage() {
     }
   }
 
-  async function savePattern(): Promise<void> {
-    const home = homeRef.current;
-    if (!home || pattern === savedPatternRef.current) return;
-    try {
-      const res = await fetch("/api/me/home", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ home: { ...home, pattern } }),
-      });
-      if (res.ok) savedPatternRef.current = pattern;
-    } catch { /* the theme still saved; wallpaper can be set from Arrange */ }
+  /** The Look or wallpaper, if it changed. The rest of the page is left as it is. */
+  async function saveDress(): Promise<void> {
+    const was = savedDressRef.current;
+    const changes = {
+      ...(wearing !== was.look ? { look: wearing } : {}),
+      ...(pattern !== was.pattern ? { pattern } : {}),
+    };
+    if (Object.keys(changes).length === 0) return;
+    const res = await wear(changes);
+    // If it didn't save, the next save tries again; it can also be set from Decorate.
+    if (res.home) savedDressRef.current = { look: wearing, pattern };
+  }
+
+  /**
+   * A newly picked theme, with its own colours and type: a member going through
+   * setup again may have others saved, which would show over the new theme.
+   */
+  function themeFields(): Record<string, unknown> {
+    if (themeId === savedThemeRef.current) return {};
+    return {
+      profile_theme: themeId,
+      profile_background_color: null,
+      profile_accent_color: null,
+      profile_foreground_color: null,
+      profile_font: PROFILE_THEMES.find((t) => t.id === themeId)?.defaultFont ?? null,
+    };
   }
 
   /** Everything setup has gathered. Used before a checkout and at the end. */
   async function saveAll(opts: { next: SetupStep; onboarded?: boolean }): Promise<boolean> {
     await uploadAvatar();
-    await savePattern();
+    await saveDress();
+    const theme = themeId;
     const res = await patchMe({
       ...(displayName.trim() ? { display_name: displayName.trim() } : {}),
       ...(about.trim() && about.trim() !== savedAboutRef.current ? { bio_html: aboutToHtml(about) } : {}),
       ...(pronouns.trim() ? { pronouns: pronouns.trim() } : {}),
       ...(status.trim() ? { profile_status: status.trim() } : {}),
-      ...(painted ? { profile_theme: themeId } : {}),
+      ...themeFields(),
       ...(avatarConfig ? { avatar_config: avatarConfig } : {}),
       settings: {
         onboarding_step: mark(opts.next),
@@ -465,6 +488,7 @@ export default function WelcomePage() {
         ...(opts.onboarded ? { onboarded: true } : {}),
       },
     });
+    if (res.ok) savedThemeRef.current = theme;
     return res.ok;
   }
 
@@ -481,11 +505,14 @@ export default function WelcomePage() {
       if (pronouns.trim()) body.pronouns = pronouns.trim();
       if (avatarConfig) body.avatar_config = avatarConfig;
     } else if (from === "walls") {
-      void savePattern();
-      body.profile_theme = themeId;
+      void saveDress();
+      Object.assign(body, themeFields());
       if (status.trim()) body.profile_status = status.trim();
     }
-    void patchMe(body);
+    const theme = themeId;
+    void patchMe(body).then((res) => {
+      if (res.ok && "profile_theme" in body) savedThemeRef.current = theme;
+    });
   }
 
   // ---- Moving between screens --------------------------------------------
@@ -699,9 +726,10 @@ export default function WelcomePage() {
   const lit = step !== "arrive" && (displayName.trim().length > 0 || past("name"));
   const prompt = useMemo(() => firstPage(interests, reasons), [interests, reasons]);
   const pointers = useMemo(
-    () => thingsToTry(interests, reasons, { cameForChart, selfHosted: site.selfHosted }),
-    [interests, reasons, cameForChart, site.selfHosted]
+    () => thingsToTry(interests, reasons, { cameForChart, selfHosted: site.selfHosted, wearing: !!wearing }),
+    [interests, reasons, cameForChart, site.selfHosted, wearing]
   );
+  const looks = useMemo(() => looksFor(interests), [interests]);
   const shownName = displayName.trim() || username;
   const canName = handleState !== "taken" && handleState !== "invalid" && handleState !== "checking" && !!username;
 
@@ -738,6 +766,7 @@ export default function WelcomePage() {
           reasons={step === "arrive" || step === "name" ? [] : reasons}
           pattern={painted || step === "walls" ? pattern : "none"}
           themeId={painted || step === "walls" ? themeId : null}
+          wearing={wearing}
           rules={agreed && past("rules") ? "agreed" : step === "rules" ? (agreed ? "agreed" : "pinned") : "none"}
           wrote={!!posted}
           sent={posted?.kind === "published"}
@@ -861,7 +890,7 @@ export default function WelcomePage() {
           {step === "walls" && (
             <>
               <div key="walls" className={styles.body}>
-                {head("Now paint it", "This is your page: the one place here that looks the way you want. There's much more to move around later.")}
+                {head("Now make it yours", "Your page can look any way you like. Put on a ready-made Look or pick your own colors, and change your mind whenever you want.")}
                 <WallsStep
                   preview={
                     <PagePreview
@@ -871,10 +900,15 @@ export default function WelcomePage() {
                       avatarUrl={avatarUrl}
                       status={status}
                       about={about}
+                      wearing={wearing}
                       themeId={themeId}
                       pattern={pattern}
                     />
                   }
+                  looks={looks}
+                  wearing={wearing}
+                  onWear={(id) => { setWearing(id); if (id) setPainted(true); }}
+                  ownFirst={savedThemeRef.current !== "default" || savedDressRef.current.pattern !== "none" || (painted && !wearing)}
                   themeId={themeId}
                   onTheme={(id) => { setThemeId(id); setPainted(true); }}
                   pattern={pattern}

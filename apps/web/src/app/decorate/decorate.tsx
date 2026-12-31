@@ -474,6 +474,9 @@ export function Decorate({
             own={{ background: ctx.styles.page.background, accent: ctx.styles.accent, foreground: ctx.styles.foreground }}
             onPick={(to) => go(to)}
             onTime={changeTime}
+            onEdit={(e) => {
+              if (dirty && !confirm("Leave without saving your changes?")) e.preventDefault();
+            }}
           />
         )}
         {!bar && sheet === "stickers" && (
@@ -534,7 +537,7 @@ export function Decorate({
           </span>,
           document.body,
         )}
-      <span className="sr-only" aria-live="polite">{look ? `${lookInfo(look).name} is on your page` : "Your own colors are on your page"}</span>
+      <span className="sr-only" aria-live="polite">{look ? `${lookInfo(look).name} is on your page` : "Your own design is on your page"}</span>
     </div>
   );
 }

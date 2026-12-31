@@ -12,6 +12,18 @@ defmodule InkwellWeb.ProfileHomeController do
   # ~200 KB of text, so this also caps how much prose a page can hold).
   @max_bytes 300_000
 
+  # PUT /api/me/home/look  {"look": "train" | null, "pattern"?: "dots"}
+  # Puts a Look on, takes it off, or changes the wallpaper, and leaves the rest
+  # of the page as it is (Settings → Customize and setup).
+  def wear(conn, params) do
+    changes = Map.take(params, ["look", "pattern"])
+
+    case changes != %{} && ProfileHome.wear(conn.assigns.current_user, changes) do
+      {:ok, home} -> json(conn, %{data: home})
+      _ -> conn |> put_status(:unprocessable_entity) |> json(%{error: "That isn't a Look or a wallpaper we have."})
+    end
+  end
+
   # PUT /api/me/home  {"home": {...}, "editor": "decorate"?}
   # Decorate reports its own steps (the "decorate" usage key), so a save from
   # there isn't counted as Arrange my page as well.

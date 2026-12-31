@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { saveSiteLook, siteLookOf, type SiteLook } from "@/lib/site-look";
 import { setSeasonCookie } from "@/components/seasonal/turn-off";
@@ -127,9 +128,10 @@ export default function LookPage() {
     <div className="space-y-4">
       <p className="text-sm" style={{ color: "var(--muted)" }}>
         How Inkwell looks to you. Only you see your choice: writers&rsquo; journals keep the
-        themes they chose, and your own journal looks the same to everyone.
+        designs they chose, and your own page looks the same to everyone. To change your page,
+        go to <Link href="/decorate" className="underline">Decorate</Link>.
       </p>
-      <div className="grid gap-4 sm:grid-cols-2" role="radiogroup" aria-label="Look & feel">
+      <div className="grid gap-4 sm:grid-cols-2" role="radiogroup" aria-label="Site appearance">
         {OPTIONS.map((o) => {
           const selected = current === o.id;
           return (

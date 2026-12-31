@@ -2,6 +2,8 @@ import { requireSession } from "@/lib/require-session";
 import { apiFetch } from "@/lib/api";
 import { SettingsOverview } from "./settings-overview";
 import { getSite } from "@/lib/site";
+import { themeOf } from "@/lib/own-design";
+import { lookInfo, lookOf } from "@/lib/page-looks";
 
 /**
  * Settings home — an overview of every area, what's inside it, and where it
@@ -18,7 +20,7 @@ interface MeResponse {
   founding_member_number?: number | null;
   ink_donor_status?: string | null;
   profile_theme?: string | null;
-  profile_layout?: string | null;
+  profile_home?: { look?: string | null } | null;
   profile_html?: string | null;
   profile_css?: string | null;
   pinned_entry_ids?: string[] | null;
@@ -58,6 +60,8 @@ export default async function SettingsHomePage() {
   const founding = me?.founding_member_number ?? session.user.founding_member_number ?? null;
   const donor = me?.ink_donor_status ?? session.user.ink_donor_status ?? null;
 
+  const wearing = lookOf(me?.profile_home);
+
   // Short, factual status lines. `null` means "nothing worth saying".
   const status: Record<string, string | null> = {
     profile: me?.display_name ? `${me.display_name} · @${me.username}` : null,
@@ -67,8 +71,11 @@ export default async function SettingsHomePage() {
       : settings.email_notifications_disabled
         ? "Email off"
         : "Email on",
-    customize: me?.profile_theme
-      ? `${titleCase(me.profile_theme)} theme${me.profile_html ? " · custom HTML" : ""}`
+    decorate: me ? (wearing ? `Wearing ${lookInfo(wearing).name}` : "No Look on") : null,
+    customize: me
+      ? wearing
+        ? `Put away while you wear ${lookInfo(wearing).name}`
+        : `On your page: ${themeOf(me.profile_theme).name} theme`
       : null,
     pinned: me?.pinned_entry_ids?.length
       ? `${me.pinned_entry_ids.length} of 3 pinned`
@@ -120,8 +127,4 @@ export default async function SettingsHomePage() {
       loadFailed={me === null}
     />
   );
-}
-
-function titleCase(s: string) {
-  return s.replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }

@@ -427,10 +427,11 @@ export default function GuidePage() {
             <Link href="/settings/customize" className="underline" style={{ color: "var(--accent)" }}>
               Settings &rarr; Customize
             </Link>{" "}
-            you choose how it looks. Every user gets:
+            you can wear your own design instead of a Look. A page wears one or
+            the other, and the one you&rsquo;re not wearing is kept. Everyone gets:
           </p>
           <ul className="list-disc pl-5 space-y-1">
-            <li>8 visual themes (Manuscript, Broadsheet, Midnight Library, and more)</li>
+            <li>8 themes (Manuscript, Broadsheet, Midnight Library, and more) and a set of wallpapers, for your own design</li>
             <li>A status message (like an AIM away message)</li>
             <li>A bio with rich text formatting</li>
             <li>Social links (X, Bluesky, Mastodon, GitHub, website)</li>

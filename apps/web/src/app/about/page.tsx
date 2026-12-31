@@ -236,7 +236,7 @@ export default function AboutPage() {
             at{" "}
             <strong style={{ color: "var(--accent)" }}>$5/month</strong>{" "}
             adds your own domain, detailed reader stats, a page that looks like you (colors, fonts,
-            HTML and CSS), a bigger newsletter, and more. All eight profile themes are free.
+            HTML and CSS), a bigger newsletter, and more. Every Look and profile theme is free.
           </p>
           <p className="text-base leading-relaxed mb-4">
             Subscriptions align our success with user value. When you pay for

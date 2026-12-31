@@ -29,6 +29,9 @@ import {
   textToHtml,
   thingsToTry,
 } from "./onboarding";
+import { PAGE_LOOKS } from "./page-looks";
+import { PAGE_PATTERNS } from "./profile-home";
+import { LOOK_HOUSE, LOOK_INTERESTS, looksFor } from "./setup-looks";
 
 const api = readFileSync(join(__dirname, "../../../api/lib/inkwell/interests.ex"), "utf8");
 
@@ -192,4 +195,33 @@ test("every interest and reason draws something, in a place of its own, inside t
       assert.ok(overlapX <= SLACK || overlapY <= SLACK, `${a} and ${b} overlap`);
     }
   }
+});
+
+test("every Look can be picked in setup, the fitting ones first", () => {
+  const all = PAGE_LOOKS.map((l) => l.id);
+  assert.deepEqual(looksFor([]), all);
+  assert.equal(looksFor(["books"])[0], "catalog");
+  assert.equal(looksFor(["stars"])[0], "atlas");
+  assert.equal(looksFor(["music", "film"])[0], "record");
+  for (const picks of [["books", "tech"], INTERESTS.map((i) => i.id)]) assert.deepEqual([...looksFor(picks)].sort(), [...all].sort());
+
+  const known = new Set(INTERESTS.map((i) => i.id));
+  for (const [look, ids] of Object.entries(LOOK_INTERESTS)) for (const id of ids) assert.ok(known.has(id), `${look}: ${id}`);
+  // Whatever someone picks, it brings some Look forward.
+  const led = new Set(Object.values(LOOK_INTERESTS).flat());
+  for (const id of known) assert.ok(led.has(id), `no Look for ${id}`);
+});
+
+test("each Look paints the house its own way, with a wallpaper that exists", () => {
+  const papers = new Set<string>(PAGE_PATTERNS.map((p) => p.id));
+  const paints = Object.values(LOOK_HOUSE).map((h) => {
+    assert.ok(papers.has(h.paper) && h.paper !== "none");
+    return `${h.wall}${h.roof}${h.door}`;
+  });
+  assert.equal(new Set(paints).size, PAGE_LOOKS.length);
+});
+
+test("someone who chose a Look isn't told to go and choose one", () => {
+  assert.match(thingsToTry([], [])[0].text, /twelve Looks/);
+  assert.match(thingsToTry([], [], { wearing: true })[0].text, /stickers/);
 });

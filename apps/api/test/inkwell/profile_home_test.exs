@@ -422,6 +422,34 @@ defmodule Inkwell.ProfileHomeTest do
       conn |> put("/api/me/home", %{"home" => page()}) |> json_response(200)
       assert used.() == [[1]]
     end
+
+    test "wearing a Look from Customize or setup changes that and nothing else", %{conn: conn} do
+      user = create_user() |> plus()
+      sticker = %{"id" => "k1", "key" => hd(ProfileHome.plus_sticker_keys()), "anchor" => "b-entries", "edge" => "top", "x" => 20, "y" => 0, "rotate" => 5, "scale" => 1}
+      {:ok, home} = ProfileHome.normalize(page(%{"pattern" => "lines", "stickers" => [sticker]}))
+      user = user |> Ecto.Changeset.change(profile_home: home, subscription_tier: "free") |> Repo.update!()
+      wear = fn body -> conn |> log_in_user(user) |> put("/api/me/home/look", body) end
+      stored = fn -> Repo.get!(Inkwell.Accounts.User, user.id).profile_home end
+
+      assert %{"data" => %{"look" => "fresh"}} = wear.(%{"look" => "fresh"}) |> json_response(200)
+      # A Plus sticker put on before Plus ran out stays, unlike in a whole-page save.
+      assert stored.() == Map.put(home, "look", "fresh")
+
+      wear.(%{"pattern" => "stars"}) |> json_response(200)
+      assert %{"look" => "fresh", "pattern" => "stars"} = stored.()
+
+      wear.(%{"look" => nil, "pattern" => "lines"}) |> json_response(200)
+      assert stored.() == home
+      assert Inkwell.Repo.aggregate(from(f in "feature_members", where: f.feature == "arrange"), :count) == 0
+    end
+
+    test "a Look or wallpaper we don't have is refused", %{conn: conn} do
+      user = create_user()
+      for body <- [%{"look" => "sofa"}, %{"look" => ""}, %{"pattern" => nil}, %{"look" => "fresh", "pattern" => "plaid"}, %{}] do
+        assert conn |> log_in_user(user) |> put("/api/me/home/look", body) |> json_response(422)
+      end
+      assert Repo.get!(Inkwell.Accounts.User, user.id).profile_home == user.profile_home
+    end
   end
 
   test "the spam checker can read what a writer put on their page" do
