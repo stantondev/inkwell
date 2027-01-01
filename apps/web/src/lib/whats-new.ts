@@ -18,6 +18,15 @@ export interface WhatsNewItem {
 
 export const WHATS_NEW: WhatsNewItem[] = [
   {
+    id: "2026-12-31-theme",
+    date: "2026-12-31",
+    title: "Inkwell has a theme",
+    body: "There\u2019s a small play button in the corner of the welcome letter now. Press it and The Inkwell Theme plays: four and a half minutes that start quietly at the piano and end up somewhere much bigger.",
+    howTo: "It never plays by itself. You\u2019ll find the welcome letter in the menu under your name.",
+    href: "/letter",
+    cta: "Open the letter",
+  },
+  {
     id: "2026-12-31-look-or-own",
     date: "2026-12-31",
     title: "A Look or your own design: now a clear choice",

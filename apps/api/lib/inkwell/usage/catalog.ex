@@ -217,6 +217,7 @@ defmodule Inkwell.Usage.Catalog do
       sql: "SELECT user_id AS uid, inserted_at AS at FROM data_exports"},
     %{key: "help", label: "Help pages", group: "tools", how: :tracked},
     %{key: "whats_new", label: "What's new", group: "tools", how: :tracked},
+    %{key: "theme_song", label: "The Inkwell Theme played", group: "tools", how: :tracked},
     %{key: "trick_or_treat", label: "Trick or treat (Hallowe'en pumpkin)", group: "tools", how: :tracked,
       actions: ["treat", "trick"]},
     %{key: "advent_calendar", label: "Advent calendar (December's writing prompts)", group: "tools", how: :tracked},
@@ -304,7 +305,8 @@ defmodule Inkwell.Usage.Catalog do
     "chart_entries" => ~D[2026-12-30],
     "new_year" => ~D[2026-12-31],
     "year_pages" => ~D[2026-12-31],
-    "year_pages_shared" => ~D[2026-12-31]
+    "year_pages_shared" => ~D[2026-12-31],
+    "theme_song" => ~D[2026-12-31]
   }
 
   # Tracked features start counting when tracking ships; until then they

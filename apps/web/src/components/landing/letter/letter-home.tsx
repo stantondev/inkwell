@@ -18,6 +18,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import styles from "./letter.module.css";
+import { ThemeSong } from "./theme-song";
 
 export interface LetterEntry {
   id: string;
@@ -687,6 +688,7 @@ export function LetterHome({ entries, stamps, pricing, dateLong, postmark, signe
         </section>
       </article>
 
+      <ThemeSong lift={signedIn} />
       <Controls motion={motion} onToggle={toggleMotion} wrapRef={wrapRef} lift={signedIn} />
     </div>
   );

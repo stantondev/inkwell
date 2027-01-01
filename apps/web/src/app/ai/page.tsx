@@ -33,7 +33,7 @@ export default function AIPage() {
         AI Policy
       </h1>
       <p className="text-sm mb-10" style={{ color: "var(--muted)" }}>
-        Last Updated: October 20, 2026
+        Last Updated: December 31, 2026
       </p>
 
       <div className="prose-legal flex flex-col gap-8 text-base leading-relaxed">
@@ -54,8 +54,7 @@ export default function AIPage() {
             1. How We Use AI
           </h2>
           <p className="mb-3">
-            We believe in being upfront about our use of AI. Here is everywhere
-            AI touches Inkwell:
+            These are the main ways Inkwell uses AI:
           </p>
           <ul className="list-disc pl-6 flex flex-col gap-3">
             <li>
@@ -85,9 +84,8 @@ export default function AIPage() {
             </li>
           </ul>
           <p className="mt-3">
-            That&rsquo;s the complete list. No AI writes user content, no AI
-            moderates without human review, no AI generates fake profiles or
-            engagement.
+            No AI writes user content, no AI moderates without human review, no
+            AI generates fake profiles or engagement.
           </p>
         </section>
 

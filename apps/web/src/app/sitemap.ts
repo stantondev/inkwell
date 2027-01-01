@@ -110,7 +110,7 @@ function mainSitemap(data: SitemapData): MetadataRoute.Sitemap {
     { url: `${BASE}/circles`, changeFrequency: "daily", priority: 0.6, lastModified: now },
     { url: `${BASE}/transparency`, changeFrequency: "weekly", priority: 0.5, lastModified: now },
     { url: `${BASE}/open-source`, changeFrequency: "monthly", priority: 0.4, lastModified: "2026-09-17" },
-    { url: `${BASE}/ai`, changeFrequency: "monthly", priority: 0.4, lastModified: "2026-10-20" },
+    { url: `${BASE}/ai`, changeFrequency: "monthly", priority: 0.4, lastModified: "2026-12-31" },
     { url: `${BASE}/roadmap`, changeFrequency: "weekly", priority: 0.5, lastModified: now },
     { url: `${BASE}/roadmap/releases`, changeFrequency: "weekly", priority: 0.4, lastModified: now },
     { url: `${BASE}/polls`, changeFrequency: "weekly", priority: 0.4, lastModified: now },
