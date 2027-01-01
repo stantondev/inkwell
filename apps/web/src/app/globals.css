@@ -13399,7 +13399,11 @@ body:has(.bottom-tab-bar) .mobile-book-counter {
     line-height: 1.85;
   }
 
-  .prose-entry img {
+  /* Plain pictures reach a little past the writing on both sides. Pictures
+     with a size of their own (small, column, wide) and gallery photos don't:
+     their own rules cancel the negative margins but not the extra width, so
+     they ran off the right edge of the page and were cut off. */
+  .prose-entry img:where(:not(figure.entry-figure img, [data-gallery-photo] img)) {
     margin-left: -1rem;
     margin-right: -1rem;
     max-width: calc(100% + 2rem);

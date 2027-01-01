@@ -278,8 +278,8 @@ export default function DevelopersPage() {
             <li>
               <strong style={{ color: "var(--foreground)" }}>No re-encoding:</strong> images uploaded through the API are
               stored and served exactly as you send them. AVIF is usually the smallest option, then WebP. (The web editor
-              resizes photos to 1200px JPEGs before uploading, except AVIF files already that size or smaller, which it
-              keeps as they are.)
+              resizes photos to 1200px JPEGs before uploading, keeping tall pictures at least 900px wide, except AVIF
+              files already that size or smaller, which it keeps as they are.)
             </li>
             <li>
               <strong style={{ color: "var(--foreground)" }}>Size:</strong> up to 4 MB per image. Batches hold up to 6 images

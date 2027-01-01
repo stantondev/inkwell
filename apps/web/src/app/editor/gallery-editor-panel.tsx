@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useCallback } from "react";
-import { resizeEntryImage } from "@/lib/image-utils";
+import { batchImageBytes, resizeEntryImage } from "@/lib/image-utils";
 import type { GalleryPhoto, GalleryLayout, PhotoGalleryAttrs } from "@/lib/tiptap-photo-gallery";
 import { GALLERY_LAYOUTS } from "@/lib/tiptap-photo-gallery";
 
@@ -50,7 +50,7 @@ export function GalleryEditorPanel({ initialAttrs, isPlus, onDone, onCancel, onD
       // Resize all images client-side
       const resized: string[] = [];
       for (const file of toUpload) {
-        const dataUri = await resizeEntryImage(file);
+        const dataUri = await resizeEntryImage(file, batchImageBytes(toUpload.length));
         resized.push(dataUri);
       }
 

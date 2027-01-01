@@ -2,7 +2,7 @@
 // plainly what went wrong when something does. Shared by the entry editor and
 // letters so both behave the same way.
 
-import { resizeEntryImage } from "@/lib/image-utils";
+import { batchImageBytes, resizeEntryImage } from "@/lib/image-utils";
 import { NodeSelection, type EditorState } from "@tiptap/pm/state";
 
 /** Image files carried by a drop or a paste (files first, then clipboard
@@ -90,7 +90,7 @@ export type BatchResult =
 export async function uploadImageBatch(files: File[]): Promise<BatchResult> {
   const images: string[] = [];
   try {
-    for (const f of files) images.push(await resizeEntryImage(f));
+    for (const f of files) images.push(await resizeEntryImage(f, batchImageBytes(files.length)));
   } catch {
     return { ok: false, ...UNREADABLE };
   }
