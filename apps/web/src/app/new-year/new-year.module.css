@@ -71,6 +71,40 @@
   cursor: pointer;
 }
 .barButton:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.barRight { display: flex; align-items: center; gap: 0.15rem; }
+
+/* The Inkwell Theme (components/theme-song.tsx): silent until it's pressed. */
+.song { position: relative; display: flex; }
+.songBtn {
+  --done: 0;
+  pointer-events: auto;
+  min-height: 2.75rem;
+  padding: 0 0.85rem 0 0.35rem;
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ny-dim);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.songBtn:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.songDisc { flex: none; width: 2rem; height: 2rem; border-radius: 50%; background: rgba(8, 12, 34, 0.45); color: var(--ny-gold); }
+.songDisc svg { display: block; width: 100%; height: 100%; }
+.songTrack, .songDone { fill: none; stroke-width: 1.8; }
+.songTrack { stroke: rgba(242, 208, 138, 0.38); }
+.songDone { stroke: var(--ny-gold); stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--done)); transform: rotate(-90deg); transform-origin: 50% 50%; }
+.songBtn[data-state="idle"] .songDone { opacity: 0; }
+.songTitle { margin-left: 0.5rem; max-width: 10rem; overflow: hidden; white-space: nowrap; font: italic 400 0.95rem/1.4 var(--font-lora, Georgia, serif); transition: max-width 0.5s ease, margin 0.5s ease, opacity 0.3s ease; }
+.songBtn[data-state="loading"] .songTitle { opacity: 0.65; }
+.songBars { display: none; align-items: flex-end; gap: 2px; height: 0.75rem; margin-left: 0.5rem; }
+.songBars i { width: 2px; height: 100%; border-radius: 1px; background: var(--ny-gold); transform: scaleY(0.4); transform-origin: 50% 100%; animation: ny-bar 1.5s ease-in-out infinite alternate; }
+.songBars i:nth-child(2) { animation-duration: 1.1s; animation-delay: -0.5s; }
+.songBars i:nth-child(3) { animation-duration: 1.9s; animation-delay: -0.9s; }
+.songBtn[data-state="playing"] .songBars { display: flex; }
+@keyframes ny-bar { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+.songNote:not(:empty) { position: absolute; top: calc(100% + 0.25rem); right: 0; padding: 0.45rem 0.75rem; border-radius: 10px; background: rgba(8, 12, 34, 0.92); color: var(--ny-cream); white-space: nowrap; font: 400 0.8rem/1.4 var(--font-sans, system-ui, sans-serif); }
 
 .scroll {
   position: absolute;
@@ -459,10 +493,14 @@
   .lead { font-size: 1.02rem; line-height: 1.55; }
   .sheet { padding: 1rem 1.05rem 1.1rem; margin-left: -0.25rem; margin-right: -0.25rem; }
   .sheetPage { padding: 1.3rem 1.2rem 1.15rem; }
+  .songBtn[data-away] { padding-right: 0.35rem; }
+  .songBtn[data-away] .songTitle { max-width: 0; margin-left: 0; opacity: 0; }
+  .songBtn[data-away] .songBars { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .column, .slip, .breath i { animation: none; }
+  .column, .slip, .breath i, .songBars i { animation: none; }
+  .songTitle { transition: none; }
   .breath span:first-of-type { animation: none; }
   .breath span:last-child { display: none; }
   .pile[data-burning] :is(.slipFire, .slipChar) { visibility: hidden; }

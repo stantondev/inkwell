@@ -22,7 +22,7 @@ export const WHATS_NEW: WhatsNewItem[] = [
     date: "2026-12-31",
     title: "Inkwell has a theme",
     body: "There\u2019s a small play button in the corner of the welcome letter now. Press it and The Inkwell Theme plays: four and a half minutes that start quietly at the piano and end up somewhere much bigger.",
-    howTo: "It never plays by itself. You\u2019ll find the welcome letter in the menu under your name.",
+    howTo: "It never plays by itself. You\u2019ll find the welcome letter in the menu under your name. It\u2019s on the New Year page too, if you\u2019d like some company while you write.",
     href: "/letter",
     cta: "Open the letter",
   },

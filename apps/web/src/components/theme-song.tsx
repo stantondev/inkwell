@@ -1,7 +1,10 @@
 "use client";
 
 /**
- * The Inkwell Theme: a small play button in the corner of the welcome letter.
+ * The Inkwell Theme: a small play button, in the corner of the welcome letter
+ * and in the top bar of the New Year page. Each page passes its own stylesheet
+ * (`song`, `songBtn`, `songDisc`, `songTrack`, `songDone`, `songTitle`,
+ * `songBars`, `songNote`), so it takes on that page's colours and place.
  *
  * It never plays by itself, and nothing is downloaded until someone presses it
  * (`preload="none"`). The file is streamed from /site-audio, which the
@@ -11,14 +14,21 @@
 
 import { useEffect, useRef, useState } from "react";
 import { trackFeature } from "@/lib/usage";
-import styles from "./letter.module.css";
 
 const TITLE = "The Inkwell Theme";
 const SRC = "/site-audio/inkwell-theme.m4a";
 
 type State = "idle" | "loading" | "playing" | "paused" | "error";
 
-export function ThemeSong({ lift }: { lift: boolean }) {
+interface Props {
+  styles: Record<string, string>;
+  /** Sit higher, clear of the app's tab bar. */
+  lift?: boolean;
+  /** Phones show only the round button. */
+  small?: boolean;
+}
+
+export function ThemeSong({ styles, lift = false, small = false }: Props) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [state, setState] = useState<State>("idle");
@@ -84,7 +94,7 @@ export function ThemeSong({ lift }: { lift: boolean }) {
         type="button"
         className={styles.songBtn}
         data-state={state}
-        data-away={away ? "1" : undefined}
+        data-away={away || small ? "1" : undefined}
         onClick={press}
         aria-label={`${active ? "Pause" : "Play"} ${TITLE}`}
       >

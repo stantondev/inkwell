@@ -9,6 +9,7 @@ import {
 } from "@/lib/new-year";
 import { trackFeature } from "@/lib/usage";
 import { hand } from "@/app/stamp-album/fonts";
+import { ThemeSong } from "@/components/theme-song";
 import { DARK, FULL, FULL_AGAIN } from "./night-scene";
 import { NightSky, type NightSkyHandle } from "./night-sky";
 import { Slips } from "./slips";
@@ -222,7 +223,11 @@ export function Ceremony({ year, me, pages, asked }: Props) {
           {at > 0 && step !== "kept" && !(step === "letgo" && burned)
             ? <button type="button" className={styles.barButton} onClick={back}>← Back</button>
             : <span />}
-          <Link href={me ? "/feed" : "/"} className={styles.barButton}>{step === "kept" ? "Done" : "Leave"}</Link>
+          <div className={styles.barRight}>
+            {/* Outside the keyed column, so the music carries on from one screen to the next. */}
+            <ThemeSong styles={styles} small={step !== "arrive" && step !== "kept"} />
+            <Link href={me ? "/feed" : "/"} className={styles.barButton}>{step === "kept" ? "Done" : "Leave"}</Link>
+          </div>
         </div>
         <div className={styles.column} key={step}>
           {step === "arrive" && (already ? (

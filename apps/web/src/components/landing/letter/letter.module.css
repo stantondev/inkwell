@@ -1665,6 +1665,31 @@
     bottom: calc(126px + env(safe-area-inset-bottom, 0px));
   }
 }
+/* Above the tab bar there's only room for one row: beside the switch, or it covers the envelope's writing. */
+@media (max-width: 639px) {
+  .song[data-lift] {
+    right: 112px;
+    bottom: calc(75px + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* Short phones (an iPhone with Safari's bars showing): only the round button, in the gap under the stamp. */
+@media (max-width: 639px) and (max-height: 790px) {
+  .song[data-lift] {
+    right: 12px;
+    bottom: calc(126px + env(safe-area-inset-bottom, 0px));
+  }
+  .song .songBtn {
+    padding-right: 3px;
+  }
+  .song .songTitle {
+    max-width: 0;
+    margin-left: 0;
+    opacity: 0;
+  }
+  .song .songBtn[data-state="playing"] .songBars {
+    display: none;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .songBtn,
