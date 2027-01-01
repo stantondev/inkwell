@@ -150,10 +150,24 @@ function EntriesBlock({ ctx }: { ctx: ProfileContext }) {
   const hasFilterMeta = e.years.length > 0 || e.tags.length > 0 || e.categories.length > 0;
   const name = profile.display_name || username;
 
+  // The corkboard belongs to the page, not to one way of listing entries, so
+  // both versions below draw it. (The shelf left it out until 2027-01-01.)
+  const corkboard = (
+    <ProfileCorkboard
+      username={username}
+      displayName={name}
+      initialStickies={e.stickies}
+      total={e.stickyTotal}
+      isOwnProfile={ctx.isOwnProfile}
+      mutedColor={styles.muted}
+    />
+  );
+
   // A shelf of the latest few, ending with the way to the rest.
   if (e.limit) {
     return (
       <section className="min-w-0">
+        {corkboard}
         <h2 className="text-sm font-medium uppercase tracking-widest mb-4" style={{ color: styles.muted }}>
           Latest entries
         </h2>
@@ -186,14 +200,7 @@ function EntriesBlock({ ctx }: { ctx: ProfileContext }) {
           </a>
         </p>
       )}
-      <ProfileCorkboard
-        username={username}
-        displayName={name}
-        initialStickies={e.stickies}
-        total={e.stickyTotal}
-        isOwnProfile={ctx.isOwnProfile}
-        mutedColor={styles.muted}
-      />
+      {corkboard}
       <h2 className="text-sm font-medium uppercase tracking-widest mb-4" style={{ color: styles.muted }}>
         Journal entries
       </h2>

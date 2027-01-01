@@ -81,6 +81,11 @@ check "New Year link preview picture" 200 "$WEB/api/og/new-year"
 check "the theme streams in pieces (iPhones need it)" 206 "$WEB/site-audio/inkwell-theme.m4a" -H "Range: bytes=0-99"
 check "signed-out /settings → login" 307 "$WEB/settings/top-friends"
 check_body "profile /$USER_HANDLE" "$WEB/$USER_HANDLE" "$USER_HANDLE"
+# Stickies live on the writer's page whatever its layout (a page showing only
+# its latest entries dropped them, unnoticed, from 2026-10-16 to 2027-01-01).
+if curl -s --max-time 20 "$API/api/users/$USER_HANDLE/entries?kind=sticky&per_page=1" | grep -q '"kind":"sticky"'; then
+  check_body "stickies on /$USER_HANDLE" "$WEB/$USER_HANDLE" 'class="profile-corkboard'
+fi
 check "unknown profile is 404" 404 "$WEB/this-user-should-not-exist-$RANDOM$RANDOM"
 
 # A real public entry, taken from the explore feed. Ask for a wide page:
