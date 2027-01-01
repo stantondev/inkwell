@@ -141,3 +141,54 @@ export function foundingPriceNote(f: FoundingStatus | null | undefined): string 
   if (!f || !day || !f.next_price_cents) return null;
   return `Goes up to ${dollars(f.next_price_cents)} after ${day}`;
 }
+
+// ── Setup's list of plans ───────────────────────────────────────────────────
+
+export type SetupPlan = "free" | "month" | "year" | "founding";
+
+/**
+ * Every way to join, with its price, for setup's membership screen. All of
+ * them are on the screen from the start: until 2026-12-31 the monthly price
+ * only appeared after choosing Plus and then flipping a switch, so new
+ * members saw $50 and $149 and never knew $5 a month existed.
+ */
+export function setupPlans(
+  p: PlusPrices,
+  founding: FoundingStatus | null | undefined,
+): { id: SetupPlan; name: string; price: string; per: string; note: string }[] {
+  const plans: ReturnType<typeof setupPlans> = [
+    {
+      id: "free",
+      name: "Free",
+      price: "$0",
+      per: "",
+      note: "Unlimited entries, 12 page Looks, a newsletter for 500 readers, 100 MB of images.",
+    },
+    { id: "month", name: "Monthly member", price: dollars(p.memberMonth), per: "a month", note: "Inkwell Plus. Cancel any time." },
+  ];
+  if (p.annualAvailable) {
+    plans.push({
+      id: "year",
+      name: "Yearly member",
+      price: dollars(p.memberYear),
+      per: "a year",
+      note: p.memberYear === p.memberMonth * 10 ? "Inkwell Plus, two months cheaper than monthly." : "Inkwell Plus, one payment a year.",
+    });
+  }
+  if (founding && founding.remaining > 0) {
+    plans.push({
+      id: "founding",
+      name: "Founding Member",
+      price: dollars(founding.price_cents),
+      per: "once",
+      note: `Inkwell Plus for as long as Inkwell runs, and a numbered badge. ${founding.remaining} of ${founding.cap} left.`,
+    });
+  }
+  return plans;
+}
+
+/** The plan to show as chosen: never one that isn't on the list. */
+export function setupPlanOnOffer(plans: { id: SetupPlan }[], wanted: SetupPlan): SetupPlan {
+  if (plans.some((p) => p.id === wanted)) return wanted;
+  return wanted === "year" ? "month" : "free";
+}

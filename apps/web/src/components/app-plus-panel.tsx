@@ -212,7 +212,9 @@ export function AppPlusPanel({
                   onClick={() => setInterval(iv)}
                   className={`membership-interval-option${interval === iv ? " is-on" : ""}`}
                 >
+                  {/* Both prices show from the start, or nobody knows monthly is an option. */}
                   {iv === "year" ? "Yearly" : "Monthly"}
+                  {price(level, iv) ? ` · ${price(level, iv)}` : ""}
                 </button>
               ))}
             </div>

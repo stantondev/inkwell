@@ -1,9 +1,12 @@
 "use client";
 
 /**
- * "Keep the lamps lit": the one place setup asks about membership. Free,
- * Member / Supporter (monthly or yearly), the free trial, and Founding while
- * seats remain. The checkout calls, the return from Square and the wait for
+ * "Keep the lamps lit": the one place setup asks about membership. Every way
+ * to join is a row in one list with its price on it (`setupPlans`): free,
+ * monthly, yearly, and Founding while seats remain. Nothing with a price may
+ * sit behind a switch or another choice. Supporter (twice the price) is a
+ * tick under monthly or yearly; the free trial is a link beside the button.
+ * The checkout calls, the return from Square and the wait for
  * the payment to register are the same ones the earlier wizard used; only
  * the frame around them changed.
  *
@@ -13,19 +16,21 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
-  PLUS_POINTS,
-  foundingPriceNote,
-  billsLine,
   LEVEL_INFO,
+  PLUS_POINTS,
+  billsLine,
+  foundingPriceNote,
   plusChoice,
   plusPriceLabel,
   plusPricesFrom,
+  setupPlanOnOffer,
+  setupPlans,
   type FoundingStatus,
   type PlusInterval,
   type PlusLevel,
   type PlusPrices,
+  type SetupPlan,
 } from "@/lib/plus-pitch";
-import { MembershipPicker } from "@/components/membership-picker";
 import { AppPlusPanel, type AppPlusStatus } from "@/components/app-plus-panel";
 import styles from "./welcome.module.css";
 
@@ -56,9 +61,8 @@ export function MembershipStep({
   onDone: () => void;
   head: React.ReactNode;
 }) {
-  const [selectedTier, setSelectedTier] = useState<Tier>(startingTier === "plus" ? "plus" : initialTier);
-  // Membership: yearly first, Member (today's price) pre-selected.
-  const [plusInterval, setPlusInterval] = useState<PlusInterval>("year");
+  // Someone who pressed "become a member" on the home page starts on yearly.
+  const [wanted, setWanted] = useState<SetupPlan>(initialTier === "plus" ? "year" : initialTier);
   const [plusLevel, setPlusLevel] = useState<PlusLevel>("member");
   const [billingInfo, setBillingInfo] = useState<{
     trialEligible: boolean;
@@ -124,14 +128,12 @@ export function MembershipStep({
           if (stopped) return;
           if (checkoutType === "plus" && user?.subscription_tier === "plus") {
             setCurrentTier("plus");
-            setSelectedTier("plus");
             setActivating(false);
             setCheckoutReturned(null);
             return;
           }
           if (checkoutType === "founding" && user?.founding_member_number) {
             setCurrentTier("plus");
-            setSelectedTier("plus");
             setBillingInfo((b) => ({ ...b, foundingNumber: user.founding_member_number, trialEligible: false }));
             setActivating(false);
             setCheckoutReturned(null);
@@ -147,7 +149,6 @@ export function MembershipStep({
         // Give up waiting but show success anyway: the webhook will catch up.
         if (checkoutType === "plus" || checkoutType === "founding") {
           setCurrentTier("plus");
-          setSelectedTier("plus");
         }
         setActivating(false);
         setCheckoutReturned(null);
@@ -160,6 +161,11 @@ export function MembershipStep({
       clearTimeout(timer);
     };
   }, [checkout?.state, checkoutType]);
+
+  const plans = setupPlans(billingInfo.prices, billingInfo.founding);
+  const plan = setupPlanOnOffer(plans, wanted);
+  const plusInterval: PlusInterval = plan === "month" ? "month" : "year";
+  const isMembership = plan === "month" || plan === "year";
 
   async function handleTierCheckout({ useTrial = false }: { useTrial?: boolean } = {}) {
     setCheckoutLoading(true);
@@ -176,7 +182,7 @@ export function MembershipStep({
 
     try {
       // Free trial: no card. Start it here and carry on.
-      if (selectedTier === "plus" && currentTier !== "plus" && useTrial) {
+      if (isMembership && currentTier !== "plus" && useTrial) {
         const res = await fetch("/api/billing/start-trial", { method: "POST" });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
@@ -189,7 +195,7 @@ export function MembershipStep({
         setCheckoutLoading(false);
         onDone();
         return;
-      } else if (selectedTier === "founding" && !billingInfo.foundingNumber) {
+      } else if (plan === "founding" && !billingInfo.foundingNumber) {
         const res = await fetch("/api/billing/onboarding-checkout", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -203,7 +209,7 @@ export function MembershipStep({
         setError(data.error || "Unable to start checkout. Please try again.");
         setCheckoutLoading(false);
         return;
-      } else if (selectedTier === "plus" && currentTier !== "plus") {
+      } else if (isMembership && currentTier !== "plus") {
         const res = await fetch("/api/billing/onboarding-checkout", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -228,10 +234,8 @@ export function MembershipStep({
     }
   }
 
-  const nothingToBuy = selectedTier === "free" || currentTier === "plus";
-  const showFounding =
-    (billingInfo.founding && (billingInfo.founding.remaining > 0 || billingInfo.foundingNumber) && currentTier !== "plus") ||
-    !!billingInfo.foundingNumber;
+  const nothingToBuy = plan === "free" || currentTier === "plus";
+  const canSupport = isMembership && billingInfo.prices.supporterAvailable;
 
   return (
     <>
@@ -267,123 +271,71 @@ export function MembershipStep({
 
         {!appMode && !activating && (
           <div className="flex flex-col gap-3">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {/* Free */}
-              <button
-                type="button"
-                onClick={() => { if (currentTier !== "plus" && !billingInfo.foundingNumber) setSelectedTier("free"); }}
-                aria-pressed={selectedTier === "free"}
-                className="onboarding-tier-card rounded-xl border-2 p-4 text-left transition-all"
-                style={{
-                  borderColor: selectedTier === "free" ? "var(--accent)" : "var(--border)",
-                  background: "var(--surface)",
-                  opacity: currentTier === "plus" ? 0.5 : 1,
-                  cursor: currentTier === "plus" ? "default" : "pointer",
-                }}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <p className="text-sm font-semibold">Free</p>
-                  {selectedTier === "free" && <Tick />}
-                </div>
-                <p className="text-2xl font-bold mb-3">$0<span className="text-xs font-normal" style={{ color: "var(--muted)" }}> /month</span></p>
-                <ul className="space-y-1.5 text-xs" style={{ color: "var(--muted)" }}>
-                  {["Unlimited entries", "12 page Looks", "Newsletter (500 subs)", "RSS feed", "Per-entry privacy", "100 MB images"].map((item) => (
-                    <li key={item} className="flex gap-1.5 items-start">
-                      <span style={{ color: "var(--success)" }}>&#10003;</span>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </button>
-
-              {/* Plus */}
-              <button
-                type="button"
-                onClick={() => setSelectedTier("plus")}
-                aria-pressed={selectedTier === "plus"}
-                className="onboarding-tier-card rounded-xl border-2 p-4 text-left transition-all relative"
-                style={{
-                  borderColor: selectedTier === "plus" ? "var(--accent)" : "var(--border)",
-                  background: "var(--surface)",
-                }}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <p className="text-sm font-semibold" style={{ color: "var(--accent)" }}>
-                    {LEVEL_INFO[plusChoice(billingInfo.prices, plusLevel, plusInterval).level].name}{" "}
-                    <span className="font-normal" style={{ color: "var(--muted)" }}>&middot; Inkwell Plus</span>
-                  </p>
-                  {(selectedTier === "plus" || currentTier === "plus") && <Tick />}
-                </div>
-                <p className="text-2xl font-bold mb-1">
-                  {plusPriceLabel(billingInfo.prices, plusLevel, plusInterval).replace(/ a (year|month)$/, "")}
-                  <span className="text-xs font-normal" style={{ color: "var(--muted)" }}>
-                    {plusChoice(billingInfo.prices, plusLevel, plusInterval).interval === "year" ? " /year" : " /month"}
-                  </span>
+            {currentTier === "plus" ? (
+              <div className={styles.planMine}>
+                <p className={styles.planName}>
+                  {billingInfo.foundingNumber ? `Founding Member #${billingInfo.foundingNumber}` : "Inkwell Plus is on"}
                 </p>
-                <p className="text-xs mb-2" style={{ color: "var(--muted)" }}>Keeps Inkwell running</p>
-                {currentTier === "plus" && (
-                  <p className="text-xs font-medium mb-2" style={{ color: "var(--accent)" }}>Active</p>
-                )}
-                <ul className="space-y-1.5 text-xs" style={{ color: "var(--muted)" }}>
-                  {["Everything in Free", ...PLUS_POINTS.map((p) => p.title)].map((item) => (
-                    <li key={item} className="flex gap-1.5 items-start">
-                      <span style={{ color: "var(--accent)" }}>&#10003;</span>
-                      {item}
-                    </li>
+                <p className={styles.planNote}>
+                  {billingInfo.foundingNumber ? "Thank you. You have Plus for as long as Inkwell runs." : "You have everything members get."}
+                </p>
+                <PlusPoints />
+              </div>
+            ) : (
+              <>
+                <fieldset className={styles.plans}>
+                  <legend className="sr-only">How you&rsquo;d like to join</legend>
+                  {plans.map((p) => (
+                    <label key={p.id} className={`${styles.plan}${plan === p.id ? ` ${styles.planOn}` : ""}`}>
+                      <input
+                        type="radio"
+                        name="setup-plan"
+                        value={p.id}
+                        checked={plan === p.id}
+                        onChange={() => setWanted(p.id)}
+                        className={styles.planDot}
+                      />
+                      <span className={styles.planText}>
+                        <span className={styles.planTop}>
+                          <span className={styles.planName}>{p.name}</span>
+                          <span className={styles.planPrice}>
+                            {p.price}
+                            {p.per && <span className={styles.planPer}> {p.per}</span>}
+                          </span>
+                        </span>
+                        <span className={styles.planNote}>{p.note}</span>
+                        {p.id === "founding" && foundingPriceNote(billingInfo.founding) && (
+                          <span className={styles.planNote}>{foundingPriceNote(billingInfo.founding)}</span>
+                        )}
+                      </span>
+                    </label>
                   ))}
-                </ul>
-              </button>
-            </div>
+                </fieldset>
 
-            {/* How often and how much */}
-            {selectedTier === "plus" && currentTier !== "plus" && (
-              <div className="flex flex-col gap-2">
-                <MembershipPicker
-                  prices={billingInfo.prices}
-                  level={plusLevel}
-                  interval={plusInterval}
-                  onLevel={setPlusLevel}
-                  onInterval={setPlusInterval}
-                />
-                {bills && billsLine(bills.cost, bills.covered) && (
+                {canSupport && (
+                  <label className={styles.planMore}>
+                    <input
+                      type="checkbox"
+                      checked={plusLevel === "supporter"}
+                      onChange={(e) => setPlusLevel(e.target.checked ? "supporter" : "member")}
+                    />
+                    <span>
+                      Make it {plusPriceLabel(billingInfo.prices, "supporter", plusInterval)}:{" "}
+                      {LEVEL_INFO.supporter.note.toLowerCase()}. Same Plus.
+                    </span>
+                  </label>
+                )}
+
+                <div className={styles.planGet}>
+                  <p className={styles.planGetHead}>Every paid plan comes with Inkwell Plus</p>
+                  <PlusPoints />
+                </div>
+
+                {isMembership && bills && billsLine(bills.cost, bills.covered) && (
                   <p className="membership-bills">{billsLine(bills.cost, bills.covered)}</p>
                 )}
-              </div>
+              </>
             )}
-
-            {/* Founding Member */}
-            {showFounding ? (
-              <button
-                type="button"
-                onClick={() => { if (!billingInfo.foundingNumber) setSelectedTier("founding"); }}
-                aria-pressed={selectedTier === "founding"}
-                className="onboarding-tier-card rounded-xl border-2 p-4 text-left transition-all"
-                style={{
-                  borderColor: selectedTier === "founding" || billingInfo.foundingNumber ? "var(--accent)" : "var(--border)",
-                  background: "var(--surface)",
-                }}
-              >
-                <div className="flex items-center justify-between gap-3 mb-1">
-                  <p className="text-sm font-semibold" style={{ fontFamily: "var(--font-lora, Georgia, serif)" }}>
-                    {billingInfo.foundingNumber ? `Founding Member #${billingInfo.foundingNumber}` : "Founding Member"}
-                  </p>
-                  <span className="text-xs whitespace-nowrap" style={{ color: "var(--accent)" }}>
-                    {billingInfo.foundingNumber
-                      ? "Thank you"
-                      : `$${(billingInfo.founding?.price_cents ?? 14900) / 100} once · ${billingInfo.founding?.remaining} of ${billingInfo.founding?.cap} left`}
-                  </span>
-                </div>
-                {!billingInfo.foundingNumber && foundingPriceNote(billingInfo.founding) && (
-                  <p className="text-xs font-medium mb-1" style={{ color: "var(--accent)" }}>
-                    {foundingPriceNote(billingInfo.founding)}
-                  </p>
-                )}
-                <p className="text-xs" style={{ color: "var(--muted)" }}>
-                  Inkwell is run by one person. Pay once to help fund it and get Plus for as long as Inkwell runs,
-                  plus a numbered badge.
-                </p>
-              </button>
-            ) : null}
             <p className={styles.hint} style={{ textAlign: "center" }}>
               <a href="/transparency" target="_blank" rel="noopener noreferrer">See what Inkwell costs to run</a>
             </p>
@@ -403,10 +355,10 @@ export function MembershipStep({
           ) : (
             <>
               <button type="button" className={styles.quiet} onClick={onDone}>Not now</button>
-              {selectedTier === "plus" ? (
+              {isMembership ? (
                 <div className="flex flex-col items-end gap-0.5">
                   <button type="button" className={styles.next} onClick={() => handleTierCheckout()} disabled={checkoutLoading}>
-                    {checkoutLoading ? "Loading..." : `Become a member — ${plusPriceLabel(billingInfo.prices, plusLevel, plusInterval)}`}
+                    {checkoutLoading ? "Loading..." : `Join for ${plusPriceLabel(billingInfo.prices, plusLevel, plusInterval)}`}
                   </button>
                   {billingInfo.trialEligible && (
                     <button type="button" className={styles.linkish} onClick={() => handleTierCheckout({ useTrial: true })} disabled={checkoutLoading}>
@@ -416,7 +368,7 @@ export function MembershipStep({
                 </div>
               ) : (
                 <button type="button" className={styles.next} onClick={() => handleTierCheckout()} disabled={checkoutLoading}>
-                  {checkoutLoading ? "Loading..." : "Continue to checkout"}
+                  {checkoutLoading ? "Loading..." : `Join for ${plusPrice(plans, plan)}`}
                 </button>
               )}
             </>
@@ -427,12 +379,19 @@ export function MembershipStep({
   );
 }
 
-function Tick() {
+/** "$149 once", for the button. */
+function plusPrice(plans: ReturnType<typeof setupPlans>, id: SetupPlan) {
+  const p = plans.find((x) => x.id === id);
+  return p ? `${p.price} ${p.per}`.trim() : "";
+}
+
+function PlusPoints() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="12" r="10" fill="var(--accent)" />
-      <path d="M8 12l3 3 5-5" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    <ul className={styles.planPoints}>
+      {PLUS_POINTS.map((p) => (
+        <li key={p.title}>{p.title}</li>
+      ))}
+    </ul>
   );
 }
 
