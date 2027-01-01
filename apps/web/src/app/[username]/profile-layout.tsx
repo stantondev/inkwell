@@ -9,7 +9,8 @@ import Link from "next/link";
 import { StickerHost, visibleStickers } from "./sticker-layer";
 import type { ProfileFilters } from "./profile-search-bar";
 import { Guestbook, type GuestbookEntry } from "./guestbook";
-import { ExportEntryList } from "./export-entry-list";
+import { ExportEntries } from "./export-entry-list";
+import type { ExportEntry } from "@/lib/site-export/collect";
 import { ProfileSubscribeWidget } from "./profile-subscribe-widget";
 import { ProfileCorkboard } from "./profile-corkboard";
 import { ProfileEntries } from "./profile-entries";
@@ -66,10 +67,10 @@ export interface ProfileContext {
   chartCard?: BirthChartCard | null;
   /**
    * Drawing the page for "Download as a website" (app/api/me/site-export):
-   * no buttons that need Inkwell, every entry listed, the guestbook drawn
-   * without scripts.
+   * no buttons that need Inkwell, every sticky and entry listed, the guestbook
+   * drawn without scripts.
    */
-  exportView?: { entries: ProfileEntry[]; guestbook: GuestbookEntry[] };
+  exportView?: { entries: ProfileEntry[]; stickies: ExportEntry[]; guestbook: GuestbookEntry[] };
   seriesList: ProfileSeriesItem[];
   pinnedEntries: ProfileEntry[];
   customHtml: { bodyHtml: string; scopedStyles?: string | null } | null;
@@ -152,6 +153,7 @@ function EntriesBlock({ ctx }: { ctx: ProfileContext }) {
 
   // The corkboard belongs to the page, not to one way of listing entries, so
   // both versions below draw it. (The shelf left it out until 2027-01-01.)
+  // The downloaded website has its own, without scripts: ExportStickyBoard.
   const corkboard = (
     <ProfileCorkboard
       username={username}
@@ -242,7 +244,11 @@ export function ProfileBlockView({ block, ctx, className }: { block: ProfileBloc
     case "profile_card":
       return ctx.look ? <LookHeader {...ctx.card} look={ctx.look} /> : <ProfileCard {...ctx.card} />;
     case "entries":
-      return ctx.exportView ? <ExportEntryList entries={ctx.exportView.entries} username={username} styles={styles} /> : <EntriesBlock ctx={ctx} />;
+      return ctx.exportView ? (
+        <ExportEntries entries={ctx.exportView.entries} stickies={ctx.exportView.stickies} username={username} styles={styles} />
+      ) : (
+        <EntriesBlock ctx={ctx} />
+      );
     case "divider":
       return block.config.style && block.config.style !== "line" ? (
         <FancyDivider style={block.config.style} className={className} />

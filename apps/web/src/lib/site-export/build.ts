@@ -4,8 +4,8 @@
  *
  * index.html is the writer's page exactly as a visitor sees it, drawn by
  * Next with the `x-inkwell-export` header (app/[username]/page.tsx: no
- * buttons that need Inkwell, every entry listed, the guestbook drawn without
- * scripts), then every script removed. Each public entry and sticky gets a
+ * buttons that need Inkwell, every sticky and entry listed, the guestbook drawn
+ * without scripts), then every script removed. Each public entry and sticky gets a
  * plain page under entries/. Pictures, stylesheets and fonts are copied in
  * and every link to them rewritten; links elsewhere on Inkwell point back at
  * Inkwell. Only what's public goes in: the full backup is Settings → Data export.
@@ -260,13 +260,13 @@ function entryPage(
   const minutes = words > 0 ? Math.max(1, Math.round(words / 230)) : 0;
   const meta = [date, minutes ? `${minutes} min read` : null, e.mood ? `Feeling ${e.mood}` : null].filter(Boolean).map((x) => esc(String(x))).join(" · ");
   const original = `${o.siteUrl}/${o.username}/${e.slug}`;
-  const warning = (e as ExportEntry & { is_sensitive?: boolean; content_warning?: string | null }).is_sensitive
-    ? (e as ExportEntry & { content_warning?: string | null }).content_warning || "Sensitive content"
-    : null;
+  const warning = e.is_sensitive ? e.content_warning || "Sensitive content" : null;
+  const picture = e.cover_image_id ? `<img class="export-cover" src="/api/images/${e.cover_image_id}" alt="${esc(e.cover_image_alt ?? "")}"/>` : "";
+  const cover = warning ? "" : picture;
+  // A sticky's photo is part of the note (it may be all there is), so it waits behind the warning with the words.
   const body = warning
-    ? `<details class="export-cw"><summary>Content warning: ${esc(warning)}</summary><div class="prose-entry">${e.body_html}</div></details>`
+    ? `<details class="export-cw"><summary>Content warning: ${esc(warning)}</summary>${sticky ? picture : ""}<div class="prose-entry">${e.body_html}</div></details>`
     : `<div class="prose-entry">${e.body_html}</div>`;
-  const cover = e.cover_image_id && !warning ? `<img class="export-cover" src="/api/images/${e.cover_image_id}" alt="${esc((e as ExportEntry & { cover_image_alt?: string | null }).cover_image_alt ?? "")}"/>` : "";
   const tags = (e.tags ?? []).length
     ? `<p class="export-tags">${e.tags.map((t) => `<span>#${esc(t)}</span>`).join(" ")}</p>`
     : "";
@@ -296,7 +296,13 @@ Links to other people's pages, tags and footnotes go back to Inkwell.
 `;
 }
 
-const EXPORT_CSS = `/* Added by the export: plain pages for each entry. */
+const EXPORT_CSS = `/* Added by the export. On the front page each sticky's date link covers the whole note; links inside it stay on top.
+   The z-index is on the link itself (a flex item, so it counts): pressed links fade on phones, and a fading link
+   keeps what it covers behind its own layer, which let taps fall through to the photo. */
+.export-stickies .sticky-note-time { z-index: 1; }
+.export-stickies .sticky-note-time::after { content: ""; position: absolute; inset: 0; }
+.export-stickies .sticky-note-body a, .export-stickies .sticky-note-link { position: relative; z-index: 2; }
+/* Plain pages for each entry. */
 .export-page { max-width: 44rem; margin: 0 auto; padding: 2rem 1rem 4rem; color: var(--foreground); }
 body { background: var(--background); }
 .export-back { margin-bottom: 1.25rem; font-size: 0.9rem; }
@@ -307,8 +313,8 @@ body { background: var(--background); }
 .export-cover { display: block; width: 100%; max-height: 26rem; object-fit: cover; border-radius: 8px; margin-bottom: 1.25rem; }
 .export-tags { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .export-tags span { padding: 0.15rem 0.6rem; border-radius: 9999px; border: 1px solid var(--border); color: var(--muted); font-size: 0.8rem; }
-.export-sticky { border: none; color: #2b2620; box-shadow: 0 10px 24px -14px rgba(0,0,0,.4); font-family: var(--font-lora, Georgia, serif); font-size: 1.15rem; }
-.export-sticky .export-meta { color: rgba(43,38,32,.6); }
+.export-sticky { border: none; color: var(--sticky-ink, #2b2620); box-shadow: 0 10px 24px -14px rgba(0,0,0,.4); font-family: var(--font-lora, Georgia, serif); font-size: 1.15rem; }
+.export-sticky .export-meta { color: var(--sticky-ink-muted, rgba(43,38,32,.6)); }
 .export-cw summary { cursor: pointer; color: var(--muted); margin-bottom: 1rem; }
 .export-origin { margin-top: 1.5rem; color: var(--muted); font-size: 0.8rem; overflow-wrap: anywhere; }
 .prose-entry img { max-width: 100%; height: auto; }

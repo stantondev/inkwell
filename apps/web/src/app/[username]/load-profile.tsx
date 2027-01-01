@@ -232,7 +232,9 @@ export async function loadProfile(
   if (seriesResult.status === "fulfilled") seriesList = seriesResult.value.data ?? [];
 
   const exportView = opts.exportView
-    ? await Promise.all([allPublicEntries(username), allGuestbook(username)]).then(([all, guestbook]) => ({ entries: all, guestbook }))
+    ? await Promise.all([allPublicEntries(username, "entry"), allPublicEntries(username, "sticky"), allGuestbook(username)]).then(
+        ([all, notes, guestbook]) => ({ entries: all, stickies: notes, guestbook }),
+      )
     : undefined;
 
   // JSON-LD structured data for profile

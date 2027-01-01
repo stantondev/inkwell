@@ -13,6 +13,10 @@ export const MAX_EXPORT_ENTRIES = 2000;
 export interface ExportEntry extends ProfileEntry {
   kind?: string;
   sticky_color?: string | null;
+  /** For a sticky: the published entry its writer expanded it into. */
+  expanded_into?: { slug: string; title: string | null; username: string } | null;
+  is_sensitive?: boolean;
+  content_warning?: string | null;
   updated_at?: string;
 }
 

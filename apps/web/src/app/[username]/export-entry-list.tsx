@@ -1,12 +1,28 @@
 import type { ProfileStyles } from "@/lib/profile-styles";
+import type { ExportEntry } from "@/lib/site-export/collect";
+import { ExportStickyBoard } from "./export-sticky-board";
 import type { ProfileEntry } from "./profile-types";
 
 /**
- * Every entry, newest first, for the page exported as a website (which has
- * no scripts, so no pages or search): title, date and opening lines, each
- * linking to its own page in the export.
+ * The entries block of the page exported as a website: every sticky pinned up,
+ * as on the live page, then every entry.
  */
-export function ExportEntryList({ entries, username, styles }: { entries: ProfileEntry[]; username: string; styles: ProfileStyles }) {
+export function ExportEntries({ entries, stickies, username, styles }: { entries: ProfileEntry[]; stickies: ExportEntry[]; username: string; styles: ProfileStyles }) {
+  if (entries.length === 0 && stickies.length === 0) return null;
+  return (
+    <div className="min-w-0">
+      <ExportStickyBoard stickies={stickies} username={username} styles={styles} />
+      <ExportEntryList entries={entries} username={username} styles={styles} />
+    </div>
+  );
+}
+
+/**
+ * Every entry, newest first (the export has no scripts, so no pages or
+ * search): title, date and opening lines, each linking to its own page in the
+ * export.
+ */
+function ExportEntryList({ entries, username, styles }: { entries: ProfileEntry[]; username: string; styles: ProfileStyles }) {
   if (entries.length === 0) return null;
   return (
     <section className="min-w-0 export-entry-list">
